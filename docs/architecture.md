@@ -92,7 +92,8 @@ a check says so.
   anchors, judged leave-one-out.
 - `match_placement.py`: places children's and the mother's match segments
   on grandparent copies (including the containment rule for the parent
-  side).
+  side), reading each child's copy model where it has one (`[placement]
+  method`, default) and the painting otherwise.
 - `revelations.py`: runs the placement over every export and writes the
   placed tables and the report.
 - `sibling_consistency.py`: segments siblings share with a match must sit
@@ -103,8 +104,10 @@ a check says so.
   support as reported / observable.
 - `copy_model.py`: the copy model (round 2, first version): per tester, a
   belief along each copy about which ancestor it came from, to great-
-  grandparent depth, from lineage claims alone; leave-one-out verdicts per
-  claim. Runs beside the painting, not instead of it.
+  grandparent depth, from lineage claims (and, for phased siblings, the
+  phasing's copy labels); leave-one-out verdicts per claim; match
+  segments placed through it (`place`), compared with today's placement in
+  `copy_model_placement.md`. Runs beside the painting, not instead of it.
 - `prospects.py`: close matches the tree doesn't explain yet.
 - `relationship_check.py`: expected versus observed cM for confirmed
   relatives.
