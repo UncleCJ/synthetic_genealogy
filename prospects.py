@@ -28,9 +28,10 @@ from pathlib import Path
 import pandas as pd
 
 import icw_io
+import lineage as lin
 
 MIN_CM = 60.0
-GP = ("FF", "FM", "MF", "MM")
+GP = lin.GRANDPARENTS
 
 
 def guess(cm):
