@@ -26,7 +26,7 @@ URL-encoded); the page keeps the address in step with the filters, so a
 view can be bookmarked or opened from elsewhere:
 
     person=MH:I1,MH:I2       people (MyHeritage ids)
-    lines=1                  draw each selected person's path
+    lines=1                  draw the path of each selected person (one or two)
     type=residence,birth     event types        layer=tree,record
     branch=FF                family branch (one at a time)
     kin=ancestor,relative    relationship
@@ -46,8 +46,13 @@ view can be bookmarked or opened from elsewhere:
 
 In the person facet, a chosen person with a spouse offers "+ spouse": it
 adds the spouse (widening the relationship and surname filters to take
-them) and draws both paths, numbered in date order. Clusters on the map
-show the colour mix of their points as a ring.
+them) and draws both paths, numbered in date order; a person with several spouses
+offers one link each. Paths are drawn for one or two people. Clusters on the map
+show the colour mix of their points as a ring, with what they have in
+common beside it: one place ("Hagelstorp"), the main one of a few
+("Hagelstorp +1"), or a parish centre holding farms with no point of their
+own. A click zooms into a cluster that zooming can split; one at a single
+spot lists its events. Single points name their place from zoom 11.
 
 Residences show as stays (stays.py), MyHeritage's entries aggregated. Dates
 read as written, shortened: ~1850 about (ABT, EST, CAL), <1850 before,
@@ -306,6 +311,9 @@ td.wrap{white-space:normal}
 .meta{color:var(--mut)}.chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 7px;margin:2px;cursor:pointer}
 .chip:hover{text-decoration:line-through}
 .f .act{font-weight:400;color:var(--acc);font-size:12px;margin-left:6px}.f .act:hover{text-decoration:underline}
+.clab,.plab{font:600 11px system-ui,sans-serif;color:#1d1c1a;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff;white-space:nowrap}
+.clab{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:3px;pointer-events:none}
+.leaflet-tooltip.plab{background:none;border:0;box-shadow:none;padding:0}.leaflet-tooltip.plab::before{display:none}#map:not(.close) .plab{display:none}
 .pie{border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.35)}.pie b{position:absolute;inset:22%;border-radius:50%;background:var(--card);color:var(--fg);display:flex;align-items:center;justify-content:center;font:600 11px system-ui,sans-serif}
 .seq{border-radius:50%;color:#fff;font:700 10px/18px system-ui,sans-serif;text-align:center;border:1.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .lgd{display:block;max-width:220px}.lgd div{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgd .n{color:var(--mut);margin-left:auto;padding-left:8px}
@@ -403,7 +411,7 @@ function facetsUI(){const side=document.getElementById('side');let h='';
   const sw=v=>k==='branch'?`<span class="sw" style="background:${BR[v]||'var(--none)'}"></span>`:(k===S.colorKey&&(k!=='person'||sel.includes(v))?`<span class="sw" style="background:${colorOf(v)}"></span>`:'');
   h+=`<details ${(S.open?S.open.split(',').includes(k):OPEN.has(k))||sel.length||fq?'open':''} data-k="${k}"><summary>${label} <span class="act" data-clear="${k}">${sel.length?'clear':''}</span></summary>
   ${many?`<input class="fsearch" id="fs-${k}" placeholder="filter ${label.toLowerCase()}…" value="${esc(fq)}">`:''}
-  <div class="${many?'flist':''}">${show.map(v=>`<div class="f ${sel.includes(v)?'on':''} ${c[v]?'':'zero'}" data-k="${k}" data-v="${esc(v)}"><span>${rb(v)}${sw(v)}${esc(LABEL[k]?LABEL[k](v):v)}${EXTRA[k]?EXTRA[k](v):''}${k==='person'&&sel.includes(v)&&spousesOf(v).some(s=>!sel.includes(s[0]))?`<span class="act" data-spouse="${esc(v)}" title="Add this person's spouse and draw both paths">+ spouse</span>`:''}</span><span class="n">${c[v]}</span></div>`).join('')}</div>
+  <div class="${many?'flist':''}">${show.map(v=>`<div class="f ${sel.includes(v)?'on':''} ${c[v]?'':'zero'}" data-k="${k}" data-v="${esc(v)}"><span>${rb(v)}${sw(v)}${esc(LABEL[k]?LABEL[k](v):v)}${EXTRA[k]?EXTRA[k](v):''}${k==='person'&&sel.includes(v)?spouseActs(v,sel):''}</span><span class="n">${c[v]}</span></div>`).join('')}</div>
   ${keys.length>show.length?`<div class="meta">… ${keys.length-show.length} more; type to narrow</div>`:''}</details>`}
  const act=document.activeElement&&document.activeElement.id;const pos=document.activeElement&&document.activeElement.selectionStart;
  side.innerHTML=h;if(act&&act.startsWith('fs-')){const e=document.getElementById(act);if(e){e.focus();e.setSelectionRange(pos,pos)}}fitLast()}
@@ -414,14 +422,19 @@ function fitLast(){const side=document.getElementById('side');const ls=side.quer
 document.getElementById('side').addEventListener('toggle',fitLast,true);
 const spousesOf=v=>{const p=PBY[v];return p?p[8].map(i=>P[i]):[]};
 // a spouse joins the chosen people, the people filters widen to take them, paths on
-function addSpouse(v){S.person=S.person||[];
- for(const s of spousesOf(v)){if(!S.person.includes(s[0]))S.person.push(s[0]);
+// one spouse: "+ spouse"; several: one link each, by given name, to pick one
+const given=s=>String(s[1]).split(' ')[0];
+function spouseActs(v,sel){const sp=spousesOf(v).filter(s=>!sel.includes(s[0]));const swap=spousesOf(v).some(s=>sel.includes(s[0]));
+ return sp.map(s=>`<span class="act" data-spouse="${esc(v)}" data-sid="${esc(s[0])}" title="${swap?'Show':'Add'} ${esc(s[1])} and draw both paths">${swap?'→':'+'} ${sp.length===1&&spousesOf(v).length===1?'spouse':esc(given(s))}</span>`).join('')}
+function addSpouse(v,sid){S.person=S.person||[];
+ if(sid){const others=spousesOf(v).map(s=>s[0]).filter(x=>x!==sid);S.person=S.person.filter(x=>!others.includes(x))}   // one spouse at a time
+ for(const s of spousesOf(v).filter(s=>!sid||s[0]===sid)){if(!S.person.includes(s[0]))S.person.push(s[0]);
   if(S.kin&&S.kin.length&&!S.kin.includes(s[3]))S.kin.push(s[3]);
   if(S.surname&&S.surname.length&&!S.surname.includes(s[2]||'(none)'))S.surname.push(s[2]||'(none)');
   if(S.branch&&S.branch.length&&!S.branch.includes(s[4]||'none'))S.branch=[]}
  S.lines='1';update(true)}
 document.getElementById('side').addEventListener('click',e=>{
- const sp=e.target.closest('[data-spouse]');if(sp){e.preventDefault();addSpouse(sp.dataset.spouse);return}
+ const sp=e.target.closest('[data-spouse]');if(sp){e.preventDefault();addSpouse(sp.dataset.spouse,sp.dataset.sid);return}
  const c=e.target.closest('[data-clear]');if(c&&c.textContent){e.preventDefault();const k=c.dataset.clear;if(k==='year'){delete S.from;delete S.to}else if(k in DEFAULT)S[k]=[];else delete S[k];update();return}
  const f=e.target.closest('.f');if(!f)return;const k=f.dataset.k,v=f.dataset.v;const sel=S[k]||[];
  S[k]=SINGLE.has(k)?(sel.length===1&&sel[0]===v?[]:[v]):e.metaKey||e.ctrlKey||e.shiftKey||sel.length?(sel.includes(v)?sel.filter(x=>x!==v):[...sel,v]):[v];update(k==='person'&&S[k].length>0)});
@@ -450,16 +463,38 @@ function rowColor(r){const ck=S.colorKey;if(ck==='person'){const i=(S.person||[]
 // map
 const map=L.map('map',{preferCanvas:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
 // a cluster shows the colour mix of its points as a ring, the count inside
+// a place's own name: its first part ("Hagelstorp, Källeryd, Småland, ..." -> Hagelstorp)
+const short=r=>String(T.name[r[RNAME]]||'').split(',')[0].trim();
+// what a cluster's points have in common, shown beside it: one place, or the main one of a few
+function common(ms){const c={};ms.forEach(m=>{const s=short(m._r);c[s]=(c[s]||0)+1});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+ if(ks.length===1)return ks[0];if(ks.length<=3)return `${ks[0]} +${ks.length-1}`;
+ // many places on one parish point: farms with no point of their own
+ const par=new Set(ms.map(m=>T.parish[m._r[RPAR]]));
+ return par.size===1&&ms.filter(m=>T.lv[m._r[RLV]]==='parish').length>=.9*ms.length?`${[...par][0]} · parish centre, ${ks.length} places`:''}
 function pie(cl){const ms=cl.getAllChildMarkers(),c={};ms.forEach(m=>{const f=m.options.fillColor;c[f]=(c[f]||0)+1});
  let a=0;const st=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([f,k])=>{const s=`${f} ${a}turn ${a+k/ms.length}turn`;a+=k/ms.length;return s});
  const n=ms.length,d=n<10?26:n<100?32:n<1000?38:44;
- return L.divIcon({html:`<div class="pie" style="width:${d}px;height:${d}px;position:relative;background:conic-gradient(${st.join(',')})"><b>${n}</b></div>`,className:'',iconSize:[d,d]})}
-const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:38,spiderfyOnMaxZoom:true,showCoverageOnHover:false,iconCreateFunction:pie});map.addLayer(cluster);
+ return L.divIcon({html:`<div class="pie" style="width:${d}px;height:${d}px;position:relative;background:conic-gradient(${st.join(',')})"><b>${n}</b>${(lab=>lab?`<span class="clab">${esc(lab)}</span>`:'')(common(ms))}</div>`,className:'',iconSize:[d,d]})}
+const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:38,zoomToBoundsOnClick:false,spiderfyOnMaxZoom:false,showCoverageOnHover:false,iconCreateFunction:pie});map.addLayer(cluster);
+// a click zooms into a cluster that zooming can split; one at a single spot (a farm's
+// events share its point) lists its events instead
+cluster.on('clusterclick',e=>{const cl=e.layer,b=cl.getBounds();
+ if(b.getNorthEast().distanceTo(b.getSouthWest())>30&&map.getZoom()<map.getMaxZoom()){cl.zoomToBounds({padding:[30,30]});return}
+ L.popup({maxWidth:420,maxHeight:320}).setLatLng(cl.getLatLng()).setContent(here(cl.getAllChildMarkers().map(m=>m._r))).openOn(map)});
+function here(rs){rs=[...rs].sort((a,b)=>((a[RY0]??a[RY1]??9999)-(b[RY0]??b[RY1]??9999)));
+ const pls=[...new Set(rs.map(r=>T.place[r[RPL]]).filter(Boolean))];const h=new URLSearchParams(location.hash.slice(1));
+ if(pls.length)h.set('place',pls.join(','));
+ return `<b>${esc(common(rs.map(r=>({_r:r})))||T.name[rs[0][RNAME]])}</b> <span class="meta">${rs.length} events · ${new Set(rs.map(r=>r[RP])).size} people</span>`+
+  (pls.length?` · <a href="#${h.toString().replace(/%2C/g,',').replace(/%3A/g,':').replace(/%2F/g,'/')}">only this place</a>`:'')+
+  '<br>'+rs.slice(0,40).map(r=>`<span class="sw" style="background:${rowColor(r)}"></span>${esc(fmtDate(r[RDATE]))} · ${esc(T.t[r[RT]])} · ${esc(P[r[RP]][1])}${r[RDET]&&r[RDET]!==T.name[r[RNAME]]?` <span class="meta">${esc(r[RDET])}</span>`:''}`).join('<br>')+
+  (rs.length>40?`<br><span class="meta">… ${rs.length-40} more in the table</span>`:'')}
+// single points name their place once the map is close
+map.on('zoomend',()=>document.getElementById('map').classList.toggle('close',map.getZoom()>=11));
 const paths=L.layerGroup().addTo(map);
 // what the map draws sits on the map: colour and paths
 const Ctl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','ctl');
  d.innerHTML=`<label>Colour <select id="color"><option value="">auto</option><option value="branch">branch</option><option value="person">person</option><option value="type">event type</option><option value="layer">layer</option><option value="time">period</option></select></label>
- <button id="lines" title="Draw a path through each selected person's dated events (up to six people)"><svg viewBox="0 0 16 16"><polyline points="2,13 6,6 10,10 14,3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="2" cy="13" r="1.6" fill="currentColor"/><circle cx="14" cy="3" r="1.6" fill="currentColor"/></svg>paths</button>`;
+ <button id="lines" title="Draw a path through each selected person's dated events (one or two people)"><svg viewBox="0 0 16 16"><polyline points="2,13 6,6 10,10 14,3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="2" cy="13" r="1.6" fill="currentColor"/><circle cx="14" cy="3" r="1.6" fill="currentColor"/></svg>paths</button>`;
  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
 new Ctl({position:'topright'}).addTo(map);
 // the colour key, following the colouring
@@ -480,16 +515,16 @@ function popup(r){const p=P[r[RP]];const sp=new URLSearchParams({person:p[0],lin
  return `<b>${esc(p[1])}</b> <span class="meta">${esc(p[3])} ${esc(p[5]||p[4]||'')}</span><br>${esc(T.t[r[RT]])} · ${esc(fmtDate(r[RDATE]))}<br>${esc(T.name[r[RNAME]])}${T.parish[r[RPAR]]?', '+esc(T.parish[r[RPAR]]):''} <span class="meta">(${esc(T.lv[r[RLV]])})</span>`+
  (r[RDET]&&r[RDET]!==T.name[r[RNAME]]?`<br><span class="meta">${esc(r[RDET])}</span>`:'')+
  `<br><a href="#${sp.toString().replace(/%3A/g,':')}">this person's path</a>`+
- (p[8].length?` · <a href="#${new URLSearchParams({person:[p[0],...p[8].map(i=>P[i][0])].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">with spouse</a>`:'')+
+ p[8].map(i=>` · <a href="#${new URLSearchParams({person:[p[0],P[i][0]].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">with ${p[8].length===1?'spouse':esc(given(P[i]))}</a>`).join('')+
  (T.parish[r[RPAR]]?` · <a href="#parish=${encodeURIComponent(T.parish[r[RPAR]])}">all in ${esc(T.parish[r[RPAR]])}</a>`+
   ` · <a href="archives.html#${new URLSearchParams(Object.assign({parish:T.parish[r[RPAR]]},T.l[r[RL]]==='record'?{q:r[RDET].split(' p. ')[0]}:{},{kin:'all'})).toString()}" target="archives">${T.l[r[RL]]==='record'?'this volume':'archives'}</a>`:'')+
  (r[RURL]?` · <a href="${esc(r[RURL])}" target="_blank" rel="noopener">record ↗</a>`:'')}
 let FILT=[],ALL=[];
 function drawMap(fit){cluster.clearLayers();paths.clearLayers();
- const ms=ALL.map(r=>{const m=L.circleMarker([r[RLAT],r[RLON]],{radius:6,weight:1,color:'#fff',fillColor:rowColor(r),fillOpacity:.9});m.bindPopup(()=>popup(r));m._r=r;return m});
+ const ms=ALL.map(r=>{const m=L.circleMarker([r[RLAT],r[RLON]],{radius:6,weight:1,color:'#fff',fillColor:rowColor(r),fillOpacity:.9});m.bindPopup(()=>popup(r));m._r=r;if(ALL.length<=4000)m.bindTooltip(short(r),{permanent:true,direction:'right',offset:[5,0],className:'plab'});return m});
  cluster.addLayers(ms);
  const sel=S.person||[];
- if(S.lines==='1'&&sel.length&&sel.length<=6){sel.forEach((pid,k)=>{const pts=ALL.filter(r=>P[r[RP]][0]===pid&&T.l[r[RL]]==='tree'&&(r[RY0]??r[RY1])!=null)
+ if(S.lines==='1'&&sel.length&&sel.length<=2){sel.forEach((pid,k)=>{const pts=ALL.filter(r=>P[r[RP]][0]===pid&&T.l[r[RL]]==='tree'&&(r[RY0]??r[RY1])!=null)
    .sort((a,b)=>(a[RY0]??a[RY1])-(b[RY0]??b[RY1]));
    const dated=pts.filter(r=>T.d[r[RD]]==='day'||['birth','baptism','marriage','death','burial'].includes(T.t[r[RT]]));
    const use=dated.length>1?dated:pts;const c=PAL[k%PAL.length];
@@ -525,7 +560,7 @@ function update(fit,pan){S.colorKey=colorKey();const ck=S.colorKey;
  const persons=new Set(FILT.map(r=>r[RP])).size;
  document.getElementById('count').textContent=(S.bbox==='1'?`${FILT.length} of ${ALL.length} point${ALL.length===1?'':'s'} in the map view`:`${FILT.length} point${FILT.length===1?'':'s'}`)+` · ${persons} ${persons===1?'person':'people'}`;
  document.getElementById('lines').classList.toggle('on',S.lines==='1');
- const nsel=(S.person||[]).length;document.getElementById('lines').disabled=!nsel||nsel>6;document.getElementById('bbox').classList.toggle('on',S.bbox==='1');
+ const nsel=(S.person||[]).length;document.getElementById('lines').disabled=!nsel||nsel>2;document.getElementById('bbox').classList.toggle('on',S.bbox==='1');
  document.getElementById('color').value=S.color||'';
  const keep={...S};delete keep.colorKey;delete keep.colorKeys;const save=S;S=keep;writeHash();S=save;
  facetsUI();chips();if(!pan)drawMap(fit);drawTable();legend()}
@@ -542,9 +577,10 @@ readHash();document.getElementById('q').value=S.q||'';
 // (setView fires moveend, which writes a view into S, so remember it first)
 const FIT=!S.view;
 if(S.view){const [a,b,z]=S.view.split(',').map(Number);map.setView([a,b],z)}else map.setView([58,14.5],7);
+document.getElementById('map').classList.toggle('close',map.getZoom()>=11);
 MAPB=map.getBounds();update(false);
 // the grid sizes the map after Leaflet has measured it: measure again
-requestAnimationFrame(()=>{map.invalidateSize();if(FIT)update(true)});
+setTimeout(()=>{map.invalidateSize();if(FIT)update(true)},0);   // not rAF: it waits while the tab is hidden
 window.addEventListener('resize',()=>{map.invalidateSize();fitLast()});
 </script></body></html>
 """
