@@ -1,8 +1,13 @@
 """The family lens on a synthetic store: lineage codes and counts."""
+import json
+import shutil
 import sqlite3
+import subprocess
 import unittest
 
 import familyview as fv
+import volumes
+from geoview import FOLD_JS, name_fold
 
 
 def store():
@@ -59,6 +64,32 @@ if __name__ == "__main__":
 
 
 class ReferenceOrder(unittest.TestCase):
+    VARIANTS = [("Oscar", "Oskar"), ("Carl", "Karl"), ("Gustaf", "Gustav"),
+                ("Christina", "Kristina"), ("Eric", "Erik"), ("Fredric", "Fredrik"),
+                ("Johan", "Johann"), ("Margareta", "Margaretha"), ("Svenning", "Svening"),
+                ("Josephina", "Josefina"), ("Wilhelm", "Vilhelm"), ("Alexander", "Aleksander"),
+                ("Gustafsson", "Gustavson"), ("Söderström", "Soderstrom")]
+
+    def test_name_fold_variants(self):
+        for a, b in self.VARIANTS:
+            self.assertEqual(name_fold(a), name_fold(b), (a, b))
+        self.assertNotEqual(name_fold("Anna"), name_fold("Hanna"))
+        # a partial query still finds the longer name
+        self.assertIn(name_fold("Gustaf"), name_fold("Gustafsson"))
+        self.assertIn(name_fold("Osc"), name_fold("Oskar"))
+        # archive volume codes stay apart: doubled letters fold only inside a word
+        self.assertNotIn(name_fold("A I/3"), name_fold("A II/3"))
+        self.assertEqual(name_fold("Qvarnby"), name_fold("Kvarnby"))
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_page_fold_matches_python(self):
+        for page in (fv.HTML, volumes.HTML):
+            self.assertIn("__FOLDJS__", page)
+        names = [n for pair in self.VARIANTS for n in pair] + ["Ann-Mari (Lind)*", "A II/3"]
+        prog = f"{FOLD_JS}\nconsole.log(JSON.stringify({json.dumps(names)}.map(fold)))"
+        out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [name_fold(n) for n in names])
+
     def test_order_key(self):
         import references as r
         refs = [("1830-1835", "B", "A I", "10"), ("1830-1835", "B", "A I", "9"),

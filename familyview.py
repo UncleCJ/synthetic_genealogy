@@ -170,6 +170,7 @@ def write(path, data):
     import geoview
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     path.write_text(HTML.replace("__NAV__", geoview.nav("family.html")).replace("__DATEJS__", geoview.DATE_JS)
+                    .replace("__FOLDJS__", geoview.FOLD_JS)
                     .replace("__DATA__", payload),
                     encoding="utf-8")
 
@@ -378,9 +379,10 @@ function sections(f){const me=P[f],ex=[];
   (n?`<p class="meta">Also cited by ${n} other tree${n>1?'s':''} (MyHeritage matches, not sources).</p>`:''):''}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tog]');if(t){const x=t.dataset.tog;OPEN.has(x)?OPEN.delete(x):OPEN.add(x);render();return}
  const el=e.target.closest('[data-id]');if(el&&!el.classList.contains('focus')){OPEN.clear();location.hash='p='+el.dataset.id;if(el.parentElement.id==='hits'){q.value='';HITS=[];showHits()}}});
-// a search box, not a filter: every word must match (any order, accents ignored);
-// arrows move through the hits, Enter goes to the marked one, Escape or leaving clears
-const fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f*()]/g,'').toLowerCase();
+// a search box, not a filter: every word must match (any order, accents and
+// spelling variants ignored: geoview.name_fold); arrows move through the hits,
+// Enter goes to the marked one, Escape or leaving clears
+__FOLDJS__
 const KEY=D.people.map(r=>fold(r[1]));
 const q=document.getElementById('q'),hl=document.getElementById('hits');let HITS=[],AT=0;
 function showHits(){hl.innerHTML=HITS.map((r,i)=>`<div data-id="${esc(r[0])}" class="${i===AT?'at':''}">${nm(r[1])} <span class="meta">${esc(yrs(P[r[0]]))}</span></div>`).join('');hl.querySelector('.at')?.scrollIntoView({block:'nearest'})}

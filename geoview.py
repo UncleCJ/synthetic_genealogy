@@ -45,6 +45,7 @@ people by MyHeritage id; people only in a newer export show as "unknown".
 import json
 import re
 import sys
+import unicodedata
 from collections import Counter
 
 import identity
@@ -244,6 +245,28 @@ function shortSpan(a,b){const d=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(fmt
  const p=d(a),q=d(b);if(!p||!q)return '';const n=Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/864e5);if(n<0)return '';
  if(n<=1)return 'barely a day';if(n<31)return n+' days';const mo=(q[0]-p[0])*12+q[1]-p[1]-(q[2]<p[2]?1:0);
  return mo<24?(mo===1?'a month':mo+' months'):''}"""   # GEDCOM dates shortened, the same in every view
+
+# Search folding for names and places: historical Swedish spellings meet
+# ("Oscar" finds "Oskar", "Gustaf" "Gustav", "Christina" "Kristina"). Accents
+# go, plain substring pairs apply in order, then doubled letters inside a word
+# become single (Svenning = Svening; "A II" stays apart from "A I"). Applied to
+# query and text alike, so a key needn't be a real spelling; it overmatches a
+# little (f = v everywhere), which a search box can afford. FOLD_JS is the same
+# fold for the pages (fold(x)); name_fold is the tested reference.
+NAME_FOLD = (("ph", "f"), ("th", "t"), ("ch", "k"), ("ck", "k"), ("c", "k"),
+             ("q", "k"), ("x", "ks"), ("z", "s"), ("w", "v"), ("f", "v"))
+
+
+def name_fold(s):
+    s = "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+    s = re.sub(r"[*()]", "", s).lower()
+    for a, b in NAME_FOLD:
+        s = s.replace(a, b)
+    return re.sub(r"(?<=[a-z])([a-z])\1+", r"\1", s)
+
+
+FOLD_JS = ("const NF=" + json.dumps(NAME_FOLD) + r",fold=x=>NF.reduce((s,[a,b])=>s.split(a).join(b),"
+           r"x.normalize('NFD').replace(/[\u0300-\u036f*()]/g,'').toLowerCase()).replace(/(?<=[a-z])([a-z])\1+/g,'$1');")
 
 VIEWS = [("family.html", "Family"), ("geography.html", "Geography"), ("archives.html", "Archives")]
 NAV_CSS = ("nav.views{display:flex;gap:2px;margin-right:6px}nav.views a{padding:3px 10px;border:1px solid var(--line);"
