@@ -102,7 +102,7 @@ def collect(db, root, ref_rows=(), fixes=()):
     people = {}
     for pid, g, s, sex in db.execute("select id, given, surname, sex from person"):
         g, s = tree_store.name_parts(g, s)    # unknown parts absent; unk says which
-        people[pid] = dict(name=f"{g} {s}".strip(), sex=sex or "", unk=("" if g else "g") + ("" if s else "s"))
+        people[pid] = dict(name=f"{g} {s}".strip(), sex=sex or "", unk=("" if g else "g") + ("" if s else "s"), gl=len(g))
     for pid, tag, date in db.execute("select owner, tag, date from event where tag in ('BIRT','DEAT')"):
         if pid in people:
             k = "b" if tag == "BIRT" else "d"
@@ -150,7 +150,7 @@ def collect(db, root, ref_rows=(), fixes=()):
         cs = codes.get(pid, [])
         dna = len(set().union(*(by_code.get(c, set()) for c in cs))) if cs else 0
         out.append([pid, p["name"], p["sex"], p.get("b"), p.get("d"), cs,
-                    nev.get(pid, 0), ncit.get(pid, 0), dna, linked.get(pid, 0), p.get("br", ""), p.get("dr", ""), p.get("dk", 0), p["unk"]])
+                    nev.get(pid, 0), ncit.get(pid, 0), dna, linked.get(pid, 0), p.get("br", ""), p.get("dr", ""), p.get("dk", 0), p["unk"], p["gl"]])
     life = defaultdict(list)
     for owner, tag, date, place, value, parish in db.execute(
             # a place from the store alone (records placed it, the tree has no
@@ -220,7 +220,8 @@ main{padding:12px 16px;display:grid;gap:16px}
 .p .yr,.meta{color:var(--mut);font-size:11px}
 .row{display:flex;gap:6px;align-items:center;margin-bottom:3px}.row .p{flex:1;flex-direction:row;align-items:baseline;gap:8px}
 .row .p .nm{flex:0 1 auto}.row .p .yr{margin-left:auto;white-space:nowrap}
-.tog{font:inherit;font-size:11px;color:var(--acc);background:none;border:0;cursor:pointer;padding:0 2px;min-width:30px;text-align:left}
+.tog{font:inherit;font-size:11px;color:var(--acc);background:none;border:0;cursor:pointer;padding:0}
+.sym{color:var(--mut);width:16px;flex:none;text-align:center}.sym.tog{color:var(--acc);cursor:pointer}
 .code{font-family:ui-monospace,monospace;font-size:11px}
 .n{font-variant-numeric:tabular-nums}
 h2{font-size:13px;margin:0 0 6px;color:var(--mut);font-weight:600}h2 a.hl{font-weight:400;font-size:12px;color:var(--acc);margin-left:8px}
@@ -243,9 +244,10 @@ details.hh>summary{cursor:pointer;color:var(--mut);font-size:12px;list-style:non
 /* descendants: a row each, generations indented (a guide per generation),
    every life a bar on one time scale for the section */
 #desc .dr{display:grid;grid-template-columns:minmax(200px,400px) minmax(120px,1fr);gap:8px;align-items:center;margin-bottom:2px}
-#desc .dn{display:flex;align-items:center;gap:4px;min-width:0}
+.dn{display:flex;align-items:center;gap:4px;min-width:0}.row .dn{flex:1}
+
 #desc .p{flex:1;flex-direction:row;align-items:baseline;gap:8px}#desc .p .yr{margin-left:auto;white-space:nowrap}
-#desc .sp .p{background:transparent}#desc .sym{color:var(--mut);width:16px;flex:none;text-align:center;padding:0;min-width:0}#desc .sym.tog{color:var(--acc);cursor:pointer}#desc .sym.unw{opacity:.45}
+#desc .sp .p{background:transparent}#desc .sym.unw{opacity:.45}
 #desc .ll{width:auto}#desc .ax .ll{height:20px}#desc .ll .gl.s{opacity:.4}#desc .ax .tk{width:1px;top:auto;height:4px;background:var(--mut)}#desc .ax .tk.M{height:7px}#desc .ax b{position:absolute;bottom:7px;font-weight:400;font-size:10px;color:var(--mut);transform:translateX(-50%)}
 #hits div{padding:3px 8px;cursor:pointer}#hits div:hover,#hits div.at{background:var(--line)}
 </style></head><body>
@@ -254,7 +256,7 @@ details.hh>summary{cursor:pointer;color:var(--mut);font-size:12px;list-style:non
 <span id="title"></span><span class="links" id="links"></span></header>
 <main><div id="rel"></div><section id="ped"></section><section id="fam"></section><section id="life"></section><section id="refs"></section><section id="desc"></section></main>
 <script type="text/plain" id="view-js">
-const D=DATA;const P={};for(const r of D.people)P[r[0]]={id:r[0],nm:r[1],sex:r[2],b:r[3],d:r[4],codes:r[5],ev:r[6],cit:r[7],dna:r[8],lk:r[9],br:r[10],dr:r[11],dk:r[12],unk:r[13]||''};
+const D=DATA;const P={};for(const r of D.people)P[r[0]]={id:r[0],nm:r[1],sex:r[2],b:r[3],d:r[4],codes:r[5],ev:r[6],cit:r[7],dna:r[8],lk:r[9],br:r[10],dr:r[11],dk:r[12],unk:r[13]||'',gl:r[14]??0};
 // one union, or the same recorded couple twice: full siblings
 const sameU=(F,G)=>!!(F&&G&&(F===G||F.h&&F.w&&F.h===G.h&&F.w===G.w));
 const asChild={},asSpouse={};for(const [f,h,w,c,m,mr,dv] of D.fams){const F={id:f,h,w,c,m,mr,dv};for(const x of c)if(!asChild[x])asChild[x]=F;for(const x of [h,w])if(x)(asSpouse[x]=asSpouse[x]||[]).push(F)}
@@ -271,18 +273,22 @@ const DK=matchMedia('(prefers-color-scheme:dark)').matches;
 const BR=c=>c?(D.col?.[c]?.[+DK]||`var(--${c.slice(0,2)})`):'var(--line)';
 const counts=p=>[p.ev&&`${p.ev} events`,p.cit&&`${p.cit} citations`,p.dna&&`${p.dna} matches on path`,p.lk&&`${p.lk} linked kit${p.lk>1?'s':''}`].filter(Boolean).join(' · ');
 // a pedigree box: name, codes and years, counts on hover
-function box(id,slot,cls=''){const p=P[id];if(!p)return `<div class="p slot">${esc(slot||'unknown')}</div>`;
+// short: given names only (the full name on hover), where boxes are narrow
+function box(id,slot,cls='',short=false){const p=P[id];if(!p)return `<div class="p slot">${esc(slot||'unknown')}</div>`;
  const c=p.codes,code=c.length?`<span class="code">${esc(c.slice(0,3).join(' '))}${c.length>3?' …':''}</span> `:'';
- return `<div class="p ${cls}${p.nm?'':' anon'}" data-id="${esc(id)}" style="border-left-color:${BR(c[0])}" title="${esc(counts(p))}"><span class="nm">${pn(p)}</span><span class="yr">${code}${esc(yrs(p))}</span></div>`}
-// a family row: role, one-line box, and a fold for the person's own descendants
+ const sh=short&&p.gl&&p.gl<p.nm.length,t=[sh&&p.nm.replace(/\*/g,''),counts(p)].filter(Boolean).join(' · ');
+ return `<div class="p ${cls}${p.nm?'':' anon'}" data-id="${esc(id)}" style="border-left-color:${BR(c[0])}" title="${esc(t)}"><span class="nm">${sh?nm(p.nm.slice(0,p.gl)):pn(p)}</span><span class="yr">${code}${esc(yrs(p))}</span></div>`}
+// a family row: role, a fold for the person's children (▸ as in the
+// descendants), and a one-line box, indented with a guide per generation
 const kidsOf=x=>[...new Set((asSpouse[x]||[]).flatMap(G=>G.c))];
 const byB=(a,b)=>(P[a]?.b??9999)-(P[b]?.b??9999);
+const guide=d=>`style="padding-left:${d*16}px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 16px) 5px 0/${d*16}px 100% no-repeat"`;
 const OPEN=new Set();let focus;
-function row(id,role,depth=0,slot,G,U=G){const p=P[id];const pad=`style="margin-left:${depth*16}px"`;
- if(!p)return `<div class="row" ${pad}><span class="role">${role}</span><div class="p slot">${esc(slot)}</div><span class="ll"></span><span class="tog"></span></div>`;
- const k=role==='child'||depth?kidsOf(id):[];const open=OPEN.has(id);
- let h=`<div class="row" ${pad}><span class="role">${role}</span><div class="p${id===focus?' focus':''}${p.nm?'':' anon'}" data-id="${esc(id)}" style="border-left-color:${BR(p.codes[0])}" title="${esc(counts(p))}"><span class="nm">${pn(p)}</span><span class="yr">${esc(yrs(p))}${flag(id,G)}</span></div>${life(id,U)}`+
-  `<button class="tog" data-tog="${esc(id)}" title="${k.length?(open?'fold':'unfold')+' their children':''}">${k.length?(open?'▾ ':'▸ ')+k.length:''}</button></div>`;
+function row(id,role,depth=0,slot,G,U=G){const p=P[id];const start=`<div class="row"><span class="role">${role}</span><div class="dn" ${guide(depth)}>`;
+ if(!p)return `${start}<span class="sym"></span><div class="p slot">${esc(slot)}</div></div><span class="ll"></span></div>`;
+ const k=role==='child'||depth?kidsOf(id):[];const open=k.length&&OPEN.has(id);
+ const sym=k.length?`<button class="sym tog" data-tog="${esc(id)}" title="${open?'fold':'unfold'} ${k.length} child${k.length>1?'ren':''}">${open?'▾':'▸'}</button>`:'<span class="sym"></span>';
+ let h=`${start}${sym}<div class="p${id===focus?' focus':''}${p.nm?'':' anon'}" data-id="${esc(id)}" style="border-left-color:${BR(p.codes[0])}" title="${esc(counts(p))}"><span class="nm">${pn(p)}</span><span class="yr">${esc(yrs(p))}${flag(id,G)}</span></div></div>${life(id,U)}</div>`;
  if(open)h+=k.sort(byB).map(x=>row(x,'',depth+1)).join('');return h}
 const myr=G=>G.m??Math.min(9999,...G.c.map(x=>P[x]?.b??9999));
 const fams=x=>[...(asSpouse[x]||[])].sort((a,b)=>myr(a)-myr(b));
@@ -384,7 +390,7 @@ const par=id=>{const F=asChild[id];return F?[F.h,F.w]:[null,null]};
 function render(){const h=new URLSearchParams(location.hash.slice(1));let f=h.get('p');if(!P[f])f=D.root;focus=f;const p=P[f];
  document.title=`Family · ${p.nm||'name unknown'}`;
  let gen=[[f]],cols='';for(let g=1;g<4;g++)gen.push(gen[g-1].flatMap(x=>x?par(x):[null,null]));
- const cell=(g,x,i)=>{const kid=gen[g-1]?.[i>>1];return x?box(x,'',g?'':'focus'):(g&&kid?box(null,i%2?'mother not in tree':'father not in tree'):'<div></div>')};
+ const cell=(g,x,i)=>{const kid=gen[g-1]?.[i>>1];return x?box(x,'',g?'':'focus',g===3):(g&&kid?box(null,i%2?'mother not in tree':'father not in tree'):'<div></div>')};
  const lc=x=>P[x]?BR(P[x].codes[0]):'var(--line)';
  const conn=x=>{if(!x)return '<div></div>';const [fa,mo]=par(x);
   return `<div class="cn"><i style="left:25%;top:0;bottom:50%;background:${lc(fa)}"></i><i class="h" style="left:25%;right:50%;background:${lc(fa)}"></i>`+
@@ -451,7 +457,7 @@ function sections(f){const me=P[f],ex=[];
  // derived facts name people by what they were called, without surnames
  const add=(t,raw,id,extra,der=true)=>{if(raw&&(!der||dw(raw)))ex.push([t,raw,'',given(id),id,'',der,extra||''])};
  const aged=id=>{const s=shortSpan(P[id]?.br,P[id]?.dr),a=ageAt(P[id],P[id]?.dr);return s?s+' old':a?'aged '+a:''};
- for(const x of par(f))if(x)add(kin(x,'father died','mother died','parent died'),P[x].dr,x);
+ for(const x of par(f))if(x)add(kin(x,'father died','mother died','parent died'),P[x].dr,x,aged(x));
  const F=asChild[f],sibs=new Set();if(F)F.c.forEach(c=>c!==f&&sibs.add(c));
  for(const x of par(f))if(x)for(const G of fams(x))if(G!==F)G.c.forEach(c=>sibs.add(c));
  const full=new Set(F?F.c:[]);for(const x of par(f))if(x)for(const G of fams(x))if(G!==F&&sameU(F,G))G.c.forEach(c=>full.add(c));
@@ -470,8 +476,8 @@ function sections(f){const me=P[f],ex=[];
   // a former spouse is named so; an unmarried partner who was left is named
   // only after a lasting union (two children or more), not a passing one
   if(o&&P[o]?.d){const w=dd(o),h=heldTo(G,w);
-   if(wed(G))add(h?kin(o,'husband died','wife died','spouse died'):kin(o,'former husband died','former wife died','former spouse died'),P[o].dr,o);
-   else if(h||G.c.length>1)add(h?'partner died':'former partner died',P[o].dr,o)}}
+   if(wed(G))add(h?kin(o,'husband died','wife died','spouse died'):kin(o,'former husband died','former wife died','former spouse died'),P[o].dr,o,aged(o));
+   else if(h||G.c.length>1)add(h?'partner died':'former partner died',P[o].dr,o,aged(o))}}
  grand.sort(byB);if(grand[0])add('first grandchild',P[grand[0]].br||String(P[grand[0]].b),grand[0],grand.length>1?`${grand.length} in all`:'');
  const L=[...(D.life[f]||[]),...ex].map((e,i)=>[e,i]).sort((a,b)=>dk(a[0][1])-dk(b[0][1])||a[1]-b[1]).map(x=>x[0]);
  document.getElementById('life').innerHTML=L.length?`<h2>Life events (${L.length})</h2><table>`+L.map(([t,d,pl,v,id,par,der,extra])=>(extra=t==='DEAT'?notice(f):extra,`<tr${der?' class="der" title="Derived from the family: no source of its own"':''}><td class="y">${esc(fmtDate(d))}</td><td class="y">${(t==='BIRT'?'':shortSpan(me.br,d)?shortSpan(me.br,d)+' old':(a=>a&&!/^~?0$/.test(a)?'age '+a:'')(ageAt(me,d)))}</td><td class="ev">${esc(TAG[t]||t.toLowerCase())}</td><td>${[pl&&placeLink(pl,par),v&&(id?`<span class="lk" data-id="${esc(id)}">${nm(v)}</span>`:`<span class="meta">${esc(v)}</span>`),extra&&`<span class="${t==='DEAT'?'notice':'meta'}">${esc(extra)}</span>`].filter(Boolean).join(t==='DEAT'?'<br>':' · ')}</td></tr>`)).join('')+'</table>':'';
@@ -497,7 +503,6 @@ const below=(x,seen=new Set())=>{for(const G of fams(x))for(const c of dkids(G))
 function descSection(f){const T=descendants(f);if(!T.per.length)return '';
  const shown=[],seen=new Set();
  const box1=(id,cls)=>{const p=P[id];return `<div class="p${id===focus?' focus':''}${cls||''}${p.nm?'':' anon'}" data-id="${esc(id)}" style="border-left-color:${BR(p.codes[0])}" title="${esc(counts(p))}"><span class="nm">${pn(p)}</span><span class="yr">${esc(yrs(p))}</span></div>`};
- const guide=d=>`style="padding-left:${d*16}px;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 16px) 5px 0/${d*16}px 100% no-repeat"`;
  const out=[];
  function walk(id,d){const rep=seen.has(id);seen.add(id);shown.push(id);
   // open shows the person's unions: partners and children, whichever

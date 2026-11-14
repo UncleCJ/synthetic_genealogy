@@ -344,7 +344,8 @@ bookmarked or opened from another (the scheme is in `geoview.py`):
   default the proband); click anyone to move the focus. Five sections:
   - the pedigree four generations up, drawn above the focus (a row per
     generation, so time runs down the page, joined by lines in each
-    ancestor's lineage colour), each ancestor with years, lineage
+    ancestor's lineage colour; the great-grandparents by given name,
+    the full name on hover), each ancestor with years, lineage
     codes (every path under pedigree collapse) and, on hover, counts of
     events, citations and matches whose path ends at them; a parent the
     tree lacks is an empty parent slot, and a person it has without a
@@ -354,7 +355,8 @@ bookmarked or opened from another (the scheme is in `geoview.py`):
   - their families, in the order the books list a household (head,
     spouse, children by birth): parents and siblings (a parent's other
     unions folded), and partners and children, one block per partner,
-    each child unfolding to their descendants. Each union is described as
+    each child unfolding to their descendants (▸ between role and
+    name, as in Descendants). Each union is described as
     far as the data goes: married (else the children's years), the ages
     then, how long it lasted and how it ended (a divorce or the first
     death). A union stands until a divorce, or until either partner
