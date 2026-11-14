@@ -19,7 +19,10 @@ def _research_dir():
             return d
     except SystemExit:
         pass
-    return Path(__file__).parent / "research"
+    d = Path(__file__).parent / "research"
+    print(f"research_log: no notes/research/ in the data folder; using {d}"
+          " (git-ignored but for README.md)", file=sys.stderr)
+    return d
 
 
 DIR = _research_dir()
@@ -153,7 +156,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["new"] and len(a) == 3:
         new(a[1], a[2])
-    elif a[:1] == ["at"] and len(a) == 3:
+    elif a[:1] == ["at"] and len(a) == 3 and a[2].replace(".", "", 1).isdigit():
         at(a[1], float(a[2]))
     elif not a:
         es, problems = entries()
