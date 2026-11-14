@@ -167,6 +167,16 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
       precision shows. Today the geography view draws dated tree events
       only, numbered per run of one place; the dropped People view's
       life map (`lifepath.py`, in git history) also drew record stays.
+    - Geography against the lens model (noted 2026-11-14): its focus is
+      loose (a group by facets, with a Person facet beside them), and its
+      table lists events of mixed kinds: tree events, citations and stays,
+      with household examinations shown as such rather than as stays. To
+      settle: what one row is, and whether the focus is a group, a person
+      or both. The Relationship facet rests on assumptions to revisit:
+      ancestors also count as relatives, spouses are taken as not
+      relatives although a spouse's family in the tree would be neither,
+      and unlinked people are left out for now; "ancestors" could become
+      a toggle instead of a value.
     - Back and forward as undo, the same in every view: a change to what
       is looked at (focus, a filter) adds a history step; a change to how
       (pan, zoom, folds, open facet groups) replaces it, kept in the
@@ -304,7 +314,23 @@ X chromosome and pile-up masking are in section 1.
 ## 5. The second case
 
 Linnea's unknown father, with the same tools and its own config
-(`FAMILY_CONFIG`).
+(`FAMILY_CONFIG`). Open:
+
+- **Raw kits beyond a sibling set** (since 2026-11-14): this family has
+  raw kits for the proband and a maternal grandparent, while `[raw_kits]`
+  only describes children plus their mother, so the raw kits sit unused
+  and phasing fails. Adapt the scheme to describe raw kits per person by
+  their lineage path from the proband (as `[[placement.relatives]]`
+  already does). The first use is to split the proband's maternal copy
+  into MM and MF by where she does or does not share with the
+  grandparent.
+  The genome page breaks the same way: it treats every subject with
+  copy-model blocks as a donor whose codes run from the proband, so a
+  grandparent donor (who *is* MM) and a person with only passive matches
+  (seen in others' lists, no segments of their own) are painted as if
+  they were the proband. Wanted: donors chosen by their path from the
+  proband (codes shifted, or the donor left out with the reason), and a
+  page that says what is missing when nothing applies.
 
 ## 6. Places as dated assertions
 
