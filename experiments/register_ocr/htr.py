@@ -3,11 +3,15 @@
 HF_HUB_OFFLINE=1 ~/.cache/sg-htr-venv/bin/python htr.py ROOT [--follow]
 
 For each <volume>/ocr/<image>.vision.tsv without a .trocr.tsv beside it,
-skipping covers (images 1, 2 and the last), crop each line box and read it
+skipping covers (images 1, 2 and the last) and unpaginated pages that
+shelf.py frontmatter did not class as index, crop each line box and read it
 with Riksarkivet/trocr-base-handwritten-hist-swe-2 (needs transformers<5).
-Output has the same format as the Vision file, confidence 1. Raw and
+Output has the same format as the Vision file, confidence 1. Pages Vision reads
+with high confidence (typed or printed: 80% of five or more lines at 0.5
+or above) are left to Vision; the model is for handwriting. Raw and
 untuned: Vision's boxes split or merge handwritten lines. About 50 s a
 page on MPS. --follow polls every ten minutes, stops after an idle day."""
+import os
 import re
 import sys
 import time
@@ -32,7 +36,18 @@ def boxes(im, tsv):
                                      int((x + w + p) * W), int((y + h + p) * H)))
 
 
+def typed(tsv):
+    c = [float(l.rstrip("\n").split("\t")[1].split("  ")[0].rsplit("|", 1)[1])
+         for l in open(tsv, encoding="utf-8")]
+    return len(c) >= 5 and sum(x >= 0.5 for x in c) >= 0.8 * len(c)
+
+
 def todo(root):
+    fm = {}
+    if (root / "frontmatter.tsv").exists():
+        for l in open(root / "frontmatter.tsv", encoding="utf-8").read().splitlines()[1:]:
+            f = l.split("\t")
+            fm[(f[0], int(f[2]))] = f[5]
     for tsv in sorted(root.glob("*/*/ocr/*.vision.tsv")):
         out = tsv.with_name(tsv.name.replace(".vision.", ".trocr."))
         if out.exists():
@@ -41,6 +56,12 @@ def todo(root):
         n = int(re.match(r"Bild (\d+)", tsv.name).group(1))
         m = re.search(r"^- Bilder: (\d+)", (vol / "volume.md").read_text(encoding="utf-8"), re.M)
         if n in (1, 2) or (m and n == int(m.group(1))):
+            continue
+        if fm.get((vol.name.rsplit(" ", 1)[-1], n), "index") != "index":
+            continue
+        if "Sida" not in tsv.name and (vol.name.rsplit(" ", 1)[-1], n) not in fm:
+            continue   # unpaginated, not yet classed: wait for frontmatter
+        if typed(tsv):
             continue
         img = vol / tsv.name.replace(".vision.tsv", ".jpg")
         if img.exists():
@@ -65,7 +86,7 @@ def main(root, follow):
                     ids = model.generate(px, max_new_tokens=64, num_beams=3)
                 for (b, _), t in zip(chunk, proc.batch_decode(ids, skip_special_tokens=True)):
                     lines.append("%.3f %.3f %.3f %.3f\t%s|1\n" % (*b, t))
-            tmp = out.with_suffix(".part")
+            tmp = out.with_name(out.name + ".%d.part" % os.getpid())
             tmp.write_text("".join(lines), encoding="utf-8")
             tmp.rename(out)
             done += 1
