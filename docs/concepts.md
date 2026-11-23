@@ -274,6 +274,17 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   changes the model.
 - **Stay:** one person at one place for a period, aggregated from repeated
   residence entries and household-examination citations.
+- **Life path:** a person's dated points (tree events, stays, record
+  citations) in year order, birth first and burial last within a year;
+  undated points are left out (`lifepath.py`, 2026-11-23).
+- **Step:** a move on a life path, to a place other than where the person
+  was last placed; a parish-level point after a farm in that parish is the
+  same place written less precisely. Its distance is approximate when an
+  end is only a parish point.
+- **Loose end:** where a life path stops with no death or burial
+  recorded, for someone presumed dead; a lead, not an error. It names the
+  last place and year and, unless the person emigrated or moved out, the
+  parish's next household volume. Not a segment **end**.
 - **Volume and reference code:** an archive volume as Riksarkivet writes it
   (series/volume, `A II a/3`) within an archive identified by its reference
   code (`SE/VALA/00204`). The series follow the archive schema
@@ -289,6 +300,10 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   focus (a person, a group, a comparison set, a match, a locus, a place, a
   volume); a page is lenses sharing a focus; an overlay draws a value from
   another domain on a lens's marks, keyed by person or lineage code.
+- **Selection and mark** (2026-11-23): a focus picked by rule, of people,
+  steps or loose ends (`sel=`); a mark is the same rule drawn as a
+  highlight with the rest faded (`mark=`). Not a partial export (Retired
+  terms).
 - **Context link and plain link:** a link from one page to another either
   carries the current focus along (one person's stays in a parish) or
   drops it (the parish). The context link comes first; the plain one sits
@@ -312,8 +327,10 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
 - **export** (a received file) → **segment list**, **match list**
   (code: `segment_exports`); export stays the vendor's word for its
   download.
-- **selection**, **partial export** → a segment list over a **panel**
-  (code: `partial`, `same_selection`).
+- **selection** (of matches), **partial export** → a segment list over a
+  **panel** (code: `partial`, `same_selection`, groups marked
+  "(selection)"; renamed when that code is next touched). **Selection**
+  now means a focus picked by rule.
 - **edge** → **shared-match link** for the graph, **end** or **breakpoint**
   along a chromosome (code: `edges.py`, `match_graph`); **ancestral
   crossover edge** → **ancestral breakpoint**. Older prose in genetics.md
