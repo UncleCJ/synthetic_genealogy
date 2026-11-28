@@ -761,12 +761,35 @@ Swedish rules. Open:
   (`riksarkivet.page_guess`), and one past the volume's last label is
   marked; in a volume labelled one page an image MyHeritage counts
   sides, so such a page is looked for around half its number
-  (`riksarkivet.side_page`). On CJ's tree: 2 108 of 3 577 rows found,
-  809 farms only; 66 of 92 halved pages found; 10 still past the last
-  label. Open: those 10 (volumes labelled 1.1-1.25 pages an image, partly
+  (`riksarkivet.side_page`), as is a labelled page whose own image left
+  the person unsure (a second look, `Vol.second`). On CJ's tree (before the name
+  matching below): 2 200 of 3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
+  looks; 10 still past the last label. Open: those 10 (volumes labelled
+  1.1-1.25 pages an image, partly
   by opening; two past even at half); a same-named child taking the closest line (unsure); the
   matched line kept with the reference; a shelf view per parish archive;
   fill on any miss; `structure.tsv` into the repo.
+  Unfound citations (2026-11-29, about 1 450: farm only, unsure, not
+  read) almost all have TrOCR text, and for nearly all the person's names
+  are not in the image's text at all; a neighbour image explains under
+  1 %. Found share falls with age (some 25 % before 1800, 40 % in
+  1800-1840, 65 % after 1860) and is lower in A I than A II a, and lower
+  for Riksarkivet image links (46 %) than for MyHeritage pages (61 %:
+  MyHeritage's converted links often name another image). Causes seen in
+  a sample, each a lead: a name split over boxes (surname alone on a
+  line; joining the cell's boxes was tried and mostly found other
+  people, the line below being the next person); the household's son or
+  father taking the line; an image holding no household rows (a form or
+  header page: the label points elsewhere); a missing birth date leaving
+  only the name to score. Volumes where most citations fail are worth a
+  look by eye first (one 1793-1836 A I volume, 3 of 33 found). Name
+  matching (rows(1), 2026-11-29): spelling-blind, name forms, abbreviations,
+  patronymics kept apart from given names, a birth no longer lifting a
+  weak name; on CJ's tree 2 282 rows found against 2 200, about 100 old
+  matches dropped (two thirds other people) and 80 new (two thirds
+  right). Open: the name groups too wide (Maja Stina for Kerstin), a
+  partial name with the birth year still passing; a hand-checked sample
+  to measure precision rather than eyeballing.
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,

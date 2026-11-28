@@ -173,17 +173,85 @@ def birth(r):
     return (int(m.group(1)), None, None) if m else None
 
 
+# given names written in several forms: Latin, short and spelling forms
+# count as one (each group's first form stands for all)
+GIVEN = [g.split() for g in """
+    johannes johan jan jöns | petrus per pehr petter peter | anders andreas | olof olaus ola
+    lars laurentius | nils nicolaus | magnus måns | jonas jon | erik ericus | gustaf gustav
+    karl carl carolus | svenning svening | jakob jacob jacobus | daniel | samuel
+    katarina catharina kajsa cajsa karin carin | margareta margaretha greta | brita birgitta britta
+    maria maja mari | kristina christina stina kerstin | elisabet elisabeth lisa lisken
+    helena lena elin | ingrid ingri | ingeborg ingebor | johanna jana | lovisa louise lovise
+    charlotta charlotte lotta | karolina carolina lina | gertrud gertrud | sara sarah | eva | anna""".split("|")]
+def spell(w):
+    """w as v, ph as f, th as t, ch, c and q as k, z as s, doubled letters single."""
+    w = w.lower().rstrip(".")
+    for a, b in (("ph", "f"), ("th", "t"), ("ch", "k"), ("w", "v"), ("q", "k"), ("z", "s"), ("c", "k")):
+        w = w.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", w)
+
+
+CANON = {spell(f): spell(g[0]) for g in GIVEN for f in g}
+
+
+def norm(w):
+    """A name token in a spelling-blind form (spell), a given name as its
+    group's first form (GIVEN), the patronymic endings -dotter/-dr/-dtr
+    as -dr and -son/-s as -s."""
+    w = spell(w)
+    w = CANON.get(w, w)
+    return re.sub(r"(dot?ter|dtr|dr)$", "dr", re.sub(r"(son|s)$", "s", w))
+
+
+PATRONYMIC = re.compile(r"(son|dotter|dr|dtr)\.?$", re.I)
+
+
+def token_score(a, b):
+    """How well a read token b stands for the name token a: 1 for the same
+    spelling (spell), 0.9 for another form of the same given name (GIVEN),
+    0.85 for an abbreviation ('Joh.', 'Andersdr'), else the fuzzy ratio
+    of the normalised forms. A patronymic reads only as one, a given name
+    only as none (Anders is not Andersson, Johannes not Johansson), and a
+    patronymic not as the father's given name alone (Magnusson is not
+    Magnus; a misread ending such as 'Eriksdts' still counts). A word
+    broken at the line's end ('Anders¬') is an abbreviation."""
+    cut = b.endswith(("¬", "."))
+    b = b.rstrip("¬")
+    if PATRONYMIC.search(b) and not PATRONYMIC.search(a) and len(b.rstrip(".")) > 4:
+        return 0.0
+    if PATRONYMIC.search(a) and not PATRONYMIC.search(b) and not cut:
+        stem = spell(re.sub(r"s?(son|dotter|dr|dtr)$", "", a, flags=re.I))
+        if spell(b) in (stem, stem + "s") or norm(b) == norm(stem):
+            return 0.0
+    sa, sb = spell(a), spell(b)
+    if sa == sb:
+        return 1.0
+    if len(sb) >= 3 and sa.startswith(sb) and (cut or len(sb) >= 4):
+        return 0.85
+    return max(difflib.SequenceMatcher(None, sa, sb).ratio(),        # name forms count at most 0.9
+               min(0.9, difflib.SequenceMatcher(None, norm(a), norm(b)).ratio()))
+
+
 def name_score(name, t):
-    toks = [x for x in re.findall(r"\w+", name.lower()) if len(x) > 2]
-    tt = re.findall(r"\w+", t.lower())
-    return sum(max((difflib.SequenceMatcher(None, a, b).ratio() for b in tt), default=0) for a in toks) / max(1, len(toks))
+    toks = [x for x in re.findall(r"\w+", name) if len(x) > 2]
+    tt = re.findall(r"\w+[.¬]?", t)
+    return sum(max((token_score(a, b) for b in tt), default=0) for a in toks) / max(1, len(toks))
+
+
+def name_tokens(name):
+    return [x for x in re.findall(r"\w+", name) if len(x) > 2]
+
+
+def given(name):
+    """The given names: every token but the last (the surname)."""
+    return " ".join([x for x in re.findall(r"\w+", name) if len(x) > 2][:-1])
 
 
 def given_ok(name, t):
     """A given name read on the line (the surname alone is too common)."""
-    giv = [x for x in re.findall(r"\w+", name.lower()) if len(x) > 2][:-1]
-    tt = re.findall(r"\w+", t.lower())
-    return not giv or any(difflib.SequenceMatcher(None, a, b).ratio() >= 0.75 for a in giv for b in tt)
+    giv = given(name).split()
+    tt = re.findall(r"\w+[.¬]?", t)
+    return not giv or any(token_score(a, b) >= 0.75 for a in giv for b in tt)
 
 
 def birth_score(b, t):
@@ -207,15 +275,30 @@ def name_lines(lines, cols, y0):
 
 
 def line_score(body, l, name, b):
-    """The name fuzzily (each token's closest reading; a given name
-    required) plus the birth read on the same height: partial readings
-    still score, the threshold is the caller's. None without a given name."""
-    if not given_ok(name, l[4]):
+    """The name fuzzily (each token's closest reading, name forms and
+    abbreviations counted; a given name required) plus the birth read on
+    the same height: partial readings still score, the threshold is the
+    caller's. Given names alone, without the surname (a child, a
+    patronymic left out), count less, only read closely (0.85) and with
+    the birth read: the year for two given names or more, the year and day
+    for one. The birth adds only to a name read at 0.55 or more, or, with
+    its year and day read, to one given name read closely (a child by one
+    name). None without a given name. (Joining the boxes of a name cell
+    found more rows but mostly other people's: the line below is the next
+    person.)"""
+    text = l[4]
+    if not given_ok(name, text):
         return None
     mid = l[1] + l[3] / 2
     same = " ".join(o[4] for o in body if abs(o[1] + o[3] / 2 - mid) < 0.6 * l[3] and o is not l)
-    return name_score(name, l[4]) + birth_score(b, same + " " + l[4])
-
+    bs = birth_score(b, same + " " + l[4])
+    g = given(name)
+    sure = bs >= 0.8 or (bs >= 0.5 and len(g.split()) >= 2)    # one given name needs the day too
+    giv = name_score(g, text) if sure and g else 0
+    score = max(name_score(name, text), giv - 0.1 if giv >= 0.85 else 0)
+    read = re.findall(r"\w+[.¬]?", text)
+    close = bs >= 0.8 and any(token_score(x, y) >= 0.85 for x in (g.split() or name_tokens(name)) for y in read)
+    return score + (bs if score >= 0.55 or close else 0)    # a birth does not lift a weak name
 
 def row_of(body, names, l):
     """The lines of the row whose name line is l: from halfway up to the
@@ -517,7 +600,8 @@ def cited_pages(root, refs):
         if r["image_no"].isdigit():
             ns = [int(r["image_no"])]
         elif v.paged().get(int(r["page"])):
-            ns = [v.paged()[int(r["page"])]]
+            ns = [v.paged()[int(r["page"])]] + [n for n in v.second().get(int(r["page"]), [])
+                                                 if n != v.paged()[int(r["page"])]]
         else:
             ns, guess = v.guesses().get(int(r["page"]), []), True
         ck = (r["mh_id"], vid, r["image_no"] or r["page"])
@@ -562,21 +646,36 @@ def verdicts(checks, seen):
     none), 'past the last label' (another numbering, or another volume),
     'before the first label', 'no page label'. A guessed page's
     verdict says so, on the guess that agrees best; 'counted by sides? p. N'
-    where MyHeritage seems to count sides (riksarkivet.side_page)."""
+    where MyHeritage seems to count sides (riksarkivet.side_page), and on a
+    labelled page whose image left the person unsure, when the images
+    around half the page find the row (Vol.second). `direct` keeps the
+    verdict on the cited image alone, which picks the second looks."""
     out = []
     for (mh, vid, cited), c in checks.items():
         r = c["r"]
-        cand = [(seen[(mh, vid, n)][0], bool(seen[(mh, vid, n)][2]), n) for n in c["images"] if (mh, vid, n) in seen]
-        s, f, n = max(cand) if cand else (0, False, "")
-        verdict = (c["why"] or "no page label" if not c["images"] else "no text" if not cand else
-                   "row found" if s >= GOOD else "farm read" if f else "unsure" if s else "not read")
+        imgs = c["images"] if c["guess"] else c["images"][:1]
+        verdict, n = judge(mh, vid, imgs, seen, c["why"])
+        direct = "" if c["guess"] else verdict
         if c["guess"] and c["images"]:
             how = f"counted by sides? p. {c['half']}" if c.get("half") else "page not labelled"
             verdict = f"{how}, guessed {c['images'][0]}-{c['images'][-1]}: {verdict}"
+        elif len(c["images"]) > 1 and verdict != "row found":     # the second look: half the page
+            v2, n2 = judge(mh, vid, c["images"][1:], seen, "")
+            if v2 == "row found":
+                half = int(r["page"]) // 2
+                verdict, n = f"counted by sides? p. {half}, looked at {min(c['images'][1:])}-{max(c['images'][1:])}: {v2}", n2
         sc, name, farm = seen.get((mh, vid, n), (0, "", ""))
         out.append(dict(mh_id=mh, vid=vid, volume=r["volume"], page=r["page"], cited=cited, image=n, verdict=verdict,
-                        score=sc, name_read=name, farm=r["farm"], farm_read=farm))
+                        direct=direct, score=sc, name_read=name, farm=r["farm"], farm_read=farm))
     return out
+
+
+def judge(mh, vid, images, seen, why):
+    """(verdict, image): the best read among images (see verdicts)."""
+    cand = [(seen[(mh, vid, n)][0], bool(seen[(mh, vid, n)][2]), n) for n in images if (mh, vid, n) in seen]
+    s, f, n = max(cand) if cand else (0, False, "")
+    return (why or "no page label" if not images else "no text" if not cand else
+            "row found" if s >= GOOD else "farm read" if f else "unsure" if s else "not read"), n
 
 
 def write(out, found=()):
@@ -592,10 +691,11 @@ def write(out, found=()):
                 x["mh_id"], x["name"], x["volume"], x["page"], x["image"], x["score"], x["name_read"],
                 x["headers"], mv["in"], mv["out"], rm)) + "\n")
     with open(DATA / "output/citations_read.tsv", "w", encoding="utf-8") as o:
-        o.write("mh_id\tvolume\tpage\tcited\timage\tverdict\tscore\tname_read\tfarm\tfarm_read\n")
+        keys = ("mh_id", "vid", "volume", "page", "cited", "image", "verdict", "direct", "score",
+                "name_read", "farm", "farm_read")
+        o.write("\t".join(keys) + "\n")
         for c in found:
-            o.write("\t".join(str(c[k]).replace("\t", " ") for k in (
-                "mh_id", "volume", "page", "cited", "image", "verdict", "score", "name_read", "farm", "farm_read")) + "\n")
+            o.write("\t".join(str(c[k]).replace("\t", " ") for k in keys) + "\n")
     with open(DATA / "output/moves_read.tsv", "w", encoding="utf-8") as o:
         o.write("mh_id\tdir\tyear\tplace\ttext\tvolume\tpage\tverdict\n")
         for x in good:
@@ -618,10 +718,9 @@ def write(out, found=()):
                     x["mh_id"], h["role"], h["size"], h["servants"], h["lodgers"],
                     " | ".join(f"{r}: {t}" for r, t in h["elders"]).replace("\t", " "),
                     x["volume"], x["years"], x["page"], x["name_read"])) + "\n")
-    print("citations:", dict(Counter(c["verdict"].split(": ")[-1] if c["verdict"].startswith("page not")
-                                    else c["verdict"] for c in found).most_common()),
-          "of which on guessed pages:", dict(Counter(c["verdict"].split(": ")[-1] for c in found
-                                                     if c["verdict"].startswith("page not")).most_common()))
+    print("citations:", dict(Counter(c["verdict"].split(": ")[-1] for c in found).most_common()),
+          "of which guessed:", dict(Counter(c["verdict"].split(": ")[-1] for c in found
+                                            if ": " in c["verdict"]).most_common()))
     print(len(out), "citations on pages with line files;", len(good), "with the row found (score >= 0.9)")
     hs = [x["household"] for x in good if x.get("household")]
     print("households:", len(hs), "roles:", dict(Counter(h["role"] for h in hs).most_common(12)),

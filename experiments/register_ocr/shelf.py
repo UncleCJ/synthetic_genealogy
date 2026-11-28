@@ -153,11 +153,22 @@ class Vol:
         return {p: riksarkivet.cited_guess(s.labels(), p, len(s.canvases()))
                 for p, n in s.paged().items() if not n}
 
+    def second(s):
+        """{cited page: images around half of it}: a second look, in a
+        volume labelled one page an image, at a labelled page whose own
+        image left the person unsure (the `direct` verdict in
+        citations_read.tsv): MyHeritage may count sides there too."""
+        lab = s.labels()
+        if not riksarkivet.folio(lab):
+            return {}
+        return {p: riksarkivet.side_window(lab, p // 2, len(s.canvases()))
+                for p in UNSURE.get(s.id, ()) if p in lab}
+
     def cited(s):
-        """Images cited by number, by page through Riksarkivet's label, and
-        the guesses for a cited page no label names."""
+        """Images cited by number, by page through Riksarkivet's label, the
+        guesses for a cited page no label names, and the second looks."""
         return (set(s.cites) | {n for n in s.paged().values() if n}
-                | {n for g in s.guesses().values() for n in g})
+                | {n for g in (*s.guesses().values(), *s.second().values()) for n in g})
 
     def unpaginated(s):
         """(front, inner): image numbers before the first page number, and
@@ -189,6 +200,7 @@ class Vol:
 
 
 PAGED = {}   # volume -> Counter of MyHeritage page numbers cited without an image
+UNSURE = {}  # volume -> MyHeritage pages whose own image left the person unsure (rows.py)
 
 
 def families(root):
@@ -221,6 +233,10 @@ def read_refs(root=None):
                 cites[v][int(r["image_no"])] += 1
             elif r["page"].isdigit():
                 PAGED.setdefault(v, Counter())[int(r["page"])] += 1
+        read = d / "output/citations_read.tsv"
+        for r in csv.DictReader(open(read, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE) if read.exists() else ():
+            if r.get("direct") == "unsure" and r["cited"] == r["page"] and r["page"].isdigit():
+                UNSURE.setdefault(r["vid"], set()).add(int(r["page"]))
         tsv = d / "cache/iiif/volumes.tsv"  # volumes opened by hand
         if tsv.exists():
             for r in csv.DictReader(open(tsv, encoding="utf-8"), delimiter="\t"):

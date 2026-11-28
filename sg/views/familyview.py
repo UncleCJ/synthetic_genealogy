@@ -126,29 +126,29 @@ def shelf_hints(archive, data_dir):
     pages, moves = {}, defaultdict(list)
     p = Path(archive) / "pages.tsv"
     if p.exists():
-        for r in csv.DictReader(open(p, encoding="utf-8"), delimiter="\t"):
+        for r in csv.DictReader(open(p, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
             if r["written"] and r["verdict"].startswith("label differs"):
                 pages[(r["volume"], int(r["image"]))] = (r["ra_label"], r["written"], r["verdict"])
     m = Path(data_dir) / "moves_read.tsv"
     if m.exists():
-        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t"):
+        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
             moves[r["mh_id"]].append([r["dir"], r["year"], r["place"], r["text"], r["volume"], r["page"], r["verdict"]])
     remarks = defaultdict(list)
     m = Path(data_dir) / "remarks_read.tsv"
     if m.exists():
-        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t"):
+        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
             remarks[r["mh_id"]].append([r["column"], r["flag"], r["text"], r["volume"], r["page"]])
     house = defaultdict(list)
     m = Path(data_dir) / "households_read.tsv"
     if m.exists():
-        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t"):
+        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
             house[r["mh_id"]].append([r["role"], int(r["size"]), int(r["servants"]), int(r["lodgers"]),
                                       [e.split(": ", 1) for e in r["elders"].split(" | ") if ": " in e],
                                       r["volume"], r["years"], r["page"]])
     checks = {}
     m = Path(data_dir) / "citations_read.tsv"
     if m.exists():
-        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t"):
+        for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
             checks[(r["mh_id"], r["volume"], r["page"])] = (r["verdict"], r["image"], r["name_read"], r["farm_read"])
     return pages, dict(moves), dict(remarks), dict(house), checks
 

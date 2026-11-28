@@ -49,6 +49,8 @@ first among them. Each image fetched or failed is one line on stdout.
    one side past the first or last label; none past the volume's end);
    past the last label of a volume labelled one page an image, eight
    below half the page and four above (MyHeritage counts sides there),
+   and the same around half of a labelled page whose image left the person
+   unsure (`direct` in rows(1)'s `citations_read.tsv`),
    for rows(1) to look for the person on; `volume.md` lists these separately ("sida →
    bild", or no label when Riksarkivet has none).
 4. Index pages: structure ranges named register, index, innehåll,

@@ -82,6 +82,32 @@ class TestHousehold(unittest.TestCase):
         self.assertEqual(rows.household(w, w[1])["elders"], [])
 
 
+class TestNames(unittest.TestCase):
+    """Name forms on made-up names."""
+    def test_token_score(self):
+        t = rows.token_score
+        self.assertEqual(t("Carl", "Karl"), 1.0)                # spelling
+        self.assertEqual(t("Svening", "Swening"), 1.0)
+        self.assertEqual(t("Petrus", "Pehr"), 0.9)              # a form of the same name
+        self.assertEqual(t("Johannes", "Joh."), 0.85)           # abbreviated
+        self.assertEqual(t("Andersson", "Anders¬"), 0.85)       # broken at the line's end
+        self.assertGreater(t("Persdotter", "Persdr."), 0.85)
+        self.assertEqual(t("Johannes", "Johansson"), 0)         # a given name is no patronymic
+        self.assertEqual(t("Magnusson", "Magnus"), 0)           # nor the father's name alone
+        self.assertGreater(t("Eriksdotter", "Eriksdts"), 0.7)   # a misread ending still counts
+
+    def test_given_names_alone(self):
+        l = (0.1, 0.5, 0.2, 0.02, "d. Lisa Greta", "")
+        both = (0.4, 0.5, 0.1, 0.02, "1850 3/4", "")
+        self.assertGreater(rows.line_score([l, both], l, "Lisa Greta Olsdotter", (1850, 4, 3)), rows.GOOD)
+        self.assertLess(rows.line_score([l], l, "Lisa Greta Olsdotter", (1850, 4, 3)), rows.GOOD)  # no birth
+
+    def test_birth_does_not_lift_a_weak_name(self):
+        l = (0.1, 0.5, 0.2, 0.02, "Per Olof Nilsson", "")
+        both = (0.4, 0.5, 0.1, 0.02, "1850 3/4", "")
+        self.assertLess(rows.line_score([l, both], l, "Pelle Algot Svensson", (1850, 4, 3)) or 0, rows.GOOD)
+
+
 class TestCitationCheck(unittest.TestCase):
     def test_farm_read(self):
         lines = [L(0.05, 0.10, "Stret."), L(0.05, 0.30, "Anna")]
@@ -96,10 +122,14 @@ class TestCitationCheck(unittest.TestCase):
                   ("p2", "V", "12"): dict(r=r, images=[3], guess=False, why=""),
                   ("p3", "V", "40"): dict(r=dict(r, page="40"), images=[20, 21, 22], guess=True, why=""),
                   ("p4", "V", "99"): dict(r=dict(r, page="99"), images=[], guess=True, why="past the last label"),
-                  ("p5", "V", "13"): dict(r=r, images=[4], guess=False, why="")}
+                  ("p5", "V", "13"): dict(r=r, images=[4], guess=False, why=""),
+                  ("p6", "V", "24"): dict(r=dict(r, page="24"), images=[30, 9, 10], guess=False, why="")}
         seen = {("p1", "V", 3): (1.2, "Anna", ""), ("p2", "V", 3): (0.6, "Per", "Byn"),
-                ("p3", "V", 20): (0.5, "x", ""), ("p3", "V", 21): (1.1, "Olof", "")}
+                ("p3", "V", 20): (0.5, "x", ""), ("p3", "V", 21): (1.1, "Olof", ""),
+                ("p6", "V", 30): (0.6, "Lars?", ""), ("p6", "V", 10): (1.0, "Lars", "")}   # a second look
         got = {c["mh_id"]: (c["verdict"], c["image"]) for c in rows.verdicts(checks, seen)}
         self.assertEqual(got, {"p1": ("row found", 3), "p2": ("farm read", 3),
                                "p3": ("page not labelled, guessed 20-22: row found", 21),
-                               "p4": ("past the last label", ""), "p5": ("no text", "")})
+                               "p4": ("past the last label", ""), "p5": ("no text", ""),
+                               "p6": ("counted by sides? p. 12, looked at 9-10: row found", 10)})
+        self.assertEqual({c["mh_id"]: c["direct"] for c in rows.verdicts(checks, seen)}["p6"], "unsure")

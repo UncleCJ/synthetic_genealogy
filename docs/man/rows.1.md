@@ -28,7 +28,14 @@ reads no image and needs no model.
 - **Rows.** Everyone cited on a page is placed at once. Each line in the
   name column goes to the cited person it fits best: the name fuzzily
   (each token's closest reading, a given name required) plus the birth
-  read on the same height. A person keeps every line won at score 0.9 or
+  read on the same height. Names are compared spelling-blind (w/v, c/k,
+  ph/f, doubled letters), another form of the same given name (Pehr for
+  Petrus, Stina for Kristina) counts 0.9, an abbreviation or a word
+  broken at the line's end ('Joh.', 'Anders¬') 0.85; a given name never
+  reads as a patronymic (Anders is not Andersson) nor a patronymic as the
+  father's name alone. Given names without the surname (a child) count
+  with the birth read; the birth adds only to a name read at 0.55 or
+  more, or to one given name read closely with the birth's year and day. A person keeps every line won at score 0.9 or
   more, so someone who left and came back has all their rows; otherwise
   their best line, marked unsure in `rows.tsv`. A row runs from halfway up
   to the previous name (a note starts at the top of the ruled cell, above
@@ -56,7 +63,10 @@ reads no image and needs no model.
   labelled, guessed N-M", is the best one. In a volume labelled one page
   an image (each opening numbered once) a page past the last label is
   read as MyHeritage counting sides: the halved page, eight images below
-  it and four above, prefixed "counted by sides? p. N". Without a guess: `no page
+  it and four above, prefixed "counted by sides? p. N". The same window
+  is a second look at a labelled page in such a volume whose own image
+  left the person `unsure` (column `direct`, the verdict on the cited
+  image alone); it replaces the verdict only when it finds the row. Without a guess: `no page
   labels` (the volume has none), `past the last label` (MyHeritage
   numbers the book differently, or cites another volume), `before the
   first label`, `no page label`.

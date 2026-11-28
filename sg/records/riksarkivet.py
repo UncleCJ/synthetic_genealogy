@@ -155,21 +155,30 @@ def side_page(lab, page):
     MyHeritage counts sides there, about twice the number (pairs of
     citations agree within some 7 pages). None elsewhere. Unvalidated
     beyond those pairs: the citation check reads the guess."""
-    if len(lab) >= 2 and page > max(lab) and len(lab) <= 1.1 * len(set(lab.values())):
+    if len(lab) >= 2 and page > max(lab) and folio(lab):
         return page // 2
     return None
 
 
+def folio(lab):
+    """Is the volume labelled one page an image (each opening numbered
+    once), where MyHeritage may count sides?"""
+    return len(lab) >= 2 and len(lab) <= 1.1 * len(set(lab.values()))
+
+
+def side_window(lab, half, count):
+    """Images around a halved page (8 below, 4 above: on CJ's tree the
+    person's row was mostly at or below it); [] when no image fits."""
+    n = lab.get(half) or next(iter(page_guess(lab, half, count, near=0)), None)
+    return [i for i in range(n - 8, n + 5) if 1 <= i <= count] if n else []
+
+
 def cited_guess(lab, page, count):
     """Images that may hold a cited page no label names: around the halved
-    page where MyHeritage counts sides (side_page; 8 images below, 4 above:
-    on CJ's tree the person's row was mostly at or below the halved page),
-    else page_guess."""
+    page where MyHeritage counts sides (side_page, side_window), else
+    page_guess."""
     h = side_page(lab, page)
-    if h is None:
-        return page_guess(lab, page, count)
-    n = lab.get(h) or next(iter(page_guess(lab, h, count, near=0)), None)
-    return [i for i in range(n - 8, n + 5) if 1 <= i <= count] if n else []
+    return page_guess(lab, page, count) if h is None else side_window(lab, h, count)
 
 
 def shelf_pages(root):
