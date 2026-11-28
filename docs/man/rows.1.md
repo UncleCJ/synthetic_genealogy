@@ -56,7 +56,10 @@ reads no image and needs no model.
   labelled, guessed N-M", is the best one. In a volume labelled one page
   an image (each opening numbered once) a page past the last label is
   read as MyHeritage counting sides: the halved page, eight images below
-  it and four above, prefixed "counted by sides? p. N". Without a guess: `no page
+  it and four above, prefixed "counted by sides? p. N". The same window
+  is a second look at a labelled page in such a volume whose own image
+  left the person `unsure` (column `direct`, the verdict on the cited
+  image alone); it replaces the verdict only when it finds the row. Without a guess: `no page
   labels` (the volume has none), `past the last label` (MyHeritage
   numbers the book differently, or cites another volume), `before the
   first label`, `no page label`.

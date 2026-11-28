@@ -761,9 +761,11 @@ Swedish rules. Open:
   (`riksarkivet.page_guess`), and one past the volume's last label is
   marked; in a volume labelled one page an image MyHeritage counts
   sides, so such a page is looked for around half its number
-  (`riksarkivet.side_page`). On CJ's tree: 2 108 of 3 577 rows found,
-  809 farms only; 66 of 92 halved pages found; 10 still past the last
-  label. Open: those 10 (volumes labelled 1.1-1.25 pages an image, partly
+  (`riksarkivet.side_page`), as is a labelled page whose own image left
+  the person unsure (a second look, `Vol.second`). On CJ's tree: 2 200 of
+  3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
+  looks; 10 still past the last label. Open: those 10 (volumes labelled
+  1.1-1.25 pages an image, partly
   by opening; two past even at half); a same-named child taking the closest line (unsure); the
   matched line kept with the reference; a shelf view per parish archive;
   fill on any miss; `structure.tsv` into the repo.

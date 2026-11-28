@@ -517,7 +517,8 @@ def cited_pages(root, refs):
         if r["image_no"].isdigit():
             ns = [int(r["image_no"])]
         elif v.paged().get(int(r["page"])):
-            ns = [v.paged()[int(r["page"])]]
+            ns = [v.paged()[int(r["page"])]] + [n for n in v.second().get(int(r["page"]), [])
+                                                 if n != v.paged()[int(r["page"])]]
         else:
             ns, guess = v.guesses().get(int(r["page"]), []), True
         ck = (r["mh_id"], vid, r["image_no"] or r["page"])
@@ -562,21 +563,36 @@ def verdicts(checks, seen):
     none), 'past the last label' (another numbering, or another volume),
     'before the first label', 'no page label'. A guessed page's
     verdict says so, on the guess that agrees best; 'counted by sides? p. N'
-    where MyHeritage seems to count sides (riksarkivet.side_page)."""
+    where MyHeritage seems to count sides (riksarkivet.side_page), and on a
+    labelled page whose image left the person unsure, when the images
+    around half the page find the row (Vol.second). `direct` keeps the
+    verdict on the cited image alone, which picks the second looks."""
     out = []
     for (mh, vid, cited), c in checks.items():
         r = c["r"]
-        cand = [(seen[(mh, vid, n)][0], bool(seen[(mh, vid, n)][2]), n) for n in c["images"] if (mh, vid, n) in seen]
-        s, f, n = max(cand) if cand else (0, False, "")
-        verdict = (c["why"] or "no page label" if not c["images"] else "no text" if not cand else
-                   "row found" if s >= GOOD else "farm read" if f else "unsure" if s else "not read")
+        imgs = c["images"] if c["guess"] else c["images"][:1]
+        verdict, n = judge(mh, vid, imgs, seen, c["why"])
+        direct = "" if c["guess"] else verdict
         if c["guess"] and c["images"]:
             how = f"counted by sides? p. {c['half']}" if c.get("half") else "page not labelled"
             verdict = f"{how}, guessed {c['images'][0]}-{c['images'][-1]}: {verdict}"
+        elif len(c["images"]) > 1 and verdict != "row found":     # the second look: half the page
+            v2, n2 = judge(mh, vid, c["images"][1:], seen, "")
+            if v2 == "row found":
+                half = int(r["page"]) // 2
+                verdict, n = f"counted by sides? p. {half}, looked at {min(c['images'][1:])}-{max(c['images'][1:])}: {v2}", n2
         sc, name, farm = seen.get((mh, vid, n), (0, "", ""))
         out.append(dict(mh_id=mh, vid=vid, volume=r["volume"], page=r["page"], cited=cited, image=n, verdict=verdict,
-                        score=sc, name_read=name, farm=r["farm"], farm_read=farm))
+                        direct=direct, score=sc, name_read=name, farm=r["farm"], farm_read=farm))
     return out
+
+
+def judge(mh, vid, images, seen, why):
+    """(verdict, image): the best read among images (see verdicts)."""
+    cand = [(seen[(mh, vid, n)][0], bool(seen[(mh, vid, n)][2]), n) for n in images if (mh, vid, n) in seen]
+    s, f, n = max(cand) if cand else (0, False, "")
+    return (why or "no page label" if not images else "no text" if not cand else
+            "row found" if s >= GOOD else "farm read" if f else "unsure" if s else "not read"), n
 
 
 def write(out, found=()):
@@ -592,10 +608,11 @@ def write(out, found=()):
                 x["mh_id"], x["name"], x["volume"], x["page"], x["image"], x["score"], x["name_read"],
                 x["headers"], mv["in"], mv["out"], rm)) + "\n")
     with open(DATA / "output/citations_read.tsv", "w", encoding="utf-8") as o:
-        o.write("mh_id\tvolume\tpage\tcited\timage\tverdict\tscore\tname_read\tfarm\tfarm_read\n")
+        keys = ("mh_id", "vid", "volume", "page", "cited", "image", "verdict", "direct", "score",
+                "name_read", "farm", "farm_read")
+        o.write("\t".join(keys) + "\n")
         for c in found:
-            o.write("\t".join(str(c[k]).replace("\t", " ") for k in (
-                "mh_id", "volume", "page", "cited", "image", "verdict", "score", "name_read", "farm", "farm_read")) + "\n")
+            o.write("\t".join(str(c[k]).replace("\t", " ") for k in keys) + "\n")
     with open(DATA / "output/moves_read.tsv", "w", encoding="utf-8") as o:
         o.write("mh_id\tdir\tyear\tplace\ttext\tvolume\tpage\tverdict\n")
         for x in good:
@@ -618,10 +635,9 @@ def write(out, found=()):
                     x["mh_id"], h["role"], h["size"], h["servants"], h["lodgers"],
                     " | ".join(f"{r}: {t}" for r, t in h["elders"]).replace("\t", " "),
                     x["volume"], x["years"], x["page"], x["name_read"])) + "\n")
-    print("citations:", dict(Counter(c["verdict"].split(": ")[-1] if c["verdict"].startswith("page not")
-                                    else c["verdict"] for c in found).most_common()),
-          "of which on guessed pages:", dict(Counter(c["verdict"].split(": ")[-1] for c in found
-                                                     if c["verdict"].startswith("page not")).most_common()))
+    print("citations:", dict(Counter(c["verdict"].split(": ")[-1] for c in found).most_common()),
+          "of which guessed:", dict(Counter(c["verdict"].split(": ")[-1] for c in found
+                                            if ": " in c["verdict"]).most_common()))
     print(len(out), "citations on pages with line files;", len(good), "with the row found (score >= 0.9)")
     hs = [x["household"] for x in good if x.get("household")]
     print("households:", len(hs), "roles:", dict(Counter(h["role"] for h in hs).most_common(12)),
