@@ -126,6 +126,52 @@ def page_images(labels):
     return {**spread, **lab}
 
 
+def page_guess(lab, page, count, near=1):
+    """Images that may hold a page no label names ({page: image} from
+    page_images, count images in the volume): the image found by a line
+    through the nearest labels on both sides of the page (or the two
+    nearest on one side, past the first or last label), and `near` images
+    either side. [] with fewer than two labels. A guess, to be read."""
+    if len(lab) < 2 or page in lab:
+        return []
+    below = sorted((p for p in lab if p < page), reverse=True)
+    above = sorted(p for p in lab if p > page)
+    if below and above:
+        a, b = below[0], above[0]
+    else:                                  # one side: the nearest, and the nearest on another image
+        side = below or above
+        a, b = side[0], next((p for p in side if lab[p] != lab[side[0]]), side[0])
+    if lab[a] == lab[b]:
+        return []
+    a, b = (min(p for p in lab if lab[p] == lab[x]) for x in (a, b))   # an image by its left page
+    k = (lab[b] - lab[a]) / (b - a)                    # images a page: 1, or 0.5 for spreads
+    n = int((lab[a] + k * (page - a) + 1e-9) // 1)      # a spread: its left page's image
+    return [i for i in range(n - near, n + near + 1) if 1 <= i <= count]
+
+
+def side_page(lab, page):
+    """The Riksarkivet page a MyHeritage page past the last label may mean
+    in a volume labelled one page an image (each opening numbered once):
+    MyHeritage counts sides there, about twice the number (pairs of
+    citations agree within some 7 pages). None elsewhere. Unvalidated
+    beyond those pairs: the citation check reads the guess."""
+    if len(lab) >= 2 and page > max(lab) and len(lab) <= 1.1 * len(set(lab.values())):
+        return page // 2
+    return None
+
+
+def cited_guess(lab, page, count):
+    """Images that may hold a cited page no label names: around the halved
+    page where MyHeritage counts sides (side_page; 8 images below, 4 above:
+    on CJ's tree the person's row was mostly at or below the halved page),
+    else page_guess."""
+    h = side_page(lab, page)
+    if h is None:
+        return page_guess(lab, page, count)
+    n = lab.get(h) or next(iter(page_guess(lab, h, count, near=0)), None)
+    return [i for i in range(n - 8, n + 5) if 1 <= i <= count] if n else []
+
+
 def shelf_pages(root):
     """{image series: {page: image}} for every volume on the archive shelf
     (shelf(1)), from its manifest; {} without a shelf."""
