@@ -179,6 +179,19 @@ class Resolve(unittest.TestCase):
         self.assertEqual(gz.old_spelling("Jerfsö"), gz.old_spelling("Järvsö"))
         self.assertNotEqual(gz.old_spelling("Hagstad"), gz.old_spelling("Hogstad"))
 
+    def test_written_parish(self):
+        g = tiny_gazetteer()
+        w = g.written_parish
+        self.assertEqual(w("ibm", "Källeryd"), ("Källeryd", "home parish (word for it)"))
+        self.assertEqual(w("Adelöf v.", "Källeryd")[0], "Adelöv")             # stray letter dropped
+        self.assertEqual(w("Källers", "Källeryd"), ("Källeryd", "home parish misread"))
+        self.assertEqual(w("Kälteryd", "Adelöv"), ("Källeryd", "gazetteer parish misread"))
+        self.assertEqual(w("Jönköping", "Källeryd"), ("Jönköping", "town"))
+        self.assertEqual(w("Hagelstorp", "Källeryd")[0], "Källeryd")         # a farm of home
+        self.assertEqual(w("Hagelstorp", "Adelöv")[0], "")                   # a farm elsewhere: no birthplace
+        self.assertEqual(w("Tuna", "Bergshammar")[0], "Tuna (Södermanlands län)")   # the namesake in home's county
+        self.assertEqual(w("förs.", "Källeryd")[0], "")
+
     def test_namesake_in_another_parish(self):
         g = tiny_gazetteer()
         # an unknown name after the farm may be its parish: no guess elsewhere

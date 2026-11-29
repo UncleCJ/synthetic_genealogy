@@ -814,9 +814,13 @@ Swedish rules. Open:
   some wrong templates the rest). Births parsed (2026-11-29: the birth
   column found by its dates, 'yy d/m Place' into born and born_place):
   8 638 of 21 718 rows; on 814 found rows with a full tree birth, 281
-  the same date, 179 the year only, 66 another year, 288 none. Open: the
-  births and places used for record linkage (who lived on a page, with
-  what birth); places through the gazetteer; rerun after the TrOCR pass
+  the same date, 179 the year only, 66 another year, 288 none.
+  Birthplaces as parishes (2026-11-29, `Gazetteer.written_parish`: read
+  in the volume's parish, "ibm", namesakes in its county, misread
+  parish names): 2 045 of 4 734 places; where row and tree both give a
+  parish, 82 agree, 7 differ. Open: the births and places used for
+  record linkage (who lived on a page, with what birth, born where);
+  parish-list labels lose a final s ("Linköpings S:t Lar"); rerun after the TrOCR pass
   of 2026-11-29 (some 1 230 images). Row numbers and
   page references out of the name cell; a template per printed edition
   rather than per volume (few pages make a poor one); then A I

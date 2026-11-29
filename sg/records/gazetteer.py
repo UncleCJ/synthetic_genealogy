@@ -555,6 +555,8 @@ def plac_parts(plac):
 
 
 # Words in front of a parish's name that are no town ("Norra Valdshult").
+FORM_WORDS = {"förs", "fol", "summa", "och", "eller", "se"}   # fold()ed
+HERE_WORDS = {"ibm", "ibd", "dito", "d:o", "do", "här"}   # fold()ed; ibm: "i bemälda", the parish itself
 _NOT_TOWN_WORDS = {"norra", "södra", "östra", "västra", "stora", "lilla", "sankt", "sankta", "nedre", "övre"}
 # A name with another in brackets: "Valdshult (Waldshult)" (not a county letter).
 _ALTERNATIVE = re.compile(r"^(?P<a>[^()]*\S)\s*\((?P<b>[^()]*[a-zåäö][^()]*)\)$")
@@ -947,6 +949,72 @@ class Gazetteer:
         if rule in ("plac_map", "unique village name"):
             return pid, rule
         return pid, "parish" if rule.startswith("parish only") else "gazetteer"
+
+    def parish_of(self, pid):
+        """The parish of an explain_plac id: "parish:<name>"'s name, a
+        gazetteer place's parish."""
+        if not pid:
+            return ""
+        return pid[7:] if pid.startswith("parish:") else self.places.get(pid, {}).get("parish", "")
+
+    def written_parish(self, written, home=""):
+        """(parish or town, rule) for a place a register of `home` (a
+        parish) writes, a birthplace say ("Adelöf", "St. Åby", "ibm"); ("",
+        rule) when it names none. In order: a word for the parish itself
+        ("ibm", "d:o"); explain_plac's reading (a stray letter after the
+        name dropped: "Linderås v"), a farm counting only in `home`, and
+        a parish or a town before a farm ("Hultsjö", "Malmö"); a lone name with
+        namesakes, the one in home's county ("Tuna"); home's own name
+        misread ("Öderhög" in Ödeshög), then the gazetteer's own parishes
+        misread ("Lindenås"). Words of the form, not places
+        ("förs.", "Summa"), name none."""
+        w = re.sub(r"(\s+\w\.?)+$", "", (written or "").strip(" .,")) or written or ""
+        f = fold(w)
+        if f in HERE_WORDS:
+            return home, "home parish (word for it)"
+        if f in FORM_WORDS:
+            return "", "word of the form"
+        pid, rule, _, part = self.explain_plac(w)
+        from sg.records import parish_names
+        names = parish_names.load()
+        if rule.startswith("town") or names.is_town(w):
+            return part or w, "town"
+        if home and f == fold(home):
+            return home, "home parish"
+        par = self.parish_of(pid)
+        gs = names.candidates(w)
+        if par and rule == "unique village name" and len(gs) == 1:     # "Hultsjö": the parish, not a farm
+            return names.label(next(iter(gs))), "parish list, lone name"
+        if par and (rule != "unique village name" or par == home):
+            return par, rule
+        hs = names.candidates(home) if home else {}
+        county = next((names.items[q]["county"] for g in hs for q in names.members(g)
+                       if names.items[q]["county"]), "") if len(hs) == 1 else ""
+        gs = names.candidates(w, counties=[county]) if county else {}
+        if len(gs) == 1:
+            return names.label(next(iter(gs))), "parish list, namesake in home's county"
+        if home and len(f) >= 4 and difflib.SequenceMatcher(None, f, fold(home)).ratio() >= 0.75:
+            return home, "home parish misread"
+        near = self.misread_parish(w) if len(f) >= 5 else None
+        return (near, "gazetteer parish misread") if near else ("", "unresolved")
+
+    def misread_parish(self, name, cutoff=0.82):
+        """The gazetteer parish a misread name is closest to ("Lindenås",
+        "Kälteryd"), when one alone comes that close and starts with the
+        same letter (å/ä/ö read as a/o: "Ådelöf")."""
+        f = fold(old_spelling(name))
+        first = lambda x: unicodedata.normalize("NFKD", x[:1]).encode("ascii", "ignore").decode()
+        score = {}
+        for k, canon in self.parish_index.items():
+            k = fold(old_spelling(k))
+            if first(k) != first(f):
+                continue
+            r = difflib.SequenceMatcher(None, f, k).ratio()
+            score[canon] = max(score.get(canon, 0), r)
+        best = sorted(score.items(), key=lambda x: -x[1])[:2]
+        if best and best[0][1] >= cutoff and (len(best) < 2 or best[1][1] < best[0][1] - 0.05):
+            return best[0][0]
+        return None
 
     def coords(self, pid):
         """(lat, lon, level, source) for a place id or "parish:<name>", using

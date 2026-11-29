@@ -24,10 +24,14 @@ text where it read a box, Vision's otherwise). Made for printed forms
   latest that is not after the volume's last year, and a place: the
   words after the date, or the next column's when the date stands
   alone (born).
+- birthplace: the place as a parish (or town) through the gazetteer,
+  read as a register of the volume's own parish writes it ("ibm" for
+  that parish, its name misread, namesakes in its county:
+  Gazetteer.written_parish).
 
 Writes <volume>/table.tsv on the shelf: image, row, y (the name line's
 top, page fraction), born (yyyy-mm-dd, or yyyy), born_place (as read),
-then one column per template column, headed 'c<n>:<label>' (the label ''
+born_parish (the gazetteer's parish or town, '' when none), then one column per template column, headed 'c<n>:<label>' (the label ''
 when neither a header nor the content names it; the birth column's
 'born'). Public records only, like the rest of the shelf.
 """
@@ -40,6 +44,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rows    # noqa: E402
 import shelf   # noqa: E402
+from sg.records import gazetteer   # noqa: E402  (shelf puts the repository on the path)
 
 BIN = 0.01      # left edges are counted in bins of this width
 MERGE = 0.025   # piles closer than this are one column
@@ -205,7 +210,18 @@ def span_of(vdir):
     return (min(ys), max(ys)) if ys else (1500, 2000)
 
 
-def write(vdir, cols):
+def home_parish(g, vdir):
+    """The parish (or town) whose archive holds the volume, as the
+    gazetteer names it; the archive's own spelling when it names none."""
+    archive = Path(vdir).parent.name
+    for a in (gazetteer.archive_alias(archive), archive.removesuffix(" kyrkoarkiv")):   # "Fors"
+        p = g.written_parish(a)[0]
+        if p:
+            return p
+    return gazetteer.archive_alias(archive)
+
+
+def write(vdir, cols, g):
     pages = []
     for p in sorted(glob.glob(f"{vdir}/ocr/*.vision.tsv")):
         img = int(re.search(r"Bild (\d+)", p)[1])
@@ -214,26 +230,29 @@ def write(vdir, cols):
     bi = born_column([r for *_, r in pages], cols, span)
     if bi is not None:
         cols = [(x, "born" if i == bi else "" if lab == "born" else lab) for i, (x, lab) in enumerate(cols)]
-    head = ["image", "row", "y", "born", "born_place"] + [f"c{i + 1}:{lab}" for i, (_, lab) in enumerate(cols)]
-    parsed = 0
+    head = ["image", "row", "y", "born", "born_place", "born_parish"] + [f"c{i + 1}:{lab}" for i, (_, lab) in enumerate(cols)]
+    parsed, home, parishes = 0, home_parish(g, vdir), {}
     with open(Path(vdir) / "table.tsv", "w", encoding="utf-8") as o:
         o.write("\t".join(head) + "\n")
         for img, k, r in pages:
             b = born(r.get(bi, ""), span[1], r.get(bi + 1, "")) if bi is not None else ("", "")
             parsed += bool(b[0])
-            o.write("\t".join([str(img), str(k), str(r["y"]), *b] +
+            if b[1] not in parishes:
+                parishes[b[1]] = g.written_parish(b[1], home)[0] if b[1] else ""
+            o.write("\t".join([str(img), str(k), str(r["y"]), *b, parishes[b[1]]] +
                               [r.get(i, "").replace("\t", " ") for i in range(len(cols))]) + "\n")
     return len(pages), parsed
 
 
 def main(root, series="A II a", only=None):
+    g = gazetteer.Gazetteer()
     for vdir in sorted(glob.glob(f"{root}/*/{series} *")):
         if only and not vdir.endswith(only):
             continue
         cols = volume_columns(vdir)
         if not cols:
             continue
-        n, b = write(vdir, cols)
+        n, b = write(vdir, cols, g)
         print(f"{Path(vdir).name}: {len(cols)} columns ({' '.join(lab or '-' for _, lab in cols)}), {n} rows, {b} births")
 
 

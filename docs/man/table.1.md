@@ -38,6 +38,16 @@ TrOCR's text where it read a box, Vision's otherwise; no image, no model.
   next column's when nothing follows it. Taking the date from the
   columns beside the birth column was tried and dropped (mostly move
   dates).
+- **Birthplace.** The place read as a parish (or town) through the
+  gazetteer (`Gazetteer.written_parish`), as a register of the volume's
+  own parish (its archive) writes it: "ibm" or "d:o" for that parish;
+  the gazetteer's reading of a place string, a stray letter after the
+  name dropped ("Linderås v"); a parish or town before a farm, and a
+  farm only in the home parish; a lone name with namesakes, the one in
+  the home parish's county ("Tuna"); the home parish's name misread
+  ("Öderhög"), then one of the gazetteer's own parishes misread
+  ("Lindenås", same first letter, one alone close). Words of the form
+  ("förs.", "Summa") name none.
 
 Columns and rows land mostly right; the readings are the weak part
 (TrOCR misreads digits, so "124 22/3" for 24 22/3), and a volume whose
@@ -45,16 +55,18 @@ pages are few or whose headers are misread gets a poor template. On CJ's
 shelf (2026-11-29) 8 638 of 21 718 rows have a birth; on the 814 rows
 the citation check found with a full birth in the tree, 526 have one
 parsed: 281 the tree's date, 179 its year only (mostly a misread day),
-66 another year.
+66 another year. Of 4 734 places read, 2 045 are parishes or towns
+(the rest mostly misread); on the rows the check found where both the
+row and the tree give a parish, 82 agree and 7 differ.
 
 ## FILES
 
 - `<volume>/table.tsv` on the shelf: image, row, y (the name line's top,
   page fraction), born (`yyyy-mm-dd`, or `yyyy`), born_place (as read),
-  then one column per template column headed `c<n>:<label>` (label empty
+  born_parish (the gazetteer's parish or town, empty when none), then one column per template column headed `c<n>:<label>` (label empty
   when neither a header nor the content names it; the birth column's is
   `born`). Public records only.
 
 ## SEE ALSO
 
-rows(1), shelf(1), htr.py (the TrOCR pass over the shelf)
+rows(1), shelf(1), gazetteer(1), htr.py (the TrOCR pass over the shelf)
