@@ -808,9 +808,13 @@ Swedish rules. Open:
   some wrong templates the rest). Open: birth date and birthplace parted
   into two fields and parsed (A II a writes 'yy d/m'); row numbers and
   page references out of the name cell; a template per printed edition
-  rather than per volume (few pages make a poor one); the citation check
-  reading name and birth in one table row instead of 'same height'; then
-  A I (hand-ruled spreads, households in blocks).
+  rather than per volume (few pages make a poor one); then A I
+  (hand-ruled spreads, households in blocks). Tried 2026-11-29: the
+  citation check reading the birth in the table row (the whole row, or
+  its born/date cells) found 2-8 more rows, mostly other people's; on
+  printed forms the birth stands on the name's line, so 'same height'
+  already reads it, and the readings (names, TrOCR's digits) are the
+  limit, not placing lines in rows. Kept out of rows.py.
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
