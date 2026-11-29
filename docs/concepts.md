@@ -247,6 +247,14 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   the same when the surname is distinctive (the tree's placement is trusted;
   only the join is in doubt), and stays weak for patronymic names (-son,
   -dotter), which repeat (2026-11-11).
+- **Relation evidence:** how well a parent link (child to one parent) is
+  backed by records, a ladder per link rather than per person: *seen* (a
+  record read by a person states it; `[[relation]]` in
+  `data/notes/assertions.toml`), *conflict* (a record read says otherwise),
+  *machine* (the citation check read both rows on one image), *cited* (a
+  record cited, not read), *tree* (nothing). Only the hand-read levels are
+  kept; the rest is computed each run (`relations.py`). Grow the tree above
+  a link once it is seen (2026-11-29).
 - **Verified path:** a confirmed identity plus `down`, for a match whose
   line below a tree person is not in the tree (2026-11-11).
 - **Match identity:** MyHeritage IDs (`D-<donor kit>-D-<match kit>`) are a

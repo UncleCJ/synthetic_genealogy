@@ -44,3 +44,14 @@ date = 2026-02-14
 [[mz_twins]]
 a = "MH:I4"
 b = "MH:I5"
+
+# A parent link read in a record that states it (sg/records/relations.py).
+# Everything below "seen" is computed each run from the citation check;
+# only what a person read is kept here. status: seen (default) or conflict.
+[[relation]]
+child = "MH:I42"
+parents = ["MH:I43", "MH:I44"]   # or parent = "MH:I43" for one
+source = "Exempel C:2 p. 17, baptism 3 May 1801, parents named"
+image = "C0000000_00017"
+by = "A. Researcher"
+date = 2026-01-31

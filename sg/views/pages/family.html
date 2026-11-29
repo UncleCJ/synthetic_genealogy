@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Family</title>
 <style>
-:root{--bg:#fbfaf7;--fg:#1d1c1a;--mut:#6b6760;--line:#e2ded6;--card:#fff;--sel:#fff1bf;--acc:#2f6db5;
+:root{--bg:#fbfaf7;--fg:#1d1c1a;--mut:#6b6760;--line:#e2ded6;--card:#fff;--sel:#fff1bf;--acc:#2f6db5;--bad:#c0392b;
 __LINEAGE__}
-@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#ece9e2;--mut:#9b968c;--line:#34312c;--card:#201f1c;--sel:#4a4220;--acc:#6ea4e6;
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#ece9e2;--mut:#9b968c;--line:#34312c;--card:#201f1c;--sel:#4a4220;--acc:#6ea4e6;--bad:#e8735f;
 __LINEAGE_DARK__}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-apple-system,sans-serif}
 header{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -19,7 +19,7 @@ main{padding:12px 16px;display:grid;gap:16px}
 /* connectors: from each person up to a bar under their two parents, each
    stretch in the colour of the person it leads to (no gap between columns,
    so a parent stands over a quarter of their child's cell) */
-#ped .cn{position:relative;height:14px;width:100%}#ped .cn i{position:absolute;width:2px;margin-left:-1px}#ped .cn i.h{top:calc(50% - 1px);height:2px;width:auto;margin:0}
+#fam .rel{color:var(--mut);font-size:12px;margin:0 0 4px}#ped .cn{position:relative;height:14px;width:100%}#ped .cn i{position:absolute;width:2px;margin-left:-1px}#ped .cn i.h{top:calc(50% - 1px);height:2px;width:auto;margin:0}
 #fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px 24px;align-items:start}
 .p{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:3px 7px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-width:0}
 #ped .p{min-height:40px}

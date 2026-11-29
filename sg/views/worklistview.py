@@ -12,7 +12,7 @@ death or before a marriage while an earlier partner lived; and a life
 past 105), skipped for a person an erratum note already covers. Unresolved places, one task per place
 string with its people: a tree event that reaches no point on the map, and
 a Swedish place string no parish is known for (the gazetteer to-do's
-list). Empty parent slots (an ancestor with
+list). Parent links no one has read in a record (relations.py). Empty parent slots (an ancestor with
 no parents in the tree, anyone with one parent of two), and the gaps
 between record stays (residences.py's residences.csv, written just before)
 with the volumes to open. Written by the geography step. Private (holds
@@ -27,6 +27,7 @@ KINDS = [("conflict", "errata: the export says neither what the fix calls was no
          ("duplicate", "a MyHeritage record citing the page a Riksarkivet citation cites: merge or drop it in MyHeritage"),
          ("retire", "errata: MyHeritage now says what the fix says; the entry can go"),
          ("age", "an age check: a parent too young or old at the birth, a child after a parent's death, a life past 105; perhaps under the wrong union"),
+         ("link", "a parent link no one has read in a record: open the baptism or the household page that names the parents (relations.py), the nearest generation first"),
          ("cited", "loose end: place or date the citation, the person is cited in a later household volume, off the path"),
          ("page", "loose end: open the page, their household is cited in a later volume"),
          ("place", "an unresolved place: not on the map, or no parish known; add it to the gazetteer or data/plac_map.toml"),
@@ -177,6 +178,28 @@ def parent_tasks(people, families, children, births=None):
         if bool(h) != bool(w):
             out.append(_row(pid, people, "parent", str(p.get("born") or ""),
                             "mother unknown" if h else "father unknown", "", births.get(pid, "")))
+    return out
+
+
+def link_tasks(people, parents, levels):
+    """One task per parent link of an ancestor (or the proband, kin "self") that no one
+    has read in a record (relations.py): what the check found, and how many
+    ancestors the tree holds above the parent, all resting on the link.
+    parents: {child: (father, mother)}; levels: relations.levels()."""
+    from sg.records import relations
+    out = []
+    for c, pair in parents.items():
+        for p, word in zip(pair, ("father", "mother")):
+            if not p or (people.get(c) or {}).get("kin") not in ("self", "ancestor"):
+                continue        # the direct line only: a sibling of an ancestor shares the parents
+            level, why = levels.get((c, p), ("tree", ""))
+            if level == "seen":
+                continue
+            n = relations.above(parents, p)
+            name = (people.get(p) or {}).get("name", p).replace("*", "")
+            out.append(_row(c, people, "link", str((people.get(c) or {}).get("born") or ""),
+                            f"{word} {name}: {level}", "a record disagrees" if level == "conflict" else "",
+                            "; ".join(x for x in (why, f"{n} ancestors above {name.split()[0] if name else p}" if n else "") if x)))
     return out
 
 

@@ -88,7 +88,7 @@ def load(path=None):
 
 
 # sections of notes/assertions.toml (lists of tables)
-HAND_KEPT = ("anchors", "identity", "mz_twins")
+HAND_KEPT = ("anchors", "identity", "mz_twins", "relation")
 
 
 def path(cfg, name):
