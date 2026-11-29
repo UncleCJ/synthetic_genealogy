@@ -800,6 +800,30 @@ Swedish rules. Open:
   right). Open: the name groups too wide (Maja Stina for Kerstin), a
   partial name with the birth year still passing; a hand-checked sample
   to measure precision rather than eyeballing.
+  Page tables (table(1), 2026-11-29): printed A II a pages as tables,
+  columns from where the writing starts across a volume (headers name
+  them where read), a row per name line. On the shelf: 427 volumes, some
+  21 600 rows; 97 % of the name lines the check found are rows, and the
+  tree's birth date is read in the same row for 41 % (TrOCR's digits and
+  some wrong templates the rest). Births parsed (2026-11-29: the birth
+  column found by its dates, 'yy d/m Place' into born and born_place):
+  8 638 of 21 718 rows; on 814 found rows with a full tree birth, 281
+  the same date, 179 the year only, 66 another year, 288 none.
+  Birthplaces as parishes (2026-11-29, `Gazetteer.written_parish`: read
+  in the volume's parish, "ibm", namesakes in its county, misread
+  parish names): 2 042 of 4 734 places; where row and tree both give a
+  parish, 82 agree, 7 differ. Open: the births and places used for
+  record linkage (who lived on a page, with what birth, born where);
+  rerun after the TrOCR pass
+  of 2026-11-29 (some 1 230 images). Row numbers and
+  page references out of the name cell; a template per printed edition
+  rather than per volume (few pages make a poor one); then A I
+  (hand-ruled spreads, households in blocks). Tried 2026-11-29: the
+  citation check reading the birth in the table row (the whole row, or
+  its born/date cells) found 2-8 more rows, mostly other people's; on
+  printed forms the birth stands on the name's line, so 'same height'
+  already reads it, and the readings (names, TrOCR's digits) are the
+  limit, not placing lines in rows. Kept out of rows.py.
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
