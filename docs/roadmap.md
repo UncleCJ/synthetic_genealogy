@@ -800,6 +800,17 @@ Swedish rules. Open:
   right). Open: the name groups too wide (Maja Stina for Kerstin), a
   partial name with the birth year still passing; a hand-checked sample
   to measure precision rather than eyeballing.
+  Page tables (table(1), 2026-11-29): printed A II a pages as tables,
+  columns from where the writing starts across a volume (headers name
+  them where read), a row per name line. On the shelf: 427 volumes, some
+  21 600 rows; 97 % of the name lines the check found are rows, and the
+  tree's birth date is read in the same row for 41 % (TrOCR's digits and
+  some wrong templates the rest). Open: birth date and birthplace parted
+  into two fields and parsed (A II a writes 'yy d/m'); row numbers and
+  page references out of the name cell; a template per printed edition
+  rather than per volume (few pages make a poor one); the citation check
+  reading name and birth in one table row instead of 'same height'; then
+  A I (hand-ruled spreads, households in blocks).
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
