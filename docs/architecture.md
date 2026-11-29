@@ -194,6 +194,11 @@ a check says so.
   parent, to kin, with or after a relative) and its loose end (no death recorded; the
   household volumes that would continue it).
 - `errata.py`: corrections kept beside the master tree, checked each run.
+- `relations.py`: the evidence for each parent link (seen, conflict,
+  machine, cited, tree) from `[[relation]]` and the citation check; shown
+  as fading pedigree lines in the family page and as `link` tasks in the
+  work list; `python3 -m sg.records.relations [--gen N] [code|id ...]`
+  prints the levels per generation and the links named.
 
 ## Store (`sg/store`)
 

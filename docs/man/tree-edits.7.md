@@ -15,6 +15,7 @@ Three places, by what the change is:
 | MyHeritage says something wrong (page, volume, parish, birth, death) | `data/notes/errata.toml`, `[[fix]]` | your editor | errata(5) |
 | A remark to see wherever a record, image, volume, person or place appears | `data/notes/errata.toml`, `[[note]]` | your editor | errata(5) |
 | Something MyHeritage does not hold: a new source (letter, memoir, photo), an event from it, a citation, a DNA match linked to a person | the store, `data/store/tree_edits.json` | `tree_store.py` | tree_store(1) |
+| A parent link you read in a record (baptism, household page naming the parents), or one a record contradicts | `data/notes/assertions.toml`, `[[relation]]` | your editor | `sg/records/relations.py` |
 | A question, hypothesis or finding, with its reasoning | `data/notes/research/<id>.md` | `research_log.py` | `research/README.md` |
 
 Rule of thumb: **correcting** something imported is an erratum; **adding**

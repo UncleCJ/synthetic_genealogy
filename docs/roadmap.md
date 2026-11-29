@@ -443,6 +443,16 @@ Open from before:
   adjacent pages); the parish's own context (epidemics in the death
   book, famine years); the quick back-and-forth steps left (127, from
   the tree's residence entries) as fix notes.
+- **Relation evidence** (2026-11-29, `relations.py`): each parent link
+  has a level (seen or conflict by hand in `[[relation]]`; machine,
+  cited, tree computed from the citation check and the store); the
+  pedigree's parent lines fade with it, a line above the parents names
+  the record, and the work list's `link` tasks cover the direct line,
+  each with the ancestors resting on it. Open: marriages; a count of
+  seen links per generation on the page; a link not found as "machine"
+  because the check found the child's baptism row alone (the entry
+  names the parents, the OCR does not read them); a rule that holds new
+  parents above a link not yet seen.
 - **Spreading the mesh:** drawing the tree on a time axis rather than
   by generation, so the drift shows (a cousin's children can be older
   than the proband); the household lifelines are the local first step.

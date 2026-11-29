@@ -12,6 +12,11 @@ const DK=matchMedia('(prefers-color-scheme:dark)').matches;
 // a lineage code's colour, from lineage.color (light, dark)
 const BR=c=>c?(D.col?.[c]?.[+DK]||`var(--${c.slice(0,2)})`):'var(--line)';
 const counts=p=>[p.ev&&`${p.ev} events`,p.cit&&`${p.cit} citations`,p.dna&&`${p.dna} matches on path`,p.lk&&`${p.lk} linked kit${p.lk>1?'s':''}`].filter(Boolean).join(' · ');
+// the records behind a child's link to each parent (relations.py): level and evidence
+const RL={seen:1,conflict:1,machine:.6,cited:.35,tree:.15};
+const LV={seen:'read in a record',conflict:'a record disagrees',machine:'both rows found on one page by the citation check, not read by eye',cited:'a record cited, not read',tree:'the tree alone, no record'};
+const lev=(c,q)=>D.rel?.[c]?.[q]||['tree',''];
+const relText=c=>par(c).map((q,i)=>q?`${i?'Mother':'Father'}: ${LV[lev(c,q)[0]]}${lev(c,q)[1]?' · '+lev(c,q)[1]:''}`:'').filter(Boolean).join('\n');
 // a pedigree box: name, codes and years, counts on hover
 // short: given names only (the full name on hover), where boxes are narrow
 function box(id,slot,cls='',short=false){const p=P[id];if(!p)return `<div class="p slot">${esc(slot||'unknown')}</div>`;
@@ -130,15 +135,17 @@ function render(){const h=new URLSearchParams(location.hash.slice(1));let f=h.ge
  let gen=[[f]],cols='';for(let g=1;g<4;g++)gen.push(gen[g-1].flatMap(x=>x?par(x):[null,null]));
  const cell=(g,x,i)=>{const kid=gen[g-1]?.[i>>1];return x?box(x,'',g?'':'focus',g===3):(g&&kid?box(null,i%2?'mother not in tree':'father not in tree'):'<div></div>')};
  const lc=x=>P[x]?BR(P[x].codes[0]):'var(--line)';
+ // a parent's line fades with the evidence for the link (relations.py): solid when read by hand, red when a record disagrees
+ const ln=(x,q)=>{const l=lev(x,q)[0];return q?`background:${l==='conflict'?'var(--bad)':lc(q)};opacity:${RL[l]}`:`background:${lc(q)}`};
  const conn=x=>{if(!x)return '<div></div>';const [fa,mo]=par(x);
-  return `<div class="cn"><i style="left:25%;top:0;bottom:50%;background:${lc(fa)}"></i><i class="h" style="left:25%;right:50%;background:${lc(fa)}"></i>`+
-   `<i class="h" style="left:50%;right:25%;background:${lc(mo)}"></i><i style="left:75%;top:0;bottom:50%;background:${lc(mo)}"></i><i style="left:50%;top:50%;bottom:0;background:${lc(x)}"></i></div>`};
+  return `<div class="cn" title="${esc(relText(x))}"><i style="left:25%;top:0;bottom:50%;${ln(x,fa)}"></i><i class="h" style="left:25%;right:50%;${ln(x,fa)}"></i>`+
+   `<i class="h" style="left:50%;right:25%;${ln(x,mo)}"></i><i style="left:75%;top:0;bottom:50%;${ln(x,mo)}"></i><i style="left:50%;top:50%;bottom:0;background:${lc(x)}"></i></div>`};
  const row=(g,xs)=>`<div class="gen" style="grid-template-columns:repeat(${gen[g].length},1fr)">${xs}</div>`;
  for(let g=3;g>=0;g--){cols+=row(g,gen[g].map((x,i)=>cell(g,x,i)).join(''));if(g)cols+=row(g-1,gen[g-1].map(conn).join(''))}
  document.getElementById('ped').innerHTML=cols;document.getElementById('rel').innerHTML=relLine(f);
  LL=lifeScale(f);const F=asChild[f];let a='',b='';
  if(F){const fa=F.h,mo=F.w,head=fa||mo;
-  a+=`<div class="hh">${hh(F,head,[given(fa),given(mo)].filter(Boolean).join(' and '),true)}</div>`;
+  a+=`<div class="rel">${relText(f).split('\n').map(esc).join('<br>')}</div><div class="hh">${hh(F,head,[given(fa),given(mo)].filter(Boolean).join(' and '),true)}</div>`;
   for(const [x,who] of [[fa,'Father'],[mo,'Mother']])if(x)for(const G of fams(x))if(G!==F){const o=other(G,x);
    a+=`<details class="hh"><summary>${who} with ${esc(o?given(o):'a partner not in tree')}${G.m?' · married '+G.m:''} (${G.c.length} child${G.c.length===1?'':'ren'})</summary>${hh(G,x,'',false)}</details>`}}
  const own=fams(f);for(const G of own){const o=other(G,f);b+=`<div class="hh">${hh(G,f,o?'With '+given(o):'Partner not in tree',false)}</div>`}

@@ -266,8 +266,9 @@ def other_trees(out_dir, trees):
     return table, profile
 
 
-def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), steps=None, out_dir=None):
+def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), steps=None, out_dir=None, rel=None):
     """The lens's data from a store connection; root is the proband's store id;
+    rel: relations.levels(), the evidence for each parent link;
     ref_rows: the volume_refs rows (volumes.py), for the references section;
     fixes: errata [[fix]] entries, of which a person's birth and death apply
     while the store still says what the erratum calls `was`."""
@@ -350,7 +351,18 @@ def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), s
                 remarks={k: v for k, v in (hints[2] if len(hints) > 2 else {}).items() if k in people},
                 steps={k: v for k, v in (steps or {}).items() if k in people},
                 house={k: v for k, v in (hints[3] if len(hints) > 3 else {}).items() if k in people},
+                rel=_rel(rel, people),
                 fams=[[fid, f["h"], f["w"], f["c"], f.get("m"), f.get("mr", ""), f.get("dv")] for fid, f in fams.items()])
+
+
+def _rel(levels, people):
+    """{child: {parent: [level, evidence]}}, the tree-only links left out
+    (the page reads a missing link as the tree alone)."""
+    out = defaultdict(dict)
+    for (c, p), (level, why) in (levels or {}).items():
+        if level != "tree" and c in people:
+            out[c][p] = [level, why]
+    return dict(out)
 
 
 def proband_id(cfg):
@@ -385,7 +397,9 @@ def _main(argv):
     hints = shelf_hints(out.parent / "archive", out)
     ls = out / "life_steps.json"        # Geography's steps, labelled by the family (geoview.life_steps)
     steps = json.loads(ls.read_text(encoding="utf-8")) if ls.exists() else {}
-    data = collect(store.db, proband_id(cfg), rows, er["fix"], er["note"], hints, steps, out)
+    from sg.records import relations
+    _, rel = relations.from_store(store.db, cfg, out)
+    data = collect(store.db, proband_id(cfg), rows, er["fix"], er["note"], hints, steps, out, rel)
     path = config.path(cfg, "family.html")
     write(path, data)
     print(f"{len(data['people'])} people, {len(data['fams'])} families -> {path}")

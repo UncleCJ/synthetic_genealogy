@@ -313,7 +313,7 @@ def _work_list(cfg, store, tree, report, rows, people, fam, kids, gaz):
     """The errata as work-list tasks (a person's birth, death or burial fix
     read against the store; the family page applies those), age checks on
     the tree (gedcom_audit.misplaced, lives past 105), duplicate citations
-    to merge upstream, empty parent slots,
+    to merge upstream, empty parent slots, parent links not read,
     unresolved places, and gaps in the residences."""
     from sg.views import worklistview
     db = store.db
@@ -322,13 +322,16 @@ def _work_list(cfg, store, tree, report, rows, people, fam, kids, gaz):
              db.execute("select owner, tag, date from event where tag in ('BIRT','DEAT','BURI')")}
     work = worklistview.errata_tasks(report, rows, people, dates)
     work += worklistview.duplicate_tasks(rows, people)
+    from sg.common import config
     from sg.readers import gedcom_audit
     noted = {t[0] for t in work if t[5] == "note"}
     xmh = {x: identity.mh_id(p["facts"]) for x, p in tree.people.items()}
     work += worklistview.age_tasks(people, gedcom_audit.misplaced(tree), xmh, noted)
     births = {o: p for o, p in db.execute("select owner, place from event where tag = 'BIRT' and place is not null")}
     work += worklistview.parent_tasks(people, fam, kids, births)
-    from sg.common import config
+    from sg.records import relations
+    parents, levels = relations.from_store(db, cfg, config.path(cfg, "family.html").parent)
+    work += worklistview.link_tasks(people, parents, levels)
     work += worklistview.gap_tasks(config.path(cfg, "residences.csv"), people)
     work += worklistview.place_tasks(people, *_unresolved(store, rows, fam, gaz))
     return work
