@@ -255,6 +255,12 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   record cited, not read), *tree* (nothing). Only the hand-read levels are
   kept; the rest is computed each run (`relations.py`). Grow the tree above
   a link once it is seen (2026-11-29).
+- **Review queue and judgement** (2026-11-29): a tool's claims worth
+  checking by eye, one a row in `output/review/<queue>.tsv` (the citation
+  check's name lines first); a person judges each right, wrong or unsure on
+  serve.py's review page, kept in `data/notes/reviews.tsv` with the claim
+  as judged. The judged claims are a labelled set: a group's precision
+  ("row found") is measured, not guessed. Not a *verdict*.
 - **Verified path:** a confirmed identity plus `down`, for a match whose
   line below a tree person is not in the tree (2026-11-11).
 - **Match identity:** MyHeritage IDs (`D-<donor kit>-D-<match kit>`) are a

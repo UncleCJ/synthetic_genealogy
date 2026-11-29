@@ -124,12 +124,14 @@ class TestCitationCheck(unittest.TestCase):
                   ("p4", "V", "99"): dict(r=dict(r, page="99"), images=[], guess=True, why="past the last label"),
                   ("p5", "V", "13"): dict(r=r, images=[4], guess=False, why=""),
                   ("p6", "V", "24"): dict(r=dict(r, page="24"), images=[30, 9, 10], guess=False, why="")}
-        seen = {("p1", "V", 3): (1.2, "Anna", ""), ("p2", "V", 3): (0.6, "Per", "Byn"),
-                ("p3", "V", 20): (0.5, "x", ""), ("p3", "V", 21): (1.1, "Olof", ""),
-                ("p6", "V", 30): (0.6, "Lars?", ""), ("p6", "V", 10): (1.0, "Lars", "")}   # a second look
+        seen = {("p1", "V", 3): (1.2, "Anna", "", "0.1 0.3 0.2 0.02", "x/Bild 0003.jpg"), ("p2", "V", 3): (0.6, "Per", "Byn", "", ""),
+                ("p3", "V", 20): (0.5, "x", "", "", ""), ("p3", "V", 21): (1.1, "Olof", "", "", ""),
+                ("p6", "V", 30): (0.6, "Lars?", "", "", ""), ("p6", "V", 10): (1.0, "Lars", "", "", "")}   # a second look
         got = {c["mh_id"]: (c["verdict"], c["image"]) for c in rows.verdicts(checks, seen)}
         self.assertEqual(got, {"p1": ("row found", 3), "p2": ("farm read", 3),
                                "p3": ("page not labelled, guessed 20-22: row found", 21),
                                "p4": ("past the last label", ""), "p5": ("no text", ""),
                                "p6": ("counted by sides? p. 12, looked at 9-10: row found", 10)})
         self.assertEqual({c["mh_id"]: c["direct"] for c in rows.verdicts(checks, seen)}["p6"], "unsure")
+        p1 = rows.verdicts(checks, seen)[0]          # the line's box and image, for the review queue
+        self.assertEqual((p1["box"], p1["jpg"]), ("0.1 0.3 0.2 0.02", "x/Bild 0003.jpg"))

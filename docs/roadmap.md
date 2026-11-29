@@ -798,8 +798,14 @@ Swedish rules. Open:
   weak name; on CJ's tree 2 282 rows found against 2 200, about 100 old
   matches dropped (two thirds other people) and 80 new (two thirds
   right). Open: the name groups too wide (Maja Stina for Kerstin), a
-  partial name with the birth year still passing; a hand-checked sample
-  to measure precision rather than eyeballing.
+  partial name with the birth year still passing.
+  Review page (serve(1) `/review/`, 2026-11-29): tools write review queues
+  (`output/review/*.tsv`), judged right, wrong or unsure by hand into
+  `notes/reviews.tsv` with the claim as judged; the first queue is the
+  citation check's name lines (row found and unsure, by group). Nothing
+  judged yet. Open: a measured precision for "row found" (some 100
+  judged); tuning rows.py against the judged set; a "right" judgement
+  feeding relation evidence (close to *seen*); further queues.
   Page tables (table(1), 2026-11-29): printed A II a pages as tables,
   columns from where the writing starts across a volume (headers name
   them where read), a row per name line. On the shelf: 427 volumes, some

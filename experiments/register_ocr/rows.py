@@ -523,7 +523,7 @@ def main(root, only=None):
             if p:
                 known[r["mh_id"]].add(p.lower())
     vols, checks, pages = cited_pages(root, refs)
-    out, seen = [], {}       # seen: (mh_id, vid, image) -> (best score, name read, farm read)
+    out, seen = [], {}       # seen: (mh_id, vid, image) -> (best score, name read, farm read, box, image file)
     for (vid, n), rs in pages.items():
         if only and only not in {r["mh_id"] for r in rs}:
             continue
@@ -531,8 +531,10 @@ def main(root, only=None):
         if not f:
             continue
         lines = read_lines(f[0])
+        jpg = Path(f[0]).parent.parent / Path(f[0]).name.replace(".vision.tsv", ".jpg")
+        jpg = str(jpg.relative_to(root)) if jpg.exists() else ""
         for r in rs:
-            seen[(r["mh_id"], vid, n)] = (0, "", farm_read(lines, r["farm"]))
+            seen[(r["mh_id"], vid, n)] = (0, "", farm_read(lines, r["farm"]), "", jpg)
         cols, y0 = columns(lines, vols[vid].dir)
         body, names = name_lines(lines, cols, y0)
         who = [(r, re.sub(r"\(.*?\)|MH:\S+|✻.*|†.*", "", r["label"]).strip()) for r in rs]
@@ -553,7 +555,8 @@ def main(root, only=None):
         for i, (r, nm) in enumerate(who):
             if i in best:
                 k = (r["mh_id"], vid, n)
-                seen[k] = (round(best[i][0], 2), best[i][1][4], seen[k][2])
+                box = " ".join(f"{v:.4f}" for v in best[i][1][:4])
+                seen[k] = (round(best[i][0], 2), best[i][1][4], seen[k][2], box, jpg)
             if only and r["mh_id"] != only:
                 continue
             for s, l in won.get(i) or ([best[i]] if i in best else []):
@@ -664,9 +667,10 @@ def verdicts(checks, seen):
             if v2 == "row found":
                 half = int(r["page"]) // 2
                 verdict, n = f"counted by sides? p. {half}, looked at {min(c['images'][1:])}-{max(c['images'][1:])}: {v2}", n2
-        sc, name, farm = seen.get((mh, vid, n), (0, "", ""))
+        sc, name, farm, box, jpg = seen.get((mh, vid, n), (0, "", "", "", ""))
         out.append(dict(mh_id=mh, vid=vid, volume=r["volume"], page=r["page"], cited=cited, image=n, verdict=verdict,
-                        direct=direct, score=sc, name_read=name, farm=r["farm"], farm_read=farm))
+                        direct=direct, score=sc, name_read=name, farm=r["farm"], farm_read=farm,
+                        box=box, jpg=jpg, label=r.get("label", ""), born=r.get("born", ""), row=r.get("row", "")))
     return out
 
 
@@ -696,6 +700,7 @@ def write(out, found=()):
         o.write("\t".join(keys) + "\n")
         for c in found:
             o.write("\t".join(str(c[k]).replace("\t", " ") for k in keys) + "\n")
+    review_queue(found)
     with open(DATA / "output/moves_read.tsv", "w", encoding="utf-8") as o:
         o.write("mh_id\tdir\tyear\tplace\ttext\tvolume\tpage\tverdict\n")
         for x in good:
@@ -733,6 +738,29 @@ def write(out, found=()):
             if m["flag"]:
                 print(f"  {x['mh_id']:10} {x['name'][:26]:26} {x['volume'][:24]:24} p.{x['page']:>4} "
                       f"{m['column']:11} [{m['flag']}] {m['text'][:50]}")
+
+
+def review_queue(found):
+    """output/review/citations.tsv: every citation with a name line read
+    (row found or unsure), for checking by eye in serve.py's review page
+    (serve(1)): the tree's person beside the line read, cropped from the
+    image."""
+    d = DATA / "output/review"
+    d.mkdir(parents=True, exist_ok=True)
+    with open(d / "citations.tsv", "w", encoding="utf-8") as o:
+        o.write("key\tgroup\tscore\ttitle\tdetail\tclaim\timage\tbox\tlink\n")
+        for c in found:
+            v = c["verdict"].split(": ")[-1]
+            if v not in ("row found", "unsure") or not c["box"] or not c["jpg"]:
+                continue
+            how = "" if ": " not in c["verdict"] else ", guessed" if c["verdict"].startswith("page not") else ", by sides"
+            detail = " · ".join(x for x in (c["born"] and f"born {c['born']}", c["farm"] and f"farm {c['farm']}",
+                                            c["row"] and f"MyHeritage line {c['row']}",
+                                            f"{c['volume']} p. {c['cited']}, Bild {c['image']}") if x)
+            o.write("\t".join(str(x).replace("\t", " ") for x in (
+                f"{c['mh_id']} {c['vid']} {c['cited']}", v + how, c["score"], c["label"], detail,
+                f"this line is the person's: “{c['name_read']}”", "archive/" + c["jpg"], c["box"],
+                f"archive/view.html#v={c['vid']}&n={c['image']}")) + "\n")
 
 
 if __name__ == "__main__":
