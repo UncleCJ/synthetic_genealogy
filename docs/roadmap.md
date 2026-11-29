@@ -769,6 +769,22 @@ Swedish rules. Open:
   by opening; two past even at half); a same-named child taking the closest line (unsure); the
   matched line kept with the reference; a shelf view per parish archive;
   fill on any miss; `structure.tsv` into the repo.
+  Unfound citations (2026-11-29, about 1 450: farm only, unsure, not
+  read) almost all have TrOCR text, and for nearly all the person's names
+  are not in the image's text at all; a neighbour image explains under
+  1 %. Found share falls with age (some 25 % before 1800, 40 % in
+  1800-1840, 65 % after 1860) and is lower in A I than A II a, and lower
+  for Riksarkivet image links (46 %) than for MyHeritage pages (61 %:
+  MyHeritage's converted links often name another image). Causes seen in
+  a sample, each a lead: a name split over boxes (surname alone on a
+  line; line_score scores one line); TrOCR misreading given names (a
+  name-aware match: initials, Latin and spelling forms, Joh./Carl/Karl);
+  the record's name differing from the tree's (another name form, a
+  child listed by given name, a patronymic); the household's son or
+  father taking the line; an image holding no household rows (a form or
+  header page: the label points elsewhere); a missing birth date leaving
+  only the name to score. Volumes where most citations fail are worth a
+  look by eye first (one 1793-1836 A I volume, 3 of 33 found).
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
