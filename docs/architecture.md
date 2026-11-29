@@ -254,6 +254,9 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   bar. The geography step also writes the work list (`worklistview.py`,
   `worklist.html`): the errata, age checks, unresolved places, empty
   parent slots, stay gaps and loose ends as tasks by what to do next.
+- `review.py`: review queues (`output/review/*.tsv`, a tool's claims
+  worth checking by eye) and the judgements kept on them
+  (`notes/reviews.tsv`); serve.py's `/review/` page.
 - `viewkit.py`: what every view page shares: the nav row, the data
   embedding (`embed` packs a view's data into its page, gzipped; the
   page unpacks it on load), the templates (`template(page)`: `pages/<page>.html`

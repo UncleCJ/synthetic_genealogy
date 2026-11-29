@@ -37,6 +37,21 @@ image or volume once held.json says it is on the shelf. The dated map layers
 folder's own files only. Pages hold
 names and DNA results, so it listens on 127.0.0.1 only.
 
+`/review/` checks a tool's claims by eye, one at a time. A tool writes a
+review queue into `output/review/<queue>.tsv` (columns key, group,
+score, title, detail, claim, image, box, link; `sg/views/review.py`);
+rows.py writes `citations.tsv`, one name line read by the citation check
+a row. The page shows what the tree says beside the claim and, with an
+image and a box, two crops: the line magnified and the row across the
+page (`m` for more context). Right, wrong or unsure (keys 1, 2, 3, with
+an optional note) appends a line to `notes/reviews.tsv`: when, queue,
+key, judged, note, and the group, score and claim as judged. Items come
+in a fixed shuffled order, unreviewed first, so those judged are a random
+sample of their group; "Precision so far" gives right / (right + wrong)
+per group. A key judged against another claim than today's shows as
+changed since. The page needs the repository (not a snapshot's lone
+serve.py).
+
 ## OPTIONS
 
 `--port` *N* — default 8000.
@@ -56,7 +71,8 @@ folder's `notes/`.
 ## FILES
 
 Reads the family's `output/` and `notes/` layers (`--dir`: the folder and
-its `notes/`). Writes only `index.html` in the folder served. The output
+its `notes/`). Writes `index.html` in the folder served, and appends the
+review page's judgements to `notes/reviews.tsv`. The output
 folder is created if missing.
 
 ## ENVIRONMENT

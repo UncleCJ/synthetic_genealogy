@@ -98,6 +98,11 @@ In the family's data folder (`data/` by default):
 - `output/citations_read.tsv`: mh_id, volume, page, cited (image or
   page), image, verdict, score, name_read, farm, farm_read: every
   citation in a shelf volume.
+- `output/review/citations.tsv`: a review queue for serve(1)'s
+  `/review/` page: every citation whose name line was read (row found or
+  unsure; group "row found, by sides" and so on for the second looks and
+  guesses), with the tree's label and birth, the line read, its image and
+  box. Key: mh_id, volume id, cited page or image.
 - `cache/rows/rows.tsv`: every citation tried, with score, the name
   as read, the headers found, moves and remarks, for checking the pass.
 
