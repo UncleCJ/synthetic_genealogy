@@ -115,8 +115,7 @@ def ascii(key):
     return unicodedata.normalize("NFKD", key).encode("ascii", "ignore").decode()
 
 
-def degenitive(name):
-    return re.sub(r"(?<=[b-df-hj-np-tv-zß])s$", "", name.strip())
+degenitive = gazetteer.degenitive
 
 
 def bare(name):

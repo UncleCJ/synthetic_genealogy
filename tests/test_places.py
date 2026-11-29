@@ -179,6 +179,12 @@ class Resolve(unittest.TestCase):
         self.assertEqual(gz.old_spelling("Jerfsö"), gz.old_spelling("Järvsö"))
         self.assertNotEqual(gz.old_spelling("Hagstad"), gz.old_spelling("Hogstad"))
 
+    def test_degenitive(self):
+        self.assertEqual(gz.degenitive("Källeryds"), "Källeryd")
+        for own in ("Linköpings S:t Lars", "S:t Hans", "Degerfors", "Fors", "Foss", "Linderås", "Gränna"):
+            self.assertEqual(gz.degenitive(own), own)
+        self.assertEqual(gz.archive_alias("Fors kyrkoarkiv"), "Fors")
+
     def test_written_parish(self):
         g = tiny_gazetteer()
         w = g.written_parish

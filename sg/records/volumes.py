@@ -36,6 +36,7 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from sg.records import gazetteer
 from sg.views import archivesview
 from sg.readers import gedcom_io
 from sg.records import homes
@@ -399,8 +400,8 @@ EXPLICIT_PARISH = re.compile(r"\s+(?:lands- och stadsförsamling|(?:stads|lands|
 def degenitive(name):
     """Archive names are genitive: "Källeryds kyrkoarkiv", but "Gränna
     kyrkoarkiv", "Linderås kyrkoarkiv". Drop a final s after a consonant
-    (heuristic: a parish whose own name ends in consonant + s would lose it)."""
-    return re.sub(r"(?<=[b-df-hj-np-tv-zß])s$", "", name.strip())
+    (gazetteer.degenitive: not a name's own s, "Fors kyrkoarkiv")."""
+    return gazetteer.degenitive(name)
 
 
 def normalise(rows, extra_parishes=(), reference=None):

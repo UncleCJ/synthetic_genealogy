@@ -55,7 +55,7 @@ pages are few or whose headers are misread gets a poor template. On CJ's
 shelf (2026-11-29) 8 638 of 21 718 rows have a birth; on the 814 rows
 the citation check found with a full birth in the tree, 526 have one
 parsed: 281 the tree's date, 179 its year only (mostly a misread day),
-66 another year. Of 4 734 places read, 2 045 are parishes or towns
+66 another year. Of 4 734 places read, 2 042 are parishes or towns
 (the rest mostly misread); on the rows the check found where both the
 row and the tree give a parish, 82 agree and 7 differ.
 

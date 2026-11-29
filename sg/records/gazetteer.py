@@ -64,6 +64,15 @@ def ascii_slug(s):
 
 
 _C = "b-df-hj-np-tv-zß"         # consonants, for genitive s
+_OWN_S = re.compile(r"(?:fors|ss|\bLars|\bHans)$", re.I)     # a name's own s: Swedish adds none after it
+
+
+def degenitive(name):
+    """A parish name without its genitive s ("Källeryds" -> "Källeryd"): a
+    final s after a consonant, unless the name ends in s itself (Fors,
+    Degerfors, Foss, S:t Lars, S:t Hans), whose genitive is the same."""
+    name = (name or "").strip()
+    return name if _OWN_S.search(name) else re.sub(rf"(?<=[{_C}])s$", "", name)
 
 
 def modern(name):
@@ -615,7 +624,7 @@ INSTITUTION = re.compile(r"^(?P<town>\S.*?)\s+(?:lasarett|sjukhus|sjukhem|barnb�
 
 def _institution_town(part):
     m = INSTITUTION.match(drop_county_code(part or "").strip())
-    return re.sub(r"(?<=[b-df-hj-np-tv-z])s$", "", m["town"]) if m else ""
+    return degenitive(m["town"]) if m else ""
 
 
 def drop_county_code(name):
@@ -707,7 +716,7 @@ class Gazetteer:
             for k, canon in self.parish_index.items():
                 self._loose_p.setdefault(key(k), set()).add(canon)
         ks = {key(x) for x in parish_names.forms(name)} | \
-            {key(re.sub(rf"(?<=[{_C}])s$", "", PARISH_SUFFIX.sub("", drop_county_code(name)).strip()))}
+            {key(degenitive(PARISH_SUFFIX.sub("", drop_county_code(name))))}
         hits = set().union(*(self._loose_p.get(k, set()) for k in ks if len(k) >= 4))
         return (next(iter(hits)), "parish, old spelling") if len(hits) == 1 else (None, "")
 
@@ -1139,7 +1148,7 @@ def archive_alias(archive):
     utflyttningslängder") or needs no alias: the citation's "Källa:" label
     and the genitive s are read by parish_rule anyway."""
     m = re.match(r"(?:Källa:\s*)?(.+?)\s+kyrkoarkiv", archive or "")
-    return re.sub(rf"(?<=[{_C}])s$", "", m[1].strip()) if m else ""
+    return degenitive(m[1]) if m else ""
 
 
 def build(g, rows, parishes_info=None, extra_parishes=()):
