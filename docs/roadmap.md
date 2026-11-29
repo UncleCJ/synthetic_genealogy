@@ -811,8 +811,13 @@ Swedish rules. Open:
   them where read), a row per name line. On the shelf: 427 volumes, some
   21 600 rows; 97 % of the name lines the check found are rows, and the
   tree's birth date is read in the same row for 41 % (TrOCR's digits and
-  some wrong templates the rest). Open: birth date and birthplace parted
-  into two fields and parsed (A II a writes 'yy d/m'); row numbers and
+  some wrong templates the rest). Births parsed (2026-11-29: the birth
+  column found by its dates, 'yy d/m Place' into born and born_place):
+  8 638 of 21 718 rows; on 814 found rows with a full tree birth, 281
+  the same date, 179 the year only, 66 another year, 288 none. Open: the
+  births and places used for record linkage (who lived on a page, with
+  what birth); places through the gazetteer; rerun after the TrOCR pass
+  of 2026-11-29 (some 1 230 images). Row numbers and
   page references out of the name cell; a template per printed edition
   rather than per volume (few pages make a poor one); then A I
   (hand-ruled spreads, households in blocks). Tried 2026-11-29: the

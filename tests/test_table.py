@@ -32,6 +32,22 @@ class TestTable(unittest.TestCase):
         self.assertEqual(t[2][1], "05 9/9")
         self.assertNotIn(2, t[1])
 
+    def test_born(self):
+        self.assertEqual(table.born("78 22/2 Grenna", 1940), ("1878-02-22", "Grenna"))
+        self.assertEqual(table.born("07 19/9 Södermanl. 8", 1940), ("1907-09-19", "Södermanl."))
+        self.assertEqual(table.born("1018 13/2", 1940, "Byn"), ("1918-02-13", "Byn"))   # TrOCR's century; place beside
+        self.assertEqual(table.born("35 15", 1940), ("1935", ""))                       # the slash lost: the year
+        self.assertEqual(table.born("41 3/5", 1940), ("1841-05-03", ""))                # not after the volume
+        self.assertEqual(table.born("Frisk. / 02 27/2 Allhelgona", 1940), ("1902-02-27", "Allhelgona"))
+        for t in ("12/12", "2872", "80 40/2", "fin."):
+            self.assertEqual(table.born(t, 1940), ("", ""))
+
+    def test_born_column(self):
+        cols = [(0.02, "name"), (0.2, ""), (0.4, "in")]
+        t = [{0: "Per", 1: "80 3/6 Byn", 2: "35 1/2 Vist"},       # moved in before the volume: not a birth
+             {0: "Anna", 1: "82 1/1", 2: "39 2/2"}, {0: "Karl", 2: "40 3/3"}]
+        self.assertEqual(table.born_column(t, cols, (1939, 1946)), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

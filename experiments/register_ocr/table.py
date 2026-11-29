@@ -17,10 +17,19 @@ text where it read a box, Vision's otherwise). Made for printed forms
 - cells: every other line goes to the row its middle falls in and the
   column its left edge falls in, joined top to bottom.
 
+- birth: the column whose cells most often read as a date before the
+  volume's first year ('yy d/m', A II a's way; moves in and out fall
+  within the volume's years) is the birth column, a column headed born
+  first (born_column). Its cell is parsed into a date, the century the
+  latest that is not after the volume's last year, and a place: the
+  words after the date, or the next column's when the date stands
+  alone (born).
+
 Writes <volume>/table.tsv on the shelf: image, row, y (the name line's
-top, page fraction), then one column per template column, headed
-'c<n>:<label>' (the label '' when neither a header nor the content names
-it). Public records only, like the rest of the shelf.
+top, page fraction), born (yyyy-mm-dd, or yyyy), born_place (as read),
+then one column per template column, headed 'c<n>:<label>' (the label ''
+when neither a header nor the content names it; the birth column's
+'born'). Public records only, like the rest of the shelf.
 """
 import glob
 import re
@@ -36,6 +45,8 @@ BIN = 0.01      # left edges are counted in bins of this width
 MERGE = 0.025   # piles closer than this are one column
 LETTERS = re.compile(r"[A-Za-zÅÄÖåäöÉéÜü]")
 DATE = re.compile(r"^\D{0,3}\d{1,4}(\s+\d{1,2}/\d{1,2})?\b")
+BIRTH = re.compile(r"(?<![\d/])(\d{2,4})[\s.,]+(\d{1,2})\s*/\s*(\d{1,2})(?![\d/])")
+YEAR = re.compile(r"^\D{0,2}(1[5-9]\d{2})\b|^\D{0,2}(\d{2})\s+\d{1,2}\s*$")   # '1927'; '35 15', the slash lost
 
 
 def body(lines, top=0.12):
@@ -134,18 +145,85 @@ def page_table(lines, cols):
     return out
 
 
+def born(text, end, place=""):
+    """(yyyy-mm-dd or yyyy, place) from a birth cell, or ('', ''): the
+    first of its lines that reads as 'yy d/m' (a year of three or four
+    digits outside 1500-1999 read by its last two: TrOCR's '1018' for
+    1918), else as a year alone ('1927', or 'yy d' with the slash lost);
+    the century the latest not after end, the volume's last year (and 120
+    years at most before it); the place the words after the date on that
+    line, else, with nothing after the date, place (the next column's
+    text)."""
+    for seg in text.split(" / "):
+        m = BIRTH.search(seg)
+        if m:
+            y, d, mo = int(m[1]), int(m[2]), int(m[3])
+            if not (1 <= d <= 31 and 1 <= mo <= 12):
+                continue
+            y = y if 1500 <= y <= 1999 else y % 100
+            date = f"{{}}-{mo:02d}-{d:02d}"
+        elif (m := YEAR.match(seg)):
+            y, date = int(m[1] or m[2]), "{}"
+        else:
+            continue
+        if y < 100:
+            y += (end - y) // 100 * 100
+        if not end - 120 <= y <= end:
+            continue
+        rest = seg[m.end():]
+        return date.format(y), where(rest) if LETTERS.search(rest) else where(place.split(" / ")[0])
+    return "", ""
+
+
+def where(t):
+    """The words of a place, up to the first digit: 'Södermanl.' from
+    'Södermanl. 8', '' without three letters."""
+    t = re.split(r"\d", t, maxsplit=1)[0].strip(" ,-/:;·").lstrip(".")
+    return t if len(LETTERS.findall(t)) >= 3 else ""
+
+
+def born_column(table, cols, span):
+    """The birth column's index, or None: the one (a column headed born
+    first) whose cells most often read as a date before the volume's first
+    year, in a fifth of the rows at least."""
+    a, b = span
+    count = Counter()
+    for r in table:
+        for i, t in r.items():
+            if isinstance(i, int) and cols[i][1] != "name":
+                d, _ = born(t, b)
+                if d and int(d[:4]) < a:
+                    count[i] += 1
+    best = sorted(count, key=lambda i: (cols[i][1] == "born", count[i]), reverse=True)
+    best = [i for i in best if count[i] >= 0.2 * len(table)]
+    return best[0] if best else None
+
+
+def span_of(vdir):
+    """The volume's years from its folder name, '(1939-1946)'."""
+    ys = [int(y) for y in re.findall(r"\b(1[5-9]\d{2})\b", Path(vdir).name)]
+    return (min(ys), max(ys)) if ys else (1500, 2000)
+
+
 def write(vdir, cols):
-    head = ["image", "row", "y"] + [f"c{i + 1}:{lab}" for i, (_, lab) in enumerate(cols)]
-    n = 0
+    pages = []
+    for p in sorted(glob.glob(f"{vdir}/ocr/*.vision.tsv")):
+        img = int(re.search(r"Bild (\d+)", p)[1])
+        pages += [(img, k, r) for k, r in enumerate(page_table(rows.read_lines(p), cols), 1)]
+    span = span_of(vdir)
+    bi = born_column([r for *_, r in pages], cols, span)
+    if bi is not None:
+        cols = [(x, "born" if i == bi else "" if lab == "born" else lab) for i, (x, lab) in enumerate(cols)]
+    head = ["image", "row", "y", "born", "born_place"] + [f"c{i + 1}:{lab}" for i, (_, lab) in enumerate(cols)]
+    parsed = 0
     with open(Path(vdir) / "table.tsv", "w", encoding="utf-8") as o:
         o.write("\t".join(head) + "\n")
-        for p in sorted(glob.glob(f"{vdir}/ocr/*.vision.tsv")):
-            img = int(re.search(r"Bild (\d+)", p)[1])
-            for k, r in enumerate(page_table(rows.read_lines(p), cols), 1):
-                o.write("\t".join([str(img), str(k), str(r["y"])] +
-                                  [r.get(i, "").replace("\t", " ") for i in range(len(cols))]) + "\n")
-                n += 1
-    return n
+        for img, k, r in pages:
+            b = born(r.get(bi, ""), span[1], r.get(bi + 1, "")) if bi is not None else ("", "")
+            parsed += bool(b[0])
+            o.write("\t".join([str(img), str(k), str(r["y"]), *b] +
+                              [r.get(i, "").replace("\t", " ") for i in range(len(cols))]) + "\n")
+    return len(pages), parsed
 
 
 def main(root, series="A II a", only=None):
@@ -155,8 +233,8 @@ def main(root, series="A II a", only=None):
         cols = volume_columns(vdir)
         if not cols:
             continue
-        n = write(vdir, cols)
-        print(f"{Path(vdir).name}: {len(cols)} columns ({' '.join(lab or '-' for _, lab in cols)}), {n} rows")
+        n, b = write(vdir, cols)
+        print(f"{Path(vdir).name}: {len(cols)} columns ({' '.join(lab or '-' for _, lab in cols)}), {n} rows, {b} births")
 
 
 if __name__ == "__main__":

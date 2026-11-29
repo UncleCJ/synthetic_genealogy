@@ -27,19 +27,33 @@ TrOCR's text where it read a box, Vision's otherwise; no image, no model.
   the row whose name line is nearest in height.
 - **Cells.** A line goes to the column its left edge falls in; a cell's
   lines are joined top to bottom with " / ".
+- **Birth.** The birth column is the one whose cells most often read as
+  a date before the volume's first year (moves in and out fall within
+  its years), a column headed born first, in a fifth of the rows at
+  least. Its cell is parsed as A II a writes it, 'yy d/m Place': the
+  century the latest not after the volume's last year (120 years at
+  most before it), a year of three or four digits outside 1500-1999 read
+  by its last two (TrOCR's "1018" for 1918), a year alone where the
+  slash is lost ("35 15"); the place the words after the date, or the
+  next column's when nothing follows it. Taking the date from the
+  columns beside the birth column was tried and dropped (mostly move
+  dates).
 
 Columns and rows land mostly right; the readings are the weak part
 (TrOCR misreads digits, so "124 22/3" for 24 22/3), and a volume whose
-pages are few or whose headers are misread gets a poor template. The
-birth date and birthplace share a column where they start close
-together.
+pages are few or whose headers are misread gets a poor template. On CJ's
+shelf (2026-11-29) 8 638 of 21 718 rows have a birth; on the 814 rows
+the citation check found with a full birth in the tree, 526 have one
+parsed: 281 the tree's date, 179 its year only (mostly a misread day),
+66 another year.
 
 ## FILES
 
 - `<volume>/table.tsv` on the shelf: image, row, y (the name line's top,
-  page fraction), then one column per template column headed
-  `c<n>:<label>` (label empty when neither a header nor the content names
-  it). Public records only.
+  page fraction), born (`yyyy-mm-dd`, or `yyyy`), born_place (as read),
+  then one column per template column headed `c<n>:<label>` (label empty
+  when neither a header nor the content names it; the birth column's is
+  `born`). Public records only.
 
 ## SEE ALSO
 
