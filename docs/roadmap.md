@@ -762,8 +762,8 @@ Swedish rules. Open:
   marked; in a volume labelled one page an image MyHeritage counts
   sides, so such a page is looked for around half its number
   (`riksarkivet.side_page`), as is a labelled page whose own image left
-  the person unsure (a second look, `Vol.second`). On CJ's tree: 2 200 of
-  3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
+  the person unsure (a second look, `Vol.second`). On CJ's tree (before the name
+  matching below): 2 200 of 3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
   looks; 10 still past the last label. Open: those 10 (volumes labelled
   1.1-1.25 pages an image, partly
   by opening; two past even at half); a same-named child taking the closest line (unsure); the
@@ -777,14 +777,19 @@ Swedish rules. Open:
   for Riksarkivet image links (46 %) than for MyHeritage pages (61 %:
   MyHeritage's converted links often name another image). Causes seen in
   a sample, each a lead: a name split over boxes (surname alone on a
-  line; line_score scores one line); TrOCR misreading given names (a
-  name-aware match: initials, Latin and spelling forms, Joh./Carl/Karl);
-  the record's name differing from the tree's (another name form, a
-  child listed by given name, a patronymic); the household's son or
+  line; joining the cell's boxes was tried and mostly found other
+  people, the line below being the next person); the household's son or
   father taking the line; an image holding no household rows (a form or
   header page: the label points elsewhere); a missing birth date leaving
   only the name to score. Volumes where most citations fail are worth a
-  look by eye first (one 1793-1836 A I volume, 3 of 33 found).
+  look by eye first (one 1793-1836 A I volume, 3 of 33 found). Name
+  matching (rows(1), 2026-11-29): spelling-blind, name forms, abbreviations,
+  patronymics kept apart from given names, a birth no longer lifting a
+  weak name; on CJ's tree 2 282 rows found against 2 200, about 100 old
+  matches dropped (two thirds other people) and 80 new (two thirds
+  right). Open: the name groups too wide (Maja Stina for Kerstin), a
+  partial name with the birth year still passing; a hand-checked sample
+  to measure precision rather than eyeballing.
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
