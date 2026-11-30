@@ -83,7 +83,7 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
    - recursive deduction for every grandparent and at depth 4;
    - placement in two halves (side, then grandparent); `revelations` as
      runner, `match_placement` as library;
-   - replacing `phasing_labels.label()` once the painting is no longer
+   - replacing `sg.vphase.labels.label()` once the painting is no longer
      needed as a reference;
    - sparse regimes (single donor, no parent or siblings; findings in
      genetics.md): `copy_model.match_branches`, a per-match branch
@@ -199,6 +199,23 @@ each step on its own and behaviour unchanged:
   pipeline step.
 - Later, with `pyproject.toml`: one `sg` command with the hand-run tools
   as subcommands, matching the man pages.
+- Done 2026-12-01: three-sibling phasing in its own self-contained
+  package `sg/vphase` (no `sg.` imports, checked in its tests): model,
+  labels, plot; anchors from two file contracts (`segments.csv`,
+  `relatives.csv`; vphase-files(5)) and DNA Painter backups as claims;
+  the lineage-code and overlap helpers, imported back by `sg.common`;
+  synthetic families with the truth, a relationship check from genotypes
+  (right on CJ's kits), match sorting, a self-contained report, DNA
+  Painter backups both ways, slim vendor readers, GEDCOM to
+  `relatives.csv`, held-out relatives and GEDmatch agreement, and a
+  command, vphase(1): `demo`, `synth`, `check`, `segments`, `relatives`,
+  `run`. `phasing_labels.py` is its project caller, `documented_anchors`
+  uses its claim rules. Held out on CJ's data, the 78 tree-linked
+  relatives agree with the others' painting on 87% of their SNPs; 15
+  mostly disagree, nearly all deep name joins (a list to review). Next, to
+  split it out with `git subtree split` as a standalone tool: a HapMap map
+  loader and a run without a parent; README, CLAUDE.md, CI,
+  `pyproject.toml`, a jupytext notebook, all inside the package folder.
 
 ## 2. Views: focus, lenses, links
 

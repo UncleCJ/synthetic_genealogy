@@ -44,7 +44,7 @@ copy" means "which grandparent". Manual visual phasing compares sibling
 pairs (fully, half and not identical regions) and reasons that a crossover
 in sibling X changes both comparisons involving X and leaves the third.
 That reasoning is a hidden Markov model over inheritance vectors (the
-Lander–Green algorithm), so `visual_phasing.py` lets Viterbi do the
+Lander–Green algorithm), so `sg/vphase/model.py` lets Viterbi do the
 bookkeeping. For three siblings the state has 16 values relative to
 sibling 1: whether sibling 2, and sibling 3, carries the other copy of side
 A, and the same for side B. A donor mother's genotypes enter the
@@ -54,7 +54,7 @@ soft evidence that they carry the same copy there.
 The sides are A/B, not paternal/maternal: from siblings alone the parents
 are indistinguishable on autosomes, and A/B can even swap partway along a
 chromosome where the siblings' states on both sides are alike. The 0/1
-grandparent labels are just as arbitrary. `phasing_labels.py` anchors them
+grandparent labels are just as arbitrary. `sg/vphase/labels.py` anchors them
 with two kinds of outside evidence:
 
 1. **A parent's kit.** Her genotype must equal the sum of the two

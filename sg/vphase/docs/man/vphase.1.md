@@ -1,0 +1,133 @@
+# VPHASE(1)
+
+## NAME
+
+vphase — which grandparent three full siblings inherited, where, from their raw DNA files
+
+## SYNOPSIS
+
+    python3 -m sg.vphase demo [--out DIR] [--seed N]
+    python3 -m sg.vphase synth DIR [--seed N]
+    python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
+    python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
+    python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
+                         [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
+                         [--holdout] [--gedmatch A,B,IBD,FIR ...] [--out DIR] [--force]
+
+## DESCRIPTION
+
+Automated visual phasing. From three full siblings' raw genotype files and
+their mother's, a hidden Markov model decodes, along each chromosome, which
+of each parent's two copies every sibling carries and where those switch
+(crossovers). Relatives of known lineage then name the copies: which
+stretches came from the paternal grandfather (FF), paternal grandmother
+(FM), maternal grandfather (MF) or maternal grandmother (MM). Each
+relative's claims are judged by the others, and dissent is reported, not
+dropped.
+
+Everything runs locally; nothing is uploaded. Files: vphase-files(5).
+
+**demo** writes a synthetic family (three siblings, their mother, one
+relative per grandparent) to `DIR/family/`, phases it into `DIR/` and
+compares the result with the simulated truth, the painting and the sorting
+of twelve matches it was not told about. No DNA of anyone needed; about 15
+seconds.
+
+**synth** only writes the synthetic family: kits, `segments.csv`,
+`relatives.csv`, `truth.csv`, and the family tree as `tree.ged` with
+`links.csv`.
+
+**segments** gathers the testers' chromosome-browser exports (FTDNA,
+MyHeritage) into one `segments.csv`; `NAME` is the tester (a sibling's
+name, or `mum` for the mother).
+
+**relatives** reads a family tree (GEDCOM) and `links.csv` (which match is
+which person in it) and writes `relatives.csv`: for each match the path
+from the proband (one of the siblings) up to the closest ancestors they
+share. Matches related through both grandparents of a side, or not at all,
+are listed but name no grandparent.
+
+**check** tells, from the genotypes alone, how the kits are related (same
+person, parent and child, full siblings, second degree…) and says what is
+wrong for phasing: a half-sibling, a duplicated or swapped file, a mother
+who is not one. Also how many SNPs all kits share: kits from different
+chips overlap thinly.
+
+**run** checks, phases and names the grandparents. It stops if the check
+finds a problem (`--force` runs anyway). Without relatives the sides are
+still told apart by the mother's kit, but the grandparents stay unnamed.
+With `--segments` it also sorts every match: each sibling's segment goes to
+the mother's side where she shares it, to the father's where a segment of
+15 cM or more is missing from her list, and then to the grandparent whose
+painted copy covers at least 80% of it; a match goes to the grandparent
+holding 80% of its sorted cM. It writes `report.html` (open it first) and a
+DNA Painter profile backup per sibling, to view and correct the painting
+there; read back with `--dnapainter`, only the segments you placed count as
+claims, not the phased blocks.
+
+`--holdout` judges each relative against the painting the others give
+(one pass per relative, so slow with many): a relative the others
+contradict is misplaced in the tree, or marks where the phasing is wrong.
+`--gedmatch A,B,IBD,FIR` compares the decoded pair A–B with GEDmatch's
+one-to-one comparison, saved as HTML twice: the default and the
+fully-identical-only one.
+
+## OPTIONS
+
+`KIT` — a raw DNA file (FTDNA, MyHeritage, 23andMe, AncestryDNA; plain or
+gzipped). Exactly three siblings.
+
+`--mother KIT` — the siblings' mother's raw file (required by `run`).
+
+`--names A,B,C` — the siblings' names in the outputs (default: the file
+names up to the first dot).
+
+`--segments CSV`, `--relatives CSV` — shared segments and matches of known
+lineage (vphase-files(5)); together they become claims.
+
+`--dnapainter NAME=FILE` — a sibling's DNA Painter profile backup; groups
+whose names start with a lineage code ("MF …") become claims. Repeatable.
+
+`--out DIR` — where `run` and `demo` write (`vphase-out`, `vphase-demo`);
+for `segments` and `relatives`, the CSV.
+
+`--seed N` — which synthetic family.
+
+## FILES
+
+Written by `run` into `--out`: `report.html` (one page, no network
+requests), `grandparent_segments.csv`, `painting.png`, `crossovers.csv`,
+`copy_labels.csv`, `claims.csv`, `verdicts.csv`, `dnapainter_<name>.txt`
+per sibling, with `--segments` also `placed_segments.csv` and
+`matches.csv`, with `--holdout` `holdout.csv`, and a `README.txt` listing
+them. `demo` also writes the
+synthetic family to `DIR/family/`, with `truth.csv` and
+`truth_matches.csv`.
+
+## EXAMPLES
+
+    python3 -m sg.vphase demo
+    python3 -m sg.vphase segments anna=anna_Chromosome_Browser_Results.csv \
+        bo=bo_Chromosome_Browser_Results.csv mum=mum_Chromosome_Browser_Results.csv
+    python3 -m sg.vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
+    python3 -m sg.vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
+    python3 -m sg.vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+        --segments segments.csv --relatives relatives.csv --out phased/
+
+## CAVEATS
+
+X is not modelled. Positions use a flat map of 1 cM per Mb (the project
+passes a HapMap map to `model.run`). The model needs the mother's kit to
+tell the parents apart; without a parent it is not offered here yet. The
+synthetic families are easier than real data (no genotyping errors or
+linkage disequilibrium): the demo shows the method working, not how well
+it does on real chips. On one real family (FTDNA kits) GEDmatch's
+one-to-one comparisons agree with the decoded sibling pairs on 93% of the
+genome, and 78 tree-linked relatives, each held out, agree with the others'
+painting on 87% of their SNPs (95% for relatives at grandparent depth;
+the ones that disagree are mostly deep name-joined links).
+
+## SEE ALSO
+
+vphase-files(5); docs/genetics.md, "Phasing".

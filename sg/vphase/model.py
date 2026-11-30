@@ -5,7 +5,7 @@ Decodes, per chromosome, which parental copy each sibling carries (the
 "inheritance vector", 16 states relative to sibling 1) with a Lander-Green
 HMM and a Viterbi decoder, from the siblings' raw genotypes, optionally with
 a parent's kit and known IBD. `run()` returns the sides A/B and per-sibling
-copy labels; the sides are anonymous until phasing_labels.py names them.
+copy labels; the sides are anonymous until labels.py names them.
 
 How it works: docs/genetics.md, "Phasing".
 """
@@ -14,7 +14,6 @@ import itertools
 import numpy as np
 import pandas as pd
 
-SIBS = ["sib1", "sib2", "sib3"]   # replaced by run() with your donor keys
 EPS = 0.005   # per-genotype error rate
 # Emissions are raised to this power. Neighbouring SNPs are in linkage
 # disequilibrium and q = 0.5 overstates how informative each SNP is, so
@@ -57,20 +56,25 @@ def load_raw(path, name):
     df = df[keep].assign(pos=lambda d: pd.to_numeric(d["pos"]))
     return df.set_index("rsid")[["chrom", "pos", "a1", "a2"]].add_suffix(f"_{name}")
 
-def merge_sibs(paths):
-    dfs = [load_raw(p, n) for p, n in zip(paths, SIBS)]
+def as_frame(kit, name):
+    """A load_raw() frame for `name`: `kit` is one already, or a path."""
+    return kit if isinstance(kit, pd.DataFrame) else load_raw(kit, name)
+
+def merge_sibs(frames):
+    """frames: {sibling key: load_raw() frame}, in sibling order."""
+    sibs, dfs = list(frames), list(frames.values())
     m = dfs[0].join(dfs[1:], how="inner")          # only SNPs all chips share
     # Kits from different vendors or chip versions overlap only partly
     # (an older FTDNA chip vs MyHeritage's newer one may share a minority).
     print(f"shared by all {len(dfs)}: {len(m)} of " +
-          ", ".join(f"{n}={len(d)}" for n, d in zip(SIBS, dfs)))
-    m["chrom"], m["pos"] = m[f"chrom_{SIBS[0]}"], m[f"pos_{SIBS[0]}"]
+          ", ".join(f"{n}={len(d)}" for n, d in zip(sibs, dfs)))
+    m["chrom"], m["pos"] = m[f"chrom_{sibs[0]}"], m[f"pos_{sibs[0]}"]
     return m.sort_values(["chrom", "pos"])
 
-def encode(m):
+def encode(m, sibs):
     """Return (N, 3) alt-allele counts, keeping only biallelic,
     polymorphic SNPs (monomorphic ones carry no information)."""
-    cols = [f"{a}_{s}" for s in SIBS for a in ("a1", "a2")]
+    cols = [f"{a}_{s}" for s in sibs for a in ("a1", "a2")]
     alleles = m[cols].to_numpy()
     n_alleles = pd.DataFrame(alleles).nunique(axis=1).to_numpy()
     keep = n_alleles == 2
@@ -191,7 +195,7 @@ def viterbi(E, cm):
 # --------------------------------------------------------------------------
 # 4. Interpret: pairwise FIR/HIR/NIR, crossover attribution, painting
 # --------------------------------------------------------------------------
-def pairwise_view(path):
+def pairwise_view(path, sibs):
     """The classic visual phasing chart, derived from the decoded states."""
     S = np.array([STATES[s] for s in path])
     copies_A = np.stack([np.zeros(len(S), int), S[:, 0], S[:, 1]], 1)
@@ -201,11 +205,11 @@ def pairwise_view(path):
     for i, j in itertools.combinations(range(3), 2):
         shared = (copies_A[:, i] == copies_A[:, j]).astype(int) + \
                  (copies_B[:, i] == copies_B[:, j])
-        out[f"{SIBS[i]}-{SIBS[j]}"] = [label[x] for x in shared]
+        out[f"{sibs[i]}-{sibs[j]}"] = [label[x] for x in shared]
     return pd.DataFrame(out)
 
-def crossovers(path, pos):
-    who_by_flip = {(1, 1): SIBS[0], (1, 0): SIBS[1], (0, 1): SIBS[2]}
+def crossovers(path, pos, sibs):
+    who_by_flip = {(1, 1): sibs[0], (1, 0): sibs[1], (0, 1): sibs[2]}
     events = []
     for i in np.flatnonzero(path[1:] != path[:-1]) + 1:
         a, b = np.array(STATES[path[i - 1]]), np.array(STATES[path[i]])
@@ -216,7 +220,7 @@ def crossovers(path, pos):
     return pd.DataFrame(events, columns=["after_bp", "before_bp",
                                          "sibling", "side"])
 
-def paint_grandparents(path):
+def paint_grandparents(path, sibs):
     """For each sibling and side: 0/1 = which grandparent. Which of the two
     is grandpa vs grandma is arbitrary until anchored by a cousin match."""
     S = np.array([STATES[s] for s in path])
@@ -224,9 +228,9 @@ def paint_grandparents(path):
     for side, (c2, c3) in (("A", (0, 1)), ("B", (2, 3))):
         sib1_flip = (np.diff(S[:, c2]) != 0) & (np.diff(S[:, c3]) != 0)
         g = np.concatenate([[0], np.cumsum(sib1_flip) % 2])
-        out[(SIBS[0], side)] = g
-        out[(SIBS[1], side)] = g ^ S[:, c2]
-        out[(SIBS[2], side)] = g ^ S[:, c3]
+        out[(sibs[0], side)] = g
+        out[(sibs[1], side)] = g ^ S[:, c2]
+        out[(sibs[2], side)] = g ^ S[:, c3]
     return pd.DataFrame(out)
 
 def reconstruct_parental_alleles(geno, path):
@@ -244,33 +248,35 @@ def reconstruct_parental_alleles(geno, path):
 # --------------------------------------------------------------------------
 # 5. Pipeline
 # --------------------------------------------------------------------------
-def run(donor_files, genetic_map=None, parent=None, ibd=None):
-    """donor_files: {donor key: raw data path} for exactly three full
-    siblings, keys matching the donor registry used by segments_io.
-    genetic_map: an intervals.GeneticMap (None: 1 cM per Mb).
-    parent: load_raw() output of one donor parent, used in the model as
+def run(donors, genetic_map=None, parent=None, ibd=None):
+    """donors: {sibling key: load_raw() frame or raw data path} for exactly
+    three full siblings; the keys name them in every output.
+    genetic_map: anything with .cm(chrom, positions) -> cM positions, such
+    as a HapMap map (None: 1 cM per Mb).
+    parent: load_raw() frame (or path) of one parent, used in the model as
     side B (so B is that parent's side). ibd: DataFrame with sib_a, sib_b
-    (donor keys), side ("A"/"B"), chrom, start, end: evidence that two
-    siblings carry the same copy there (see apply_ibd)."""
-    global SIBS
-    SIBS = list(donor_files)
-    m = merge_sibs(list(donor_files.values()))
+    (sibling keys), side ("A"/"B"), chrom, start, end: evidence that two
+    siblings carry the same copy there (see apply_ibd).
+    Returns {chrom: result dict}; each result names its siblings ("sibs")."""
+    sibs = list(donors)
+    m = merge_sibs({k: as_frame(v, k) for k, v in donors.items()})
     if parent is not None:
+        parent = as_frame(parent, "parent")
         pm = parent.reindex(m.index)
         m["pa1"], m["pa2"] = pm.iloc[:, 2].to_numpy(), pm.iloc[:, 3].to_numpy()
     results = {}
     for chrom, chunk in m.groupby("chrom"):
         if chrom in ("X", "Y", "MT"):
             continue                      # X needs its own sex-aware model
-        chunk, geno = encode(chunk)
+        chunk, geno = encode(chunk, sibs)
         pos = chunk["pos"].to_numpy()
-        # cM positions from a genetic map (intervals.GeneticMap, e.g. HapMap
-        # II GRCh37); 1 cM per Mb is a rough fallback
+        # cM positions from a genetic map (e.g. HapMap II GRCh37); 1 cM per
+        # Mb is a rough fallback
         cm = genetic_map.cm(chrom, pos) if genetic_map is not None else pos / 1e6
         q = np.full(len(pos), 0.5)
         if parent is not None:
-            ref = chunk[f"a1_{SIBS[0]}"].to_numpy()
-            alleles = chunk[[f"{a}_{s}" for s in SIBS for a in ("a1", "a2")]].to_numpy()
+            ref = chunk[f"a1_{sibs[0]}"].to_numpy()
+            alleles = chunk[[f"{a}_{s}" for s in sibs for a in ("a1", "a2")]].to_numpy()
             alt = np.where(alleles[:, 0:1] != alleles, alleles, "").max(1)   # the other allele
             pa1, pa2 = chunk["pa1"].to_numpy(), chunk["pa2"].to_numpy()
             ok = np.isin(pa1, ["A", "C", "G", "T"]) & ((pa1 == ref) | (pa1 == alt)) \
@@ -280,17 +286,17 @@ def run(donor_files, genetic_map=None, parent=None, ibd=None):
         else:
             E = emissions(geno, q)
         if ibd is not None and len(ibd):
-            idx = {k: n for n, k in enumerate(SIBS)}
+            idx = {k: n for n, k in enumerate(sibs)}
             iv = ibd[ibd.chrom.astype(str) == str(chrom)]
             E = apply_ibd(E, pos, [(idx[r.sib_a], idx[r.sib_b], r.side, r.start, r.end)
                                    for r in iv.itertuples()])
         path = viterbi(E, cm)
         results[chrom] = dict(
-            pos=pos, path=path, geno=geno, rsid=chunk.index.to_numpy(),
-            ref=chunk[f"a1_{SIBS[0]}"].to_numpy(),   # allele counted as 0
-            pairwise=pairwise_view(path),
-            crossovers=crossovers(path, pos),
-            painting=paint_grandparents(path),
+            sibs=sibs, pos=pos, path=path, geno=geno, rsid=chunk.index.to_numpy(),
+            ref=chunk[f"a1_{sibs[0]}"].to_numpy(),   # allele counted as 0
+            pairwise=pairwise_view(path, sibs),
+            crossovers=crossovers(path, pos, sibs),
+            painting=paint_grandparents(path, sibs),
             haplotypes=reconstruct_parental_alleles(geno, path),
         )
     return results

@@ -40,7 +40,7 @@ through the store yet.
 
 The library is the package `sg/`, one subpackage per section below:
 `sg/common`, `sg/readers`, `sg/genetics` (with `simulate`), `sg/records`,
-`sg/store`, `sg/views`; modules import each other as
+`sg/store`, `sg/views`, and `sg/vphase`; modules import each other as
 `from sg.records import volumes`. At the top level are the runners
 (`pipeline.py`, `serve.py`, `backup.py`, `research_log.py`,
 `baseline.py`) and a two-line launcher for each tool run by hand
@@ -113,11 +113,8 @@ a check says so.
 
 - `documented_anchors.py`: documented relatives and tree links as weighted
   lineage assertions.
-- `visual_phasing.py`: the inheritance-vector HMM over three siblings, with
-  a donor mother in the emissions and sibling-shared segments as soft
-  evidence.
-- `phasing_labels.py`: names the anonymous sides and grandparents from the
-  anchors, judged leave-one-out.
+- `phasing_labels.py`: the project's run of `sg/vphase`: kits, map,
+  shared-segment evidence and anchors in, phasing tables out.
 - `match_placement.py`: places children's and the mother's match segments:
   the side (mother's list, containment, phased siblings, relatives at a
   known path), then the grandparent from the copy model or the painting
@@ -149,6 +146,43 @@ a check says so.
   relatives (identities may sit `down` generations below a tree person),
   and WATO-style odds per relationship from simulated distributions
   (`simulate.relationship_cm`, cached in `data/cache/`).
+
+## Three-sibling phasing (`sg/vphase`)
+
+Self-contained, so it can be split out as its own package: it imports
+only numpy, pandas, matplotlib and its own modules (relatively), a rule
+`tests/test_smoke.py` checks. The rest of `sg` may import it, never the
+reverse; inputs come as DataFrames or paths, the map as anything with
+`.cm(chrom, positions)`, colours and names as arguments.
+
+- `model.py`: raw genotype files, and the inheritance-vector HMM over three
+  siblings, with a parent in the emissions and sibling-shared segments as
+  soft evidence.
+- `anchors.py`: relatives of known lineage (`relatives.csv`) and segment
+  lists (`segments.csv`) as lineage claims; `documented_anchors` uses its
+  rules.
+- `dnapainter.py`: DNA Painter backups as lineage claims (`dnapainter_io`
+  adds the close-family filter).
+- `labels.py`: names the anonymous sides and grandparents from the parent
+  and lineage claims, judged leave-one-out.
+- `plot.py`: the grandparent painting.
+- `lineage.py`, `intervals.py`: lineage codes and segment overlap, imported
+  back by `sg.common.lineage` and `sg.common.intervals`.
+- `synth.py`: synthetic families with the truth kept (kits, relatives,
+  segments); `check.py`: relationships from genotypes (KING-robust kinship,
+  IBS0) before a run.
+- `place.py`: match sorting, side from the mother's segments, grandparent
+  from the painting (a slim form of `match_placement`); `report.py`: one
+  self-contained HTML page; `dnapainter.py` also writes backups.
+- `readers.py`: vendors' segment exports and GEDmatch one-to-one pages as
+  `segments.csv` rows; `gedcom.py`: a GEDCOM tree and linked matches as
+  `relatives.csv` (same lineages as `lineage.kinship` on CJ's tree);
+  `validate.py`: held-out relatives and GEDmatch agreement
+  (`gedmatch_io` imports it back).
+- `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
+  Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
+
+Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
 
 ## Places and records (`sg/records`)
 
