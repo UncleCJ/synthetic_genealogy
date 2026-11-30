@@ -2,8 +2,13 @@
 
     python3 pipeline.py              # every step
     python3 pipeline.py placement    # from a step onward (see STEPS)
-    python3 pipeline.py --only icw   # one step
+    python3 pipeline.py --only icw   # one step, whether or not its inputs changed
+    python3 pipeline.py --all        # every step, whether or not its inputs changed
     python3 pipeline.py --keep-going # run every step, list the failed ones at the end
+
+A step runs only when something it read last time has changed (its command,
+a file's content, a folder's listing, its own code) or an output is missing;
+sg/common/stepdeps.py records what each step read.
 
 The log is written as it goes: `output/pipeline_log.md` is the current or
 latest run (watch it with `python3 serve.py`), and each run keeps its own file
@@ -15,13 +20,14 @@ placement, and the phasing model uses the shared segments the previous
 placement found (a first run on new data may want a second pass). Each step in
 order: docs/pipeline.md.
 """
+import json
 import os
 import subprocess
 import sys
 import time
 from datetime import datetime
 
-from sg.common import config
+from sg.common import config, stepdeps
 
 # (name, command, what it does)
 STEPS = [
@@ -95,12 +101,38 @@ def _write(paths, text):
         os.replace(tmp, p)
 
 
-def run(names, keep_going=False):
-    """Run the steps in order. The log is rewritten after every step (and
-    says which step is running), so it can be watched while the run goes:
-    output/pipeline_log.md is the current or latest run, and every run also
-    keeps its own file, output/logs/pipeline_<date>_<time>.md. With
-    keep_going a failed step does not stop the run (a family without raw
+def _step(name, cmd, env, cfg, manifest, force):
+    """Run one step, traced (sg.common.stepdeps), unless nothing it read last
+    time has changed. Returns (status, seconds, output lines, why it ran)."""
+    why = "asked" if force else stepdeps.changed(manifest.get(name), cmd)
+    if not why:
+        return "skipped", 0.0, [], "inputs unchanged"
+    out = cfg["data_dir"].layer("output")
+    trace = out / ".pipeline_trace.json"
+    t0, started_ns = time.time(), time.time_ns()
+    p = subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
+                       capture_output=True, text=True, env=env)
+    dt = time.time() - t0
+    lines = [l for l in (p.stdout + ("\n" + p.stderr if p.returncode else "")).splitlines()
+             if l.strip() and not any(n in l for n in NOISE)]
+    if p.returncode:
+        manifest.pop(name, None)
+        return f"FAILED ({p.returncode})", dt, lines, why
+    entry = stepdeps.fingerprint(json.loads(trace.read_text(encoding="utf-8")),
+                                 stepdeps.roots(cfg), started_ns, manifest.get(name))
+    manifest[name] = dict(entry, cmd=cmd, ran=f"{datetime.now():%Y-%m-%d %H:%M}")
+    stepdeps.save(cfg, manifest)
+    trace.unlink(missing_ok=True)
+    return "ok", dt, lines, why
+
+
+def run(names, keep_going=False, force=()):
+    """Run the steps in order, skipping a step whose inputs are unchanged
+    since its last run (those in `force` always run). The log is rewritten
+    after every step (and says which step is running), so it can be watched
+    while the run goes: output/pipeline_log.md is the current or latest run,
+    and every run also keeps its own file, output/logs/pipeline_<date>_<time>.md.
+    With keep_going a failed step does not stop the run (a family without raw
     kits fails at the painting and everything reading it); the failed steps
     are listed at the end. Returns the names of the failed steps."""
     cfg = config.load()
@@ -109,8 +141,7 @@ def run(names, keep_going=False):
     logs.mkdir(parents=True, exist_ok=True)
     lock = _lock(out)
     started = datetime.now()
-    # steps of one run share results through this id (volumes.shared_run)
-    env = dict(ENV, SG_PIPELINE_RUN=f"{started:%Y%m%d%H%M%S}-{os.getpid()}")
+    manifest = stepdeps.load(cfg)
     files = [out / "pipeline_log.md", logs / f"pipeline_{started:%Y-%m-%d_%H%M%S}.md"]
     todo = [s for s in STEPS if s[0] in names]
     head = (f"# Pipeline run {started:%Y-%m-%d %H:%M:%S}\n\n"
@@ -120,17 +151,12 @@ def run(names, keep_going=False):
         for i, (name, cmd, what) in enumerate(todo, 1):
             _write(files, head + f"\n**Status: running** step {i} of {len(todo)}: {name} "
                           f"({what}), since {datetime.now():%H:%M:%S}\n\n" + "\n".join(parts))
-            t0 = time.time()
-            p = subprocess.run([sys.executable, *cmd], capture_output=True, text=True, env=env)
-            dt = time.time() - t0
-            lines = [l for l in (p.stdout + ("\n" + p.stderr if p.returncode else "")).splitlines()
-                     if l.strip() and not any(n in l for n in NOISE)]
-            status = "ok" if p.returncode == 0 else f"FAILED ({p.returncode})"
+            status, dt, lines, why = _step(name, cmd, ENV, cfg, manifest, name in force)
             body = "\n".join(lines[-25:])
-            parts.append(f"## {name}: {what}\n\n`python3 {' '.join(cmd)}`, {dt:.0f} s, {status}\n"
+            parts.append(f"## {name}: {what}\n\n`python3 {' '.join(cmd)}`, {dt:.0f} s, {status} ({why})\n"
                          + ("\n```\n" + body + "\n```\n" if body else ""))
-            print(f"{name:12s} {status:10s} {dt:6.0f} s  {what}")
-            if p.returncode:
+            print(f"{name:12s} {status:10s} {dt:6.0f} s  {why if status == 'skipped' else what}")
+            if status.startswith("FAILED"):
                 print(body)
                 failed.append(name)
                 if not keep_going:
@@ -158,15 +184,17 @@ def run(names, keep_going=False):
 if __name__ == "__main__":
     names = [n for n, *_ in STEPS]
     a = sys.argv[1:]
-    keep = "--keep-going" in a
-    a = [x for x in a if x != "--keep-going"]
+    keep, every = "--keep-going" in a, "--all" in a
+    a = [x for x in a if x not in ("--keep-going", "--all")]
     unknown = [x for x in (a[1:] if a[:1] == ["--only"] else a[:1]) if x not in names]
     if unknown or len(a) > 1 and a[0] != "--only":
         raise SystemExit(f"unknown step or argument: {' '.join(unknown or a[1:])}\n"
-                         f"usage: pipeline.py [--keep-going] [STEP | --only STEP...]\n"
+                         f"usage: pipeline.py [--keep-going] [--all] [STEP | --only STEP...]\n"
                          f"steps: {' '.join(names)}")
+    force = set(names) if every else set()
     if a[:1] == ["--only"]:
         names = a[1:]
+        force = set(names)
     elif a:
         names = names[names.index(a[0]):]
-    sys.exit(1 if run(names, keep_going=keep) else 0)
+    sys.exit(1 if run(names, keep_going=keep, force=force) else 0)

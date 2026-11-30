@@ -62,6 +62,9 @@ a check says so.
   paintings, by whole name or kit.
 - `textfix.py`: repairs Swedish letters damaged by vendor exports
   (mojibake, HTML entities).
+- `stepdeps.py`: what a pipeline step read (files, listings, databases,
+  its modules), traced with an audit hook, so pipeline.py skips a step whose
+  inputs are unchanged.
 - `intervals.py`: one interval vocabulary for segments and life events: overlap, union,
   Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM (read from a HapMap,
   Bherer or PLINK file, flat 1 cM/Mb without one); fuzzy year spans from

@@ -113,10 +113,11 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
    Runtime: a full run takes about 8 min (2026-12-01; 36 before).
    `volumes.run` spent its time folding place names: `region_abbrev` rebuilt
    its table on every call (now built once, and `fold` is cached), 685 s ->
-   120 s; `residences` and `geography` read the volumes step's result within
-   a pipeline run (`SG_PIPELINE_RUN`) instead of rebuilding it, 2 s and 6 s.
-   Geography so gets the Riksarkivet lookups it skipped before.
-   Open: rerun only the steps whose inputs changed.
+   120 s; `residences` and `geography` read the volumes step's result
+   instead of rebuilding it, 2 s and 6 s. Geography so gets the Riksarkivet
+   lookups it skipped before. A step now runs only when what it read last
+   time changed (pipeline(1), `stepdeps`); not seen: reads outside Python,
+   uncached web answers, a file only tested with exists().
 3. Sharpeners: the HMM for any n ≥ 2 siblings with an optional parent; a
    twin-cousin or half-sibling kit; an "at least half" sibling kind
    (concepts.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"
