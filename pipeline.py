@@ -109,6 +109,8 @@ def run(names, keep_going=False):
     logs.mkdir(parents=True, exist_ok=True)
     lock = _lock(out)
     started = datetime.now()
+    # steps of one run share results through this id (volumes.shared_run)
+    env = dict(ENV, SG_PIPELINE_RUN=f"{started:%Y%m%d%H%M%S}-{os.getpid()}")
     files = [out / "pipeline_log.md", logs / f"pipeline_{started:%Y-%m-%d_%H%M%S}.md"]
     todo = [s for s in STEPS if s[0] in names]
     head = (f"# Pipeline run {started:%Y-%m-%d %H:%M:%S}\n\n"
@@ -119,7 +121,7 @@ def run(names, keep_going=False):
             _write(files, head + f"\n**Status: running** step {i} of {len(todo)}: {name} "
                           f"({what}), since {datetime.now():%H:%M:%S}\n\n" + "\n".join(parts))
             t0 = time.time()
-            p = subprocess.run([sys.executable, *cmd], capture_output=True, text=True, env=ENV)
+            p = subprocess.run([sys.executable, *cmd], capture_output=True, text=True, env=env)
             dt = time.time() - t0
             lines = [l for l in (p.stdout + ("\n" + p.stderr if p.returncode else "")).splitlines()
                      if l.strip() and not any(n in l for n in NOISE)]

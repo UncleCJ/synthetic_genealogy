@@ -57,6 +57,10 @@ are private; `docs/pipeline.md` shows an anonymised example.
 `FAMILY_CONFIG` — another family's `family.toml`, and so its data folder.
 Passed on to every step.
 
+`SG_PIPELINE_RUN` — set by pipeline.py to an id for the run, so its steps
+can share a result: volumes(1) leaves its rows for residences and geography,
+which otherwise rebuild them (about 100 s each).
+
 ## EXAMPLES
 
 Everything, watching the log in another terminal:

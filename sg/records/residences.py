@@ -260,7 +260,7 @@ def _main(argv):
     from sg.records import gazetteer as gz
     from sg.records import volumes
     cfg = config.load()
-    rows, _, _ = volumes.run(cfg)
+    rows, _, _ = volumes.shared_run(cfg)
     ra = riksarkivet.Riksarkivet(gz.CACHE / "riksarkivet.json")
     try:
         res = run(rows, ra, set(argv) if argv else None)

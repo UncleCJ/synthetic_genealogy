@@ -64,6 +64,11 @@ Writes to `data/output/`: `volume_refs.csv` (`born`: a MyHeritage
 household record's birth column, "date - place" as indexed), `archives.html` (the Archives
 view), `errata_report.md`.
 
+Inside a pipeline(1) run (`SG_PIPELINE_RUN` set) and without options, also
+`data/cache/volumes_run.pickle`: the rows, tagged with the run, which the
+residences and geography steps of the same run read instead of rebuilding
+them (`volumes.shared_run`).
+
 ## ENVIRONMENT
 
 `FAMILY_CONFIG` — another family's `family.toml` (and so its data folder).
