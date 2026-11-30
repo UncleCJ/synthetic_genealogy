@@ -110,6 +110,12 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
    a painting from the copy models and relatives at a known path
    (`[[placement.relatives]]`); on one such family 15 of 22 steps run, the
    rest lack data and should skip.
+   Runtime: a full run takes about 36 min (2026-11-30). Three records steps
+   take nearly all of it, `volumes`, `residences` and `geography`, about
+   650 s each, while every other step takes under a minute. That they take
+   the same time suggests one shared load or index rebuilt three times.
+   Open: profile it, compute it once and cache it, and rerun only the steps
+   whose inputs changed.
 3. Sharpeners: the HMM for any n ≥ 2 siblings with an optional parent; a
    twin-cousin or half-sibling kit; an "at least half" sibling kind
    (concepts.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"

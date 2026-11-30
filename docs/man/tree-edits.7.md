@@ -59,7 +59,7 @@ Set `export TREE_WHO=<your initials>` once per shell, so edits are signed.
 ## A NEW EXPORT
 
 After fixing things in MyHeritage, export the tree again (by hand, or ask
-a Claude session to do steps 2–6):
+a Claude session to do steps 2–7):
 
 1. Download the GEDCOM into `data/input/`.
 2. Rename it to the tree's pattern, `<tree>_<date>_<token>_A.ged`, e.g.
@@ -87,7 +87,11 @@ a Claude session to do steps 2–6):
    **orphan** whose person you removed upstream is done, delete it too
    (one whose person was re-entered belongs in successors.tsv instead);
    look again at each **conflict**.
-7. Archive the export on Drive (the archive routine) and back up the
+7. Refresh the archive shelf for the new citations: `shelf.py fetch`,
+   `shelf.py ocr`, `htr.py data/archive --cited`, then `table.py` and
+   `rows.py` (shelf(1), table(1), rows(1)). TrOCR takes hours, so run the
+   chain in the background.
+8. Archive the export on Drive (the archive routine) and back up the
    notes.
 
 ## SEE ALSO
