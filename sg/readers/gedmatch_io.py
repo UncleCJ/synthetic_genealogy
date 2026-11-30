@@ -5,7 +5,7 @@ The compare page, saved as HTML, lists segments as rows of "chr start end cM
 SNPs" (GRCh37). Two saves per sibling pair: the default comparison ("IBD")
 and the one restricted to fully identical regions ("FIR"); together they give
 GEDmatch's NIR / HIR / FIR call. `agreement(results, sibs, comparisons)`
-compares it with the model's pairwise state (visual_phasing.run results),
+compares it with the model's pairwise state (sg.vphase.model.run results),
 weighted by base pairs.
 
 In family.toml:
@@ -47,7 +47,7 @@ def agreement(results, sibs, comparisons):
     """comparisons: list of dicts a, b, ibd (DataFrame), fir (DataFrame).
     Returns {(a, b): 3x3 bp matrix}, rows GEDmatch NIR/HIR/FIR, columns
     the model's."""
-    from sg.genetics import visual_phasing as vp
+    from sg.vphase import model as vp
     idx = {k: n for n, k in enumerate(sibs)}
     out = {}
     for c in comparisons:
@@ -72,7 +72,7 @@ def agreement(results, sibs, comparisons):
 if __name__ == "__main__":
     from sg.common import config
     from sg.genetics import sibling_consistency as sc
-    from sg.genetics import visual_phasing as vp
+    from sg.vphase import model as vp
     cfg = config.load()
     D = cfg["data_dir"]
     comps = [dict(a=p["a"], b=p["b"], ibd=read_one_to_one(D / p["ibd"]), fir=read_one_to_one(D / p["fir"]))
@@ -83,7 +83,7 @@ if __name__ == "__main__":
     from sg.common import intervals
     res = vp.run(kits, genetic_map=intervals.GeneticMap.load(cfg, quiet=True), parent=mum,
                  ibd=sc.ibd_intervals(sc.shared_pairs(segs, list(kits))))
-    tot = agreement(res, vp.SIBS, comps)
+    tot = agreement(res, list(kits), comps)
     allc = sum(tot.values())
     print(f"bp agreement with GEDmatch NIR/HIR/FIR: {np.trace(allc) / allc.sum():.1%}")
     for k, c in tot.items():

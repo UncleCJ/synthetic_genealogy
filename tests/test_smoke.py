@@ -258,7 +258,7 @@ class GeneticsTests(unittest.TestCase):
     def test_phasing_on_simulated_siblings(self):
         """Three siblings and their mother on one simulated chromosome with
         known crossovers: the decoded sibling-pair states must match the truth."""
-        from sg.genetics import visual_phasing as vp
+        from sg.vphase import model as vp
         rnd = random.Random(1)
         n = 4000
         pos = [i * 25_000 + 10_000 for i in range(n)]          # 100 Mb at 1 cM/Mb
@@ -285,7 +285,7 @@ class GeneticsTests(unittest.TestCase):
             res = vp.run(files, parent=mum)["1"]
         S = [vp.STATES[s] for s in res["path"]]
         p = list(res["pos"])
-        idx = {k: i for i, k in enumerate(vp.SIBS)}
+        idx = {k: i for i, k in enumerate(res["sibs"])}
         ok = tot = 0
         for j, x in enumerate(p):
             i = pos.index(x)
@@ -297,6 +297,23 @@ class GeneticsTests(unittest.TestCase):
                 ok += truth == model
                 tot += 1
         self.assertGreater(ok / tot, 0.95)
+
+    def test_vphase_is_self_contained(self):
+        """sg.vphase may be split out as its own package: its modules import
+        only the standard library, numpy, pandas, matplotlib and each other
+        (relatively), never the rest of sg."""
+        import ast
+        allowed = {"numpy", "pandas", "matplotlib"} | set(sys.stdlib_module_names)
+        for f in sorted((Path(__file__).parent.parent / "sg" / "vphase").rglob("*.py")):
+            for node in ast.walk(ast.parse(f.read_text())):
+                if isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and not node.level:
+                    names = [node.module]
+                else:
+                    continue
+                for n in names:
+                    self.assertIn(n.split(".")[0], allowed, f"{f.name} imports {n}")
 
     def test_parent_side_containment(self):
         """A child's segment reaching well beyond the mother's segments with

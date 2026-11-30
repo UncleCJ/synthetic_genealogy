@@ -40,7 +40,7 @@ through the store yet.
 
 The library is the package `sg/`, one subpackage per section below:
 `sg/common`, `sg/readers`, `sg/genetics` (with `simulate`), `sg/records`,
-`sg/store`, `sg/views`; modules import each other as
+`sg/store`, `sg/views`, and `sg/vphase`; modules import each other as
 `from sg.records import volumes`. At the top level are the runners
 (`pipeline.py`, `serve.py`, `backup.py`, `research_log.py`,
 `baseline.py`) and a two-line launcher for each tool run by hand
@@ -113,11 +113,8 @@ a check says so.
 
 - `documented_anchors.py`: documented relatives and tree links as weighted
   lineage assertions.
-- `visual_phasing.py`: the inheritance-vector HMM over three siblings, with
-  a donor mother in the emissions and sibling-shared segments as soft
-  evidence.
-- `phasing_labels.py`: names the anonymous sides and grandparents from the
-  anchors, judged leave-one-out.
+- `phasing_labels.py`: the project's run of `sg/vphase`: kits, map,
+  shared-segment evidence and anchors in, phasing tables out.
 - `match_placement.py`: places children's and the mother's match segments:
   the side (mother's list, containment, phased siblings, relatives at a
   known path), then the grandparent from the copy model or the painting
@@ -149,6 +146,21 @@ a check says so.
   relatives (identities may sit `down` generations below a tree person),
   and WATO-style odds per relationship from simulated distributions
   (`simulate.relationship_cm`, cached in `data/cache/`).
+
+## Three-sibling phasing (`sg/vphase`)
+
+Self-contained, so it can be split out as its own package: it imports
+only numpy, pandas, matplotlib and its own modules (relatively), a rule
+`tests/test_smoke.py` checks. The rest of `sg` may import it, never the
+reverse; inputs come as DataFrames or paths, the map as anything with
+`.cm(chrom, positions)`, colours and names as arguments.
+
+- `model.py`: raw genotype files, and the inheritance-vector HMM over three
+  siblings, with a parent in the emissions and sibling-shared segments as
+  soft evidence.
+- `labels.py`: names the anonymous sides and grandparents from the parent
+  and lineage claims, judged leave-one-out.
+- `plot.py`: the grandparent painting.
 
 ## Places and records (`sg/records`)
 

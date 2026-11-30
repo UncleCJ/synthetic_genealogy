@@ -85,7 +85,7 @@ A        FF       child shares it                          14
 ...
 ```
 
-## 3. phasing: `phasing_labels.py` (runs `visual_phasing.py`)
+## 3. phasing: `phasing_labels.py` (runs `sg/vphase`)
 
 The inheritance-vector HMM over the three siblings' raw genotypes, with
 the mother's genotypes in the model; the anchors name the copies
