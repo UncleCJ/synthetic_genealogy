@@ -6,8 +6,8 @@ pipeline.py — run the analysis chain in order and log what each step did
 
 ## SYNOPSIS
 
-    python3 pipeline.py [--keep-going]
-    python3 pipeline.py [--keep-going] <step>
+    python3 pipeline.py [--keep-going] [--all]
+    python3 pipeline.py [--keep-going] [--all] <step>
     python3 pipeline.py [--keep-going] --only <step> [<step> ...]
 
 ## DESCRIPTION
@@ -17,9 +17,23 @@ the fixed order of `STEPS` in the source, and prints one line per step
 (name, ok or FAILED, seconds). The steps and why they come in this order
 are in `docs/pipeline.md`; do not rely on the list here.
 
-With no argument every step runs. A step name runs from that step onward.
-`--only` runs just the steps named (still in chain order). An unknown step
-name stops with the usage and the list of steps.
+With no argument every step is taken in turn. A step name starts from that
+step. `--only` runs just the steps named (still in chain order). An unknown
+step name stops with the usage and the list of steps.
+
+A step runs only if something it read last time has changed; otherwise the
+log says "skipped (inputs unchanged)". Each step runs under an audit hook
+(`sg/common/stepdeps.py`) that records the files it opened, the folders it
+listed, the databases it connected to and the repository modules it imported.
+After the step succeeds the pipeline stores the size, mtime and sha256 of
+each. Next time the step runs if its command differs, an input's content
+differs, a listing differs, or a file it wrote is missing. The log says which
+one. Content decides, not mtime, so a step that rewrites the same bytes does
+not rerun the steps after it. A file a step changes while it runs counts as its
+output even if it also read it: the tree store, or a cache it added answers to. `--only` and `--all` run their steps
+regardless. Not seen: files a subprocess or C library opens by itself, web
+answers not kept in a cache file, and a missing file a step only tested
+with exists(). After changes like those, use `--all`.
 
 The first failing step stops the run, exit status 1. With `--keep-going`
 the run continues and the failed steps are listed at the end; steps that
@@ -35,6 +49,8 @@ a second run exits with a message, a lock left by a dead run is taken over.
 
 `--keep-going` — may stand anywhere among the arguments.
 
+`--all` — run every step taken, whether or not its inputs changed.
+
 ## FILES
 
 Reads nothing itself; the steps read and write the data folder. Writes, in
@@ -48,6 +64,10 @@ serve(1).
 
 `.pipeline.lock` — see above.
 
+`.pipeline_steps.json` — what each step read and wrote at its last
+successful run (see DESCRIPTION). Delete it, or pass `--all`, to rerun
+everything.
+
 Each log entry shows the command, seconds, status and the last 25 lines of
 the step's output (noise lines filtered; stderr only on failure). The logs
 are private; `docs/pipeline.md` shows an anonymised example.
@@ -56,10 +76,6 @@ are private; `docs/pipeline.md` shows an anonymised example.
 
 `FAMILY_CONFIG` — another family's `family.toml`, and so its data folder.
 Passed on to every step.
-
-`SG_PIPELINE_RUN` — set by pipeline.py to an id for the run, so its steps
-can share a result: volumes(1) leaves its rows for residences and geography,
-which otherwise rebuild them (about 100 s each).
 
 ## EXAMPLES
 

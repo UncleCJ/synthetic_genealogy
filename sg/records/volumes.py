@@ -1121,36 +1121,32 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
     return rows, display, report
 
 
-# A pipeline run computes run() once: the volumes step leaves its result in
-# the cache layer tagged with the run's id (pipeline.py sets SG_PIPELINE_RUN),
-# and the later steps of that run read it instead of computing it again.
+# The volumes step leaves its result in the cache layer; residences and
+# geography read it while the pipeline's record of that step is current
+# (nothing it read has changed, sg.common.stepdeps) instead of computing it.
 SHARED = "cache/volumes_run.pickle"
 
 
 def shared_run(cfg):
-    """run(cfg) as this pipeline run's volumes step left it, else computed:
-    (rows, parishes for display, errata report)."""
+    """run(cfg) as the volumes step last left it, while still current, else
+    computed: (rows, parishes for display, errata report)."""
     import pickle
-    from sg.common import config
-    tag, p = os.environ.get("SG_PIPELINE_RUN"), config.path(cfg, SHARED)
-    if tag and p.exists():
+    from sg.common import config, stepdeps
+    p = config.path(cfg, SHARED)
+    if p.exists() and stepdeps.fresh(cfg, "volumes"):
         with open(p, "rb") as f:
-            saved, result = pickle.load(f)
-        if saved == tag:
-            return result
+            return pickle.load(f)
     return run(cfg)
 
 
 def _share(cfg, result):
     import pickle
     from sg.common import config
-    tag = os.environ.get("SG_PIPELINE_RUN")
-    if tag:
-        p = config.path(cfg, SHARED)
-        tmp = p.with_name(p.name + ".tmp")
-        with open(tmp, "wb") as f:
-            pickle.dump((tag, result), f)
-        os.replace(tmp, p)
+    p = config.path(cfg, SHARED)
+    tmp = p.with_name(p.name + ".tmp")
+    with open(tmp, "wb") as f:
+        pickle.dump(result, f)
+    os.replace(tmp, p)
 
 
 def _main(argv):
