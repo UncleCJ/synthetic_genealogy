@@ -30,6 +30,7 @@ Not handled: Sveriges dödbok, the volume suffix in "Källeryd_AIIa3-296"
     python volumes.py home            # where to find ancestors in their parents' household at birth
 """
 import csv
+import os
 import re
 import sys
 import unicodedata
@@ -1120,6 +1121,38 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
     return rows, display, report
 
 
+# A pipeline run computes run() once: the volumes step leaves its result in
+# the cache layer tagged with the run's id (pipeline.py sets SG_PIPELINE_RUN),
+# and the later steps of that run read it instead of computing it again.
+SHARED = "cache/volumes_run.pickle"
+
+
+def shared_run(cfg):
+    """run(cfg) as this pipeline run's volumes step left it, else computed:
+    (rows, parishes for display, errata report)."""
+    import pickle
+    from sg.common import config
+    tag, p = os.environ.get("SG_PIPELINE_RUN"), config.path(cfg, SHARED)
+    if tag and p.exists():
+        with open(p, "rb") as f:
+            saved, result = pickle.load(f)
+        if saved == tag:
+            return result
+    return run(cfg)
+
+
+def _share(cfg, result):
+    import pickle
+    from sg.common import config
+    tag = os.environ.get("SG_PIPELINE_RUN")
+    if tag:
+        p = config.path(cfg, SHARED)
+        tmp = p.with_name(p.name + ".tmp")
+        with open(tmp, "wb") as f:
+            pickle.dump((tag, result), f)
+        os.replace(tmp, p)
+
+
 def _main(argv):
     from sg.common import config
     from sg.records import errata
@@ -1137,6 +1170,8 @@ def _main(argv):
     if argv and argv[0] == "home":
         homes.print_homes(cfg, rows, " ".join(argv[1:]), offline="--no-riksarkivet" in sys.argv)
         return
+    if not argv and "--wikidata" not in sys.argv and "--no-riksarkivet" not in sys.argv:
+        _share(cfg, (rows, parishes, report))
     write_csv(rows, config.path(cfg, "volume_refs.csv"))
     archivesview.write(rows, parishes, config.path(cfg, "archives.html"), g.get("proband", ""))
     errata.write_report(config.path(cfg, "errata_report.md"), report)

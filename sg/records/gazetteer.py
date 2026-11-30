@@ -32,6 +32,7 @@ of the public file. Sketch status: run on one tree.
     python gazetteer.py show Hagelstorp    # entries and what resolves to them
 """
 import difflib
+import functools
 import re
 import sys
 import tomllib
@@ -47,8 +48,10 @@ CACHE = ROOT / "cache"
 
 # -- folding and TOML ---------------------------------------------------------------
 
+@functools.lru_cache(maxsize=1 << 16)
 def fold(name):
-    """Comparison key for place names: spelling noise removed, å/ä/ö kept."""
+    """Comparison key for place names: spelling noise removed, å/ä/ö kept.
+    Cached: volumes.run folds the same few thousand names millions of times."""
     s = textfix.fix(name or "").lower().strip().rstrip(".,")
     s = re.sub(r"[\s_-]+", " ", s)
     for a, b in (("w", "v"), ("q", "k"), ("ph", "f"), ("th", "t"), ("dt", "t"),
@@ -441,6 +444,12 @@ def _region_keys():
     return _region_keys.keys
 
 
+@functools.cache
+def _region_table(plain):
+    """Each region's letters (as region_abbrev reads a short form) -> its key."""
+    return {_letters(r, plain).rstrip("s"): r for r in _region_keys().values()}
+
+
 def region_abbrev(part):
     """The region a short form names, as a key of PROVINCES, COUNTIES or
     COUNTRIES ("Älvsb. l." -> älvsborgs, "Ög. l." -> östergötlands,
@@ -457,12 +466,11 @@ def region_abbrev(part):
     code = re.fullmatch(r"([A-Z]{1,2})-?", body)
     if code and lan and code[1] in LAN_CODES:          # "AB-län"
         return re.sub(r"\s+län$", "", LAN_CODES[code[1]]).lower()
-    keys = _region_keys()
     for plain in (False, True):
         k = _letters(body, plain).rstrip("s")
         if not k:
             return ""
-        table = {_letters(r, plain).rstrip("s"): r for r in keys.values()}
+        table = _region_table(plain)
         if k in table:
             return table[k]
         vowelless = not re.search(r"[aeiouyåäöé]", k)

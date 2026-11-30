@@ -108,7 +108,7 @@ def collect(cfg):
     fam = {fid: (h, w) for fid, h, w in db.execute("select id, husb, wife from family")}
     points = _tree_points(store, people, pinfo, hier, fam)
     _add_stays(points, pinfo)
-    rows, _, report = volumes.run(cfg, riksarkivet_lookups=False)
+    rows, _, report = volumes.shared_run(cfg)
     points += _record_points(rows, people, gaz, hier)
     used = {pt["p"] for pt in points}
     ppl = {pid: dict(p, spouses=sorted(s for s in spouses.get(pid, ()) if s in used))
