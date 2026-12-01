@@ -215,12 +215,12 @@ each step on its own and behaviour unchanged:
   `relatives.csv`; vphase-files(5)) and DNA Painter backups as claims;
   the lineage-code and overlap helpers, imported back by `sg.common`;
   synthetic families with the truth, a relationship check from genotypes
-  (right on CJ's kits), and a command, vphase(1): `demo`, `synth`,
+  (right on CJ's kits), match sorting, a self-contained report, DNA
+  Painter backups both ways, and a command, vphase(1): `demo`, `synth`,
   `check`, `run`. `phasing_labels.py` is its project caller,
   `documented_anchors` uses its claim rules. Next, to split it out with
-  `git subtree split` as a standalone tool: a self-contained report, DNA
-  Painter export, match sorting; a HapMap map loader and a run without a
-  parent; slim vendor readers and GEDCOM to `relatives.csv`; README,
+  `git subtree split` as a standalone tool: a HapMap map loader and a run
+  without a parent; slim vendor readers and GEDCOM to `relatives.csv`; README,
   CLAUDE.md, CI, `pyproject.toml`, a jupytext notebook, all inside the
   package folder.
 

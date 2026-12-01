@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import anchors, check, cli, model, synth
+from .. import anchors, check, cli, dnapainter, model, place, synth
 
 PACKAGE = Path(__file__).parent.parent
 ONE_CHROM = (("1", 100e6),)
@@ -90,6 +90,30 @@ class CliTest(unittest.TestCase):
                       "--relatives", str(f["relatives"]), "--out", str(out), "--force"])
             self.assertTrue((out / "painting.png").exists())
             self.assertGreater(cli.agreement(out, synth.truth(fam)), 0.9)
+            page = (out / "report.html").read_text()
+            self.assertIn("<svg", page)
+            self.assertNotIn("http", page.split("<body>")[1])          # no network requests
+            placed = pd.read_csv(out / "placed_segments.csv", dtype={"chrom": str})
+            self.assertGreater(place.accuracy(placed, synth.truth(fam)), 0.9)
+            back = dnapainter.claims(out / f"dnapainter_{fam['sibs'][0]}.txt", fam["sibs"][0])
+            self.assertEqual(set(back.kind), {"phased", "lineage"})   # own blocks are no claims
+
+
+class PlaceTest(unittest.TestCase):
+    def test_side_and_grandparent(self):
+        """Mother shares it: maternal; long and absent from her list: paternal;
+        short and absent: open. The grandparent from the painted blocks."""
+        paint = pd.DataFrame([("a", "1", 0, 50e6, "F", "FF"), ("a", "1", 50e6, 100e6, "F", "FM"),
+                              ("a", "1", 0, 100e6, "M", "MM")],
+                             columns=["subject", "chrom", "start", "end", "parent", "lineage"])
+        segs = pd.DataFrame([("a", "x", "1", 10e6, 30e6, 20), ("mum", "x", "1", 5e6, 35e6, 30),
+                             ("a", "y", "1", 60e6, 80e6, 20), ("a", "z", "1", 40e6, 45e6, 5)],
+                            columns=["subject", "match", "chrom", "start", "end", "cM"])
+        got = place.segments(segs, paint, ["a"]).set_index("match")
+        self.assertEqual(got.side.to_dict(), {"x": "M", "y": "F", "z": ""})
+        self.assertEqual(got.grandparent.to_dict(), {"x": "MM", "y": "FM", "z": ""})
+        m = place.matches(place.segments(segs, paint, ["a"])).set_index("match")
+        self.assertEqual(m.loc["y", "grandparent"], "FM")
 
 
 class BoundaryTest(unittest.TestCase):

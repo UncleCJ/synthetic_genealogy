@@ -18,12 +18,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import anchors, check, dnapainter, labels, model, plot, synth
+from . import anchors, check, dnapainter, labels, model, place, plot, report, synth
 
 README = """\
 vphase output
+  report.html               start here: the painting, the claims, the matches
   grandparent_segments.csv  which grandparent each sibling carries, per parent (F/M)
   painting.png              the same as a picture
+  matches.csv               each match: cM per grandparent, and the one it came through
+  placed_segments.csv       each sibling's segments with side and grandparent
+  dnapainter_<name>.txt     a DNA Painter profile backup per sibling (Import > backup)
   crossovers.csv            where each sibling's DNA switches grandparent
   copy_labels.csv           the raw copy labels before any relative names them
   claims.csv, verdicts.csv  the relatives' claims, and whether the rest agree
@@ -83,28 +87,33 @@ def run(a):
     sibs = sibling_files(a)
     kits = {k: model.load_raw(v, k) for k, v in sibs.items()}
     mum = model.load_raw(a.mother, "mum")
-    if run_check_on(kits, mum) and not a.force:
-        raise SystemExit("stopped: the kits do not look like three full siblings and their "
-                         "mother (--force runs anyway)")
-    results = model.run(kits, parent=mum)
-    claims = gather_claims(a, list(sibs))
-    out = write_outputs(Path(a.out), results, list(sibs), mum, claims)
-    report(results, out)
-    return 0
-
-
-def run_check_on(kits, mum):
     problems, notes = check.check(kits, mum)
     print("\n".join(notes))
     for p in problems:
         print("PROBLEM:", p)
-    return problems
+    if problems and not a.force:
+        raise SystemExit("stopped: the kits do not look like three full siblings and their "
+                         "mother (--force runs anyway)")
+    results = model.run(kits, parent=mum)
+    segs = read_segments(a)
+    claims = gather_claims(a, list(sibs), segs)
+    out = write_outputs(Path(a.out), results, list(sibs), mum, claims, segs)
+    lines = summary(results, out)
+    print("\n".join(lines))
+    write_report(out, results, list(sibs), [*problems, *notes, *lines])
+    print(f"-> {out['out'] / 'report.html'}  (README.txt lists the other files)")
+    return 0
 
 
-def gather_claims(a, sibs):
+def read_segments(a):
+    if not a.segments:
+        return None
+    return pd.read_csv(a.segments, dtype={"chrom": str, "subject": str, "match": str})
+
+
+def gather_claims(a, sibs, segs):
     parts = []
-    if a.segments and a.relatives:
-        segs = pd.read_csv(a.segments, dtype={"chrom": str, "subject": str, "match": str})
+    if segs is not None and a.relatives:
         parts.append(anchors.from_relatives(segs, pd.read_csv(a.relatives), sibs, parent="mum"))
     for spec in a.dnapainter:
         name, _, path = spec.partition("=")
@@ -117,30 +126,44 @@ def gather_claims(a, sibs):
     return claims
 
 
-def write_outputs(out, results, sibs, mum, claims):
+def write_outputs(out, results, sibs, mum, claims, match_segs=None):
     out.mkdir(parents=True, exist_ok=True)
     paint, verdicts, stats = labels.label(results, sibs, mum, claims)
     segs = labels.to_segments(paint)
+    placed = place.segments(match_segs, segs, sibs) if match_segs is not None else None
     tables = dict(grandparent_segments=segs, verdicts=verdicts, claims=claims,
                   copy_labels=labels.copy_label_runs(results, sibs, mum),
                   crossovers=pd.concat([r["crossovers"].assign(chrom=c) for c, r in results.items()]))
+    if placed is not None:
+        tables.update(placed_segments=placed, matches=place.matches(placed))
     for name, df in tables.items():
         df.to_csv(out / f"{name}.csv", index=False)
+    for s in sibs:
+        mine = placed[placed.subject == s] if placed is not None else None
+        (out / f"dnapainter_{s}.txt").write_text(dnapainter.backup(s, segs[segs.subject == s], mine))
     plot.plot(segs, sibs, out / "painting.png")
     (out / "README.txt").write_text(README)
-    return dict(out=out, paint=paint, verdicts=verdicts, stats=stats)
+    return dict(out=out, paint=paint, stats=stats, **tables)
 
 
-def report(results, out):
+def summary(results, out):
     n = sum(len(r["crossovers"]) for r in results.values())
     span = sum((r["pos"][-1] - r["pos"][0]) / 1e6 for r in results.values())
-    print(f"crossovers: {n} (expected about {6 * span / 100:.0f} for three children "
-          f"over these {len(results)} chromosomes)")
+    lines = [f"crossovers: {n} (expected about {6 * span / 100:.0f} for three children "
+             f"over these {len(results)} chromosomes)"]
     v = out["verdicts"]
     if len(v):
-        print("claims:", ", ".join(f"{k} {n}" for k, n in v.verdict.value_counts().items()))
-    print(f"named: {out['paint'].grandparent.ne('').mean():.0%} of the siblings' DNA")
-    print(f"-> {out['out']}/  (start with painting.png; README.txt lists the files)")
+        lines.append("claims: " + ", ".join(f"{k} {n}" for k, n in v.verdict.value_counts().items()))
+    lines.append(f"named: {out['paint'].grandparent.ne('').mean():.0%} of the siblings' DNA")
+    if "matches" in out:
+        m = out["matches"]
+        lines.append(f"matches: {(m.grandparent != '').sum()} of {len(m)} sorted to a grandparent")
+    return lines
+
+
+def write_report(out, results, sibs, notes):
+    (out["out"] / "report.html").write_text(report.page(
+        results, sibs, out["grandparent_segments"], out["verdicts"], out.get("matches"), notes))
 
 
 def demo(a):
@@ -153,8 +176,17 @@ def demo(a):
                                 "--relatives", str(f["relatives"]), "--out", str(out)])
     run(args)
     print(f"against the simulated truth: {agreement(out, synth.truth(fam)):.1%} of the named DNA "
-          "has the right grandparent")
+          f"has the right grandparent; {sorted_right(out, f['truth_matches'])}")
     return 0
+
+
+def sorted_right(out, truth_file):
+    m = pd.read_csv(out / "matches.csv").merge(pd.read_csv(truth_file), on="match",
+                                                suffixes=("", "_true"))
+    m = m[m.match.str.startswith("match_")]                 # the ones not given as relatives
+    done = m[m.grandparent.notna()]
+    return (f"{len(done)} of {len(m)} unnamed matches sorted, "
+            f"{(done.grandparent == done.grandparent_true).sum()} to the right grandparent")
 
 
 def agreement(out, truth):

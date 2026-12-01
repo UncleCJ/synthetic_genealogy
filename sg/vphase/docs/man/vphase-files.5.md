@@ -85,6 +85,23 @@ and side, which of the two grandparents, 0/1, still anonymous).
 `start`, `end`, `parent`, `lineage`, `snps`; `labels.copy_label_runs()`
 gives the raw copy labels (0/1 per parent) before any claim names them.
 
+### Sorted matches
+
+`place.segments()` (placed_segments.csv): the siblings' rows of
+segments.csv plus `side` (F, M or empty), `side_reason`, `grandparent`
+(FF…MM, `mixed` where no grandparent covers 80% of it, or empty) and
+`purity` (the share on that grandparent). `place.matches()` (matches.csv):
+per match `cM` in all, cM on each of `FF` `FM` `MF` `MM`, `unsorted`,
+`grandparent` (holding 80% of the sorted cM, else empty) and `siblings`.
+
+### DNA Painter backups
+
+`dnapainter.backup()` writes one profile per sibling: groups "FF phased
+copy"… (pale) for the painting and "FF matches"… for sorted segments.
+`dnapainter.claims()` reads any backup: groups whose names start with a
+lineage code give claims (`kind` lineage); groups ending "phased copy" give
+`kind` phased, which no phasing counts as evidence.
+
 ## SEE ALSO
 
 docs/genetics.md, "Phasing" (how the model works).

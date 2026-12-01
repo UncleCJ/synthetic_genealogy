@@ -28,8 +28,9 @@ Everything runs locally; nothing is uploaded. Files: vphase-files(5).
 
 **demo** writes a synthetic family (three siblings, their mother, one
 relative per grandparent) to `DIR/family/`, phases it into `DIR/` and
-compares the result with the simulated truth. No DNA of anyone needed;
-about 15 seconds.
+compares the result with the simulated truth, the painting and the sorting
+of twelve matches it was not told about. No DNA of anyone needed; about 15
+seconds.
 
 **synth** only writes the synthetic family: kits, `segments.csv`,
 `relatives.csv`, `truth.csv`.
@@ -43,6 +44,14 @@ chips overlap thinly.
 **run** checks, phases and names the grandparents. It stops if the check
 finds a problem (`--force` runs anyway). Without relatives the sides are
 still told apart by the mother's kit, but the grandparents stay unnamed.
+With `--segments` it also sorts every match: each sibling's segment goes to
+the mother's side where she shares it, to the father's where a segment of
+15 cM or more is missing from her list, and then to the grandparent whose
+painted copy covers at least 80% of it; a match goes to the grandparent
+holding 80% of its sorted cM. It writes `report.html` (open it first) and a
+DNA Painter profile backup per sibling, to view and correct the painting
+there; read back with `--dnapainter`, only the segments you placed count as
+claims, not the phased blocks.
 
 ## OPTIONS
 
@@ -66,9 +75,13 @@ whose names start with a lineage code ("MF …") become claims. Repeatable.
 
 ## FILES
 
-Written by `run` into `--out`: `grandparent_segments.csv`, `painting.png`,
-`crossovers.csv`, `copy_labels.csv`, `claims.csv`, `verdicts.csv` and a
-`README.txt` listing them.
+Written by `run` into `--out`: `report.html` (one page, no network
+requests), `grandparent_segments.csv`, `painting.png`, `crossovers.csv`,
+`copy_labels.csv`, `claims.csv`, `verdicts.csv`, `dnapainter_<name>.txt`
+per sibling, with `--segments` also `placed_segments.csv` and
+`matches.csv`, and a `README.txt` listing them. `demo` also writes the
+synthetic family to `DIR/family/`, with `truth.csv` and
+`truth_matches.csv`.
 
 ## EXAMPLES
 

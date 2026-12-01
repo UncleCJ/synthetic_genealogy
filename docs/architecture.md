@@ -171,6 +171,9 @@ reverse; inputs come as DataFrames or paths, the map as anything with
 - `synth.py`: synthetic families with the truth kept (kits, relatives,
   segments); `check.py`: relationships from genotypes (KING-robust kinship,
   IBS0) before a run.
+- `place.py`: match sorting, side from the mother's segments, grandparent
+  from the painting (a slim form of `match_placement`); `report.py`: one
+  self-contained HTML page; `dnapainter.py` also writes backups.
 - `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
   Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 

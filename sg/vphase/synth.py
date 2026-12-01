@@ -90,23 +90,36 @@ def _runs(track):
     return zip(starts, ends)
 
 
-def relatives(fam, stretches=40):
+def relatives(fam, stretches=40, others=12):
     """One relative per grandparent, sharing `stretches` random 15-40 Mb
-    stretches of that grandparent's DNA. Returns (relatives table, segments
-    table): each sibling shares the parts where they carry that grandparent
-    (pieces under 7 Mb are not listed), the mother all of hers."""
-    rng, chroms = fam["rng"], list(fam["chroms"])
-    rels, segs = [], []
+    stretches of that grandparent's DNA, and `others` matches of unstated
+    lineage (one to three stretches each, through a random grandparent) for
+    the sorting to place. Returns (relatives table, segments table, true
+    grandparent per match): each sibling shares the parts where they carry
+    that grandparent (pieces under 7 Mb are not listed), the mother all of
+    hers."""
+    rng = fam["rng"]
+    rels, segs, truth = [], [], []
     for gp in GRANDPARENTS:
         name = f"relative_{gp.lower()}"
         rels.append(dict(match=name, lineage=gp, note=f"synthetic, through {gp}"))
-        for _ in range(stretches):
-            chrom = chroms[rng.integers(len(chroms))]
-            c = fam["chroms"][chrom]
-            width = rng.uniform(15e6, 40e6)
-            start = rng.uniform(0, c["length"] - width)
-            segs += _shared(fam, chrom, gp, name, start, start + width)
-    return pd.DataFrame(rels), pd.DataFrame(segs)
+        truth.append(dict(match=name, grandparent=gp))
+        segs += _stretches(fam, gp, name, stretches)
+    for i in range(others):
+        gp, name = GRANDPARENTS[rng.integers(4)], f"match_{i + 1:02d}"
+        truth.append(dict(match=name, grandparent=gp))
+        segs += _stretches(fam, gp, name, int(rng.integers(1, 4)))
+    return pd.DataFrame(rels), pd.DataFrame(segs), pd.DataFrame(truth)
+
+
+def _stretches(fam, gp, name, n):
+    rng, chroms, rows = fam["rng"], list(fam["chroms"]), []
+    for _ in range(n):
+        chrom = chroms[rng.integers(len(chroms))]
+        width = rng.uniform(15e6, 40e6)
+        start = rng.uniform(0, fam["chroms"][chrom]["length"] - width)
+        rows += _shared(fam, chrom, gp, name, start, start + width)
+    return rows
 
 
 def _shared(fam, chrom, gp, name, start, end):
@@ -126,15 +139,16 @@ def _shared(fam, chrom, gp, name, start, end):
 
 
 def write(fam, folder):
-    """Kits as FTDNA-style CSVs (gzipped), segments.csv, relatives.csv and
-    truth.csv in `folder`. Returns {name: path}."""
+    """Kits as FTDNA-style CSVs (gzipped), segments.csv, relatives.csv,
+    truth.csv and truth_matches.csv in `folder`. Returns {name: path}."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     files = {}
     for who in fam["sibs"] + ["mum"]:
         files[who] = _write_kit(fam, who, folder / f"{who}.csv.gz")
-    rel, segs = relatives(fam)
-    for name, df in (("relatives", rel), ("segments", segs), ("truth", truth(fam))):
+    rel, segs, matches = relatives(fam)
+    for name, df in (("relatives", rel), ("segments", segs), ("truth", truth(fam)),
+                     ("truth_matches", matches)):
         files[name] = folder / f"{name}.csv"
         df.to_csv(files[name], index=False)
     return files
