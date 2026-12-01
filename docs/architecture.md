@@ -184,7 +184,14 @@ reverse; inputs come as DataFrames or paths, the map as anything with
   moved from genetics.md), CLAUDE.md, LICENSE, pyproject.toml (the folder
   is the package `vphase`), ruff.toml, .gitignore, hooks/pre-push,
   .github/workflows (inert here), notebooks/ (jupytext `.py`, run in the
-  tests).
+  tests). Published as [UncleCJ/vphase](https://github.com/UncleCJ/vphase);
+  changes are made here, then the public repository is refreshed from
+  pushed main (the split is deterministic, so it fast-forwards):
+
+  ```bash
+  git push git@github.com:UncleCJ/vphase.git \
+      "$(git subtree split --prefix=sg/vphase origin/main)":refs/heads/main
+  ```
   Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 
 Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).

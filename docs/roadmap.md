@@ -225,9 +225,10 @@ each step on its own and behaviour unchanged:
   mostly disagree, nearly all deep name joins (a list to review). The folder
   carries what a split-out repository needs (README, CLAUDE.md, LICENSE,
   `pyproject.toml`, CI, a pre-push guard, a jupytext notebook); a copy
-  installed on its own passes its tests and runs the demo. Next: the
-  `git subtree split` itself, a HapMap map loader in the command, a run
-  without a parent.
+  installed on its own passes its tests and runs the demo. Published
+  2026-12-01 as [UncleCJ/vphase](https://github.com/UncleCJ/vphase) by
+  `git subtree split` (architecture.md says how to refresh it). Next: a
+  HapMap map loader in the command, a run without a parent.
 
 ## 2. Views: focus, lenses, links
 
