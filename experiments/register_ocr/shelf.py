@@ -86,8 +86,8 @@ def http(url, tries=6):
                                         timeout=90) as r:
                 return r.status, r.read()
         except urllib.error.HTTPError as e:
-            if e.code in (401, 403, 404):
-                return e.code, b""
+            if 400 <= e.code < 500 and e.code not in (408, 429):
+                return e.code, b""   # a client error won't change on retry (400: size past the image)
             err = e
         except Exception as e:  # flaky 4G: back off and retry
             err = e
@@ -271,6 +271,8 @@ def get_image(v, n, floor, size="full", sub=""):
         return "full"
     url = f"https://lbiiif.riksarkivet.se/v2/arkis!{v.id}_{n:05d}/full/{size}/0/default.jpg"
     code, body = http(url)
+    if code == 400 and size != "full":   # image narrower than the size asked: take it whole
+        code, body = http(url.replace(f"/full/{size}/", "/full/full/"))
     if code == 200 and body[:2] == b"\xff\xd8":
         tmp = out.with_name(out.name + ".%d.part" % os.getpid())
         tmp.write_bytes(body)
