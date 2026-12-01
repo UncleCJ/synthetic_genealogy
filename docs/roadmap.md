@@ -118,6 +118,16 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
    lookups it skipped before. A step now runs only when what it read last
    time changed (pipeline(1), `stepdeps`); not seen: reads outside Python,
    uncached web answers, a file only tested with exists().
+   The shelf refresh after an export (2026-11-30: about 3.5 h) is now
+   faster. Scouts narrower than 1000 px returned 400 and were retried
+   for about 5 min each (45 min a run); they are now taken at full size.
+   TrOCR now decodes greedily, twice as fast as 3 beams, with the same
+   citation verdicts. Tried and dropped (2026-12-01): Vision alone finds
+   618 rows against TrOCR's 2 304; TrOCR on the name and birth columns
+   only finds 1 600; skipping the printed header band loses farm reads
+   (849 → 490, because farm names are written there); fp16 fails on the
+   Apple GPU (MPS); larger batches gain nothing. TrOCR still reads every
+   line of a cited page, at about 25 s a page.
 3. Sharpeners: the HMM for any n ≥ 2 siblings with an optional parent; a
    twin-cousin or half-sibling kit; an "at least half" sibling kind
    (concepts.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"

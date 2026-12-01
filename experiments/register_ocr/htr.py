@@ -9,7 +9,7 @@ with Riksarkivet/trocr-base-handwritten-hist-swe-2 (needs transformers<5).
 Output has the same format as the Vision file, confidence 1. Pages Vision reads
 with high confidence (typed or printed: 80% of five or more lines at 0.5
 or above) are left to Vision; the model is for handwriting. Raw and
-untuned: Vision's boxes split or merge handwritten lines. About 50 s a
+untuned: Vision's boxes split or merge handwritten lines. About 25 s a
 page on MPS. --follow polls every ten minutes, stops after an idle day.
 --only reads just the Vision files whose path contains TEXT (a volume id,
 or "<id>/ocr/Bild 0060"), covers and unclassed pages included. --cited
@@ -103,7 +103,7 @@ def main(root, follow, only=None, keep=None):
                 chunk = bx[i:i + 8]
                 px = proc(images=[c for _, c in chunk], return_tensors="pt").pixel_values.to(dev)
                 with torch.no_grad():
-                    ids = model.generate(px, max_new_tokens=64, num_beams=3)
+                    ids = model.generate(px, max_new_tokens=64, num_beams=1)  # greedy: 2x faster than 3 beams
                 for (b, _), t in zip(chunk, proc.batch_decode(ids, skip_special_tokens=True)):
                     lines.append("%.3f %.3f %.3f %.3f\t%s|1\n" % (*b, t))
             tmp = out.with_name(out.name + ".%d.part" % os.getpid())

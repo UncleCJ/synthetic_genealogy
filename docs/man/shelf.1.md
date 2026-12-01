@@ -70,7 +70,8 @@ first among them. Each image fetched or failed is one line on stdout.
 
 A rerun skips files already on disk. One request at a time, about one
 per second, with the viewer as Referer. Network errors are retried with
-back-off. The run stops when free disk falls below `--floor-gb`.
+back-off; client errors (4xx) are not, and a scout asked wider than its image
+(400) is taken at full size. The run stops when free disk falls below `--floor-gb`.
 
 Volumes younger than about 110 years need a login. A cookie header in
 `ROOT/cookie.txt` is sent with each request (from a browser export,
@@ -92,7 +93,8 @@ is new, the image full size, and its Vision text, stored as `fetch` and
 A second pass, `experiments/register_ocr/htr.py ROOT [--follow] [--only TEXT] [--cited]` (run with
 `~/.cache/sg-htr-venv/bin/python`, `HF_HUB_OFFLINE=1`), re-reads Vision's
 line boxes with Riksarkivet's TrOCR handwriting model into `.trocr.tsv`
-beside each Vision file, skipping covers and typed pages. About 50 s a page.
+beside each Vision file, skipping covers and typed pages. Greedy decoding, about 25 s a page (3 beams took twice as long; on 40 cited
+pages 95 of 99 citation verdicts were unchanged, and the 4 changes went both ways).
 `--only TEXT` reads just the Vision files whose path contains TEXT (say
 `C0023142/ocr/Bild 0062`), covers and unclassed pages included.
 `--cited` reads just the images the family in `FAMILY_CONFIG` cites (what
