@@ -372,6 +372,7 @@ def report(root, tag, pad):
 
 
 if __name__ == "__main__":
+    shelf.need_family()
     a = sys.argv[1:]
     if len(a) < 2:
         raise SystemExit(__doc__)

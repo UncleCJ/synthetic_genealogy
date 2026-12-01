@@ -257,6 +257,7 @@ def main(root, series="A II a", only=None):
 
 
 if __name__ == "__main__":
+    shelf.need_family()
     a = sys.argv[1:]
     opt = {k: a[a.index(k) + 1] for k in ("--series", "--volume") if k in a}
     pos = [x for x in a if not x.startswith("--") and x not in opt.values()]
