@@ -1,0 +1,19 @@
+#!/bin/sh
+# Refuse to push real genetic data. Enable once per clone:
+#   git config core.hooksPath hooks
+# A push is refused if it adds data/, a CSV, a raw kit (.csv.gz, .txt.gz,
+# .zip), a GEDCOM (.ged) or a notebook with outputs (.ipynb): the
+# notebooks are jupytext .py files, and tests make their data.
+z=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$z" ] && continue
+  if [ "$remote_sha" = "$z" ]; then range="$local_sha --not --remotes"; else range="$remote_sha..$local_sha"; fi
+  bad=$(git log --name-only --format= $range |
+        grep -E '^data/|\.(csv|csv\.gz|txt\.gz|zip|ged|ipynb)$' | sort -u | head -5)
+  if [ -n "$bad" ]; then
+    echo "pre-push: refusing to push what looks like genetic data to $remote_ref:" >&2
+    echo "$bad" >&2
+    exit 1
+  fi
+done
+exit 0

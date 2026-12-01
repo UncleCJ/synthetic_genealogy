@@ -38,41 +38,21 @@ it as the reference.
 
 ## Phasing
 
-At every position each sibling carries one of the father's two copies and
-one of the mother's, and those copies are the grandparents' DNA, so "which
-copy" means "which grandparent". Manual visual phasing compares sibling
-pairs (fully, half and not identical regions) and reasons that a crossover
-in sibling X changes both comparisons involving X and leaves the third.
-That reasoning is a hidden Markov model over inheritance vectors (the
-Lander–Green algorithm), so `sg/vphase/model.py` lets Viterbi do the
-bookkeeping. For three siblings the state has 16 values relative to
-sibling 1: whether sibling 2, and sibling 3, carries the other copy of side
-A, and the same for side B. A donor mother's genotypes enter the
-emissions, and segments two siblings share end to end with a match are
-soft evidence that they carry the same copy there.
+The method (the inheritance-vector HMM over three siblings, naming the
+sides from the mother's kit and the grandparents from claims, match
+sorting, the checks) is described with the package that implements it:
+[sg/vphase/README.md](../sg/vphase/README.md). Here, what this project
+feeds it.
 
-The sides are A/B, not paternal/maternal: from siblings alone the parents
-are indistinguishable on autosomes, and A/B can even swap partway along a
-chromosome where the siblings' states on both sides are alike. The 0/1
-grandparent labels are just as arbitrary. `sg/vphase/labels.py` anchors them
-with two kinds of outside evidence:
-
-1. **A parent's kit.** Her genotype must equal the sum of the two
-   reconstructed alleles on her side. A rolling vote says which side is
-   maternal; maximal runs with the same answer are blocks, inside which the
-   0/1 labels are consistent.
-2. **Lineage assertions** (documented relatives and tree links; DNA Painter
-   paintings only when `[phasing] anchors` lists them). A segment claimed
-   "MF…" on a sibling says that sibling's maternal copy there is the
-   mother's father's; inside a block every such assertion votes for what the
-   label means. A hand anchor weighs 10, a confirmed identity 3, a plain
-   name join 1 (unique tree person, at least 20 cM). Dissenting assertions are
-   reported, judged leave-one-out, not dropped.
+The claims are lineage assertions: documented relatives and tree links,
+DNA Painter paintings only when `[phasing] anchors` lists them. A hand
+anchor weighs 10, a confirmed identity 3, a plain name join 1 (unique tree
+person, at least 20 cM).
 
 A documented relative becomes a lineage assertion by a rule per segment
-(`documented_anchors.py`): a child with a full match list who shares the
+(`documented_anchors.py`, by `sg/vphase/anchors.py`): a child with a full match list who shares the
 relative's segment carries that grandparent there; one who lacks it
-(segments of `MIN_CM` and up, so detection is not in doubt) carries the
+(segments of 10 cM and up, so detection is not in doubt) carries the
 other. Without the mother's kit, a long segment one sibling shares and
 another lacks puts the second on the other grandparent. A relative related
 to both of the mother's parents breaks the rule; the share is then unusually

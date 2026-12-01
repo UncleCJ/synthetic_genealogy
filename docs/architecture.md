@@ -66,8 +66,9 @@ a check says so.
   its modules), traced with an audit hook, so pipeline.py skips a step whose
   inputs are unchanged.
 - `intervals.py`: one interval vocabulary for segments and life events: overlap, union,
-  Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM (read from a HapMap,
-  Bherer or PLINK file, flat 1 cM/Mb without one); fuzzy year spans from
+  Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM
+  (`sg.vphase.intervals.GeneticMap`, read from a HapMap, Bherer or PLINK file,
+  flat 1 cM/Mb without one; `load(cfg)` here adds `[genetic_map]`); fuzzy year spans from
   GEDCOM dates; runs that keep the items behind them (stays, volume years).
 - `identity.py`: the keys rows are joined on (one name key, MyHeritage
   kit ids, the tree's MH ids) and how strong each is; `successors.tsv`,
@@ -180,6 +181,18 @@ reverse; inputs come as DataFrames or paths, the map as anything with
   `validate.py`: held-out relatives and GEDmatch agreement
   (`gedmatch_io` imports it back).
 - `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
+- For the split-out repository, inside the folder: README.md (the method,
+  moved from genetics.md), CLAUDE.md, LICENSE, pyproject.toml (the folder
+  is the package `vphase`), ruff.toml, .gitignore, hooks/pre-push,
+  .github/workflows (inert here), notebooks/ (jupytext `.py`, run in the
+  tests). Published as [UncleCJ/vphase](https://github.com/UncleCJ/vphase);
+  changes are made here, then the public repository is refreshed from
+  pushed main (the split is deterministic, so it fast-forwards):
+
+  ```bash
+  git push git@github.com:UncleCJ/vphase.git \
+      "$(git subtree split --prefix=sg/vphase origin/main)":refs/heads/main
+  ```
   Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 
 Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).

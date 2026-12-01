@@ -85,7 +85,10 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = synth.write(fam, Path(d) / "family")
             out = Path(d) / "out"
-            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
+            hapmap = Path(d) / "genetic_map_GRCh37_chr1.txt"       # HapMap II layout, 1 cM per Mb
+            hapmap.write_text("Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)\n"
+                              + "".join(f"chr1\t{bp}\t1.0\t{bp / 1e6}\n" for bp in range(0, 101_000_000, 1_000_000)))
+            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]), "--map", str(hapmap),
                       "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
                       "--relatives", str(f["relatives"]), "--out", str(out), "--force", "--holdout"])
             self.assertTrue((out / "painting.png").exists())
@@ -151,12 +154,26 @@ class PlaceTest(unittest.TestCase):
         self.assertEqual(m.loc["y", "grandparent"], "FM")
 
 
+class NotebookTest(unittest.TestCase):
+    def test_runs_as_a_script(self):
+        """The jupytext notebook runs top to bottom on a small synthetic family."""
+        import os
+        import subprocess
+        nb = PACKAGE / "notebooks"
+        if not nb.exists():
+            self.skipTest("an installed package has no notebooks; CI runs them from the checkout")
+        done = subprocess.run([sys.executable, "phase_three_siblings.py"], cwd=nb, capture_output=True,
+                              text=True, env={**os.environ, "VPHASE_QUICK": "1"})
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertIn("sorted segments on the true grandparent", done.stdout)
+
+
 class BoundaryTest(unittest.TestCase):
     def test_self_contained(self):
         """The package may be split out on its own: its modules import only
         the standard library, numpy, pandas, matplotlib and each other
         (relatively), never the rest of the project."""
-        allowed = {"numpy", "pandas", "matplotlib"} | set(sys.stdlib_module_names)
+        allowed = {"numpy", "pandas", "matplotlib", "vphase"} | set(sys.stdlib_module_names)
         for f in sorted(PACKAGE.rglob("*.py")):
             for node in ast.walk(ast.parse(f.read_text())):
                 if isinstance(node, ast.Import):
