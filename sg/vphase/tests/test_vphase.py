@@ -85,7 +85,10 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f = synth.write(fam, Path(d) / "family")
             out = Path(d) / "out"
-            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
+            hapmap = Path(d) / "genetic_map_GRCh37_chr1.txt"       # HapMap II layout, 1 cM per Mb
+            hapmap.write_text("Chromosome\tPosition(bp)\tRate(cM/Mb)\tMap(cM)\n"
+                              + "".join(f"chr1\t{bp}\t1.0\t{bp / 1e6}\n" for bp in range(0, 101_000_000, 1_000_000)))
+            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]), "--map", str(hapmap),
                       "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
                       "--relatives", str(f["relatives"]), "--out", str(out), "--force", "--holdout"])
             self.assertTrue((out / "painting.png").exists())

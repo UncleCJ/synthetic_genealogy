@@ -227,8 +227,9 @@ each step on its own and behaviour unchanged:
   `pyproject.toml`, CI, a pre-push guard, a jupytext notebook); a copy
   installed on its own passes its tests and runs the demo. Published
   2026-12-01 as [UncleCJ/vphase](https://github.com/UncleCJ/vphase) by
-  `git subtree split` (architecture.md says how to refresh it). Next: a
-  HapMap map loader in the command, a run without a parent.
+  `git subtree split` (architecture.md says how to refresh it). The command
+  takes a genetic map (`run --map`; `GeneticMap` now lives in the package).
+  Next: a run without a parent.
 
 ## 2. Views: focus, lenses, links
 

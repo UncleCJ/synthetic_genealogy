@@ -23,7 +23,7 @@ With your own files:
     python3 -m vphase segments anna=anna_segments.csv bo=bo_segments.csv mum=mum_segments.csv
     python3 -m vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
     python3 -m vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
-        --segments segments.csv --relatives relatives.csv --out phased/
+        --segments segments.csv --relatives relatives.csv --map hapmap2_grch37/ --out phased/
 
 `check` comes first for a reason: a half-sibling or a swapped file gives a
 confident, wrong answer, not an error. Commands and files:
@@ -98,9 +98,11 @@ of their SNPs (95% at grandparent depth). The demo's synthetic families
 are easier than real chips (no genotyping errors, no linkage
 disequilibrium): they show the method working, not its accuracy.
 
-Not done: the X chromosome; a run without a parent; a genetic map other
-than 1 cM per Mb in the command (the library takes any map with
-`.cm(chrom, positions)`).
+Not done: the X chromosome; a run without a parent.
+
+For real kits, give `run --map` a genetic map: HapMap II on GRCh37
+(genetic_map_HapMapII_GRCh37.tar.gz from NCBI's HapMap FTP,
+hapmap/recombination/2011-01_phaseII_B37). Without one, 1 cM per Mb.
 
 ## Layout
 

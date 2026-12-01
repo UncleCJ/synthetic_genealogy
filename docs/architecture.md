@@ -66,8 +66,9 @@ a check says so.
   its modules), traced with an audit hook, so pipeline.py skips a step whose
   inputs are unchanged.
 - `intervals.py`: one interval vocabulary for segments and life events: overlap, union,
-  Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM (read from a HapMap,
-  Bherer or PLINK file, flat 1 cM/Mb without one); fuzzy year spans from
+  Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM
+  (`sg.vphase.intervals.GeneticMap`, read from a HapMap, Bherer or PLINK file,
+  flat 1 cM/Mb without one; `load(cfg)` here adds `[genetic_map]`); fuzzy year spans from
   GEDCOM dates; runs that keep the items behind them (stays, volume years).
 - `identity.py`: the keys rows are joined on (one name key, MyHeritage
   kit ids, the tree's MH ids) and how strong each is; `successors.tsv`,

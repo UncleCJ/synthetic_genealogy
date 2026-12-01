@@ -8,11 +8,10 @@ vphase(1): phase three full siblings from their raw DNA files.
     python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
     python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
-                         [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
+                         [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
                          [--out DIR] [--force]
 
-Standalone: `vphase ...` or `python3 -m vphase ...`. Files: vphase-files(5). Positions use a flat map of 1 cM per Mb here (the
-project passes a HapMap map to model.run).
+Standalone: `vphase ...` or `python3 -m vphase ...`. Files: vphase-files(5).
 """
 import argparse
 import sys
@@ -23,6 +22,7 @@ import pandas as pd
 
 from . import (anchors, check, dnapainter, gedcom, labels, model, place, plot, readers, report,
                synth, validate)
+from .intervals import GeneticMap
 
 README = """\
 vphase output
@@ -68,6 +68,8 @@ def parser():
     r.add_argument("--relatives", help="relatives.csv: matches of known lineage")
     r.add_argument("--dnapainter", action="append", default=[], metavar="NAME=FILE",
                    help="a sibling's DNA Painter backup, as more claims")
+    r.add_argument("--map", metavar="FILE_OR_DIR",
+                   help="genetic map, e.g. HapMap II GRCh37 (default: flat 1 cM per Mb)")
     r.add_argument("--holdout", action="store_true",
                    help="judge each relative against the others alone (one pass per relative)")
     r.add_argument("--gedmatch", action="append", default=[], metavar="A,B,IBD,FIR",
@@ -135,11 +137,12 @@ def run(a):
     if problems and not a.force:
         raise SystemExit("stopped: the kits do not look like three full siblings and their "
                          "mother (--force runs anyway)")
-    results = model.run(kits, parent=mum)
+    gm = genetic_map(a.map)
+    results = model.run(kits, genetic_map=gm, parent=mum)
     segs = read_segments(a)
     claims = gather_claims(a, list(sibs), segs)
     out = write_outputs(Path(a.out), results, list(sibs), mum, claims, segs)
-    lines = summary(results, out) + checks(a, results, list(sibs), mum, claims, out["out"])
+    lines = summary(results, out, gm) + checks(a, results, list(sibs), mum, claims, out["out"])
     print("\n".join(lines))
     write_report(out, results, list(sibs), [*problems, *notes, *lines])
     print(f"-> {out['out'] / 'report.html'}  (README.txt lists the other files)")
@@ -187,11 +190,20 @@ def write_outputs(out, results, sibs, mum, claims, match_segs=None):
     return dict(out=out, paint=paint, stats=stats, **tables)
 
 
-def summary(results, out):
+def genetic_map(path):
+    if not path:
+        print("no --map: positions in cM at a flat 1 cM per Mb (coarser crossovers)")
+        return GeneticMap.flat()
+    gm = GeneticMap.read(path)
+    print(f"genetic map: {gm}")
+    return gm
+
+
+def summary(results, out, gm):
     n = sum(len(r["crossovers"]) for r in results.values())
-    span = sum((r["pos"][-1] - r["pos"][0]) / 1e6 for r in results.values())
+    span = sum(float(gm.length(c, r["pos"][0], r["pos"][-1])) for c, r in results.items() if gm.has(c))
     lines = [f"crossovers: {n} (expected about {6 * span / 100:.0f} for three children "
-             f"over these {len(results)} chromosomes)"]
+             f"over these {len(results)} chromosomes, map {gm.name})"]
     v = out["verdicts"]
     if len(v):
         lines.append("claims: " + ", ".join(f"{k} {n}" for k, n in v.verdict.value_counts().items()))

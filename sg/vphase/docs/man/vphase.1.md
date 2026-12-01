@@ -13,7 +13,8 @@ vphase — which grandparent three full siblings inherited, where, from their ra
     python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
     python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
-                         [--holdout] [--gedmatch A,B,IBD,FIR ...] [--out DIR] [--force]
+                         [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD,FIR ...]
+                         [--out DIR] [--force]
 
 Standalone (`pip install .` in the split-out repository): `vphase …` or
 `python3 -m vphase …`, the same commands.
@@ -69,6 +70,13 @@ DNA Painter profile backup per sibling, to view and correct the painting
 there; read back with `--dnapainter`, only the segments you placed count as
 claims, not the phased blocks.
 
+`--map FILE_OR_DIR` gives the genetic map that turns positions into cM
+for the model: a HapMap II GRCh37 file or folder of per-chromosome files
+(genetic_map_HapMapII_GRCh37.tar.gz from NCBI's HapMap FTP,
+hapmap/recombination/2011-01_phaseII_B37, the map MyHeritage's cM follow),
+a Bherer et al. map or a PLINK `.map`. Without it, 1 cM per Mb, which
+places crossovers more coarsely and underestimates how many to expect.
+
 `--holdout` judges each relative against the painting the others give
 (one pass per relative, so slow with many): a relative the others
 contradict is misplaced in the tree, or marks where the phasing is wrong.
@@ -120,8 +128,9 @@ synthetic family to `DIR/family/`, with `truth.csv` and
 
 ## CAVEATS
 
-X is not modelled. Positions use a flat map of 1 cM per Mb (the project
-passes a HapMap map to `model.run`). The model needs the mother's kit to
+X is not modelled. Without `--map` positions use a flat 1 cM per Mb; on
+one real family the HapMap map moved half the crossovers, by a median of
+40 kb, and none appeared or vanished. The model needs the mother's kit to
 tell the parents apart; without a parent it is not offered here yet. The
 synthetic families are easier than real data (no genotyping errors or
 linkage disequilibrium): the demo shows the method working, not how well
