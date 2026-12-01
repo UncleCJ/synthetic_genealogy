@@ -764,6 +764,7 @@ def review_queue(found):
 
 
 if __name__ == "__main__":
+    shelf.need_family()
     a = sys.argv[1:]
     only = a[a.index("--person") + 1] if "--person" in a else None
     pos = [x for x in a if not x.startswith("--") and x != only]

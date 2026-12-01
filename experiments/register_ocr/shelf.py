@@ -64,10 +64,22 @@ from pathlib import Path
 MAIN = Path(__file__).resolve().parents[2]
 while not (MAIN / "family.toml").exists() and MAIN.parent != MAIN:
     MAIN = MAIN.parent  # a worktree: use the main checkout's family.toml
+if not (MAIN / "family.toml").exists():
+    MAIN = Path(__file__).resolve().parents[2]  # none found: name this checkout's in messages
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from sg.common import config  # noqa: E402
 from sg.records import riksarkivet  # noqa: E402
-DATA = Path(config.load(os.environ.get("FAMILY_CONFIG") or MAIN / "family.toml")["data_dir"])
+CONFIG = Path(os.environ.get("FAMILY_CONFIG") or MAIN / "family.toml")
+
+
+def need_family():
+    """Exit with config's message when there is no family config (the command-line tools call it)."""
+    config.load(CONFIG)
+
+
+# Importing never exits: a bare checkout (CI, tests) has no family.toml, so the
+# repository's default data folder stands in until a tool runs (need_family).
+DATA = Path(config.load(CONFIG)["data_dir"] if CONFIG.exists() else config.ROOT / "data")
 REFS = DATA / "output/volume_refs.csv"   # the family's citations
 ROOT = DATA / "archive"   # the shelf; a second family links it to the first's
 HDR = {"Referer": "https://sok.riksarkivet.se/",
@@ -633,6 +645,7 @@ def pages(root):
 
 
 if __name__ == "__main__":
+    need_family()
     a = sys.argv[1:]
     if not a or a[0] not in ("fetch", "rush", "index", "ocr", "frontmatter", "pages"):
         raise SystemExit(__doc__)
