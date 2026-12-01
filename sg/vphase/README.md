@@ -1,0 +1,114 @@
+# vphase
+
+Which grandparent three full siblings inherited, where, from their raw DNA
+files. Automated visual phasing: the siblings' and their mother's
+genotypes in, a painting of each sibling's DNA by grandparent out, with
+the matches sorted by the grandparent they came through.
+
+Everything runs locally. Nothing is uploaded.
+
+## Try it
+
+    python3 -m vphase demo          # standalone (pip install .)
+    python3 -m sg.vphase demo       # inside synthetic_genealogy
+
+The demo makes up a family (three siblings, their mother, a relative
+through each grandparent, a dozen other matches, a small family tree),
+phases it in about 15 seconds and compares the result with the made-up
+truth. Open `vphase-demo/report.html`.
+
+With your own files:
+
+    python3 -m vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
+    python3 -m vphase segments anna=anna_segments.csv bo=bo_segments.csv mum=mum_segments.csv
+    python3 -m vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
+    python3 -m vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+        --segments segments.csv --relatives relatives.csv --out phased/
+
+`check` comes first for a reason: a half-sibling or a swapped file gives a
+confident, wrong answer, not an error. Commands and files:
+[vphase(1)](docs/man/vphase.1.md), [vphase-files(5)](docs/man/vphase-files.5.md).
+In a notebook: [notebooks/phase_three_siblings.py](notebooks/phase_three_siblings.py)
+(a jupytext notebook; outputs are never saved).
+
+Needs Python 3.11+, numpy, pandas, matplotlib.
+
+## Words
+
+- **Copy:** each of us carries two copies of every chromosome, one from
+  each parent; each parent's copy is a mosaic of that parent's two
+  copies, i.e. of two grandparents.
+- **Crossover:** where a sibling's copy from one parent switches from one
+  grandparent to the other.
+- **Side:** a parent's copies as the model sees them, A and B: anonymous
+  until the mother's kit says which is hers.
+- **Lineage code:** a path up the tree from the siblings, one letter per
+  generation, F father, M mother: `MF` is the mother's father.
+- **Anchor, claim:** a relative of known lineage, and what each of their
+  segments says: "this sibling's DNA here came down `MF`".
+- **FIR, HIR, NIR:** fully, half and not identical regions between two
+  siblings: both copies the same, one, none.
+
+## How it works
+
+At every position each sibling carries one of the father's two copies and
+one of the mother's. Manual visual phasing compares the sibling pairs
+(FIR/HIR/NIR) and reasons that a crossover in sibling X changes both
+comparisons involving X and leaves the third. That reasoning is a hidden
+Markov model over inheritance vectors (the Lander–Green algorithm), so
+`model.py` lets Viterbi do the bookkeeping: for three siblings the state
+has 16 values, whether sibling 2 and sibling 3 carry the other copy than
+sibling 1, on side A and on side B. The mother's genotypes enter the
+emissions; segments two siblings share end to end with a match are soft
+evidence that they carry the same copy there. Emissions are tempered
+(`TEMPER`), as neighbouring SNPs are not independent.
+
+The sides are A/B, not paternal/maternal, and the 0/1 grandparent labels
+are arbitrary. `labels.py` names them from two kinds of outside evidence:
+
+1. **The mother's kit.** Her genotype must equal the sum of the two
+   reconstructed alleles on her side. A rolling vote says which side is
+   hers; runs with the same answer are blocks, inside which the labels
+   mean the same copy for every sibling.
+2. **Claims** (`anchors.py`, `dnapainter.py`). A sibling who shares a
+   segment with a relative of lineage `MF` carries the mother's father's
+   copy there; one who lacks a segment the mother (or another sibling)
+   shares with that relative, at 10 cM and up, carries the other
+   grandparent's. Inside a block, each claim votes, weighted, for what
+   the labels mean; each is judged by the others only, and dissent is
+   reported, not dropped.
+
+`place.py` then sorts matches: a segment is on the mother's side where she
+shares it, on the father's where a long one is missing from her list, and
+on the grandparent whose painted copy covers it.
+
+## How far to trust it
+
+- `check`: relationships from genotypes (KING-robust kinship; opposite
+  homozygotes tell parent and child from siblings).
+- `run --holdout`: each relative left out and judged by the others'
+  painting.
+- `run --gedmatch`: GEDmatch's own one-to-one comparisons against the
+  decoded sibling pairs.
+
+On one real family (three siblings and their mother, FTDNA kits):
+GEDmatch agrees with the decoded pairs on 93% of the genome; 78 relatives
+linked through a family tree, each held out, agree with the others on 87%
+of their SNPs (95% at grandparent depth). The demo's synthetic families
+are easier than real chips (no genotyping errors, no linkage
+disequilibrium): they show the method working, not its accuracy.
+
+Not done: the X chromosome; a run without a parent; a genetic map other
+than 1 cM per Mb in the command (the library takes any map with
+`.cm(chrom, positions)`).
+
+## Layout
+
+`model` (decoding), `labels` (naming), `anchors`, `dnapainter`, `gedcom`,
+`readers` (inputs), `place`, `report`, `plot` (outputs), `check`,
+`validate` (trust), `synth` (synthetic families), `cli`. The modules import
+only numpy, pandas, matplotlib and each other; `tests/` checks it.
+
+Developed inside [synthetic_genealogy](https://github.com/UncleCJ/synthetic_genealogy)
+as `sg/vphase` and split out from there with `git subtree split`; changes
+go there first.

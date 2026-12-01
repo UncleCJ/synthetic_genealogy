@@ -11,7 +11,7 @@ vphase(1): phase three full siblings from their raw DNA files.
                          [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
                          [--out DIR] [--force]
 
-Files: vphase-files(5). Positions use a flat map of 1 cM per Mb here (the
+Standalone: `vphase ...` or `python3 -m vphase ...`. Files: vphase-files(5). Positions use a flat map of 1 cM per Mb here (the
 project passes a HapMap map to model.run).
 """
 import argparse

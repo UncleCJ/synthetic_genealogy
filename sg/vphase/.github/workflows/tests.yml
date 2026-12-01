@@ -1,0 +1,25 @@
+# Live only in the split-out repository (GitHub reads workflows at the root);
+# inside synthetic_genealogy the package is tested by its own CI.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install .
+      - run: cd /tmp && python -m unittest vphase.tests.test_vphase -v
+      - run: cd /tmp && python -m vphase demo --out /tmp/demo
+      - run: cd notebooks && VPHASE_QUICK=1 python phase_three_siblings.py
+      - run: pip install ruff && ruff check .

@@ -222,10 +222,12 @@ each step on its own and behaviour unchanged:
   `run`. `phasing_labels.py` is its project caller, `documented_anchors`
   uses its claim rules. Held out on CJ's data, the 78 tree-linked
   relatives agree with the others' painting on 87% of their SNPs; 15
-  mostly disagree, nearly all deep name joins (a list to review). Next, to
-  split it out with `git subtree split` as a standalone tool: a HapMap map
-  loader and a run without a parent; README, CLAUDE.md, CI,
-  `pyproject.toml`, a jupytext notebook, all inside the package folder.
+  mostly disagree, nearly all deep name joins (a list to review). The folder
+  carries what a split-out repository needs (README, CLAUDE.md, LICENSE,
+  `pyproject.toml`, CI, a pre-push guard, a jupytext notebook); a copy
+  installed on its own passes its tests and runs the demo. Next: the
+  `git subtree split` itself, a HapMap map loader in the command, a run
+  without a parent.
 
 ## 2. Views: focus, lenses, links
 

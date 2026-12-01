@@ -180,6 +180,11 @@ reverse; inputs come as DataFrames or paths, the map as anything with
   `validate.py`: held-out relatives and GEDmatch agreement
   (`gedmatch_io` imports it back).
 - `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
+- For the split-out repository, inside the folder: README.md (the method,
+  moved from genetics.md), CLAUDE.md, LICENSE, pyproject.toml (the folder
+  is the package `vphase`), ruff.toml, .gitignore, hooks/pre-push,
+  .github/workflows (inert here), notebooks/ (jupytext `.py`, run in the
+  tests).
   Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 
 Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).

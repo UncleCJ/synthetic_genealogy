@@ -151,12 +151,26 @@ class PlaceTest(unittest.TestCase):
         self.assertEqual(m.loc["y", "grandparent"], "FM")
 
 
+class NotebookTest(unittest.TestCase):
+    def test_runs_as_a_script(self):
+        """The jupytext notebook runs top to bottom on a small synthetic family."""
+        import os
+        import subprocess
+        nb = PACKAGE / "notebooks"
+        if not nb.exists():
+            self.skipTest("an installed package has no notebooks; CI runs them from the checkout")
+        done = subprocess.run([sys.executable, "phase_three_siblings.py"], cwd=nb, capture_output=True,
+                              text=True, env={**os.environ, "VPHASE_QUICK": "1"})
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertIn("sorted segments on the true grandparent", done.stdout)
+
+
 class BoundaryTest(unittest.TestCase):
     def test_self_contained(self):
         """The package may be split out on its own: its modules import only
         the standard library, numpy, pandas, matplotlib and each other
         (relatively), never the rest of the project."""
-        allowed = {"numpy", "pandas", "matplotlib"} | set(sys.stdlib_module_names)
+        allowed = {"numpy", "pandas", "matplotlib", "vphase"} | set(sys.stdlib_module_names)
         for f in sorted(PACKAGE.rglob("*.py")):
             for node in ast.walk(ast.parse(f.read_text())):
                 if isinstance(node, ast.Import):

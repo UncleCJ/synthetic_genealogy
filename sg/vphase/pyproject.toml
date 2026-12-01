@@ -1,0 +1,25 @@
+# For the split-out repository, where this folder is the root: the package
+# "vphase" is the folder itself. Inside synthetic_genealogy it is sg.vphase.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vphase"
+version = "0.1.0"
+description = "Automated visual phasing of three full siblings from raw DNA files"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=1.26", "pandas>=2.2", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+notebook = ["jupytext>=1.16", "notebook>=7"]
+
+[project.scripts]
+vphase = "vphase.cli:main"
+
+[tool.setuptools]
+packages = ["vphase", "vphase.tests"]
+package-dir = { "vphase" = "." }

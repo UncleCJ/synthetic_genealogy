@@ -15,6 +15,9 @@ vphase — which grandparent three full siblings inherited, where, from their ra
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
                          [--holdout] [--gedmatch A,B,IBD,FIR ...] [--out DIR] [--force]
 
+Standalone (`pip install .` in the split-out repository): `vphase …` or
+`python3 -m vphase …`, the same commands.
+
 ## DESCRIPTION
 
 Automated visual phasing. From three full siblings' raw genotype files and
