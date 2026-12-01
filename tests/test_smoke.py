@@ -298,6 +298,26 @@ class GeneticsTests(unittest.TestCase):
                 tot += 1
         self.assertGreater(ok / tot, 0.95)
 
+    def test_vphase_anchors_from_relatives(self):
+        """relatives.csv + segments.csv -> claims: the mother's segments judge
+        her side's relatives, siblings judge each other otherwise, and a
+        lineage naming no grandparent is skipped."""
+        import pandas as pd
+        from sg.vphase import anchors
+        segs = pd.DataFrame([("mum", "r", 1, 10e6, 40e6, 30), ("a", "r", 1, 12e6, 38e6, 25),
+                             ("c", "r", 1, 50e6, 60e6, 12), ("a", "p", 2, 1e6, 20e6, 25),
+                             ("a", "x", 3, 1e6, 20e6, 25)],
+                            columns=["subject", "match", "chrom", "start", "end", "cM"])
+        rel = pd.DataFrame(dict(match=["r", "p", "x"], lineage=["MF", "FF", "M"]))
+        got = anchors.from_relatives(segs, rel, ["a", "b", "c"], parent="mum")
+        rows = set(zip(got.subject, got.match, got.lineage, got.rule))
+        self.assertEqual(rows, {("a", "r", "MF", "child shares it"),
+                                ("b", "r", "MM", "child lacks it"),
+                                ("c", "r", "MM", "child lacks it"),
+                                ("a", "p", "FF", "child shares it")})
+        self.assertTrue(got.assertion_id.str.startswith("relative:").all())
+        self.assertEqual(set(got.weight), {anchors.WEIGHT})
+
     def test_vphase_is_self_contained(self):
         """sg.vphase may be split out as its own package: its modules import
         only the standard library, numpy, pandas, matplotlib and each other

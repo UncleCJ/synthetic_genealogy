@@ -158,9 +158,18 @@ reverse; inputs come as DataFrames or paths, the map as anything with
 - `model.py`: raw genotype files, and the inheritance-vector HMM over three
   siblings, with a parent in the emissions and sibling-shared segments as
   soft evidence.
+- `anchors.py`: relatives of known lineage (`relatives.csv`) and segment
+  lists (`segments.csv`) as lineage claims; `documented_anchors` uses its
+  rules.
+- `dnapainter.py`: DNA Painter backups as lineage claims (`dnapainter_io`
+  adds the close-family filter).
 - `labels.py`: names the anonymous sides and grandparents from the parent
   and lineage claims, judged leave-one-out.
 - `plot.py`: the grandparent painting.
+- `lineage.py`, `intervals.py`: lineage codes and segment overlap, imported
+  back by `sg.common.lineage` and `sg.common.intervals`.
+
+Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
 
 ## Places and records (`sg/records`)
 

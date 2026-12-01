@@ -18,9 +18,8 @@ from sg.common import config
 from sg.common import identity
 from sg.common import kits
 from sg.common import lineage as lin
-from sg.genetics import match_placement as mp
+from sg.vphase import anchors
 
-MIN_CM = 10
 WEIGHT = 10           # vote weight of a hand-documented anchor (per SNP)
 TREE_WEIGHT = 3       # a confirmed [[identity]] link in the tree
 NAME_WEIGHT = 1       # a match joined to a unique tree person by a patronymic name only
@@ -29,33 +28,13 @@ NAME_WEIGHT = 1       # a match joined to a unique tree person by a patronymic n
 TREE_MIN_CM = 20      # name joins below this total are too often wrong
 
 
-OTHER = lin.OTHER
 
 
 def _claims(children, ref, key, lineage, by_mother):
-    """Children's segments with `key` -> lineage; reference segments a child
-    lacks entirely (>= MIN_CM) -> the other grandparent. `ref` is the
-    mother's segments (by_mother) or the union of the siblings' own."""
-    out = []
-    for child in children:
-        c = child["segs"][child["segs"].match_key == key]
-        for t in c[c.chrom != "X"].itertuples():
-            if by_mother:      # only what lies inside the mother's segments
-                r = ref[ref.chrom == t.chrom]
-                ov = mp._overlap(t.start, t.end, r.start.to_numpy(), r.end.to_numpy())
-                if not len(r) or ov.max() == 0:
-                    continue
-            out.append(dict(subject=child["subject"], chrom=t.chrom, start=t.start,
-                            end=t.end, lineage=lineage, rule="child shares it"))
-        for s in ref[(ref.chrom != "X") & (ref.cM >= MIN_CM)].itertuples():
-            cc = c[c.chrom == s.chrom]
-            if not len(cc) or mp._overlap(s.start, s.end, cc.start.to_numpy(),
-                                          cc.end.to_numpy()).max() == 0:
-                out.append(dict(subject=child["subject"], chrom=s.chrom, start=s.start,
-                                end=s.end, lineage=OTHER[lin.grandparent(lineage)],
-                                rule="child lacks it" + ("" if by_mother else
-                                                         " (a sibling shares it)")))
-    return out
+    """Children's segments with `key` -> lineage claims (sg.vphase.anchors.claims);
+    `ref` is the mother's segments (by_mother) or the union of the siblings' own."""
+    return anchors.claims({c["subject"]: c["segs"][c["segs"].match_key == key] for c in children},
+                          ref, lineage, by_parent=by_mother)
 
 
 def build(cfg):

@@ -14,8 +14,9 @@ places that work at grandparent level, not a reason to truncate stored codes.
                                   self, ancestor, relative, spouse of relative,
                                   unlinked; with branch and codes
 """
-GRANDPARENTS = ("FF", "FM", "MF", "MM")
-OTHER = {"FF": "FM", "FM": "FF", "MF": "MM", "MM": "MF"}
+from sg.vphase.lineage import (GRANDPARENTS, OTHER, common_prefix,  # noqa: F401 (moved there)
+                               grandparent, side, split, via)
+
 # a match descending from a grandparent couple shares DNA on both of its
 # grandparents: at least this share of the pair, and this much in all
 COUPLE_MIN_SHARE, COUPLE_MIN_CM = 0.25, 100.0
@@ -34,38 +35,6 @@ def from_ahnentafel(n):
         out = "FM"[n % 2] + out
         n //= 2
     return out
-
-
-def common_prefix(codes):
-    codes = [c for c in codes if c is not None]
-    if not codes:
-        return ""
-    p = codes[0]
-    for c in codes[1:]:
-        while not c.startswith(p):
-            p = p[:-1]
-    return p
-
-
-def via(codes):
-    """The deepest code every path in `codes` passes through (their common
-    prefix). For the two codes of a couple MRCA it is the couple's child on
-    the proband's line."""
-    return common_prefix(list(codes))
-
-
-def split(text):
-    """Codes from a space-separated string ("FMF FMM" -> ["FMF", "FMM"])."""
-    return [c for c in str(text or "").split() if c]
-
-
-def grandparent(code):
-    """The grandparent-level part of a code ("" if shallower)."""
-    return code[:2] if code and len(code) >= 2 else ""
-
-
-def side(code):
-    return code[:1] if code else ""
 
 
 def is_couple_split(a, b, min_share=COUPLE_MIN_SHARE, min_cm=COUPLE_MIN_CM):

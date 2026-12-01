@@ -8,8 +8,14 @@ sibling inherited, where, from their raw DNA files.
     paint, verdicts, stats = labels.label(results, ["anna", "bo", "cia"], mum, claims)
 
 model: the inheritance-vector HMM (sides A/B, anonymous copy labels).
+anchors: segments.csv + relatives.csv -> lineage claims.
+dnapainter: DNA Painter backups -> lineage claims.
 labels: names sides and grandparents from a parent and lineage claims.
 plot: the grandparent painting.
+lineage, intervals: lineage codes and segment overlap (the rest of sg
+imports them from here).
+
+Files: docs/man/vphase-files.5.md.
 
 Self-contained: imports numpy, pandas, matplotlib and its own modules only
 (tests/test_smoke.py checks), so it can be split out as its own package.
