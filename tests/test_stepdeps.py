@@ -64,6 +64,23 @@ class StepDepsTest(unittest.TestCase):
         (self.tmp / "out.txt").unlink()
         self.assertEqual(stepdeps.changed(e, self.cmd), "out.txt missing")
 
+    def test_repository_files_relative_to_the_checkout(self):
+        """The record is shared by every checkout of the data folder: code
+        is kept relative to the repository, so a run from another worktree
+        compares this checkout's files, not that worktree's."""
+        trace = self.tmp / "trace.json"
+        started = time.time_ns()
+        subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *self.cmd],
+                       check=True, cwd=ROOT)
+        e = dict(stepdeps.fingerprint(json.loads(trace.read_text()), [ROOT, self.tmp], started),
+                 cmd=self.cmd)
+        self.assertIn("repo:sg/common/stepdeps.py", e["inputs"])
+        self.assertTrue(any(p == str(self.tmp / "in.txt") for p in e["inputs"]))
+        self.assertEqual(stepdeps.changed(e, self.cmd), "")
+        size = e["inputs"]["repo:sg/common/stepdeps.py"][0]
+        e["inputs"]["repo:sg/common/stepdeps.py"] = [size, 1, "0" * 64]   # another checkout's copy
+        self.assertEqual(stepdeps.changed(e, self.cmd), "stepdeps.py changed")
+
 
 if __name__ == "__main__":
     unittest.main()

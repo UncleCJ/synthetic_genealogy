@@ -10,6 +10,11 @@ command is the same, whose inputs have the same content and whose outputs
 still exist is skipped. Content, not mtime, decides: a step that rewrites the
 same bytes does not make the steps after it run.
 
+The record sits in the data folder, which every checkout (the main one and
+each worktree) shares, so files in the repository are kept relative to it
+("repo:sg/..."), and checked against the checkout running now; data files
+are kept absolute.
+
 Unvalidated edges: reads outside Python (a subprocess, a C library opening
 files itself), web answers not kept in a cache file, and a file whose
 absence a step only tested with exists() are not seen; `--all` reruns
@@ -25,6 +30,7 @@ from pathlib import Path
 from sg.common.config import ROOT
 
 MANIFEST = ".pipeline_steps.json"
+REPO = "repo:"      # a key relative to the running checkout's root
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 
 
@@ -97,15 +103,25 @@ def _importing():
 # -- in the pipeline -----------------------------------------------------------------
 
 def _ours(p, roots):
-    """A path inside the repository or data folder, absolute; None for the
-    pipeline's own files (logs, lock, record) and compiled code."""
+    """A path inside the data folder (absolute) or the repository (as
+    "repo:<relative path>"); None for the pipeline's own files (logs, lock,
+    record), compiled code and anything outside the roots."""
     p = Path(p)
     p = (Path.cwd() / p) if not p.is_absolute() else p
     p = Path(os.path.normpath(p))
     if "__pycache__" in p.parts or p.suffix == ".tmp" or _pipeline_own(p.name) \
             or p.parent.name == "logs" and p.name.startswith("pipeline_"):
         return None
-    return str(p) if any(p.is_relative_to(r) for r in roots) else None
+    if not any(p.is_relative_to(r) for r in roots):
+        return None
+    if p.is_relative_to(ROOT) and not any(p.is_relative_to(r) for r in roots if r != ROOT):
+        return REPO + p.relative_to(ROOT).as_posix()
+    return str(p)
+
+
+def _path(key):
+    """A record key as a path in the checkout running now."""
+    return ROOT / key[len(REPO):] if key.startswith(REPO) else Path(key)
 
 
 def _sha(p):
@@ -150,9 +166,9 @@ def fingerprint(trace, roots, started_ns, old=None):
     writes = {q for p in trace["writes"] if (q := _ours(p, roots))}
     reads = {q for p in trace["reads"] if (q := _ours(p, roots))}
     dirs = {q for p in trace["dirs"] if (q := _ours(p, roots))}
-    writes |= {p for p in reads if _mtime(p) >= started_ns}
-    return dict(inputs={p: _file(p, old.get(p)) for p in sorted(reads - writes)},
-                dirs={d: _listing(d) for d in sorted(dirs)},
+    writes |= {p for p in reads if _mtime(_path(p)) >= started_ns}
+    return dict(inputs={p: _file(_path(p), old.get(p)) for p in sorted(reads - writes)},
+                dirs={d: _listing(_path(d)) for d in sorted(dirs)},
                 outputs=sorted(writes))
 
 
@@ -170,14 +186,14 @@ def changed(entry, cmd):
     if entry.get("cmd") != cmd:
         return "command changed"
     for p, fp in entry["inputs"].items():
-        now = _file(p, fp)
+        now = _file(_path(p), fp)
         if (now and now[2]) != (fp and fp[2]):
             return f"{Path(p).name} changed"
     for d, h in entry["dirs"].items():
-        if _listing(d) != h:
+        if _listing(_path(d)) != h:
             return f"{Path(d).name}/ listing changed"
     for p in entry["outputs"]:
-        if not os.path.exists(p):
+        if not os.path.exists(_path(p)):
             return f"{Path(p).name} missing"
     return ""
 

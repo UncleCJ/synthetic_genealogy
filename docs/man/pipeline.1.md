@@ -66,7 +66,9 @@ serve(1).
 
 `.pipeline_steps.json` — what each step read and wrote at its last
 successful run (see DESCRIPTION). Delete it, or pass `--all`, to rerun
-everything.
+everything. Every checkout that runs the pipeline on the same data folder
+shares it, so repository files are kept relative to the checkout
+(`repo:sg/...`) and compared with the files of the checkout running now.
 
 Each log entry shows the command, seconds, status and the last 25 lines of
 the step's output (noise lines filtered; stderr only on failure). The logs
