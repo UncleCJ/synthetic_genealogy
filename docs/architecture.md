@@ -168,6 +168,11 @@ reverse; inputs come as DataFrames or paths, the map as anything with
 - `plot.py`: the grandparent painting.
 - `lineage.py`, `intervals.py`: lineage codes and segment overlap, imported
   back by `sg.common.lineage` and `sg.common.intervals`.
+- `synth.py`: synthetic families with the truth kept (kits, relatives,
+  segments); `check.py`: relationships from genotypes (KING-robust kinship,
+  IBS0) before a run.
+- `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
+  Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 
 Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
 

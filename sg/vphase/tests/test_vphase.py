@@ -1,0 +1,114 @@
+"""Tests of the three-sibling phasing, on synthetic families only."""
+import ast
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .. import anchors, check, cli, model, synth
+
+PACKAGE = Path(__file__).parent.parent
+ONE_CHROM = (("1", 100e6),)
+
+
+class PhasingTest(unittest.TestCase):
+    def test_decoded_pairs_match_the_truth(self):
+        """Three siblings and their mother on one simulated chromosome: the
+        decoded sibling-pair states (FIR/HIR/NIR) match the truth."""
+        fam = synth.family(seed=1, chroms=ONE_CHROM, spacing=25_000)
+        with tempfile.TemporaryDirectory() as d:
+            f = synth.write(fam, d)
+            res = model.run({s: f[s] for s in fam["sibs"]}, parent=f["mum"])["1"]
+        c, sibs = fam["chroms"]["1"], fam["sibs"]
+        at = np.searchsorted(c["pos"], res["pos"])
+        S = np.array([model.STATES[s] for s in res["path"]])
+        cA = np.stack([np.zeros(len(S), int), S[:, 0], S[:, 1]], 1)
+        cB = np.stack([np.zeros(len(S), int), S[:, 2], S[:, 3]], 1)
+        ok = []
+        for i, j in ((0, 1), (0, 2), (1, 2)):
+            tr = sum((c["copies"][(sibs[i], p)][at] == c["copies"][(sibs[j], p)][at]).astype(int)
+                     for p in "FM")
+            ok.append(((cA[:, i] == cA[:, j]).astype(int) + (cB[:, i] == cB[:, j])) == tr)
+        self.assertGreater(np.mean(ok), 0.95)
+
+    def test_anchors_from_relatives(self):
+        """relatives.csv + segments.csv -> claims: the mother's segments judge
+        her side's relatives, siblings judge each other otherwise, and a
+        lineage naming no grandparent is skipped."""
+        segs = pd.DataFrame([("mum", "r", 1, 10e6, 40e6, 30), ("a", "r", 1, 12e6, 38e6, 25),
+                             ("c", "r", 1, 50e6, 60e6, 12), ("a", "p", 2, 1e6, 20e6, 25),
+                             ("a", "x", 3, 1e6, 20e6, 25)],
+                            columns=["subject", "match", "chrom", "start", "end", "cM"])
+        rel = pd.DataFrame(dict(match=["r", "p", "x"], lineage=["MF", "FF", "M"]))
+        got = anchors.from_relatives(segs, rel, ["a", "b", "c"], parent="mum")
+        self.assertEqual(set(zip(got.subject, got.match, got.lineage, got.rule)),
+                         {("a", "r", "MF", "child shares it"), ("b", "r", "MM", "child lacks it"),
+                          ("c", "r", "MM", "child lacks it"), ("a", "p", "FF", "child shares it")})
+        self.assertTrue(got.assertion_id.str.startswith("relative:").all())
+        self.assertEqual(set(got.weight), {anchors.WEIGHT})
+
+
+class CheckTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.fam = synth.family(seed=2, spacing=200_000)       # whole genome, sparse: quick
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.f = synth.write(cls.fam, cls.tmp.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_a_true_family_passes(self):
+        sibs = {s: self.f[s] for s in self.fam["sibs"]}
+        problems, notes = check.check(sibs, self.f["mum"], min_shared=1000)
+        self.assertEqual(problems, [])
+        self.assertEqual(sum("full siblings" in n for n in notes), 3)
+
+    def test_wrong_files_are_caught(self):
+        a, b = self.fam["sibs"][:2]
+        dup, _ = check.check({a: self.f[a], b: self.f[b], "copy": self.f[a]}, min_shared=1000)
+        self.assertTrue(any("identical twins" in p for p in dup))
+        mum, _ = check.check({a: self.f[a], b: self.f[b], "mum": self.f["mum"]}, min_shared=1000)
+        self.assertTrue(any("parent and child, not full siblings" in p for p in mum))
+
+
+class CliTest(unittest.TestCase):
+    def test_run_names_the_grandparents(self):
+        """`run` on a synthetic family with relatives: outputs written, and
+        the named grandparents mostly the true ones (one chromosome, so the
+        relationship check is skipped with --force)."""
+        fam = synth.family(seed=3, chroms=ONE_CHROM, spacing=25_000)
+        with tempfile.TemporaryDirectory() as d:
+            f = synth.write(fam, Path(d) / "family")
+            out = Path(d) / "out"
+            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
+                      "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
+                      "--relatives", str(f["relatives"]), "--out", str(out), "--force"])
+            self.assertTrue((out / "painting.png").exists())
+            self.assertGreater(cli.agreement(out, synth.truth(fam)), 0.9)
+
+
+class BoundaryTest(unittest.TestCase):
+    def test_self_contained(self):
+        """The package may be split out on its own: its modules import only
+        the standard library, numpy, pandas, matplotlib and each other
+        (relatively), never the rest of the project."""
+        allowed = {"numpy", "pandas", "matplotlib"} | set(sys.stdlib_module_names)
+        for f in sorted(PACKAGE.rglob("*.py")):
+            for node in ast.walk(ast.parse(f.read_text())):
+                if isinstance(node, ast.Import):
+                    names = [a.name for a in node.names]
+                elif isinstance(node, ast.ImportFrom) and not node.level:
+                    names = [node.module]
+                else:
+                    continue
+                for n in names:
+                    self.assertIn(n.split(".")[0], allowed, f"{f.name} imports {n}")
+
+
+if __name__ == "__main__":
+    unittest.main()

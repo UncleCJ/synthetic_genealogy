@@ -9,8 +9,6 @@ MyHeritage's quirks), kinship with pedigree collapse and identical twins,
 the tree store's round trip and edit persistence, the AutoCluster reader,
 the sibling-consistency pairs, and the phasing model on simulated siblings.
 """
-import gzip
-import random
 import sys
 import tempfile
 import unittest
@@ -254,86 +252,6 @@ class GeneticsTests(unittest.TestCase):
         self.assertEqual(len(pairs), 1)                        # only a-b share end to end
         iv = sc.ibd_intervals(pairs)
         self.assertEqual(iv.side.tolist(), ["A"])
-
-    def test_phasing_on_simulated_siblings(self):
-        """Three siblings and their mother on one simulated chromosome with
-        known crossovers: the decoded sibling-pair states must match the truth."""
-        from sg.vphase import model as vp
-        rnd = random.Random(1)
-        n = 4000
-        pos = [i * 25_000 + 10_000 for i in range(n)]          # 100 Mb at 1 cM/Mb
-        hap = [[rnd.randint(0, 1) for _ in range(n)] for _ in range(4)]   # F0 F1 M0 M1
-
-        def child(fx, mx):          # copy index along the chromosome, switching at crossovers
-            return [(0 if p < fx else 1) for p in pos], [(1 if p < mx else 0) for p in pos]
-        kids = {"a": child(30e6, 70e6), "b": child(60e6, 20e6), "c": child(90e6, 50e6)}
-        with tempfile.TemporaryDirectory() as d:
-            files = {}
-
-            def write(name, g):
-                f = Path(d) / f"{name}.csv.gz"
-                with gzip.open(f, "wt") as fh:
-                    fh.write("RSID,CHROMOSOME,POSITION,RESULT\n")
-                    for i, p in enumerate(pos):
-                        fh.write(f"rs{i},1,{p},{g[i]}\n")
-                return f
-            al = "AG"
-            for k, (fc, mc) in kids.items():
-                g = [al[hap[fc[i]][i]] + al[hap[2 + mc[i]][i]] for i in range(n)]
-                files[k] = write(k, g)
-            mum = vp.load_raw(write("mum", [al[hap[2][i]] + al[hap[3][i]] for i in range(n)]), "mum")
-            res = vp.run(files, parent=mum)["1"]
-        S = [vp.STATES[s] for s in res["path"]]
-        p = list(res["pos"])
-        idx = {k: i for i, k in enumerate(res["sibs"])}
-        ok = tot = 0
-        for j, x in enumerate(p):
-            i = pos.index(x)
-            for a, b in (("a", "b"), ("a", "c"), ("b", "c")):
-                truth = (kids[a][0][i] == kids[b][0][i]) + (kids[a][1][i] == kids[b][1][i])
-                st = S[j]
-                cA, cB = (0, st[0], st[1]), (0, st[2], st[3])
-                model = (cA[idx[a]] == cA[idx[b]]) + (cB[idx[a]] == cB[idx[b]])
-                ok += truth == model
-                tot += 1
-        self.assertGreater(ok / tot, 0.95)
-
-    def test_vphase_anchors_from_relatives(self):
-        """relatives.csv + segments.csv -> claims: the mother's segments judge
-        her side's relatives, siblings judge each other otherwise, and a
-        lineage naming no grandparent is skipped."""
-        import pandas as pd
-        from sg.vphase import anchors
-        segs = pd.DataFrame([("mum", "r", 1, 10e6, 40e6, 30), ("a", "r", 1, 12e6, 38e6, 25),
-                             ("c", "r", 1, 50e6, 60e6, 12), ("a", "p", 2, 1e6, 20e6, 25),
-                             ("a", "x", 3, 1e6, 20e6, 25)],
-                            columns=["subject", "match", "chrom", "start", "end", "cM"])
-        rel = pd.DataFrame(dict(match=["r", "p", "x"], lineage=["MF", "FF", "M"]))
-        got = anchors.from_relatives(segs, rel, ["a", "b", "c"], parent="mum")
-        rows = set(zip(got.subject, got.match, got.lineage, got.rule))
-        self.assertEqual(rows, {("a", "r", "MF", "child shares it"),
-                                ("b", "r", "MM", "child lacks it"),
-                                ("c", "r", "MM", "child lacks it"),
-                                ("a", "p", "FF", "child shares it")})
-        self.assertTrue(got.assertion_id.str.startswith("relative:").all())
-        self.assertEqual(set(got.weight), {anchors.WEIGHT})
-
-    def test_vphase_is_self_contained(self):
-        """sg.vphase may be split out as its own package: its modules import
-        only the standard library, numpy, pandas, matplotlib and each other
-        (relatively), never the rest of sg."""
-        import ast
-        allowed = {"numpy", "pandas", "matplotlib"} | set(sys.stdlib_module_names)
-        for f in sorted((Path(__file__).parent.parent / "sg" / "vphase").rglob("*.py")):
-            for node in ast.walk(ast.parse(f.read_text())):
-                if isinstance(node, ast.Import):
-                    names = [a.name for a in node.names]
-                elif isinstance(node, ast.ImportFrom) and not node.level:
-                    names = [node.module]
-                else:
-                    continue
-                for n in names:
-                    self.assertIn(n.split(".")[0], allowed, f"{f.name} imports {n}")
 
     def test_parent_side_containment(self):
         """A child's segment reaching well beyond the mother's segments with

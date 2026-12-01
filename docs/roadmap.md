@@ -210,17 +210,19 @@ each step on its own and behaviour unchanged:
 - Later, with `pyproject.toml`: one `sg` command with the hand-run tools
   as subcommands, matching the man pages.
 - Done 2026-12-01: three-sibling phasing in its own self-contained
-  package `sg/vphase` (no `sg.` imports, checked in the tests):
-  model, labels, plot; anchors from two file contracts (`segments.csv`,
+  package `sg/vphase` (no `sg.` imports, checked in its tests): model,
+  labels, plot; anchors from two file contracts (`segments.csv`,
   `relatives.csv`; vphase-files(5)) and DNA Painter backups as claims;
-  the lineage-code and overlap helpers, imported back by `sg.common`.
-  `phasing_labels.py` is its project caller, `documented_anchors` uses its
-  claim rules. Next, to split it out with `git subtree split` as a
-  standalone tool: synthetic kits, `demo` and a `check` of inputs
-  (relationships from genotypes, parent consistency); a self-contained
-  report, DNA Painter export, match sorting; slim vendor readers and
-  GEDCOM to `relatives.csv`; vphase(1), README, CLAUDE.md, CI, a jupytext
-  notebook, all inside the package folder.
+  the lineage-code and overlap helpers, imported back by `sg.common`;
+  synthetic families with the truth, a relationship check from genotypes
+  (right on CJ's kits), and a command, vphase(1): `demo`, `synth`,
+  `check`, `run`. `phasing_labels.py` is its project caller,
+  `documented_anchors` uses its claim rules. Next, to split it out with
+  `git subtree split` as a standalone tool: a self-contained report, DNA
+  Painter export, match sorting; a HapMap map loader and a run without a
+  parent; slim vendor readers and GEDCOM to `relatives.csv`; README,
+  CLAUDE.md, CI, `pyproject.toml`, a jupytext notebook, all inside the
+  package folder.
 
 ## 2. Views: focus, lenses, links
 

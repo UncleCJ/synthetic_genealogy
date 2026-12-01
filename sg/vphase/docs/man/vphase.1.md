@@ -1,0 +1,93 @@
+# VPHASE(1)
+
+## NAME
+
+vphase — which grandparent three full siblings inherited, where, from their raw DNA files
+
+## SYNOPSIS
+
+    python3 -m sg.vphase demo [--out DIR] [--seed N]
+    python3 -m sg.vphase synth DIR [--seed N]
+    python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
+                         [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
+                         [--out DIR] [--force]
+
+## DESCRIPTION
+
+Automated visual phasing. From three full siblings' raw genotype files and
+their mother's, a hidden Markov model decodes, along each chromosome, which
+of each parent's two copies every sibling carries and where those switch
+(crossovers). Relatives of known lineage then name the copies: which
+stretches came from the paternal grandfather (FF), paternal grandmother
+(FM), maternal grandfather (MF) or maternal grandmother (MM). Each
+relative's claims are judged by the others, and dissent is reported, not
+dropped.
+
+Everything runs locally; nothing is uploaded. Files: vphase-files(5).
+
+**demo** writes a synthetic family (three siblings, their mother, one
+relative per grandparent) to `DIR/family/`, phases it into `DIR/` and
+compares the result with the simulated truth. No DNA of anyone needed;
+about 15 seconds.
+
+**synth** only writes the synthetic family: kits, `segments.csv`,
+`relatives.csv`, `truth.csv`.
+
+**check** tells, from the genotypes alone, how the kits are related (same
+person, parent and child, full siblings, second degree…) and says what is
+wrong for phasing: a half-sibling, a duplicated or swapped file, a mother
+who is not one. Also how many SNPs all kits share: kits from different
+chips overlap thinly.
+
+**run** checks, phases and names the grandparents. It stops if the check
+finds a problem (`--force` runs anyway). Without relatives the sides are
+still told apart by the mother's kit, but the grandparents stay unnamed.
+
+## OPTIONS
+
+`KIT` — a raw DNA file (FTDNA, MyHeritage, 23andMe, AncestryDNA; plain or
+gzipped). Exactly three siblings.
+
+`--mother KIT` — the siblings' mother's raw file (required by `run`).
+
+`--names A,B,C` — the siblings' names in the outputs (default: the file
+names up to the first dot).
+
+`--segments CSV`, `--relatives CSV` — shared segments and matches of known
+lineage (vphase-files(5)); together they become claims.
+
+`--dnapainter NAME=FILE` — a sibling's DNA Painter profile backup; groups
+whose names start with a lineage code ("MF …") become claims. Repeatable.
+
+`--out DIR` — where `run` and `demo` write (`vphase-out`, `vphase-demo`).
+
+`--seed N` — which synthetic family.
+
+## FILES
+
+Written by `run` into `--out`: `grandparent_segments.csv`, `painting.png`,
+`crossovers.csv`, `copy_labels.csv`, `claims.csv`, `verdicts.csv` and a
+`README.txt` listing them.
+
+## EXAMPLES
+
+    python3 -m sg.vphase demo
+    python3 -m sg.vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
+    python3 -m sg.vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+        --segments segments.csv --relatives relatives.csv --out phased/
+
+## CAVEATS
+
+X is not modelled. Positions use a flat map of 1 cM per Mb (the project
+passes a HapMap map to `model.run`). The model needs the mother's kit to
+tell the parents apart; without a parent it is not offered here yet. The
+synthetic families are easier than real data (no genotyping errors or
+linkage disequilibrium): the demo shows the method working, not how well
+it does on real chips. On one real family (FTDNA kits) GEDmatch's
+one-to-one comparisons agree with the decoded sibling pairs on 93% of the
+genome.
+
+## SEE ALSO
+
+vphase-files(5); docs/genetics.md, "Phasing".

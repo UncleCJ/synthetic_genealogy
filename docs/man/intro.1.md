@@ -25,6 +25,7 @@ layer in `docs/architecture.md`.
 | store_query(1) | `store_query.py` | read-only questions to the store |
 | errata(5) | `data/notes/errata.toml` | corrections and remarks on the master tree |
 | **Three-sibling phasing** (`sg/vphase`) |||
+| vphase(1) | `python3 -m sg.vphase` | demo, check kits' relationships, phase and name grandparents, standalone |
 | vphase-files(5) | `sg/vphase/docs/man/vphase-files.5.md` | the tables the phasing reads and returns: raw kits, segments, relatives, claims |
 | **Records and places** |||
 | places(1) | `places.py` | archive codes to Wikidata parishes |
