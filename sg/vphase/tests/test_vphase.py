@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from .. import anchors, check, cli, dnapainter, model, place, synth
+from .. import anchors, check, cli, dnapainter, gedcom, model, place, readers, synth
 
 PACKAGE = Path(__file__).parent.parent
 ONE_CHROM = (("1", 100e6),)
@@ -87,7 +87,7 @@ class CliTest(unittest.TestCase):
             out = Path(d) / "out"
             cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
                       "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
-                      "--relatives", str(f["relatives"]), "--out", str(out), "--force"])
+                      "--relatives", str(f["relatives"]), "--out", str(out), "--force", "--holdout"])
             self.assertTrue((out / "painting.png").exists())
             self.assertGreater(cli.agreement(out, synth.truth(fam)), 0.9)
             page = (out / "report.html").read_text()
@@ -97,6 +97,41 @@ class CliTest(unittest.TestCase):
             self.assertGreater(place.accuracy(placed, synth.truth(fam)), 0.9)
             back = dnapainter.claims(out / f"dnapainter_{fam['sibs'][0]}.txt", fam["sibs"][0])
             self.assertEqual(set(back.kind), {"phased", "lineage"})   # own blocks are no claims
+            held = pd.read_csv(out / "holdout.csv")
+            self.assertEqual(len(held), 4)
+            self.assertGreater(held.agrees.min(), 0.8)
+
+    def test_relatives_from_the_tree(self):
+        """The synthetic family's GEDCOM gives each relative its grandparent."""
+        fam = synth.family(seed=1, chroms=ONE_CHROM, spacing=200_000)
+        with tempfile.TemporaryDirectory() as d:
+            f = synth.write(fam, d)
+            rel = gedcom.relatives(gedcom.read(f["tree"]), "S2", pd.read_csv(f["links"], dtype=str))
+            given = pd.read_csv(f["relatives"])
+        self.assertEqual(rel.lineage.tolist(), given.lineage.tolist())
+
+
+class ReadersTest(unittest.TestCase):
+    def test_vendor_exports(self):
+        """FTDNA and MyHeritage (Swedish UI) columns, titles, spacing, thousands
+        separators, repeated header rows and triangulated groups."""
+        ftdna = ("Name,Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
+                 "A,Mr.  Bo  Ek,1,\"1,000,000\",2000000,12.5,1500\n")
+        mh = ("DNA-matchnings-ID,Namn,Namn på matchning,Kromosom,Startplats,Avsluta plats,"
+              "Centimorgan,Snp's\nD-1-D-2,A,Cia Lund,2,5000,90000,8.1,900\n"
+              "DNA-matchnings-ID,Namn,Namn på matchning,Kromosom,Startplats,Avsluta plats,"
+              "Centimorgan,Snp's\nD-1-D-3,A,All selected DNA Matches,2,5000,90000,8.1,900\n")
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in (("f.csv", ftdna), ("m.csv", mh)):
+                (Path(d) / name).write_text(text, encoding="utf-8")
+            a = readers.read_segments(Path(d) / "f.csv", "anna")
+            b = readers.read_segments(Path(d) / "m.csv", "anna")
+            (Path(d) / "g.html").write_text("<tr><td>7</td><td>1,234,567</td><td>9,876,543</td>"
+                                            "<td>15.2</td><td>2,001</td></tr>")
+            g = readers.one_to_one(Path(d) / "g.html", "anna", "bo")
+        self.assertEqual(a[["match", "start", "cM"]].values.tolist(), [["Bo Ek", 1000000, 12.5]])
+        self.assertEqual(b[["match", "chrom", "end"]].values.tolist(), [["Cia Lund", "2", 90000]])
+        self.assertEqual(g[["chrom", "start", "end", "snps"]].values.tolist(), [["7", 1234567, 9876543, 2001]])
 
 
 class PlaceTest(unittest.TestCase):

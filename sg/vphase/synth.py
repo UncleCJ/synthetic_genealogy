@@ -140,15 +140,19 @@ def _shared(fam, chrom, gp, name, start, end):
 
 def write(fam, folder):
     """Kits as FTDNA-style CSVs (gzipped), segments.csv, relatives.csv,
-    truth.csv and truth_matches.csv in `folder`. Returns {name: path}."""
+    truth.csv, truth_matches.csv, and the family as tree.ged with links.csv
+    (relatives to tree persons) in `folder`. Returns {name: path}."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     files = {}
     for who in fam["sibs"] + ["mum"]:
         files[who] = _write_kit(fam, who, folder / f"{who}.csv.gz")
     rel, segs, matches = relatives(fam)
+    links = pd.DataFrame(dict(match=rel.match, person=[f"@R{i}@" for i in range(len(rel))]))
+    files["tree"] = folder / "tree.ged"
+    files["tree"].write_text(gedcom_text(fam, rel.match))
     for name, df in (("relatives", rel), ("segments", segs), ("truth", truth(fam)),
-                     ("truth_matches", matches)):
+                     ("truth_matches", matches), ("links", links)):
         files[name] = folder / f"{name}.csv"
         df.to_csv(files[name], index=False)
     return files
@@ -161,3 +165,27 @@ def _write_kit(fam, who, path):
             for i, (p, gt) in enumerate(zip(fam["chroms"][chrom]["pos"], g)):
                 f.write(f"rs{chrom}_{i},{chrom},{p},{gt}\n")
     return path
+
+
+def gedcom_text(fam, relative_names):
+    """The family as GEDCOM: siblings @S1@.., parents, grandparents (@FF@..)
+    and each relative (@R0@.., in GRANDPARENTS order) as that grandparent's
+    child by a second partner, so a half-uncle or half-aunt through them."""
+    out = ["0 HEAD", "1 GEDC", "2 VERS 5.5.1", "1 CHAR UTF-8"]
+    indi = lambda i, name, sex, famc=None: out.extend(            # noqa: E731
+        [f"0 {i} INDI", f"1 NAME {name}", f"1 SEX {sex}"] + ([f"1 FAMC {famc}"] if famc else []))
+    fam_ = lambda f, h, w: out.extend([f"0 {f} FAM", f"1 HUSB {h}", f"1 WIFE {w}"])  # noqa: E731
+    for k, s in enumerate(fam["sibs"]):
+        indi(f"@S{k + 1}@", s.title(), "U", "@FAM@")
+    indi("@F@", "Father", "M", "@FAMF@")
+    indi("@M@", "Mother", "F", "@FAMM@")
+    fam_("@FAM@", "@F@", "@M@")
+    fam_("@FAMF@", "@FF@", "@FM@")
+    fam_("@FAMM@", "@MF@", "@MM@")
+    for k, (gp, name) in enumerate(zip(GRANDPARENTS, relative_names)):
+        male = gp[1] == "F"
+        indi(f"@{gp}@", f"Grand{'father' if male else 'mother'} {gp}", "M" if male else "F")
+        indi(f"@P{gp}@", f"Second partner of {gp}", "F" if male else "M")
+        fam_(f"@FR{gp}@", *((f"@{gp}@", f"@P{gp}@") if male else (f"@P{gp}@", f"@{gp}@")))
+        indi(f"@R{k}@", name.replace("_", " ").title(), "U", f"@FR{gp}@")
+    return "\n".join(out + ["0 TRLR"]) + "\n"

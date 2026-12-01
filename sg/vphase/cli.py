@@ -4,8 +4,11 @@ vphase(1): phase three full siblings from their raw DNA files.
     python3 -m sg.vphase demo [--out DIR] [--seed N]
     python3 -m sg.vphase synth DIR [--seed N]
     python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
+    python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
     python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
+                         [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
                          [--out DIR] [--force]
 
 Files: vphase-files(5). Positions use a flat map of 1 cM per Mb here (the
@@ -18,7 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import anchors, check, dnapainter, labels, model, place, plot, report, synth
+from . import (anchors, check, dnapainter, gedcom, labels, model, place, plot, readers, report,
+               synth, validate)
 
 README = """\
 vphase output
@@ -31,6 +35,7 @@ vphase output
   crossovers.csv            where each sibling's DNA switches grandparent
   copy_labels.csv           the raw copy labels before any relative names them
   claims.csv, verdicts.csv  the relatives' claims, and whether the rest agree
+  holdout.csv               with --holdout: each relative against the others alone
 Columns: vphase-files(5).
 """
 
@@ -63,9 +68,45 @@ def parser():
     r.add_argument("--relatives", help="relatives.csv: matches of known lineage")
     r.add_argument("--dnapainter", action="append", default=[], metavar="NAME=FILE",
                    help="a sibling's DNA Painter backup, as more claims")
+    r.add_argument("--holdout", action="store_true",
+                   help="judge each relative against the others alone (one pass per relative)")
+    r.add_argument("--gedmatch", action="append", default=[], metavar="A,B,IBD,FIR",
+                   help="GEDmatch one-to-one pages of siblings A and B (default and FIR-only)")
     r.add_argument("--out", default="vphase-out")
     r.add_argument("--force", action="store_true", help="run even if the check finds problems")
+    g = sub.add_parser("segments", help="vendors' segment exports -> segments.csv")
+    g.add_argument("files", nargs="+", metavar="NAME=FILE",
+                   help="a tester's chromosome-browser export (FTDNA, MyHeritage)")
+    g.add_argument("--out", default="segments.csv")
+    g.set_defaults(func=to_segments)
+    t = sub.add_parser("relatives", help="a GEDCOM tree and linked matches -> relatives.csv")
+    t.add_argument("--gedcom", required=True)
+    t.add_argument("--proband", required=True, help="one sibling's id in the tree (@I1@)")
+    t.add_argument("--links", required=True, help="CSV with match, person (the tree id)")
+    t.add_argument("--out", default="relatives.csv")
+    t.set_defaults(func=to_relatives)
     return p
+
+
+def to_segments(a):
+    parts = []
+    for spec in a.files:
+        name, _, path = spec.partition("=")
+        parts.append(readers.read_segments(path, name))
+        print(f"{name}: {len(parts[-1])} segments from {path}")
+    pd.concat(parts, ignore_index=True).to_csv(a.out, index=False)
+    print("->", a.out)
+    return 0
+
+
+def to_relatives(a):
+    rel = gedcom.relatives(gedcom.read(a.gedcom), a.proband, pd.read_csv(a.links, dtype=str))
+    rel.to_csv(a.out, index=False)
+    usable = rel.lineage.str.len() >= 2
+    print(f"{usable.sum()} of {len(rel)} linked matches name a grandparent -> {a.out}")
+    for r in rel[~usable].itertuples():
+        print(f"  {r.match}: {r.lineage or 'no common ancestor'} ({r.note})")
+    return 0
 
 
 def sibling_files(a):
@@ -98,7 +139,7 @@ def run(a):
     segs = read_segments(a)
     claims = gather_claims(a, list(sibs), segs)
     out = write_outputs(Path(a.out), results, list(sibs), mum, claims, segs)
-    lines = summary(results, out)
+    lines = summary(results, out) + checks(a, results, list(sibs), mum, claims, out["out"])
     print("\n".join(lines))
     write_report(out, results, list(sibs), [*problems, *notes, *lines])
     print(f"-> {out['out'] / 'report.html'}  (README.txt lists the other files)")
@@ -161,6 +202,24 @@ def summary(results, out):
     return lines
 
 
+def checks(a, results, sibs, mum, claims, out):
+    """Optional validation: --holdout, --gedmatch. Returns summary lines."""
+    lines = []
+    if a.holdout and len(claims):
+        h = validate.holdout(results, sibs, mum, claims)
+        h.to_csv(out / "holdout.csv", index=False)
+        n = h[h.snps_named > 0]
+        if len(n):
+            lines.append(f"held out, each relative against the others: {(n.agrees >= 0.9).sum()} of "
+                         f"{len(n)} agree on 90% or more; {(n.agrees < 0.5).sum()} mostly disagree")
+    for spec in a.gedmatch:
+        x, y, ibd, fir = spec.split(",")
+        conf = validate.gedmatch_agreement(results, sibs, [dict(
+            a=x, b=y, ibd=readers.read_one_to_one(ibd), fir=readers.read_one_to_one(fir))])[(x, y)]
+        lines.append(f"GEDmatch one-to-one {x}-{y}: {np.trace(conf) / conf.sum():.1%} of the bp agree")
+    return lines
+
+
 def write_report(out, results, sibs, notes):
     (out["out"] / "report.html").write_text(report.page(
         results, sibs, out["grandparent_segments"], out["verdicts"], out.get("matches"), notes))
@@ -171,10 +230,13 @@ def demo(a):
     print(f"writing a synthetic family (seed {a.seed}) to {out}/family/")
     fam = synth.family(a.seed)
     f = synth.write(fam, out / "family")
-    args = parser().parse_args(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
-                                "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
-                                "--relatives", str(f["relatives"]), "--out", str(out)])
-    run(args)
+    rel = out / "family" / "relatives_from_tree.csv"
+    print("relatives from the family tree:")
+    main(["relatives", "--gedcom", str(f["tree"]), "--proband", "@S1@", "--links", str(f["links"]),
+          "--out", str(rel)])
+    run(parser().parse_args(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
+                             "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
+                             "--relatives", str(rel), "--holdout", "--out", str(out)]))
     print(f"against the simulated truth: {agreement(out, synth.truth(fam)):.1%} of the named DNA "
           f"has the right grandparent; {sorted_right(out, f['truth_matches'])}")
     return 0

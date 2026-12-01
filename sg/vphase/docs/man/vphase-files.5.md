@@ -50,6 +50,20 @@ Matches of known relationship, one row each.
 
 Only lineages of two letters or more name a grandparent.
 
+### links.csv
+
+For `vphase relatives`: `match` (as in segments.csv) and `person`, the
+matched person's id in the GEDCOM tree (`@I12@` or `I12`).
+
+### Vendor files
+
+`readers.read_segments()` reads FTDNA chromosome-browser exports
+(`Match Name`, `Chromosome`, `Start Location`, `End Location`,
+`Centimorgans`, `Matching SNPs`) and MyHeritage shared-segment CSVs
+(English or Swedish column names); `readers.one_to_one()` a saved GEDmatch
+one-to-one page. Names are kept as written, spacing collapsed and titles
+("Mr. ") dropped.
+
 ### Claims
 
 What anchors are turned into, and what `labels.label()` reads; one row per
@@ -101,6 +115,12 @@ copy"… (pale) for the painting and "FF matches"… for sorted segments.
 `dnapainter.claims()` reads any backup: groups whose names start with a
 lineage code give claims (`kind` lineage); groups ending "phased copy" give
 `kind` phased, which no phasing counts as evidence.
+
+### holdout.csv
+
+`validate.holdout()`: per relative `match`, its own `lineage`, its
+`claims`, `snps_named` (SNPs inside its claims that the other relatives'
+painting names) and `agrees` (the share of those on its grandparent).
 
 ## SEE ALSO
 

@@ -216,13 +216,16 @@ each step on its own and behaviour unchanged:
   the lineage-code and overlap helpers, imported back by `sg.common`;
   synthetic families with the truth, a relationship check from genotypes
   (right on CJ's kits), match sorting, a self-contained report, DNA
-  Painter backups both ways, and a command, vphase(1): `demo`, `synth`,
-  `check`, `run`. `phasing_labels.py` is its project caller,
-  `documented_anchors` uses its claim rules. Next, to split it out with
-  `git subtree split` as a standalone tool: a HapMap map loader and a run
-  without a parent; slim vendor readers and GEDCOM to `relatives.csv`; README,
-  CLAUDE.md, CI, `pyproject.toml`, a jupytext notebook, all inside the
-  package folder.
+  Painter backups both ways, slim vendor readers, GEDCOM to
+  `relatives.csv`, held-out relatives and GEDmatch agreement, and a
+  command, vphase(1): `demo`, `synth`, `check`, `segments`, `relatives`,
+  `run`. `phasing_labels.py` is its project caller, `documented_anchors`
+  uses its claim rules. Held out on CJ's data, the 78 tree-linked
+  relatives agree with the others' painting on 87% of their SNPs; 15
+  mostly disagree, nearly all deep name joins (a list to review). Next, to
+  split it out with `git subtree split` as a standalone tool: a HapMap map
+  loader and a run without a parent; README, CLAUDE.md, CI,
+  `pyproject.toml`, a jupytext notebook, all inside the package folder.
 
 ## 2. Views: focus, lenses, links
 

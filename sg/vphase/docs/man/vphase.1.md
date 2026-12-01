@@ -9,9 +9,11 @@ vphase — which grandparent three full siblings inherited, where, from their ra
     python3 -m sg.vphase demo [--out DIR] [--seed N]
     python3 -m sg.vphase synth DIR [--seed N]
     python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
+    python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
     python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
-                         [--out DIR] [--force]
+                         [--holdout] [--gedmatch A,B,IBD,FIR ...] [--out DIR] [--force]
 
 ## DESCRIPTION
 
@@ -33,7 +35,18 @@ of twelve matches it was not told about. No DNA of anyone needed; about 15
 seconds.
 
 **synth** only writes the synthetic family: kits, `segments.csv`,
-`relatives.csv`, `truth.csv`.
+`relatives.csv`, `truth.csv`, and the family tree as `tree.ged` with
+`links.csv`.
+
+**segments** gathers the testers' chromosome-browser exports (FTDNA,
+MyHeritage) into one `segments.csv`; `NAME` is the tester (a sibling's
+name, or `mum` for the mother).
+
+**relatives** reads a family tree (GEDCOM) and `links.csv` (which match is
+which person in it) and writes `relatives.csv`: for each match the path
+from the proband (one of the siblings) up to the closest ancestors they
+share. Matches related through both grandparents of a side, or not at all,
+are listed but name no grandparent.
 
 **check** tells, from the genotypes alone, how the kits are related (same
 person, parent and child, full siblings, second degree…) and says what is
@@ -53,6 +66,13 @@ DNA Painter profile backup per sibling, to view and correct the painting
 there; read back with `--dnapainter`, only the segments you placed count as
 claims, not the phased blocks.
 
+`--holdout` judges each relative against the painting the others give
+(one pass per relative, so slow with many): a relative the others
+contradict is misplaced in the tree, or marks where the phasing is wrong.
+`--gedmatch A,B,IBD,FIR` compares the decoded pair A–B with GEDmatch's
+one-to-one comparison, saved as HTML twice: the default and the
+fully-identical-only one.
+
 ## OPTIONS
 
 `KIT` — a raw DNA file (FTDNA, MyHeritage, 23andMe, AncestryDNA; plain or
@@ -69,7 +89,8 @@ lineage (vphase-files(5)); together they become claims.
 `--dnapainter NAME=FILE` — a sibling's DNA Painter profile backup; groups
 whose names start with a lineage code ("MF …") become claims. Repeatable.
 
-`--out DIR` — where `run` and `demo` write (`vphase-out`, `vphase-demo`).
+`--out DIR` — where `run` and `demo` write (`vphase-out`, `vphase-demo`);
+for `segments` and `relatives`, the CSV.
 
 `--seed N` — which synthetic family.
 
@@ -79,13 +100,17 @@ Written by `run` into `--out`: `report.html` (one page, no network
 requests), `grandparent_segments.csv`, `painting.png`, `crossovers.csv`,
 `copy_labels.csv`, `claims.csv`, `verdicts.csv`, `dnapainter_<name>.txt`
 per sibling, with `--segments` also `placed_segments.csv` and
-`matches.csv`, and a `README.txt` listing them. `demo` also writes the
+`matches.csv`, with `--holdout` `holdout.csv`, and a `README.txt` listing
+them. `demo` also writes the
 synthetic family to `DIR/family/`, with `truth.csv` and
 `truth_matches.csv`.
 
 ## EXAMPLES
 
     python3 -m sg.vphase demo
+    python3 -m sg.vphase segments anna=anna_Chromosome_Browser_Results.csv \
+        bo=bo_Chromosome_Browser_Results.csv mum=mum_Chromosome_Browser_Results.csv
+    python3 -m sg.vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
     python3 -m sg.vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
     python3 -m sg.vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
         --segments segments.csv --relatives relatives.csv --out phased/
@@ -99,7 +124,9 @@ synthetic families are easier than real data (no genotyping errors or
 linkage disequilibrium): the demo shows the method working, not how well
 it does on real chips. On one real family (FTDNA kits) GEDmatch's
 one-to-one comparisons agree with the decoded sibling pairs on 93% of the
-genome.
+genome, and 78 tree-linked relatives, each held out, agree with the others'
+painting on 87% of their SNPs (95% for relatives at grandparent depth;
+the ones that disagree are mostly deep name-joined links).
 
 ## SEE ALSO
 

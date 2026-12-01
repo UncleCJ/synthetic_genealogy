@@ -18,55 +18,11 @@ In family.toml:
 
 How it works: docs/genetics.md, "Phasing".
 """
-import html
-import re
-
 import numpy as np
-import pandas as pd
 
 from sg.common import outputs
-
-ROW = re.compile(r"\b(\d{1,2}|X)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d,]+)\b")
-
-
-def read_one_to_one(path):
-    t = html.unescape(re.sub(r"<[^>]+>", " ", open(path, encoding="utf-8", errors="replace").read()))
-    return pd.DataFrame([(c, int(s.replace(",", "")), int(e.replace(",", "")), float(cm), int(n.replace(",", "")))
-                         for c, s, e, cm, n in ROW.findall(t)],
-                        columns=["chrom", "start", "end", "cM", "snps"])
-
-
-def _inside(pos, df):
-    m = np.zeros(len(pos), bool)
-    for r in df.itertuples():
-        m |= (pos >= r.start) & (pos <= r.end)
-    return m
-
-
-def agreement(results, sibs, comparisons):
-    """comparisons: list of dicts a, b, ibd (DataFrame), fir (DataFrame).
-    Returns {(a, b): 3x3 bp matrix}, rows GEDmatch NIR/HIR/FIR, columns
-    the model's."""
-    from sg.vphase import model as vp
-    idx = {k: n for n, k in enumerate(sibs)}
-    out = {}
-    for c in comparisons:
-        conf = np.zeros((3, 3))
-        i, j = idx[c["a"]], idx[c["b"]]
-        for ch, R in results.items():
-            pos = R["pos"]
-            S = np.array([vp.STATES[s] for s in R["path"]])
-            cA = np.stack([np.zeros(len(S), int), S[:, 0], S[:, 1]], 1)
-            cB = np.stack([np.zeros(len(S), int), S[:, 2], S[:, 3]], 1)
-            model = (cA[:, i] == cA[:, j]).astype(int) + (cB[:, i] == cB[:, j])
-            g = np.where(_inside(pos, c["fir"][c["fir"].chrom == ch]), 2,
-                         np.where(_inside(pos, c["ibd"][c["ibd"].chrom == ch]), 1, 0))
-            w = np.r_[np.diff(pos), 0].astype(float)
-            for gi in range(3):
-                for mi in range(3):
-                    conf[gi, mi] += w[(g == gi) & (model == mi)].sum()
-        out[(c["a"], c["b"])] = conf
-    return out
+from sg.vphase.readers import ROW, read_one_to_one  # noqa: F401 (moved there)
+from sg.vphase.validate import _inside, gedmatch_agreement as agreement  # noqa: F401
 
 
 if __name__ == "__main__":

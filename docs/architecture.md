@@ -174,6 +174,11 @@ reverse; inputs come as DataFrames or paths, the map as anything with
 - `place.py`: match sorting, side from the mother's segments, grandparent
   from the painting (a slim form of `match_placement`); `report.py`: one
   self-contained HTML page; `dnapainter.py` also writes backups.
+- `readers.py`: vendors' segment exports and GEDmatch one-to-one pages as
+  `segments.csv` rows; `gedcom.py`: a GEDCOM tree and linked matches as
+  `relatives.csv` (same lineages as `lineage.kinship` on CJ's tree);
+  `validate.py`: held-out relatives and GEDmatch agreement
+  (`gedmatch_io` imports it back).
 - `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).
   Tests in `sg/vphase/tests`, found through `tests/test_vphase.py`.
 
