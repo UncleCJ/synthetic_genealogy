@@ -21,6 +21,7 @@ absence a step only tested with exists() are not seen; `--all` reruns
 everything.
 """
 import hashlib
+import importlib.util
 import json
 import os
 import runpy
@@ -70,8 +71,12 @@ def _trace(trace_file, argv):
         elif event == "sqlite3.connect" and isinstance(args[0], (str, bytes, os.PathLike)):
             dbs.add(os.fsdecode(args[0]))
 
+    # the step's own source: run_module takes its module out of sys.modules
+    # again before record() looks
+    own = importlib.util.find_spec(argv[1]).origin if argv[0] == "-m" else argv[0]
+
     def record():
-        mods = {getattr(m, "__file__", None) for m in list(sys.modules.values())}
+        mods = {getattr(m, "__file__", None) for m in list(sys.modules.values())} | {own}
         with open(trace_file, "w", encoding="utf-8") as f:     # before the hook sees it
             json.dump(dict(reads=sorted(reads | dbs | {m for m in mods if m}),
                            writes=sorted(writes), dirs=sorted(dirs)), f)

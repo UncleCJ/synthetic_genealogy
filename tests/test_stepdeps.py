@@ -84,6 +84,16 @@ class StepDepsTest(unittest.TestCase):
         e["inputs"]["repo:sg/common/stepdeps.py"] = [size, 1, "0" * 64]   # another checkout's copy
         self.assertEqual(stepdeps.changed(e, self.cmd), "stepdeps.py changed")
 
+    def test_a_module_step_records_its_own_source(self):
+        """`-m module`: the module's own file is an input (runpy takes it out
+        of sys.modules again before the trace is written)."""
+        (self.tmp / "stepmod.py").write_text("x = 1\n")
+        trace = self.tmp / "trace.json"
+        subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", "-m", "stepmod"],
+                       check=True, cwd=ROOT, env={**os.environ, "PYTHONPATH": str(self.tmp)})
+        e = stepdeps.fingerprint(json.loads(trace.read_text()), [ROOT, self.tmp], time.time_ns())
+        self.assertIn(str(self.tmp / "stepmod.py"), e["inputs"])
+
 
 if __name__ == "__main__":
     unittest.main()
