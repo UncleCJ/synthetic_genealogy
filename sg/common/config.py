@@ -71,6 +71,7 @@ def load(path=None):
         raise SystemExit(f"{p} not found: copy examples/family.example.toml to family.toml "
                          "and describe your own kits there.")
     cfg = tomllib.loads(p.read_text(encoding="utf-8"))
+    cfg["config_file"] = p.resolve()
     cfg["data_dir"] = DataDir((p.parent / cfg.get("data_dir", "data")).resolve())
     hand = cfg["data_dir"].layer("notes") / "assertions.toml"
     cfg["assertions_file"] = hand if hand.exists() else None

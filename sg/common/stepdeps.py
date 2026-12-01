@@ -13,7 +13,7 @@ same bytes does not make the steps after it run.
 The record sits in the data folder, which every checkout (the main one and
 each worktree) shares, so files in the repository are kept relative to it
 ("repo:sg/..."), and checked against the checkout running now; data files
-are kept absolute.
+and the family config are kept absolute.
 
 Unvalidated edges: reads outside Python (a subprocess, a C library opening
 files itself), web answers not kept in a cache file, and a file whose
@@ -105,7 +105,11 @@ def _importing():
 def _ours(p, roots):
     """A path inside the data folder (absolute) or the repository (as
     "repo:<relative path>"); None for the pipeline's own files (logs, lock,
-    record), compiled code and anything outside the roots."""
+    record), compiled code, SQLite connect strings and anything outside the
+    roots. Roots other than the repository (data folder, config file) are
+    kept absolute even when they sit inside it."""
+    if str(p).startswith((":memory:", "file:")):
+        return None
     p = Path(p)
     p = (Path.cwd() / p) if not p.is_absolute() else p
     p = Path(os.path.normpath(p))
@@ -199,7 +203,7 @@ def changed(entry, cmd):
 
 
 def roots(cfg):
-    return [ROOT, Path(cfg["data_dir"]).resolve()]
+    return [ROOT, Path(cfg["data_dir"]).resolve(), cfg["config_file"]]
 
 
 def fresh(cfg, step):

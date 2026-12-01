@@ -75,6 +75,9 @@ class StepDepsTest(unittest.TestCase):
         e = dict(stepdeps.fingerprint(json.loads(trace.read_text()), [ROOT, self.tmp], started),
                  cmd=self.cmd)
         self.assertIn("repo:sg/common/stepdeps.py", e["inputs"])
+        self.assertIsNone(stepdeps._ours(":memory:", [ROOT]))
+        conf = ROOT / "family.toml"         # inside the repository, kept absolute
+        self.assertEqual(stepdeps._ours(conf, [ROOT, self.tmp, conf]), str(conf))
         self.assertTrue(any(p == str(self.tmp / "in.txt") for p in e["inputs"]))
         self.assertEqual(stepdeps.changed(e, self.cmd), "")
         size = e["inputs"]["repo:sg/common/stepdeps.py"][0]
