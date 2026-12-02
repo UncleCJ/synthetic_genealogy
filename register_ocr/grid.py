@@ -7,15 +7,6 @@ from PIL import Image, ImageDraw
 SCALE = 2  # work at half resolution
 
 
-def otsu(g):
-    hist = np.bincount(g.ravel(), minlength=256).astype(float)
-    p = hist / hist.sum()
-    w = np.cumsum(p); mu = np.cumsum(p * np.arange(256)); mt = mu[-1]
-    with np.errstate(divide="ignore", invalid="ignore"):
-        s = (mt * w - mu) ** 2 / (w * (1 - w))
-    return int(np.nanargmax(s))
-
-
 def adaptive(g, win=31, off=12):
     """Dark where the pixel is off below its local mean (integral image box filter)."""
     f = g.astype(np.float64)

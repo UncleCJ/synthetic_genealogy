@@ -66,7 +66,7 @@ if __name__ == "__main__":
             s = max(score(name, t) for t in c)
             if s >= 0.6:
                 # year: text on the same line in the year column (x 0.49-0.55 of the spread)
-                yrs = [cc[0] for xx, yy, ww, hh, cc in lines if 0.24 < xx < 0.29 and abs(yy - y) < 0.012]
+                yrs = [cc[0] for xx, yy, _, _, cc in lines if 0.24 < xx < 0.29 and abs(yy - y) < 0.012]
                 ok = year and any(year_ok(year, v) for v in yrs)
                 hits.append((s, c[0], yrs, ok, y))
         print(f"image {n} page {page} farm {farm!r}")
