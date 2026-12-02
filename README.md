@@ -73,16 +73,16 @@ The code is public; the family's DNA and research are not. The project treats th
 
 ## Trying it
 
-The easiest way is together with me: get in touch. Alone, you need Python 3.11 or later:
+The easiest way is together with me: get in touch. Alone, you need [uv](https://docs.astral.sh/uv/) (it fetches Python 3.11 or later):
 
 ```bash
 git clone https://github.com/UncleCJ/synthetic_genealogy.git
 cd synthetic_genealogy
-pip install -r requirements.txt
-python3 -m unittest discover -s tests      # synthetic data only, no private files
+uv sync                                     # .venv; with direnv, `direnv allow` activates it on cd
+uv run python3 -m unittest discover -s tests      # synthetic data only, no private files
 cp examples/family.example.toml family.toml # then describe your own kits, exports and tree
-python3 pipeline.py                         # runs the chain, outputs to data/output/
-python3 serve.py                            # browse the results on http://127.0.0.1:8000
+uv run python3 pipeline.py                  # runs the chain, outputs to data/output/
+uv run python3 serve.py                     # browse the results on http://127.0.0.1:8000
 ```
 
 [docs/pipeline.md](docs/pipeline.md) walks through each step with an anonymised run, and what a run on new data needs. Every tool run by hand has a man page: [docs/man/intro.1.md](docs/man/intro.1.md). To keep several families or experiments apart, point `FAMILY_CONFIG` at another `family.toml`.
