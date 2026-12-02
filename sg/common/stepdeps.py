@@ -20,33 +20,58 @@ files itself), web answers not kept in a cache file, and a file whose
 absence a step only tested with exists() are not seen; `--all` reruns
 everything.
 """
+from __future__ import annotations
+
 import hashlib
 import importlib.util
 import json
 import os
 import runpy
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any, NotRequired, TypeAlias, TypedDict
 
-from sg.common.config import ROOT
+from sg.common.config import ROOT, Config
 
 MANIFEST = ".pipeline_steps.json"
 REPO = "repo:"      # a key relative to the running checkout's root
 WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_APPEND | os.O_TRUNC
 
+FileStamp: TypeAlias = list[Any]     # [size, mtime_ns, sha256]: a list, as JSON keeps it
 
-def manifest_path(cfg):
+
+class Trace(TypedDict):
+    """What a step touched, as _trace writes it."""
+    reads: list[str]
+    writes: list[str]
+    dirs: list[str]
+
+
+class Step(TypedDict):
+    """A step's entry in the manifest; the keys are record keys (_ours)."""
+    inputs: dict[str, FileStamp | None]
+    dirs: dict[str, str | None]          # folder -> hash of its listing
+    outputs: list[str]
+    cmd: NotRequired[list[str]]          # added by pipeline.py, with `ran`
+    ran: NotRequired[str]
+
+
+Manifest: TypeAlias = dict[str, Step]   # step name -> entry
+
+
+def manifest_path(cfg: Config) -> Path:
     return cfg["data_dir"].layer("output") / MANIFEST
 
 
-def load(cfg):
+def load(cfg: Config) -> Manifest:
     try:
         return json.loads(manifest_path(cfg).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
 
-def save(cfg, manifest):
+def save(cfg: Config, manifest: Manifest) -> None:
     p = manifest_path(cfg)
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=0), encoding="utf-8")
@@ -55,11 +80,14 @@ def save(cfg, manifest):
 
 # -- in the step's process ---------------------------------------------------------
 
-def _trace(trace_file, argv):
+def _trace(trace_file: str, argv: Sequence[str]) -> None:
     """Run argv (`-m module args` or `script args`) with reads recorded."""
-    reads, writes, dirs, dbs = set(), set(), set(), set()
+    reads: set[str] = set()
+    writes: set[str] = set()
+    dirs: set[str] = set()
+    dbs: set[str] = set()
 
-    def hook(event, args):
+    def hook(event: str, args: tuple[Any, ...]) -> None:
         if event not in ("open", "os.listdir", "os.scandir", "sqlite3.connect") or _importing():
             return
         if event == "open" and isinstance(args[0], (str, bytes, os.PathLike)):
@@ -73,9 +101,9 @@ def _trace(trace_file, argv):
 
     # the step's own source: run_module takes its module out of sys.modules
     # again before record() looks
-    own = importlib.util.find_spec(argv[1]).origin if argv[0] == "-m" else argv[0]
+    own = _module_file(argv[1]) if argv[0] == "-m" else argv[0]
 
-    def record():
+    def record() -> None:
         mods = {getattr(m, "__file__", None) for m in list(sys.modules.values())} | {own}
         with open(trace_file, "w", encoding="utf-8") as f:     # before the hook sees it
             json.dump(dict(reads=sorted(reads | dbs | {m for m in mods if m}),
@@ -94,7 +122,15 @@ def _trace(trace_file, argv):
         record()
 
 
-def _importing():
+def _module_file(name: str) -> str | None:
+    spec = importlib.util.find_spec(name)
+    if spec is None:
+        raise SystemExit(f"stepdeps: no module {name}")
+    return spec.origin
+
+
+def _importing() -> bool:
+
     """The event comes from the import system (it lists sys.path folders and
     opens sources; the modules imported are recorded at the end instead)."""
     f = sys._getframe(2)
@@ -107,7 +143,7 @@ def _importing():
 
 # -- in the pipeline -----------------------------------------------------------------
 
-def _ours(p, roots):
+def _ours(p: str | Path, roots: Sequence[Path]) -> str | None:
     """A path inside the data folder (absolute) or the repository (as
     "repo:<relative path>"); None for the pipeline's own files (logs, lock,
     record), compiled code, SQLite connect strings and anything outside the
@@ -115,25 +151,23 @@ def _ours(p, roots):
     kept absolute even when they sit inside it."""
     if str(p).startswith((":memory:", "file:")):
         return None
-    p = Path(p)
-    p = (Path.cwd() / p) if not p.is_absolute() else p
-    p = Path(os.path.normpath(p))
-    if "__pycache__" in p.parts or p.suffix == ".tmp" or _pipeline_own(p.name) \
-            or p.parent.name == "logs" and p.name.startswith("pipeline_"):
+    q = Path(os.path.normpath(Path.cwd() / p))       # an absolute p stays as it is
+    if "__pycache__" in q.parts or q.suffix == ".tmp" or _pipeline_own(q.name) \
+            or q.parent.name == "logs" and q.name.startswith("pipeline_"):
         return None
-    if not any(p.is_relative_to(r) for r in roots):
+    if not any(q.is_relative_to(r) for r in roots):
         return None
-    if p.is_relative_to(ROOT) and not any(p.is_relative_to(r) for r in roots if r != ROOT):
-        return REPO + p.relative_to(ROOT).as_posix()
-    return str(p)
+    if q.is_relative_to(ROOT) and not any(q.is_relative_to(r) for r in roots if r != ROOT):
+        return REPO + q.relative_to(ROOT).as_posix()
+    return str(q)
 
 
-def _path(key):
+def _path(key: str) -> Path:
     """A record key as a path in the checkout running now."""
     return ROOT / key[len(REPO):] if key.startswith(REPO) else Path(key)
 
 
-def _sha(p):
+def _sha(p: str | Path) -> str:
     h = hashlib.sha256()
     with open(p, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -141,7 +175,7 @@ def _sha(p):
     return h.hexdigest()
 
 
-def _file(p, old=None):
+def _file(p: str | Path, old: FileStamp | None = None) -> FileStamp | None:
     """[size, mtime_ns, sha256] of a file, None if it is missing; the hash is
     taken from `old` when size and mtime are the same."""
     try:
@@ -155,11 +189,11 @@ def _file(p, old=None):
     return [st.st_size, st.st_mtime_ns, _sha(p)]
 
 
-def _pipeline_own(name):
+def _pipeline_own(name: str) -> bool:
     return name.startswith(".pipeline") or name == "pipeline_log.md"
 
 
-def _listing(d):
+def _listing(d: str | Path) -> str | None:
     try:
         names = sorted(n for n in os.listdir(d) if not _pipeline_own(n))
     except OSError:
@@ -167,28 +201,29 @@ def _listing(d):
     return hashlib.sha256("\n".join(names).encode()).hexdigest()
 
 
-def fingerprint(trace, roots, started_ns, old=None):
+def fingerprint(trace: Trace, roots: Sequence[Path], started_ns: int,
+                old: Step | None = None) -> Step:
     """A step's entry for the manifest from its trace. A file the step
     changed while it ran (started_ns on) is its output even if it read it:
     the tree store the import steps rewrite, a cache it added answers to."""
-    old = (old or {}).get("inputs", {})
+    stamps = old["inputs"] if old else {}
     writes = {q for p in trace["writes"] if (q := _ours(p, roots))}
     reads = {q for p in trace["reads"] if (q := _ours(p, roots))}
     dirs = {q for p in trace["dirs"] if (q := _ours(p, roots))}
     writes |= {p for p in reads if _mtime(_path(p)) >= started_ns}
-    return dict(inputs={p: _file(_path(p), old.get(p)) for p in sorted(reads - writes)},
+    return Step(inputs={p: _file(_path(p), stamps.get(p)) for p in sorted(reads - writes)},
                 dirs={d: _listing(_path(d)) for d in sorted(dirs)},
                 outputs=sorted(writes))
 
 
-def _mtime(p):
+def _mtime(p: str | Path) -> int:
     try:
         return os.stat(p).st_mtime_ns
     except OSError:
         return -1
 
 
-def changed(entry, cmd):
+def changed(entry: Step | None, cmd: list[str]) -> str:
     """Why a step must run again, or "" when nothing it read has changed."""
     if not entry:
         return "not run before"
@@ -207,11 +242,12 @@ def changed(entry, cmd):
     return ""
 
 
-def roots(cfg):
+def roots(cfg: Config) -> list[Path]:
     return [ROOT, Path(cfg["data_dir"]).resolve(), cfg["config_file"]]
 
 
-def fresh(cfg, step):
+def fresh(cfg: Config, step: str) -> bool:
+
     """True when the pipeline's last run of `step` is still current."""
     entry = load(cfg).get(step)
     return bool(entry) and not changed(entry, entry["cmd"])

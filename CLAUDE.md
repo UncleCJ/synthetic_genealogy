@@ -28,8 +28,10 @@ modules by layer (@docs/architecture.md). Read the rest when the task needs it:
 - Code may be readable sketches; flag what is unvalidated.
 - A long function reads as an outline: a short body calling named steps
   (`homes.homes` is the model). Split one when you lengthen it; run
-  `uv run ruff check .` and `uv run vulture` before committing (limits in
-  ruff.toml; vulture's ignore list in pyproject.toml).
+  `uv run ruff check .`, `uv run vulture` and `uv run ty check sg/common`
+  before committing (limits in ruff.toml; vulture's ignore list in
+  pyproject.toml; type hints in docs/concepts.md).
+
 - Python is a uv project (pyproject.toml, uv.lock): run things with
   `uv run python3 …`; plain `python3` outside `.venv` lacks networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).

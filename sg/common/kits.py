@@ -1,47 +1,78 @@
 """
-Build kit dicts (subject, sex, platform, date, segs, keys, meta) from the
+Build kit dicts (`Kit`, grouped by platform in `KitGroup`) from the
 [[segment_exports]] in family.toml, for match_placement and friends.
 """
+from __future__ import annotations
+
+import datetime
 import re
 from pathlib import Path
+from typing import Any, NotRequired, TypedDict
 
 import pandas as pd
 
 from sg.common import family_filter
+from sg.common.config import Config
 from sg.readers import ftdna_io
 from sg.genetics import match_placement as mp
 from sg.readers import myheritage_io as mh
 
 
-def _family(cfg):
+class Kit(TypedDict):
+    """One donor's segment export as the placement uses it."""
+    subject: str
+    platform: str
+    date: pd.Timestamp
+    segs: pd.DataFrame                  # the nuclear family dropped
+    keys: set[str]                      # match_key of every match listed
+    meta: pd.DataFrame                  # one row per match
+    kit: NotRequired[str]               # FTDNA kit number
+    # added by load()
+    first_seen: NotRequired[dict[str, pd.Timestamp]]
+    sex: NotRequired[str | None]
+    partial: NotRequired[bool]          # selected matches only
+    same_selection: NotRequired[bool]
+    window: NotRequired[dict[str, Any]]  # the mother's AutoCluster window
+
+
+class KitGroup(TypedDict):
+    children: list[Kit]
+    mother: Kit | None
+
+
+def _family(cfg: Config) -> family_filter.FamilyFilter:
     return family_filter.from_config(cfg)
 
 
-def ftdna_kit(cfg, kit, subject):
+def ftdna_kit(cfg: Config, kit: str, subject: str) -> Kit:
     D = cfg["data_dir"]
     m, s = ftdna_io.load_kit(D, kit, subject)
     meta = m.rename(columns={"Full Name": "match"})[
         ["match_key", "match", "shared_cM", "longest_cM", "Matching Bucket",
          "Relationship Range", "Linked Relationship", "match_date",
          "Ancestral Surnames", "x_cM"]]
-    date = pd.Timestamp(re.search(r"(\d{4}-\d\d-\d\d)", m.source.iloc[0]).group(1))
-    return dict(subject=subject, platform="FTDNA", date=date,
-                segs=mp.drop_family(s, _family(cfg)), keys=set(m.match_key),
-                meta=meta, kit=kit)
+    day = re.search(r"(\d{4}-\d\d-\d\d)", m.source.iloc[0])
+    if day is None:
+        raise ValueError(f"no date in the FTDNA file name {m.source.iloc[0]}")
+    date = pd.Timestamp(day.group(1))
+    return Kit(subject=subject, platform="FTDNA", date=date,
+               segs=mp.drop_family(s, _family(cfg)), keys=set(m.match_key),
+               meta=meta, kit=kit)
 
 
-def segs_only_kit(cfg, segs, subject, platform, date):
+def segs_only_kit(cfg: Config, segs: pd.DataFrame, subject: str, platform: str,
+                  date: str | datetime.date) -> Kit:
     segs = mp.drop_family(segs, _family(cfg))
-    return dict(subject=subject, platform=platform, date=pd.Timestamp(date),
-                segs=segs, keys=set(segs.match_key),
-                meta=mh.matches_from_segments(segs))
+    return Kit(subject=subject, platform=platform, date=pd.Timestamp(date),
+               segs=segs, keys=set(segs.match_key),
+               meta=mh.matches_from_segments(segs))
 
 
-def load(cfg):
-    """{group: {"children": [kit, ...], "mother": kit or None}}; group is the
-    platform, or "<platform> (selection)" for partial exports."""
+def load(cfg: Config) -> dict[str, KitGroup]:
+    """Kits by group: the platform, or "<platform> (selection)" for partial
+    exports."""
     D = cfg["data_dir"]
-    out = {}
+    out: dict[str, KitGroup] = {}
     for e in cfg.get("segment_exports", []):
         subj, plat = e["subject"], e["platform"]
         if plat == "FTDNA" and "kit" in e:
@@ -64,7 +95,8 @@ def load(cfg):
             seen.update(dict.fromkeys(set(read(D / old["file"], subj).match_key), d))
         if "match_date" in k["meta"]:
             for key, d in k["meta"].dropna(subset=["match_date"]).groupby("match_key").match_date.min().items():
-                seen[key] = min(seen.get(key, d), d)
+                seen[str(key)] = min(seen.get(str(key), d), d)
+
         k["first_seen"] = seen
         k["sex"] = cfg["people"][subj].get("sex")
         k["partial"] = e.get("partial", False)   # selected matches only
@@ -73,7 +105,7 @@ def load(cfg):
         k["same_selection"] = e.get("same_selection", False)
         # partial exports form their own group: they are not a match list
         group = e.get("group", plat + (" (selection)" if k["partial"] else ""))
-        p = out.setdefault(group, {"children": [], "mother": None})
+        p = out.setdefault(group, KitGroup(children=[], mother=None))
         if subj == cfg["mother"]:
             p["mother"] = k
         else:
@@ -97,7 +129,7 @@ def load(cfg):
 # What a match list says about a match, beyond its segments: the superset of
 # the vendors' fields (FTDNA match lists, MyHeritage match lists,
 # AutoCluster runs). (field, label, group, meaning); a source fills what it has.
-ENTRY = [
+ENTRY: list[tuple[str, str, str, str]] = [
     ("match_date", "Matched", "match", "When the vendor first listed them"),
     ("status", "Status", "match", "The vendor's mark on the match (MyHeritage: new, viewed, ...)"),
     ("relationship_range", "Relationship range", "match", "The vendor's estimate from the shared DNA"),
@@ -132,7 +164,8 @@ ENTRY = [
 ]
 
 
-def match_entries(cfg):
+def match_entries(cfg: Config) -> pd.DataFrame:
+
     """Match-list entries, one row per (subject, platform group, match_key),
     with the ENTRY fields any source gives, plus match, sources and
     list_date. Sources: FTDNA match lists of [[segment_exports]] kits, a
@@ -160,8 +193,9 @@ def match_entries(cfg):
         if x["kind"] != "autocluster":
             continue
         nodes, _ = icw_io.autocluster_matrix(D / x["file"], x["subject"], x.get("platform", "MyHeritage"))
-        day = pd.to_datetime(re.search(r"- (\w+ \d\d? \d{4})\.", str(x["file"])).group(1)
-                             if re.search(r"- (\w+ \d\d? \d{4})\.", str(x["file"])) else None, errors="coerce")
+        when = re.search(r"- (\w+ \d\d? \d{4})\.", str(x["file"]))     # "... - Mar 5 2026.csv"
+        day = pd.to_datetime(when.group(1), errors="coerce") if when else pd.NaT
+
         parts.append(nodes.rename(columns={"cM": "shared_cM"}).assign(
             platform=x.get("group", x.get("platform", "MyHeritage")), list_date=day, source=Path(x["file"]).name))
     cols = ["subject", "platform", "match_key", "match", "list_date", "source"] + [f for f, *_ in ENTRY]

@@ -15,9 +15,13 @@ knowledge of this: `cfg["data_dir"] / "name"` (and config.path) finds an
 existing file in whichever folder holds it, and sends a new file to output/
 unless it is a known notes, store or cache file; `.glob()` searches all folders.
 """
+from __future__ import annotations
+
 import os
 import tomllib
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any, TypeAlias
 
 from sg.common import assertions
 
@@ -29,17 +33,24 @@ HOME = {"errata.toml": "notes", "plac_map.toml": "notes", "research": "notes",
         "tree.sqlite": "store", "tree_edits.json": "store", "tree_notes.md": "store",
         "geocode_private.json": "cache", "relationship_cm.csv": "cache"}
 
+# family.toml as read, plus what load() adds: config_file, data_dir (a
+# DataDir), assertions_file, children, mother and the hand-kept sections
+Config: TypeAlias = dict[str, Any]
 
-class DataDir(type(Path())):
+
+# From 3.12 on Path subclasses directly (class DataDir(Path)); 3.11 needs
+# the concrete PosixPath/WindowsPath, which a type checker cannot follow.
+class DataDir(type(Path())):  # ty: ignore[unsupported-base]
+
     """The data folder; `/` and glob() look across its layers."""
 
-    def with_segments(self, *parts):          # derived paths are plain paths
+    def with_segments(self, *parts: str | os.PathLike[str]) -> Path:   # derived paths are plain
         return Path(*parts)
 
-    def layer(self, name):
+    def layer(self, name: str) -> Path:
         return Path(self) / name
 
-    def __truediv__(self, name):
+    def __truediv__(self, name: str | os.PathLike[str]) -> Path:
         root = Path(self)
         name = str(name)
         first = Path(name).parts[0] if name else ""
@@ -54,9 +65,9 @@ class DataDir(type(Path())):
         home.mkdir(parents=True, exist_ok=True)
         return home / name
 
-    def glob(self, pattern, **kw):
+    def glob(self, pattern: str, **kw: Any) -> Iterator[Path]:
         root = Path(self)
-        seen = []
+        seen: list[Path] = []
         for d in [root / layer for layer in LAYERS] + [root]:
             if d.is_dir():
                 for p in d.glob(pattern, **kw):
@@ -65,7 +76,7 @@ class DataDir(type(Path())):
         return iter(seen)
 
 
-def load(path=None):
+def load(path: str | Path | None = None) -> Config:
     p = Path(path or os.environ.get("FAMILY_CONFIG", ROOT / "family.toml"))
     if not p.exists():
         raise SystemExit(f"{p} not found: copy examples/family.example.toml to family.toml "
@@ -92,11 +103,11 @@ def load(path=None):
 HAND_KEPT = ("anchors", "identity", "mz_twins", "relation")
 
 
-def path(cfg, name):
+def path(cfg: Config, name: str) -> Path:
     return cfg["data_dir"] / name
 
 
-def display_name(cfg, subject):
+def display_name(cfg: Config, subject: str) -> str:
     return cfg.get("people", {}).get(subject, {}).get("name", subject)
 
 
@@ -104,16 +115,14 @@ GRANDPARENT_DEFAULTS = {"FF": "paternal grandfather", "FM": "paternal grandmothe
                         "MF": "maternal grandfather", "MM": "maternal grandmother"}
 
 
-def grandparent_label(cfg, code):
+def grandparent_label(cfg: Config, code: str) -> str:
     return f"{code} – " + cfg.get("grandparents", {}).get(code, GRANDPARENT_DEFAULTS[code])
-
-
 
 
 PLACEMENT_METHODS = ("copy_model", "painting")
 
 
-def placement_method(cfg):
+def placement_method(cfg: Config) -> str:
     """Which belief names the grandparent of a placed segment ([placement]
     method in family.toml): "copy_model" (default: the copy model where a
     donor has one, the painting for the rest) or "painting" (as before
@@ -124,7 +133,8 @@ def placement_method(cfg):
     return m
 
 
-def anchor_sources(cfg):
+def anchor_sources(cfg: Config) -> list[str]:
+
     """Which lineage assertions name the grandparents in the phasing
     ([phasing] anchors in family.toml). Default: hand-documented anchors
     and tree links; DNA Painter paintings only when listed, so that by

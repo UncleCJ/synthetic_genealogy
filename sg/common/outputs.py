@@ -15,19 +15,27 @@ source (assertions.read() reads from it).
 Rebuilt state only: hand-kept files never go through here. If the store is
 missing or was rebuilt without a table, read() falls back to the CSV.
 """
+from __future__ import annotations
+
 import json
 import os
 import re
 import sqlite3
 import sys
+from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
+
+if TYPE_CHECKING:                       # config imports assertions, which imports this
+    from sg.common.config import DataDir
 
 STORE = "tree.sqlite"
 
 
-def _db(data_dir):
+def _db(data_dir: DataDir) -> sqlite3.Connection:
     path = data_dir.layer("store") / STORE
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
@@ -36,24 +44,24 @@ def _db(data_dir):
     return db
 
 
-def _table(name):
+def _table(name: str) -> str:
     return "out_" + re.sub(r"\W+", "_", os.path.splitext(name)[0]).strip("_").lower()
 
 
-def _step():
-    return os.path.splitext(os.path.basename(sys.argv[0] or "?"))[0] or "?"
+def _step() -> str:
+    return Path(sys.argv[0] or "?").stem or "?"
 
 
-def _csv_path(data_dir, name):
+def _csv_path(data_dir: DataDir, name: str) -> Path:
     return data_dir.layer("output") / name
 
 
-def _put(db, tbl, df):
+def _put(db: sqlite3.Connection, tbl: str, df: pd.DataFrame) -> str:
     df.to_sql(tbl, db, if_exists="replace", index=False, chunksize=5000)
     return json.dumps({c: str(t) for c, t in df.dtypes.items()})
 
 
-def _restore(df, dtypes):
+def _restore(df: pd.DataFrame, dtypes: Mapping[str, str]) -> pd.DataFrame:
     for c, t in dtypes.items():
         if c not in df:
             continue
@@ -68,7 +76,7 @@ def _restore(df, dtypes):
     return df
 
 
-def write(data_dir, name, df, step=None):
+def write(data_dir: DataDir, name: str, df: pd.DataFrame, step: str | None = None) -> Path:
     """Write `df` as output/<name> (the view) and as a store table."""
     path = _csv_path(data_dir, name)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +103,7 @@ def write(data_dir, name, df, step=None):
     return path
 
 
-def _refresh_assertions(db, source, path):
+def _refresh_assertions(db: sqlite3.Connection, source: str, path: Path) -> None:
     from sg.common import assertions
     d = (pd.read_csv(path, dtype={"chrom": str, "lineage": str}, low_memory=False)
          if path.stat().st_size > 1 else pd.DataFrame())
@@ -123,11 +131,12 @@ def _refresh_assertions(db, source, path):
                 len(rows), json.dumps(dt)))
 
 
-def _artifact(db, name):
+def _artifact(db: sqlite3.Connection, name: str) -> tuple[str, str] | None:
+    """(table, dtypes as JSON) of an artifact, or None."""
     return db.execute("select tbl, dtypes from artifact where name = ?", (name,)).fetchone()
 
 
-def has(data_dir, name):
+def has(data_dir: DataDir, name: str) -> bool:
     """True if the table exists (in the store, or as a CSV)."""
     path = data_dir.layer("store") / STORE
     if path.exists():
@@ -141,7 +150,8 @@ def has(data_dir, name):
     return _csv_path(data_dir, name).exists() or (data_dir / name).exists()
 
 
-def read(data_dir, name, dtype=None, usecols=None):
+def read(data_dir: DataDir, name: str, dtype: Mapping[str, Any] | None = None,
+         usecols: Iterable[str] | None = None) -> pd.DataFrame:
     """A table as its step wrote it, from the store (else from the CSV).
     dtype: columns to read as str, like pd.read_csv(dtype={...: str});
     usecols: only these columns."""
@@ -149,9 +159,9 @@ def read(data_dir, name, dtype=None, usecols=None):
     return df[list(usecols)] if usecols is not None else df
 
 
-def _read(data_dir, name, dtype):
+def _read(data_dir: DataDir, name: str, dtype: Mapping[str, Any] | None) -> pd.DataFrame:
     path = data_dir.layer("store") / STORE
-    df = None
+    df: pd.DataFrame | None = None
     if path.exists():
         db = sqlite3.connect(path)
         try:
@@ -174,7 +184,7 @@ def _read(data_dir, name, dtype):
     return df
 
 
-def read_assertions(data_dir, sources):
+def read_assertions(data_dir: DataDir, sources: Sequence[str]) -> pd.DataFrame | None:
     """The store's assertion rows for these sources (None if the store has
     none of them yet), with each source's own columns expanded again."""
     path = data_dir.layer("store") / STORE
@@ -188,7 +198,8 @@ def read_assertions(data_dir, sources):
                   db.execute("select name from artifact where name like 'assertion:%'")}
         if not set(sources) <= listed:
             return None
-        q = "select rowid as _row, * from assertion where source_kind in (%s)" % ",".join("?" * len(sources))
+        marks = ",".join("?" * len(sources))
+        q = f"select rowid as _row, * from assertion where source_kind in ({marks})"
         df = pd.read_sql(q, db, params=list(sources))
         # in the order asked for, each source in its file's order
         rank = {s: i for i, s in enumerate(sources)}
@@ -209,7 +220,8 @@ def read_assertions(data_dir, sources):
     return df
 
 
-def artifacts(data_dir):
+def artifacts(data_dir: DataDir) -> pd.DataFrame:
+
     path = data_dir.layer("store") / STORE
     if not path.exists():
         return pd.DataFrame(columns=["name", "tbl", "step", "written", "rows"])
