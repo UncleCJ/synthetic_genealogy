@@ -51,7 +51,7 @@ git pull --rebase upstream main
 ## Reading the docs in a copy
 
 The docs describe this repository. Where they say "the maintainer", "my
-family" or "CJ", that is the upstream author; figures such as "210 of 238
+family" or "CJ", that is the upstream author; figures such as "271 of 290
 segments" come from the author's own data. [docs/roadmap.md](docs/roadmap.md)
 is the upstream plan, not a promise to anyone. `CLAUDE.md` holds the
 project's rules for coding agents, and they apply in a copy as well.
