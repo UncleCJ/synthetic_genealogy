@@ -26,8 +26,9 @@ The Unix way, kept small:
   `Kit`, `Kinship`); TypedDict for dicts with fixed keys, `Literal` for a
   closed set of strings, a TypeVar or `@overload` where a type passes
   through. Python 3.11 spelling while CI tests it (`TypeVar`, `TypeAlias`).
-  `sg/common` is typed and checks clean with `ty check sg/common`; the rest
-  gets hints when next touched.
+  `sg/common` and `sg/vphase` are typed and check clean (`ty check
+  sg/common`, `ty check sg/vphase --extra-search-path sg`); the rest gets
+  hints when next touched.
 - **Plain over clever.** Plain text and simple files by default. The store
   is used only where joins need it, always with a CSV view beside it.
 - **Honest docs.** Describe what exists. Intentions belong in the roadmap,

@@ -1,4 +1,4 @@
-# Lint only (no formatter): `python3 -m ruff check .` (pip install ruff).
+# Lint only (no formatter): `ruff check .` (pip install '.[dev]').
 # Pyflakes catches unused and undefined names; the two size limits keep long
 # functions from coming back. They sit at today's longest functions: lower
 # them as those are split (when next touched), never raise them.
@@ -8,7 +8,7 @@ line-length = 110
 select = ["F", "E9", "C901", "PLR0915"]
 
 [lint.mccabe]
-max-complexity = 25
+max-complexity = 6
 
 [lint.pylint]
-max-statements = 65
+max-statements = 22

@@ -5,11 +5,16 @@ and the classic visual-phasing bars (fully, half and not identical per
 sibling pair), the claims that dissent, and the sorted matches. Inline
 SVG; no scripts, no network requests.
 """
+from __future__ import annotations
+
 import html
+from collections.abc import Iterable, Sequence
 
-import numpy as np
+import pandas as pd
 
+from .intervals import runs_of
 from .lineage import GRANDPARENTS
+from .model import ChromResult, Results
 from .plot import COLORS
 
 PAIR_COLORS = {"FIR": "#2f6f4f", "HIR": "#9cc5a1", "NIR": "#d9d9d9"}
@@ -36,7 +41,9 @@ td.n { text-align: right; font-variant-numeric: tabular-nums; }
 """
 
 
-def page(results, sibs, segs, verdicts, matches=None, notes=(), title="Three-sibling phasing"):
+def page(results: Results, sibs: Sequence[str], segs: pd.DataFrame, verdicts: pd.DataFrame | None,
+         matches: pd.DataFrame | None = None, notes: Iterable[str] = (),
+         title: str = "Three-sibling phasing") -> str:
     """results: model.run(); segs: labels.to_segments(); verdicts:
     labels.label()'s; matches: place.matches() or None; notes: lines for the
     summary (the input check, counts)."""
@@ -53,7 +60,7 @@ def page(results, sibs, segs, verdicts, matches=None, notes=(), title="Three-sib
             + "\n".join(parts) + "</body></html>")
 
 
-def _legend():
+def _legend() -> str:
     items = [(COLORS[g], f"{g} {NAMES[g]}") for g in GRANDPARENTS] + [(COLORS["?"], "not named")]
     items += [(c, k + (" fully" if k == "FIR" else " half" if k == "HIR" else " not") + " identical")
               for k, c in PAIR_COLORS.items()]
@@ -61,23 +68,25 @@ def _legend():
         f"<span><i class=sw style='background:{c}'></i>{_e(t)}</span>" for c, t in items) + "</p>"
 
 
-def _chromosome(chrom, r, sibs, segs):
-    x = lambda bp: LABEL + bp / LONGEST * (WIDTH - LABEL - 10)   # noqa: E731
+def _chromosome(chrom: str, r: ChromResult, sibs: Sequence[str], segs: pd.DataFrame) -> str:
+    def x(bp: float) -> float:
+        return LABEL + bp / LONGEST * (WIDTH - LABEL - 10)
+
     out, y = [], 4
     for s in sibs:
         out.append(_text(4, y + 12, s))
         for k, par in enumerate("FM"):
             d = segs[(segs.chrom.astype(str) == str(chrom)) & (segs.subject == s) & (segs.parent == par)]
-            out += [_rect(x(t.start), y + 9 * k, x(t.end) - x(t.start), 8,
-                          COLORS.get(t.lineage, COLORS["?"]),
-                          f"{s}, {t.lineage}: {t.start / 1e6:.1f}-{t.end / 1e6:.1f} Mb")
-                    for t in d.itertuples()]
+            out += [_rect(x(t["start"]), y + 9 * k, x(t["end"]) - x(t["start"]), 8,
+                          COLORS.get(t["lineage"], COLORS["?"]),
+                          f"{s}, {t['lineage']}: {t['start'] / 1e6:.1f}-{t['end'] / 1e6:.1f} Mb")
+                    for t in d.to_dict("records")]
         y += 22
     pos = r["pos"]
     for pair in r["pairwise"].columns:
         out.append(_text(4, y + 6, pair.replace("-", " – ")))
         vals = r["pairwise"][pair].to_numpy()
-        for a, b in _runs(vals):
+        for a, b in runs_of(vals):
             out.append(_rect(x(pos[a]), y, x(pos[b]) - x(pos[a]), 6, PAIR_COLORS[vals[a]],
                              f"{pair} {vals[a]}: {pos[a] / 1e6:.1f}-{pos[b] / 1e6:.1f} Mb"))
         y += 9
@@ -85,7 +94,7 @@ def _chromosome(chrom, r, sibs, segs):
             f"aria-label='chromosome {_e(chrom)}'>" + "".join(out) + "</svg>")
 
 
-def _dissents(verdicts):
+def _dissents(verdicts: pd.DataFrame | None) -> str:
     if verdicts is None or not len(verdicts):
         return "<h2>Claims</h2><p class=muted>No relatives given: the grandparents are not named.</p>"
     counts = verdicts.verdict.value_counts()
@@ -93,43 +102,38 @@ def _dissents(verdicts):
     d = verdicts[verdicts.verdict == "dissents"]
     if not len(d):
         return f"<h2>Claims</h2><p>{head}. None dissents.</p>"
-    rows = "".join(f"<tr><td>{_e(r.match)}</td><td>{_e(r.subject)}</td><td>{_e(r.chrom)}</td>"
-                   f"<td class=n>{r.start / 1e6:.1f}-{r.end / 1e6:.1f}</td><td>{_e(r.lineage)}</td>"
-                   f"<td>{_e(r.phasing_says)}</td></tr>" for r in d.head(100).itertuples())
+    rows = "".join(f"<tr><td>{_e(r['match'])}</td><td>{_e(r['subject'])}</td><td>{_e(r['chrom'])}</td>"
+                   f"<td class=n>{r['start'] / 1e6:.1f}-{r['end'] / 1e6:.1f}</td><td>{_e(r['lineage'])}</td>"
+                   f"<td>{_e(r['phasing_says'])}</td></tr>" for r in d.head(100).to_dict("records"))
     return (f"<h2>Claims</h2><p>{head}. These dissent (the other claims say otherwise):</p>"
             "<div class=wrap><table><tr><th>match</th><th>sibling</th><th>chr</th><th>Mb</th>"
             f"<th>claims</th><th>phasing says</th></tr>{rows}</table></div>")
 
 
-def _matches(m):
+def _matches(m: pd.DataFrame) -> str:
     rows = "".join(
-        f"<tr><td>{_e(r.match)}</td><td class=n>{r.cM:.0f}</td>"
-        + "".join(f"<td class=n>{getattr(r, g):.0f}</td>" for g in GRANDPARENTS)
-        + f"<td class=n>{r.unsorted:.0f}</td><td><b>{_e(r.grandparent)}</b></td>"
-        f"<td>{_e(r.siblings)}</td></tr>" for r in m.head(200).itertuples())
+        f"<tr><td>{_e(r['match'])}</td><td class=n>{r['cM']:.0f}</td>"
+        + "".join(f"<td class=n>{r[g]:.0f}</td>" for g in GRANDPARENTS)
+        + f"<td class=n>{r['unsorted']:.0f}</td><td><b>{_e(r['grandparent'])}</b></td>"
+        f"<td>{_e(r['siblings'])}</td></tr>" for r in m.head(200).to_dict("records"))
     return ("<h2>Matches by grandparent</h2><p class=muted>cM over the siblings' segments, sorted "
             "to the grandparent whose painted copy they lie on.</p><div class=wrap><table><tr>"
             "<th>match</th><th>cM</th>" + "".join(f"<th>{g}</th>" for g in GRANDPARENTS)
             + f"<th>open</th><th>through</th><th>siblings</th></tr>{rows}</table></div>")
 
 
-def _runs(vals):
-    starts = np.flatnonzero(np.r_[True, vals[1:] != vals[:-1]])
-    return zip(starts, np.r_[starts[1:], len(vals)] - 1)
-
-
-def _rect(x, y, w, h, color, tip):
+def _rect(x: float, y: float, w: float, h: float, color: str, tip: str) -> str:
     return (f"<rect x='{x:.1f}' y='{y}' width='{max(w, 0.5):.1f}' height='{h}' fill='{color}'>"
             f"<title>{_e(tip)}</title></rect>")
 
 
-def _text(x, y, t):
+def _text(x: float, y: float, t: str) -> str:
     return f"<text x='{x}' y='{y}'>{_e(t)}</text>"
 
 
-def _ckey(c):
+def _ckey(c: str) -> tuple[int, int] | tuple[int, str]:
     return (0, int(c)) if str(c).isdigit() else (1, str(c))
 
 
-def _e(t):
+def _e(t: object) -> str:
     return html.escape(str(t))

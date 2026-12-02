@@ -18,5 +18,5 @@ imports them from here).
 Files: docs/man/vphase-files.5.md.
 
 Self-contained: imports numpy, pandas, matplotlib and its own modules only
-(tests/test_smoke.py checks), so it can be split out as its own package.
+(tests/test_vphase.py checks), so it can be split out as its own package.
 """

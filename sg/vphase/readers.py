@@ -12,12 +12,16 @@ readers (sg.readers.ftdna_io, myheritage_io) also handle pasted web tables,
 damaged characters (å/ä/ö), match keys and duplicates; these only read
 columns, names as written.
 """
+from __future__ import annotations
+
 import html
+import os
 import re
+from pathlib import Path
 
 import pandas as pd
 
-COLS = {   # vendor column -> ours; FTDNA, then MyHeritage (English, Swedish)
+COLS: dict[str, str] = {   # vendor column -> ours; FTDNA, then MyHeritage (English, Swedish)
     "Match Name": "match", "Chromosome": "chrom", "Start Location": "start",
     "End Location": "end", "Centimorgans": "cM", "Centimorgans(cM)": "cM",
     "Matching SNPs": "snps",
@@ -30,13 +34,13 @@ TRIANGULATED = "All selected DNA Matches"      # MyHeritage one-to-many: not a p
 _TITLE = re.compile(r"^(mr|mrs|ms|miss|dr)\.\s+", re.I)
 
 
-def name(x):
+def name(x: object) -> str:
     """A match name with spacing collapsed and a title ("Mr. ") dropped:
     the vendors space and title names differently between their files."""
     return _TITLE.sub("", re.sub(r"\s+", " ", str(x)).strip())
 
 
-def read_segments(path, subject):
+def read_segments(path: str | os.PathLike[str], subject: str) -> pd.DataFrame:
     """A chromosome-browser export (FTDNA, MyHeritage) for the tester
     `subject`: one row per segment, X kept (the phasing skips it)."""
     s = pd.read_csv(path, encoding="utf-8-sig", dtype=str).drop_duplicates()   # as received
@@ -45,7 +49,10 @@ def read_segments(path, subject):
     if missing:
         raise ValueError(f"{path}: no column for {', '.join(sorted(missing))} "
                          f"(columns: {', '.join(s.columns)})")
-    num = lambda c: pd.to_numeric(s[c].str.replace(",", "", regex=False), errors="coerce")  # noqa: E731
+
+    def num(c: str) -> pd.Series:
+        return pd.to_numeric(s[c].str.replace(",", "", regex=False), errors="coerce")
+
     out = pd.DataFrame(dict(subject=subject, match=s["match"].map(name), chrom=s.chrom.str.strip(),
                             start=num("start"), end=num("end"), cM=num("cM"),
                             snps=num("snps") if "snps" in s else pd.NA))
@@ -56,16 +63,16 @@ def read_segments(path, subject):
 ROW = re.compile(r"\b(\d{1,2}|X)\s+([\d,]+)\s+([\d,]+)\s+([\d.]+)\s+([\d,]+)\b")
 
 
-def read_one_to_one(path):
+def read_one_to_one(path: str | os.PathLike[str]) -> pd.DataFrame:
     """A saved GEDmatch one-to-one comparison page: its segment rows
     ("chr start end cM SNPs", GRCh37) as chrom, start, end, cM, snps."""
-    t = html.unescape(re.sub(r"<[^>]+>", " ", open(path, encoding="utf-8", errors="replace").read()))
+    t = html.unescape(re.sub(r"<[^>]+>", " ", Path(path).read_text(encoding="utf-8", errors="replace")))
     return pd.DataFrame([(c, int(s.replace(",", "")), int(e.replace(",", "")), float(cm),
                           int(n.replace(",", ""))) for c, s, e, cm, n in ROW.findall(t)],
                         columns=["chrom", "start", "end", "cM", "snps"])
 
 
-def one_to_one(path, subject, match):
+def one_to_one(path: str | os.PathLike[str], subject: str, match: str) -> pd.DataFrame:
     """A GEDmatch one-to-one page as segments.csv rows of `subject` with `match`."""
     return read_one_to_one(path).assign(subject=subject, match=match)[
         ["subject", "match", "chrom", "start", "end", "cM", "snps"]]

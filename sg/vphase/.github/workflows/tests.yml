@@ -18,8 +18,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install .
+      - run: pip install '.[dev]'
       - run: cd /tmp && python -m unittest vphase.tests.test_vphase -v
       - run: cd /tmp && python -m vphase demo --out /tmp/demo
       - run: cd notebooks && VPHASE_QUICK=1 python phase_three_siblings.py
-      - run: pip install ruff && ruff check .
+      - run: ruff check .
+      - run: ty check --python "$(which python)"   # the checkout folder is vphase: pyproject.toml
