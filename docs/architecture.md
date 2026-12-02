@@ -345,6 +345,11 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   scenarios the tests and later the models are checked against. Reads
   Ped-sim's output too (`from_pedsim`), for sex-specific maps and
   interference.
+- `register_ocr/`: the archive shelf and its readers, run by hand after
+  an export, not pipeline steps: `shelf.py` fetches the cited volumes and
+  reads them in two passes (Apple Vision for lines and print, TrOCR for
+  handwriting), `rows.py` and `table.py` read the people's rows from the
+  text (shelf(1), rows(1), table(1), sweep(1)); its README has the setup.
 - `experiments/`: research sketches on the simulator, kept to rerun and
   learn from, not pipeline steps (genetics.md, "Sparse regimes").
 - `baseline.py`: freezes the output tables and diffs a later run against

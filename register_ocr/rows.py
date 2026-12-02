@@ -330,7 +330,7 @@ def cols_cells(vision, l):
 # ---- places in a move (the gazetteer's parishes, abbreviations expanded)
 
 NAMES = {}
-for r in csv.DictReader(open(Path(__file__).parents[2] / "gazetteer/parish_names.tsv", encoding="utf-8"), delimiter="\t"):
+for r in csv.DictReader(open(Path(__file__).parents[1] / "gazetteer/parish_names.tsv", encoding="utf-8"), delimiter="\t"):
     for x in [r["label"]] + [a for a in r["aliases"].split("|") if a]:
         m = re.match(r"(.+?)s? (lands|stads)?(församling|socken)$", x.strip())
         base = (m.group(1) if m else x.strip()).lower()

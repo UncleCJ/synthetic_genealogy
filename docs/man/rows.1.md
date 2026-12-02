@@ -2,7 +2,7 @@
 
 ## NAME
 
-experiments/register_ocr/rows.py — the cited people's rows on the archive shelf: moves and remarks (sketch)
+register_ocr/rows.py — the cited people's rows on the archive shelf: moves and remarks (sketch)
 
 ## SYNOPSIS
 
@@ -124,5 +124,5 @@ and its output written, from the shared shelf, e.g.
 
 ## SEE ALSO
 
-shelf(1), `experiments/register_ocr/README.md` (cells.py, htr.py),
+shelf(1), `register_ocr/README.md` (cells.py, htr.py),
 docs/records.md (the Family view).

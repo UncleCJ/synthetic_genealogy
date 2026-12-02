@@ -1,9 +1,9 @@
-"""table.py (experiments/register_ocr): printed register pages as tables, on made-up lines."""
+"""table.py (register_ocr): printed register pages as tables, on made-up lines."""
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments/register_ocr"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "register_ocr"))
 import table  # noqa: E402
 
 

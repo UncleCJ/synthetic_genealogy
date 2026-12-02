@@ -65,12 +65,12 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-MAIN = Path(__file__).resolve().parents[2]
+MAIN = Path(__file__).resolve().parents[1]
 while not (MAIN / "family.toml").exists() and MAIN.parent != MAIN:
     MAIN = MAIN.parent  # a worktree: use the main checkout's family.toml
 if not (MAIN / "family.toml").exists():
-    MAIN = Path(__file__).resolve().parents[2]  # none found: name this checkout's in messages
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    MAIN = Path(__file__).resolve().parents[1]  # none found: name this checkout's in messages
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from sg.common import config  # noqa: E402
 from sg.records import riksarkivet  # noqa: E402
 CONFIG = Path(os.environ.get("FAMILY_CONFIG") or MAIN / "family.toml")

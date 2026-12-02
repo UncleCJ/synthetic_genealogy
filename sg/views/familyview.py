@@ -121,7 +121,7 @@ def shelf_hints(archive, data_dir):
     servants, lodgers, [[elder role, text]], volume, years, page]]} from
     data_dir/households_read.tsv, {(store id, volume, page): (verdict,
     image, name read, farm read)} from data_dir/citations_read.tsv; all written by
-    experiments/register_ocr/rows.py). Empty when the files are absent."""
+    register_ocr/rows.py). Empty when the files are absent."""
     import csv
     pages, moves = {}, defaultdict(list)
     p = Path(archive) / "pages.tsv"
