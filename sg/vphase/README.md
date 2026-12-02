@@ -1,5 +1,7 @@
 # vphase
 
+[![tests](https://github.com/UncleCJ/vphase/actions/workflows/tests.yml/badge.svg)](https://github.com/UncleCJ/vphase/actions/workflows/tests.yml)
+
 Which grandparent three full siblings inherited, where, from their raw DNA
 files. Automated visual phasing: the siblings' and their mother's
 genotypes in, a painting of each sibling's DNA by grandparent out, with
@@ -7,31 +9,57 @@ the matches sorted by the grandparent they came through.
 
 Everything runs locally. Nothing is uploaded.
 
-## Try it
+![Three siblings' chromosomes 1-3, each painted in four colours by the grandparent it came from](docs/img/painting.png)
 
-    python3 -m vphase demo          # standalone (pip install .)
-    python3 -m sg.vphase demo       # inside synthetic_genealogy
+*Chromosomes 1–3 of the demo's made-up siblings anna, bo and cia: for each,
+the upper bar is the copy from their father, coloured by which of his
+parents it came from, the lower bar the copy from their mother. Where a
+colour changes, a crossover. The demo's whole report, with the sibling
+comparisons, each relative's claims and the sorted matches, is one
+self-contained page: [docs/demo/report.html](docs/demo/report.html)
+(download it and open it in a browser).*
+
+## What you need
+
+- Raw DNA files (autosomal genotypes) of **three full siblings** and
+  **their mother**. Validated on FTDNA Family Finder; MyHeritage, 23andMe
+  and AncestryDNA files are read from their documented formats.
+- To name the grandparents: a few **relatives of known lineage**, their
+  shared segments with the siblings (chromosome-browser exports from FTDNA
+  or MyHeritage, or DNA Painter profiles), and where they sit in a family
+  tree (GEDCOM). Without them the painting has the right shape but
+  anonymous colours.
+- Python 3.11 or newer.
+
+## Install and try it
+
+    pip install git+https://github.com/UncleCJ/vphase    # or: uv tool install git+…
+    vphase demo
 
 The demo makes up a family (three siblings, their mother, a relative
 through each grandparent, a dozen other matches, a small family tree),
 phases it in about 15 seconds and compares the result with the made-up
-truth. Open `vphase-demo/report.html`.
+truth: about 97% of the painting has the right grandparent. Open
+`vphase-demo/report.html`.
 
 With your own files:
 
-    python3 -m vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
-    python3 -m vphase segments anna=anna_segments.csv bo=bo_segments.csv mum=mum_segments.csv
-    python3 -m vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
-    python3 -m vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+    vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
+    vphase segments anna=anna_segments.csv bo=bo_segments.csv mum=mum_segments.csv
+    vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
+    vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
         --segments segments.csv --relatives relatives.csv --map hapmap2_grch37/ --out phased/
 
 `check` comes first for a reason: a half-sibling or a swapped file gives a
 confident, wrong answer, not an error. Commands and files:
 [vphase(1)](docs/man/vphase.1.md), [vphase-files(5)](docs/man/vphase-files.5.md).
 In a notebook: [notebooks/phase_three_siblings.py](notebooks/phase_three_siblings.py)
-(a jupytext notebook; outputs are never saved).
+(a jupytext notebook, `pip install "vphase[notebook]"`; outputs are never
+saved). `run` also writes a DNA Painter profile backup per sibling.
 
-Needs Python 3.11+, numpy, pandas, matplotlib.
+For real kits, give `run --map` a genetic map: HapMap II on GRCh37
+(genetic_map_HapMapII_GRCh37.tar.gz from NCBI's HapMap FTP,
+hapmap/recombination/2011-01_phaseII_B37). Without one, 1 cM per Mb.
 
 ## Words
 
@@ -100,10 +128,6 @@ disequilibrium): they show the method working, not its accuracy.
 
 Not done: the X chromosome; a run without a parent.
 
-For real kits, give `run --map` a genetic map: HapMap II on GRCh37
-(genetic_map_HapMapII_GRCh37.tar.gz from NCBI's HapMap FTP,
-hapmap/recombination/2011-01_phaseII_B37). Without one, 1 cM per Mb.
-
 ## Layout
 
 `model` (decoding), `labels` (naming), `anchors`, `dnapainter`, `gedcom`,
@@ -111,6 +135,18 @@ hapmap/recombination/2011-01_phaseII_B37). Without one, 1 cM per Mb.
 `validate` (trust), `synth` (synthetic families), `cli`. The modules import
 only numpy, pandas, matplotlib and each other; `tests/` checks it.
 
+## Developing
+
+    pip install -e ".[dev]"
+    python -m unittest vphase.tests.test_vphase
+    ruff check . && ty check .
+    python docs/showcase.py      # after a change to the model, plot or report
+
+`docs/showcase.py` rebuilds the picture above and the demo report from the
+synthetic family, so both may be committed. Real DNA never is:
+`git config core.hooksPath hooks` turns on a pre-push guard that refuses
+raw kits, segment lists, trees and notebooks with outputs.
+
 Developed inside [synthetic_genealogy](https://github.com/UncleCJ/synthetic_genealogy)
 as `sg/vphase` and split out from there with `git subtree split`; changes
-go there first.
+go there first. MIT licensed.

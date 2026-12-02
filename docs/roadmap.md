@@ -231,7 +231,11 @@ each step on its own and behaviour unchanged:
   2026-12-01 as [UncleCJ/vphase](https://github.com/UncleCJ/vphase) by
   `git subtree split` (architecture.md says how to refresh it). The command
   takes a genetic map (`run --map`; `GeneticMap` now lives in the package).
-  Next: a run without a parent.
+  Since 2026-12-02 it stands as its own project: a README for people
+  (picture, what you need, install, try it), a showcase built from the
+  synthetic family (`docs/showcase.py`), and type hints checked by ty in
+  both repositories. Next: a run without a parent; later, GitHub Pages
+  from its docs/ (the demo report as a live page).
 
 ## 2. Views: focus, lenses, links
 

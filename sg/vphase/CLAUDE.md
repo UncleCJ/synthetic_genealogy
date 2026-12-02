@@ -16,6 +16,13 @@ files: docs/man/vphase.1.md, docs/man/vphase-files.5.md.
   `ruff check .` before committing; the limits in ruff.toml only go down.
 - Code may be a readable sketch; say in its docstring what is validated
   and on what, and what is not.
+- Type hints say what a function takes and gives: parameters what the
+  body needs (`Iterable`, `Sequence`, `Mapping`), returns exactly what
+  comes back; a recurring shape gets a name (TypeAlias, TypedDict,
+  `Literal`). Python 3.11 spelling; `ty check .` is clean.
+- The showcase (docs/img/, docs/demo/) is made by docs/showcase.py from
+  the synthetic family only; rerun it when the model, plot or report
+  changes. docs/ is kept ready to serve as GitHub Pages (relative links).
 - Docs describe what exists. A command's man page changes with its flags
   and files; the README's words section with a new term.
 - Before adding a module, flag or file, ask whether an existing one can do
