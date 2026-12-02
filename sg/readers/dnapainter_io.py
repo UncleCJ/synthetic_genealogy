@@ -36,8 +36,9 @@ if __name__ == "__main__":
     from sg.common import config
     cfg = config.load()
     D = cfg["data_dir"]
-    if not cfg.get("dnapainter"):
-        raise SystemExit("no [dnapainter] backups in family.toml; nothing to read")
+    if not cfg.get("dnapainter"):            # optional: a family may not use DNA Painter
+        print("no [dnapainter] backups in family.toml: nothing to read")
+        sys.exit()
     df = load_all({k: D / f for k, f in cfg["dnapainter"].items()},
                   asserted_by=f"{cfg.get('owner', 'unknown')} (DNA Painter, manual)",
                   close_family=cfg.get("match_filter", {}).get("close_family", ()))
