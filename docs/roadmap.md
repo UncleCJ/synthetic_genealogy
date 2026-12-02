@@ -164,7 +164,9 @@ the inference model.
    painting's misses gather where the haplotype is common?
 5. Interval emissions and a per-export observation model in the copy
    model (`END_CROSSOVER` is a fixed 0.5 today), measured by 1.
-6. Independence groups per cluster, and path reliability per letter.
+6. Independence groups per cluster, and path reliability per letter. Today
+   the `group` column is recorded but unused (`one_per_group` is a sketch),
+   so a match that several sources name counts once per source.
 7. The parish ranking scored by distribution distance (section 8).
 
 Open: whether the archive holds an FTDNA 2020 export at the 1 cM floor

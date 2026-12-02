@@ -147,7 +147,8 @@ the chance a segment of that length is real (short vendor segments are
 often false). It enters as (1 − w) + w·[state under c] over the segment,
 tempered so the whole segment counts as one observation; overlapping
 segments of one match are merged. Every assertion carries an independence
-group (`assertions.py`), so one match counts once.
+group (`assertions.py`, by default the match), but nothing weights by it yet:
+a match that several sources name counts once per source.
 
 A segment end is, with probability ½ (half the meioses that can cut a
 shared segment are on our side) times the assertion's weight, a crossover on
