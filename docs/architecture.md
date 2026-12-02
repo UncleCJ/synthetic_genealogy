@@ -185,7 +185,9 @@ reverse; inputs come as DataFrames or paths, the map as anything with
   moved from genetics.md), CLAUDE.md, LICENSE, pyproject.toml (the folder
   is the package `vphase`), ruff.toml, .gitignore, hooks/pre-push,
   .github/workflows (inert here), notebooks/ (jupytext `.py`, run in the
-  tests). Published as [UncleCJ/vphase](https://github.com/UncleCJ/vphase);
+  tests), docs/ (man pages, and the showcase that `docs/showcase.py` builds
+  from the synthetic family: a painting for the README and the demo's
+  report; relative links, so docs/ can be served as GitHub Pages). Published as [UncleCJ/vphase](https://github.com/UncleCJ/vphase);
   changes are made here, then the public repository is refreshed from
   pushed main (the split is deterministic, so it fast-forwards):
 
