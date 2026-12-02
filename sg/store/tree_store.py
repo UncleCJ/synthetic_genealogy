@@ -458,14 +458,6 @@ class Store:
         self.db.commit()
         self.note(who, f"DNA match {match_id} -> tree person {person} (was {old[0] if old else None})", why)
 
-    def set_segment_lineage(self, n, lineage, who, why):
-        old = self.db.execute("select kit, match, chrom, start, end_, grandparent, lineage from segment where n=?",
-                              (n,)).fetchone()
-        self.db.execute("update segment set lineage=?, origin=? where n=?", (lineage, f"edit:{who}", n))
-        self.db.commit()
-        self.note(who, f"segment {old[0]} x {old[1]} chr{old[2]}:{old[3]}-{old[4]}: lineage {lineage} "
-                       f"(placement said {old[5]}, was {old[6]})", why)
-
     def export_genetics(self, outdir):
         import pandas as pd
         out = Path(outdir)

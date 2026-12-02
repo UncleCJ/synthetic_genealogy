@@ -16,6 +16,22 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff"]
+dev = ["ruff", "vulture"]
 # Riksarkivet's handwriting model, in a venv of its own (register_ocr/README.md)
 htr = ["torch", "transformers<5", "pillow"]
+
+# Dead code: `uv run vulture` (CI runs it). tests/ is left out, so a name only
+# the tests use counts as unused; vulture cannot tell unittest classes apart.
+[tool.vulture]
+paths = ["."]
+exclude = [".venv/", "sg/vphase/", "tests/"]
+ignore_names = [
+    # called by a framework, not by us
+    "do_POST", "log_message", "with_segments", "row_factory", "MAX_IMAGE_PIXELS",
+    # kept on purpose: API, a vendor format, a documented setter, a sketch
+    "difference", "read_triangulated", "set_person", "one_per_group",
+    # used only by tests: review whether the pipeline should use or drop them
+    "mh_match_id", "mh_pair", "mh_match_in", "key_strength", "precision",
+    "from_ahnentafel", "calibration", "copy_labels", "written_parish",
+    "cited_guess", "parish_how", "name_fold",
+]

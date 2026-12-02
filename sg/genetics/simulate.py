@@ -420,7 +420,7 @@ def run_pedsim(ped, binary, simmap, workdir, copies=1, seed=0, intf=None, name="
 
 
 # ------------------------------------------------------------- scenarios
-def family(cousin_depth=2, siblings=3, twin_fathers=False):
+def family(siblings=3, twin_fathers=False):
     """A standard test family, four grandparents back plus their parents:
 
         ggp: FFF FFM FMF FMM MFF MFM MMF MMM   (the eight great-grandparents)

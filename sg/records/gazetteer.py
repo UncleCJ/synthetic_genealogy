@@ -61,11 +61,6 @@ def fold(name):
     return re.sub(r"([a-zåäö])\1+", r"\1", s)
 
 
-def ascii_slug(s):
-    s = unicodedata.normalize("NFKD", s)
-    return re.sub(r"[^a-z0-9]+", "-", s.encode("ascii", "ignore").decode().lower()).strip("-")
-
-
 _C = "b-df-hj-np-tv-zß"         # consonants, for genitive s
 _OWN_S = re.compile(r"(?:fors|ss|\bLars|\bHans)$", re.I)     # a name's own s: Swedish adds none after it
 

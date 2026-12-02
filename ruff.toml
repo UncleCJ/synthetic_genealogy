@@ -1,4 +1,4 @@
-# Lint only (no formatter): `python3 -m ruff check .` (pip install ruff).
+# Lint only (no formatter): `uv run ruff check .`.
 # Pyflakes catches unused and undefined names; the two size limits keep long
 # functions from coming back. They sit at today's longest functions: lower
 # them as those are split (when next touched), never raise them.

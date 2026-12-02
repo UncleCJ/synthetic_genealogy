@@ -250,7 +250,7 @@ def register(root, tag, ids, names, width, floor):
                     continue
                 nums = [int(k) for k in re.findall(r"\b(\d{1,3})\b", t)]
                 if not nums:   # folios are boxes of their own, right of the name, within its height
-                    right = [t2 for x2, y2, w2, h2, t2 in bx
+                    right = [t2 for x2, y2, _, h2, t2 in bx
                              if y - 0.004 < y2 + h2 / 2 < y + h + 0.004
                              and x + w - 0.01 < x2 < x + w + 0.3 and re.fullmatch(r"[\d\s.,-]+", t2)]
                     nums = [int(k) for t2 in right for k in re.findall(r"\d{1,3}", t2)]

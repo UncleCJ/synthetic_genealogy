@@ -211,13 +211,6 @@ class CopyModel:
         idx = np.clip(np.searchsorted(g, cm), 0, len(g) - 1)
         return P[idx]
 
-    def marginal(self, chrom, side, pos_bp, code):
-        """P(copy under `code`) at positions (code shorter than depth sums
-        over its states)."""
-        S = states(side, self.depth)
-        sel = np.array([s.startswith(code[: self.depth]) for s in S])
-        return self.at(chrom, side, pos_bp)[:, sel].sum(1)
-
     def _gp_cumsum(self, chrom, side):
         """Running sum of P(copy under side+"F") along the grid (cached)."""
         cache = self.__dict__.setdefault("_gp_cache", {})
