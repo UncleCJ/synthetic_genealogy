@@ -69,4 +69,4 @@ row and the tree give a parish, 82 agree and 7 differ.
 
 ## SEE ALSO
 
-rows(1), shelf(1), gazetteer(1), htr.py (the TrOCR pass over the shelf)
+rows(1), shelf(1), gazetteer(1), `shelf.py htr` (the TrOCR pass over the shelf)

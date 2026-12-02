@@ -88,7 +88,7 @@ a Claude session to do steps 2–7):
    (one whose person was re-entered belongs in successors.tsv instead);
    look again at each **conflict**.
 7. Refresh the archive shelf for the new citations: `shelf.py fetch`,
-   `shelf.py ocr`, `htr.py data/archive --cited`, then `table.py` and
+   `shelf.py ocr`, `shelf.py htr --cited`, then `table.py` and
    `rows.py` (shelf(1), table(1), rows(1)). TrOCR takes hours, so run the
    chain in the background.
 8. Archive the export on Drive (the archive routine) and back up the

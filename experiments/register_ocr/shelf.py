@@ -3,6 +3,7 @@
 python3 shelf.py fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
 python3 shelf.py index [--root DIR]
 python3 shelf.py ocr [--follow] [--root DIR]
+python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
 python3 shelf.py rush <viewer URL> [--floor-gb 15] [--root DIR]
 python3 shelf.py frontmatter [--root DIR]
 python3 shelf.py pages [--root DIR]
@@ -37,8 +38,11 @@ family links its archive to the first's, families.txt lists both):
   structure.tsv (public structure only), pending-login.tsv, log.tsv
 `ocr` runs Apple Vision (vision.swift, compiled once into ROOT/.bin) on
 every full-size image without output yet, writing <volume>/ocr/<image>.vision.tsv
-(box x y w h, then three candidates|confidence; untuned, raw). --follow
-keeps polling while fetch adds images, and stops after an idle day.
+(box x y w h, then three candidates|confidence). --follow keeps polling
+while fetch adds images, and stops after an idle day. Vision is the first
+of two readers: it finds the lines and reads print; `htr` then reads the
+handwriting on the same boxes with TrOCR (.trocr.tsv beside), running
+htr.py in its own venv (~/.cache/sg-htr-venv, offline).
 `frontmatter` sorts the unpaginated images that have Vision text into
 target (filming cards: BEGIN/BÖRJAN, county and date), cover (few short
 lines), index (many lines, most with digits) or other, into
@@ -459,6 +463,18 @@ def vision(root, exe, img):
     return out
 
 
+HTR_PY = Path.home() / ".cache/sg-htr-venv/bin/python"
+
+
+def htr(root, flags):
+    """The second pass: htr.py (TrOCR) in its own venv, offline, on ROOT."""
+    if not HTR_PY.exists():
+        raise SystemExit(f"no {HTR_PY}: set it up as in README.md (TrOCR)")
+    env = dict(os.environ, HF_HUB_OFFLINE="1")
+    cmd = [str(HTR_PY), str(Path(__file__).with_name("htr.py")), str(root), *flags]
+    sys.exit(subprocess.run(cmd, env=env).returncode)
+
+
 def ocr(root, follow):
     exe = vision_exe(root)
     idle = 0
@@ -647,7 +663,7 @@ def pages(root):
 if __name__ == "__main__":
     need_family()
     a = sys.argv[1:]
-    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "frontmatter", "pages"):
+    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "htr", "frontmatter", "pages"):
         raise SystemExit(__doc__)
 
     def opt(k, d):
@@ -666,6 +682,9 @@ if __name__ == "__main__":
         pages(root)
     elif a[0] == "ocr":
         ocr(root, "--follow" in a)
+    elif a[0] == "htr":
+        htr(root, [x for i, x in enumerate(a[1:], 1)
+                   if x != "--root" and a[i - 1] != "--root"])
     else:
         fetch(root, [int(x) for x in opt("--phases", "1,3,4,6").split(",")],
               float(opt("--floor-gb", "15")))

@@ -315,8 +315,8 @@ index pages, is the shape they ask for.
 
 The pages are read on the machine, with no cloud service: Apple Vision
 for line boxes and printed or typed text, Riksarkivet's own handwriting
-model (TrOCR, run locally) for handwriting, about 50 s a page. Raw and
-untuned: Vision's boxes cut across table columns, so the text sorts
+model (TrOCR, run locally) for handwriting on Vision's boxes, about 25 s
+a page (shelf(1)). Untuned: Vision's boxes cut across table columns, so the text sorts
 pages rather than proves them. From it:
 
 - front matter classed by text alone (filming cards, title pages, printed

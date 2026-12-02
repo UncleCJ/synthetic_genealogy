@@ -9,6 +9,7 @@ experiments/register_ocr/shelf.py — keep cited archive volumes locally as a re
     python3 shelf.py fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
     python3 shelf.py index [--root DIR]
     python3 shelf.py ocr [--follow] [--root DIR]
+    python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
     python3 shelf.py rush <viewer URL> [--floor-gb 15] [--root DIR]
     python3 shelf.py frontmatter [--root DIR]
     python3 shelf.py pages [--root DIR]
@@ -79,10 +80,24 @@ cookies for `.riksarkivet.se`). Without it, or once it expires, the first
 401 in a volume skips the rest of that volume and is listed in
 `pending-login.tsv`; rerun with a fresh cookie.
 
-`ocr` runs Apple Vision (`vision.swift`, compiled once into
-`ROOT/.bin/vision`) on each full-size image that has no output yet: raw
-and untuned, kept for later passes. `--follow` polls every ten minutes
-while `fetch` adds images and stops after an idle day.
+The held pages are read on this machine in two passes, by two readers
+that share one set of line boxes:
+
+1. `ocr`: Apple Vision finds the text lines on every full-size image
+   and reads print and typed text, about 0.4 s a page, into
+   `ocr/<image>.vision.tsv`.
+2. `htr`: Riksarkivet's TrOCR handwriting model re-reads Vision's boxes
+   on the handwritten pages, about 25 s a page, into `.trocr.tsv`
+   beside, with the same boxes.
+
+Whoever reads the text (rows(1), table(1), serve(1)) takes TrOCR's
+where it read a box and Vision's otherwise. Vision sets the layout: where
+its boxes split or merge a handwritten line, TrOCR's text does too.
+
+`ocr` runs Vision (`vision.swift`, compiled once into
+`ROOT/.bin/vision`) on each full-size image that has no output yet.
+`--follow` polls every ten minutes while `fetch` adds images and stops
+after an idle day.
 
 `rush` takes one image now, from a viewer link
 (`sok.riksarkivet.se/bildvisning/<volume>_<image>`, or an IIIF
@@ -90,10 +105,12 @@ while `fetch` adds images and stops after an idle day.
 is new, the image full size, and its Vision text, stored as `fetch` and
 `ocr` store them. It prints the image and Vision file paths.
 
-A second pass, `experiments/register_ocr/htr.py ROOT [--follow] [--only TEXT] [--cited]` (run with
-`~/.cache/sg-htr-venv/bin/python`, `HF_HUB_OFFLINE=1`), re-reads Vision's
-line boxes with Riksarkivet's TrOCR handwriting model into `.trocr.tsv`
-beside each Vision file, skipping covers and typed pages. Greedy decoding, about 25 s a page (3 beams took twice as long; on 40 cited
+`htr` runs TrOCR on each Vision file without a `.trocr.tsv`, skipping
+covers and typed pages. The model needs torch and `transformers<5`, so
+`htr` runs `htr.py` with `~/.cache/sg-htr-venv/bin/python` and
+`HF_HUB_OFFLINE=1` (set up once as in `experiments/register_ocr/README.md`;
+`htr.py ROOT …` can also be run there directly). `--follow` as for
+`ocr`. Greedy decoding (3 beams took twice as long; on 40 cited
 pages 95 of 99 citation verdicts were unchanged, and the 4 changes went both ways).
 `--only TEXT` reads just the Vision files whose path contains TEXT (say
 `C0023142/ocr/Bild 0062`), covers and unclassed pages included.
@@ -107,7 +124,7 @@ such as Barnhusbarn or Folkmängden), cover (few short lines, or a title
 page: Församlingsbok, Husförhörs-Bok, …bok within the first three lines
 of at most twelve), index (15 lines or more, most with digits; mostly
 farm registers), other or blank, into `frontmatter.tsv`. Rough rules,
-spot-checked on text only, unvalidated. `htr.py` reads unpaginated pages
+spot-checked on text only, unvalidated. `htr` reads unpaginated pages
 only when classed as index, and leaves typed or printed pages (Vision
 confident on 80% of the lines) to Vision.
 
