@@ -87,17 +87,26 @@ def geography_page(src, dst, kept):
         mh, _, _, kin, branch, lineage, born, died, spouses = old[i][:9]   # the name's unknown-parts flag goes with the name
         pid, label = kept[mh]
         lin = _first(lineage)
-        people.append([pid, label, f"{lin[:3]}… line", kin, branch, lin, born, died,
+        people.append([pid, label.split(" (")[0], f"{lin[:3]}… line", kin, branch, lin, born, died,   # the page adds the years
                        [new_ix[s] for s in spouses if s in new_ix]])
-    rows = []
-    for r in d["rows"]:
+    rows, row_ix = [], {}
+    for i, r in enumerate(d["rows"]):
         if r[0] in new_ix:
             r = list(r)
             r[0] = new_ix[r[0]]
             r[14] = ""                    # MyHeritage link
+            row_ix[i] = len(rows)
             rows.append(r)
-    d.update(people=people, rows=rows)
+    d.update(people=people, rows=rows, **trails(d, row_ix))
     dst.write_text(head + viewkit.pack_data(d) + tail, encoding="utf-8")
+
+
+def trails(d, row_ix):
+    """Steps and loose ends between the kept rows, renumbered; a loose
+    end's lead keeps its page, not who is on it ("p. 55, mother Name")."""
+    steps = [[row_ix[a], row_ix[b], *rest] for a, b, *rest in d.get("steps", []) if a in row_ix and b in row_ix]
+    ends = [[row_ix[e[0]], *e[1:8], e[8].split(",")[0]] for e in d.get("ends", []) if e[0] in row_ix]
+    return dict(steps=steps, ends=ends)
 
 
 VALUES = {"OCCU", "TITL", "EDUC"}     # event values kept: occupations, titles; notes go
@@ -156,7 +165,8 @@ def family_page(src, dst):
                        *(p[10:12] if p[0] in kept else ["", ""])])
     life = {new[o][0]: [[e[0], e[1], e[2], e[3] if e[0] in VALUES and not e[3].startswith("erratum") else "", *e[4:]]
                         for e in L] for o, L in d["life"].items() if o in kept}
-    refs = {new[o][0]: [r[:5] + [r[5] if "riksarkivet.se" in r[5] else ""] + r[6:] for r in rs]
+    refs = {new[o][0]: [r[:5] + [r[5] if "riksarkivet.se" in r[5] else ""]
+                        + [QUOTED.sub("'…'", x) if isinstance(x, str) else x for x in r[6:]] for r in rs]
             for o, rs in d["refs"].items() if o in kept}
     trees = {new[o][0]: n for o, n in d["trees"].items() if o in kept}
     fams = []
@@ -169,9 +179,31 @@ def family_page(src, dst):
         dated = (h in kept or not h) and (w in kept or not w)
         fams.append([f"F{len(fams) + 1}", new[h][0] if h else None, new[w][0] if w else None, ks,
                      m if dated else None, mr if dated else "", dv if dated else None])
-    d.update(root="A1", people=people, life=life, refs=refs, trees=trees, fams=fams)
+    d.update(root="A1", people=people, life=life, refs=refs, trees=trees, fams=fams, **shelf_extras(d, new, kept))
     dst.write_text(head + viewkit.pack_data(d) + tail, encoding="utf-8")
     return {new[x][0] for x in kept}
+
+
+QUOTED = re.compile(r"'[^']*'")      # a name or farm read on the page, in a citation verdict
+
+
+def shelf_extras(d, new, kept):
+    """The family page's other fields for the kept people, by pseudonym:
+    moves, remarks and households read on the shelf with their free text
+    blanked (it can hold names), life steps whose labels name only kept
+    relatives, and the relation levels between kept people (not their
+    evidence, which quotes names). Other trees,
+    WikiTree profiles and the errata's added sources go."""
+    nid = {o: new[o][0] for o in kept}
+    by = lambda key: {nid[o]: v for o, v in (d.get(key) or {}).items() if o in nid}
+    moves = {k: [m[:3] + [""] + m[4:] for m in v] for k, v in by("moves").items()}
+    remarks = {k: [r[:2] + [""] + r[3:] for r in v] for k, v in by("remarks").items()}
+    house = {k: [h[:4] + [[[e[0], ""] for e in h[4]]] + h[5:] for h in v] for k, v in by("house").items()}
+    steps = {k: [s[:6] + [[[kd, nid[r], y, w] for kd, r, y, w in s[6] if r in nid]] for s in v]
+             for k, v in by("steps").items()}
+    rel = {k: {nid[p]: [e[0], ""] for p, e in v.items() if p in nid} for k, v in by("rel").items()}
+    rel = {k: v for k, v in rel.items() if v}
+    return dict(moves=moves, remarks=remarks, house=house, steps=steps, rel=rel, ot={}, wt={}, added={})
 
 
 def check(folder, gedcom):
