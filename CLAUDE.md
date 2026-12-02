@@ -28,7 +28,9 @@ modules by layer (@docs/architecture.md). Read the rest when the task needs it:
 - Code may be readable sketches; flag what is unvalidated.
 - A long function reads as an outline: a short body calling named steps
   (`homes.homes` is the model). Split one when you lengthen it; run
-  `python3 -m ruff check .` before committing (limits in ruff.toml).
+  `uv run ruff check .` before committing (limits in ruff.toml).
+- Python is a uv project (pyproject.toml, uv.lock): run things with
+  `uv run python3 …`; plain `python3` outside `.venv` lacks networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
 - Work frugally (docs/concepts.md, "How we work"). Before adding a module,
   flag, file or doc section, ask whether an existing one can do the job.

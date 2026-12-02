@@ -37,12 +37,12 @@ Vision finds lines and reads print, page numbers and header years, but
 rarely names in older hands. Riksarkivet's open model
 `Riksarkivet/trocr-base-handwritten-hist-swe-2` (Hugging Face, runs
 locally, about 50 s a page on Apple MPS) reads them. Set up once, in a
-venv of its own (it needs `transformers<5`), on top of the root
-requirements so the shelf tools and `sg` import there too:
+venv of its own (torch is large; the `htr` group in `pyproject.toml`), on
+top of the project's dependencies so the shelf tools and `sg` import there too:
 
 ```bash
-python3 -m venv ~/.cache/sg-htr-venv
-~/.cache/sg-htr-venv/bin/pip install -r requirements.txt torch "transformers<5" pillow
+uv venv ~/.cache/sg-htr-venv
+uv pip install -p ~/.cache/sg-htr-venv -r pyproject.toml --group htr
 ```
 
 After the first download, run with `HF_HUB_OFFLINE=1`.

@@ -1,0 +1,21 @@
+# An application run from the checkout (python3 pipeline.py, python3 -m sg...),
+# not an installable package: no build system. Set up with `uv sync`.
+[project]
+name = "synthetic-genealogy"
+version = "0.1.0"
+description = "Genetic genealogy from segment exports, a family tree and the parish records"
+readme = "README.md"
+requires-python = ">=3.11"  # tomllib
+license = "MIT"
+dependencies = [
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "matplotlib>=3.8",
+    "networkx>=3.2",   # match_graph.py, prospects.py
+    "tabulate>=0.9",   # pandas DataFrame.to_markdown (relationship_check.py)
+]
+
+[dependency-groups]
+dev = ["ruff"]
+# Riksarkivet's handwriting model, in a venv of its own (experiments/register_ocr/README.md)
+htr = ["torch", "transformers<5", "pillow"]

@@ -14,7 +14,9 @@ python3 pipeline.py --only icw   # a single step
 python3 pipeline.py --keep-going # don't stop at a failed step; list them at the end
 ```
 
-Setup: `pip install -r requirements.txt` (python ≥ 3.11). The first step,
+Setup: `uv sync` (python ≥ 3.11), then run with `uv run python3 …`, or plain
+`python3 …` once direnv has activated `.venv` (`.envrc`). The `python3` outside
+the project lacks the dependencies (networkx). The first step,
 `tests`, runs smoke tests on synthetic data (`python3 -m unittest discover -s
 tests`, under a second): the GEDCOM reader and its vendor quirks, kinship
 with twins, the tree store's round trip and edits, the AutoCluster reader,
