@@ -12,8 +12,8 @@ jobs:
       matrix:
         python-version: ["3.11", "3.14"]   # oldest supported, the one in use
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1   # no floating major tag since v7
         with:
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked
