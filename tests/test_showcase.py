@@ -26,7 +26,13 @@ class FamilyPage(unittest.TestCase):
         ], life={"I8": [["OCCU", "1880", "Gyllenfors", "Torpare", None, ""],
                         ["EVEN", "1881", "", "a note naming Carl Old", None, ""]],
                  "I1": [["BIRT", "1980", "Somewhere", "", None, ""]]},
-            refs={"I8": [["birth", "", "Vol 1", "1850", "3", "https://www.myheritage.se/x", "mh-record", "P", 1]]},
+            refs={"I8": [["birth", "", "Vol 1", "1850", "3", "https://www.myheritage.se/x", "mh-record", "P", 1,
+                          [], [], "read on the page: 'Carl Old'"]]},
+            moves={"I8": [["in", "1880", "Gyllenfors", "fr. Carl Old's farm", "Vol 1", "3", "row found"]],
+                   "I21": [["in", "1910", "X", "", "Vol 2", "4", ""]]},
+            steps={"I8": [[1880, "1880", "A", "B", 3.0, 0, [["with", "I9", 1880, "wife"], ["with", "I21", 1880, "son"]]]]},
+            rel={"I8": {"I2": ["seen", "Carl Old and Bo Test on one page"]}, "I20": {"I8": ["cited", "Carl Old"]}},
+            ot={"x": ["a tree of Carl Old"]}, wt={"I8": "Old-1"}, added={"I8": [["a", "b", "Carl Old", "", ""]]},
             trees={}, fams=[["F1", "I8", "I9", ["I4", "I20", "I21"], 1875, "1875", None],
                             ["F2", "I2", None, ["I1"], 1970, "1970", None]])
         data["people"].append(person("I4", "Gun Test", "M", 1920, 1990, ["FF"]))
@@ -44,6 +50,11 @@ class FamilyPage(unittest.TestCase):
         self.assertEqual(set(d["life"]), {"A8"})
         self.assertEqual([e[3] for e in d["life"]["A8"]], ["Torpare", ""])
         self.assertEqual(d["refs"]["A8"][0][5], "")            # MyHeritage link gone
+        self.assertEqual(d["refs"]["A8"][0][11], "read on the page: '…'")
+        self.assertEqual(d["moves"], {"A8": [["in", "1880", "Gyllenfors", "", "Vol 1", "3", "row found"]]})
+        self.assertEqual(d["steps"]["A8"][0][6], [["with", "A9", 1880, "wife"]])   # the dropped son's label goes
+        self.assertEqual(d["rel"], {"A8c1": {"A8": ["cited", ""]}})                # No. 2 is a bare slot, not kept
+        self.assertEqual((d["ot"], d["wt"], d["added"]), ({}, {}, {}))
         self.assertEqual(d["root"], "A1")
         fams = {tuple(f[1:3]): f for f in d["fams"]}
         self.assertEqual(fams[("A8", "A9")][3], ["A4", "A8c1"])
