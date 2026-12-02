@@ -31,12 +31,12 @@ class Comparison(TypedDict):
     fir: pd.DataFrame       # ... and of the fully-identical-only one
 
 
-def holdout(results: Results, sibs: Sequence[str], mum: pd.DataFrame, claims: pd.DataFrame,
+def holdout(results: Results, sibs: Sequence[str], mum: pd.DataFrame | None, claims: pd.DataFrame,
             matches: Iterable[str] | None = None) -> pd.DataFrame:
     """One row per left-out match: lineage, claims, SNPs inside its claims
     that the others' painting names, and the share of those on the claimed
     grandparent. One labels.label() run per match: pass `matches` to limit."""
-    claims = claims[(claims.kind == "lineage") & (claims.lineage.str.len() >= 2)]
+    claims = labels.lineage_claims(claims)
     rows = []
     for m in matches if matches is not None else sorted(claims.match.unique()):
         mine = claims[claims.match == m]

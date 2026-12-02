@@ -152,12 +152,12 @@ a check says so.
 
 Self-contained, so it can be split out as its own package: it imports
 only numpy, pandas, matplotlib and its own modules (relatively), a rule
-`tests/test_smoke.py` checks. The rest of `sg` may import it, never the
+`tests/test_vphase.py` checks. The rest of `sg` may import it, never the
 reverse; inputs come as DataFrames or paths, the map as anything with
 `.cm(chrom, positions)`, colours and names as arguments.
 
 - `model.py`: raw genotype files, and the inheritance-vector HMM over three
-  siblings, with a parent in the emissions and sibling-shared segments as
+  siblings, with a parent (if given) in the emissions and sibling-shared segments as
   soft evidence.
 - `anchors.py`: relatives of known lineage (`relatives.csv`) and segment
   lists (`segments.csv`) as lineage claims; `documented_anchors` uses its

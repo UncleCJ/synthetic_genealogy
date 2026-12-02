@@ -39,7 +39,8 @@ it as the reference.
 ## Phasing
 
 The method (the inheritance-vector HMM over three siblings, naming the
-sides from the mother's kit and the grandparents from claims, match
+sides from the mother's kit when there is one, else from the claims, and
+the grandparents from claims, match
 sorting, the checks) is described with the package that implements it:
 [sg/vphase/README.md](../sg/vphase/README.md). Here, what this project
 feeds it.

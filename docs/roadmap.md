@@ -234,8 +234,14 @@ each step on its own and behaviour unchanged:
   Since 2026-12-02 it stands as its own project: a README for people
   (picture, what you need, install, try it), a showcase built from the
   synthetic family (`docs/showcase.py`), and type hints checked by ty in
-  both repositories. Next: a run without a parent; later, GitHub Pages
-  from its docs/ (the demo report as a live page).
+  both repositories. The mother is optional (2026-12-02): without her kit
+  the claims choose each chromosome's side (`labels.side_from_claims`;
+  `run` and `phasing_labels` without one; `demo --no-mother`). On the demo
+  89% right against 97.5% with her; untried on real kits. Open: weak sides
+  on chromosomes with few claims, side swaps inside a chromosome that only
+  her kit shows, sorting matches without her list, the father's kit in her
+  place. Later, GitHub Pages from its docs/ (the demo report as a live
+  page).
 
 ## 2. Views: focus, lenses, links
 

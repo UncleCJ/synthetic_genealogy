@@ -3,8 +3,8 @@
 [![tests](https://github.com/UncleCJ/vphase/actions/workflows/tests.yml/badge.svg)](https://github.com/UncleCJ/vphase/actions/workflows/tests.yml)
 
 Which grandparent three full siblings inherited, where, from their raw DNA
-files. Automated visual phasing: the siblings' and their mother's
-genotypes in, a painting of each sibling's DNA by grandparent out, with
+files. Automated visual phasing: the siblings' genotypes in (and a
+parent's, if one has tested), a painting of each sibling's DNA by grandparent out, with
 the matches sorted by the grandparent they came through.
 
 Everything runs locally. Nothing is uploaded.
@@ -21,14 +21,17 @@ self-contained page: [docs/demo/report.html](docs/demo/report.html)
 
 ## What you need
 
-- Raw DNA files (autosomal genotypes) of **three full siblings** and
-  **their mother**. Validated on FTDNA Family Finder; MyHeritage, 23andMe
-  and AncestryDNA files are read from their documented formats.
+- Raw DNA files (autosomal genotypes) of **three full siblings**.
+  Validated on FTDNA Family Finder; MyHeritage, 23andMe and AncestryDNA
+  files are read from their documented formats.
 - To name the grandparents: a few **relatives of known lineage**, their
   shared segments with the siblings (chromosome-browser exports from FTDNA
   or MyHeritage, or DNA Painter profiles), and where they sit in a family
   tree (GEDCOM). Without them the painting has the right shape but
   anonymous colours.
+- Optional, and worth a lot: **the mother's** raw file and match list.
+  Her kit sharpens the decoding and says which side is hers; her list
+  sorts matches to a side.
 - Python 3.11 or newer.
 
 ## Install and try it
@@ -40,14 +43,15 @@ The demo makes up a family (three siblings, their mother, a relative
 through each grandparent, a dozen other matches, a small family tree),
 phases it in about 15 seconds and compares the result with the made-up
 truth: about 97% of the painting has the right grandparent. Open
-`vphase-demo/report.html`.
+`vphase-demo/report.html`. `vphase demo --no-mother` does the same as if
+the mother had never tested: about 89%, and no match sorted.
 
 With your own files:
 
-    vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
-    vphase segments anna=anna_segments.csv bo=bo_segments.csv mum=mum_segments.csv
+    vphase check anna.csv.gz bo.csv.gz cia.csv.gz [--mother mum.csv.gz]
+    vphase segments anna=anna_segments.csv bo=bo_segments.csv [mum=mum_segments.csv]
     vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
-    vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+    vphase run anna.csv.gz bo.csv.gz cia.csv.gz [--mother mum.csv.gz] \
         --segments segments.csv --relatives relatives.csv --map hapmap2_grch37/ --out phased/
 
 `check` comes first for a reason: a half-sibling or a swapped file gives a
@@ -69,7 +73,7 @@ hapmap/recombination/2011-01_phaseII_B37). Without one, 1 cM per Mb.
 - **Crossover:** where a sibling's copy from one parent switches from one
   grandparent to the other.
 - **Side:** a parent's copies as the model sees them, A and B: anonymous
-  until the mother's kit says which is hers.
+  until the mother's kit, or the relatives, say which is hers.
 - **Lineage code:** a path up the tree from the siblings, one letter per
   generation, F father, M mother: `MF` is the mother's father.
 - **Anchor, claim:** a relative of known lineage, and what each of their
@@ -86,18 +90,21 @@ comparisons involving X and leaves the third. That reasoning is a hidden
 Markov model over inheritance vectors (the Lander–Green algorithm), so
 `model.py` lets Viterbi do the bookkeeping: for three siblings the state
 has 16 values, whether sibling 2 and sibling 3 carry the other copy than
-sibling 1, on side A and on side B. The mother's genotypes enter the
-emissions; segments two siblings share end to end with a match are soft
+sibling 1, on side A and on side B. The mother's genotypes, when given,
+enter the emissions; segments two siblings share end to end with a match are soft
 evidence that they carry the same copy there. Emissions are tempered
 (`TEMPER`), as neighbouring SNPs are not independent.
 
 The sides are A/B, not paternal/maternal, and the 0/1 grandparent labels
 are arbitrary. `labels.py` names them from two kinds of outside evidence:
 
-1. **The mother's kit.** Her genotype must equal the sum of the two
-   reconstructed alleles on her side. A rolling vote says which side is
-   hers; runs with the same answer are blocks, inside which the labels
-   mean the same copy for every sibling.
+1. **The mother's kit**, if there is one. Her genotype must equal the sum
+   of the two reconstructed alleles on her side. A rolling vote says which
+   side is hers; runs with the same answer are blocks, inside which the
+   labels mean the same copy for every sibling. Without her kit, each
+   chromosome is one block and the claims choose the side: the one under
+   which they agree most (under the wrong one, a maternal relative votes
+   on the father's copies and the votes cancel).
 2. **Claims** (`anchors.py`, `dnapainter.py`). A sibling who shares a
    segment with a relative of lineage `MF` carries the mother's father's
    copy there; one who lacks a segment the mother (or another sibling)
@@ -108,7 +115,8 @@ are arbitrary. `labels.py` names them from two kinds of outside evidence:
 
 `place.py` then sorts matches: a segment is on the mother's side where she
 shares it, on the father's where a long one is missing from her list, and
-on the grandparent whose painted copy covers it.
+on the grandparent whose painted copy covers it. Without her list, the
+side stays open and matches are not sorted.
 
 ## How far to trust it
 
@@ -126,7 +134,13 @@ of their SNPs (95% at grandparent depth). The demo's synthetic families
 are easier than real chips (no genotyping errors, no linkage
 disequilibrium): they show the method working, not its accuracy.
 
-Not done: the X chromosome; a run without a parent.
+Without the mother the demo drops from 97.5% to 89%: a chromosome with
+few claims is close to a coin toss, the decoding can swap the sides partway
+along a chromosome where nothing marks it, and close crossovers merge.
+Untried on real kits.
+
+Not done: the X chromosome; the father's kit in place of the mother's;
+sorting matches without the mother's list.
 
 ## Layout
 

@@ -6,12 +6,12 @@ vphase — which grandparent three full siblings inherited, where, from their ra
 
 ## SYNOPSIS
 
-    python3 -m sg.vphase demo [--out DIR] [--seed N]
+    python3 -m sg.vphase demo [--out DIR] [--seed N] [--no-mother]
     python3 -m sg.vphase synth DIR [--seed N]
     python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
     python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
     python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
-    python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
+    python3 -m sg.vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
                          [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD,FIR ...]
                          [--out DIR] [--force]
@@ -21,8 +21,8 @@ Standalone (`pip install .` in the split-out repository): `vphase …` or
 
 ## DESCRIPTION
 
-Automated visual phasing. From three full siblings' raw genotype files and
-their mother's, a hidden Markov model decodes, along each chromosome, which
+Automated visual phasing. From three full siblings' raw genotype files
+(and their mother's, if she has tested), a hidden Markov model decodes, along each chromosome, which
 of each parent's two copies every sibling carries and where those switch
 (crossovers). Relatives of known lineage then name the copies: which
 stretches came from the paternal grandfather (FF), paternal grandmother
@@ -36,7 +36,8 @@ Everything runs locally; nothing is uploaded. Files: vphase-files(5).
 relative per grandparent) to `DIR/family/`, phases it into `DIR/` and
 compares the result with the simulated truth, the painting and the sorting
 of twelve matches it was not told about. No DNA of anyone needed; about 15
-seconds.
+seconds. `--no-mother` runs it as if she had never tested: no kit, no
+match list.
 
 **synth** only writes the synthetic family: kits, `segments.csv`,
 `relatives.csv`, `truth.csv`, and the family tree as `tree.ged` with
@@ -59,9 +60,11 @@ who is not one. Also how many SNPs all kits share: kits from different
 chips overlap thinly.
 
 **run** checks, phases and names the grandparents. It stops if the check
-finds a problem (`--force` runs anyway). Without relatives the sides are
-still told apart by the mother's kit, but the grandparents stay unnamed.
-With `--segments` it also sorts every match: each sibling's segment goes to
+finds a problem (`--force` runs anyway). With the mother's kit, her kit
+says which side is hers; without it, the relatives' claims choose, a whole
+chromosome at a time. Without relatives the grandparents stay unnamed.
+With `--segments` and the mother's segments among them it also sorts every
+match: each sibling's segment goes to
 the mother's side where she shares it, to the father's where a segment of
 15 cM or more is missing from her list, and then to the grandparent whose
 painted copy covers at least 80% of it; a match goes to the grandparent
@@ -89,7 +92,8 @@ fully-identical-only one.
 `KIT` — a raw DNA file (FTDNA, MyHeritage, 23andMe, AncestryDNA; plain or
 gzipped). Exactly three siblings.
 
-`--mother KIT` — the siblings' mother's raw file (required by `run`).
+`--mother KIT` — the siblings' mother's raw file (optional; it sharpens
+the decoding and says which side is hers).
 
 `--names A,B,C` — the siblings' names in the outputs (default: the file
 names up to the first dot).
@@ -130,8 +134,10 @@ synthetic family to `DIR/family/`, with `truth.csv` and
 
 X is not modelled. Without `--map` positions use a flat 1 cM per Mb; on
 one real family the HapMap map moved half the crossovers, by a median of
-40 kb, and none appeared or vanished. The model needs the mother's kit to
-tell the parents apart; without a parent it is not offered here yet. The
+40 kb, and none appeared or vanished. Without the mother's kit the demo
+drops from 97.5% to 89% right (sides chosen by few claims, side swaps
+inside a chromosome unseen, close crossovers merged); untried on real kits.
+The
 synthetic families are easier than real data (no genotyping errors or
 linkage disequilibrium): the demo shows the method working, not how well
 it does on real chips. On one real family (FTDNA kits) GEDmatch's
