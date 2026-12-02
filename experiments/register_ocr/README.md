@@ -1,9 +1,15 @@
-# Register OCR (proof of concept, unvalidated)
+# Register OCR
 
-"Are they there?" for a few pages of a Riksarkivet household examination,
-with no cloud AI: Tesseract for print, Apple Vision (on-device, macOS) for
-handwriting, numpy for the form's grid. Tried on one Västergötland volume
-(pre-printed Tullberg forms, 1890s) only.
+Riksarkivet's register pages read on this machine, with no cloud AI.
+Two readers do it now, in two passes over the archive shelf (shelf(1)):
+Apple Vision (on-device, macOS) finds the text lines and reads print
+(`shelf.py ocr`); Riksarkivet's TrOCR model reads the handwriting on
+Vision's lines (`shelf.py htr`, which runs `htr.py` in its venv). rows(1) and table(1) read their text.
+
+It began as a proof of concept, "are they there?" for a few pages of a
+household examination: Tesseract for print, Vision for everything else,
+numpy for the form's grid, on one Västergötland volume (pre-printed
+Tullberg forms, 1890s). The tools below up to the table are from then.
 
 - `fetch.py` (man page: `docs/man/fetch.1.md`): IIIF images or pixel regions, cached on disk, one per second.
   The image server is IIIF level 1 (pixel regions, `w,` sizes; no `pct:`)
@@ -36,7 +42,7 @@ fallback, for a person to read.
 Vision finds lines and reads print, page numbers and header years, but
 rarely names in older hands. Riksarkivet's open model
 `Riksarkivet/trocr-base-handwritten-hist-swe-2` (Hugging Face, runs
-locally, about 50 s a page on Apple MPS) reads them. Set up once, in a
+locally, about 25 s a page on Apple MPS) reads them. Set up once, in a
 venv of its own (torch is large; the `htr` group in `pyproject.toml`), on
 top of the project's dependencies so the shelf tools and `sg` import there too:
 
@@ -47,8 +53,9 @@ uv pip install -p ~/.cache/sg-htr-venv -r pyproject.toml --group htr
 
 After the first download, run with `HF_HUB_OFFLINE=1`.
 
-- `htr.py ROOT [--follow]`: re-reads the shelf's Vision line boxes with
-  TrOCR (`docs/man/shelf.1.md`).
+- `htr.py ROOT [--follow] [--only TEXT] [--cited]`: the shelf's second
+  pass, TrOCR on Vision's line boxes; usually run as `shelf.py htr`
+  (`docs/man/shelf.1.md`).
 - `cells.py IMG OUT [--vision TSV] [--cols name,in,out]`: one reader for
   ruled forms. Printed headers in the page's Vision lines name the columns
   (name, moved in, moved out, born, died, age; loosely, Vision misreads
@@ -95,6 +102,8 @@ daughters, 219 wives, 27 drängar, 17 pigor); size is rough (965 rows
 come out alone, a lost title cuts the household short) and elders in
 the household are rare in what the OCR reads (3 named).
 
-Which reader for what: Vision for every page (cheap: page numbers,
-headings, farm index, year headers); TrOCR only on the cells of pages a
-question points to (slow, but reads names).
+Which reader for what: Vision on every held page (cheap: the line boxes,
+page numbers, headings, farm index, year headers, typed pages); TrOCR on
+every handwritten page the shelf holds full size, on Vision's boxes
+(slower, but reads names: 2,304 rows found against Vision's 618 alone,
+docs/roadmap.md); `cells.py` where a ruled form must be cut into cells.

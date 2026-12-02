@@ -1,5 +1,10 @@
-"""Re-read the shelf's Vision line boxes with Riksarkivet's TrOCR (sketch).
+"""The shelf's handwriting pass: Riksarkivet's TrOCR on Vision's line boxes.
 
+The second of the shelf's two readers (shelf(1)): `shelf.py ocr` runs Apple
+Vision, which finds the lines and reads print; this reads the handwriting on
+the same boxes. A separate script because the model needs its own venv.
+
+python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
 HF_HUB_OFFLINE=1 ~/.cache/sg-htr-venv/bin/python htr.py ROOT [--follow] [--only TEXT] [--cited]
 
 For each <volume>/ocr/<image>.vision.tsv without a .trocr.tsv beside it,
@@ -8,8 +13,9 @@ shelf.py frontmatter did not class as index, crop each line box and read it
 with Riksarkivet/trocr-base-handwritten-hist-swe-2 (needs transformers<5).
 Output has the same format as the Vision file, confidence 1. Pages Vision reads
 with high confidence (typed or printed: 80% of five or more lines at 0.5
-or above) are left to Vision; the model is for handwriting. Raw and
-untuned: Vision's boxes split or merge handwritten lines. About 25 s a
+or above) are left to Vision; the model is for handwriting. Not fine-tuned,
+and only as good as the boxes: where Vision splits or merges a handwritten
+line, so does the text. About 25 s a
 page on MPS. --follow polls every ten minutes, stops after an idle day.
 --only reads just the Vision files whose path contains TEXT (a volume id,
 or "<id>/ocr/Bild 0060"), covers and unclassed pages included. --cited
