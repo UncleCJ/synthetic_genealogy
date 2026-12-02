@@ -92,8 +92,9 @@ and side, which of the two grandparents, 0/1, still anonymous).
   `dissents`, `no_other_evidence`, `too_few_snps`), `phasing_says`,
   `support` (share of the other claims' votes) and `note`
   (`spans_crossover`). Each claim is judged by the others only;
-- side checks per chromosome: `informative` SNPs, `mother_agreement`,
-  `side_swaps`.
+- side checks per chromosome: with the mother's kit `informative` SNPs
+  and `mother_agreement`, without it `side_from_claims` (the share of the
+  claims' vote the chosen side won); `side_swaps`.
 
 `labels.to_segments()` collapses the painting into `subject`, `chrom`,
 `start`, `end`, `parent`, `lineage`, `snps`; `labels.copy_label_runs()`

@@ -3,10 +3,12 @@ Name the anonymous sides and grandparents of a three-sibling phasing.
 
 model.run() returns, per chromosome, two parental sides A/B and, per
 sibling and side, a 0/1 "which grandparent" label, both arbitrary. This
-module names them from a parent's raw kit (which of A/B is maternal) and
-from lineage claims (anchors: segments a sibling shares with a relative of
-known lineage), which vote on what each 0/1 label means. Claims that
-disagree with the majority are reported, not dropped.
+module names them from lineage claims (anchors: segments a sibling shares
+with a relative of known lineage), which vote on what each 0/1 label means,
+and, when there is one, from the mother's raw kit. Her kit says which of A/B
+is hers SNP by SNP, so it also finds where the sides swap; without it, the
+claims choose the side for each whole chromosome. Claims that disagree with
+the majority are reported, not dropped.
 
 Output: per-claim verdicts, a per-SNP grandparent painting and its
 segments, and the raw copy labels before any anchor names them.
@@ -87,6 +89,46 @@ def maternal_side(r: ChromResult, mum: pd.DataFrame) -> tuple[Ints, int, float]:
     return lab, int(informative.sum()), float(agreement.mean()) if len(v) else np.nan
 
 
+def _sides(r: ChromResult, sibs: Sequence[str], mum: pd.DataFrame | None, claims: pd.DataFrame
+           ) -> tuple[Ints, dict[str, Any]]:
+    """Per SNP, 0 if side A is the mother's, 1 if side B: from her kit when
+    there is one, else from the claims. Also the side check's stats."""
+    if mum is not None:
+        mside, n_inf, agree = maternal_side(r, mum)
+        return mside, dict(informative=n_inf, mother_agreement=agree)
+    return side_from_claims(r, sibs, claims)
+
+
+def side_from_claims(r: ChromResult, sibs: Sequence[str], claims: pd.DataFrame
+                     ) -> tuple[Ints, dict[str, Any]]:
+    """Without the mother's kit: the side the claims agree on most, for the
+    whole chromosome. Under the wrong side, a maternal relative's claim
+    votes on the father's copies and the votes cancel. Also the stats: the
+    share of the vote that the chosen side won (0.5 is a coin toss, nan no
+    claims). A sketch, tried on synthetic families only (the demo: 89% of
+    the painting right, against 97.5% with her kit). Losses: a chromosome
+    with few claims is close to a coin toss; the decoding without her kit
+    can swap the sides partway along a chromosome, which this does not
+    see; and close crossovers merge."""
+    n = len(r["pos"])
+    score = [_side_score(r, sibs, claims, side) for side in (0, 1)]
+    side = int(score[1] > score[0])
+    total = score[0] + score[1]
+    return np.full(n, side), dict(side_from_claims=round(score[side] / total, 3) if total else np.nan)
+
+
+def _side_score(r: ChromResult, sibs: Sequence[str], claims: pd.DataFrame, side: int) -> float:
+    """How strongly the claims agree if `side` (0: A, 1: B) is the mother's."""
+    n = len(r["pos"])
+    g = _copy_labels(r["painting"], sibs, np.full(n, side))
+    return sum(abs(v) for v in _tally(_claim_votes(claims, r["pos"], sibs, g, np.zeros(n, int))).values())
+
+
+def lineage_claims(claims: pd.DataFrame) -> pd.DataFrame:
+    """The claims that name a grandparent or further up."""
+    return claims[(claims.kind == "lineage") & (claims.lineage.str.len() >= 2)]
+
+
 def _blocks(mside: Ints) -> Ints:
     """Per SNP, the number of the run of one maternal side it lies in."""
     return np.r_[0, np.cumsum(mside[1:] != mside[:-1])]
@@ -102,22 +144,21 @@ def _copy_labels(painting: pd.DataFrame, sibs: Iterable[str], mside: Ints) -> Co
     return g
 
 
-def label(results: Results, sibs: Sequence[str], mum: pd.DataFrame, claims: pd.DataFrame
+def label(results: Results, sibs: Sequence[str], mum: pd.DataFrame | None, claims: pd.DataFrame
           ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """results: model.run() output; sibs: its sibling keys; mum: load_raw()
-    of the mother; claims: DataFrame with assertion_id, kind ("lineage"),
+    of the mother, or None; claims: DataFrame with assertion_id, kind ("lineage"),
     subject (a sibling key), chrom, start, end, match, lineage (a code
     relative to the siblings: "FF", "MFM"...) and optionally weight.
     Returns (per-SNP painting, assertion verdicts, side-check stats)."""
-    claims = claims[(claims.kind == "lineage") & (claims.lineage.str.len() >= 2)]
+    claims = lineage_claims(claims)
     paint_rows: list[pd.DataFrame] = []
     verdicts: list[dict[str, Any]] = []
     stats: list[dict[str, Any]] = []
     for chrom, r in results.items():
-        mside, n_inf, agree = maternal_side(r, mum)
+        mside, side_stats = _sides(r, sibs, mum, claims[claims.chrom == chrom])
         block = _blocks(mside)
-        stats.append(dict(chrom=chrom, informative=n_inf, mother_agreement=agree,
-                          side_swaps=block[-1]))
+        stats.append(dict(chrom=chrom, **side_stats, side_swaps=block[-1]))
         g = _copy_labels(r["painting"], sibs, mside)
         uses = _claim_votes(claims[claims.chrom == chrom], r["pos"], sibs, g, block)
         votes = _tally(uses)
@@ -209,17 +250,20 @@ def _paint(chrom: str, pos: Ints, sibs: Iterable[str], g: CopyLabels, block: Int
     return rows
 
 
-def copy_label_runs(results: Results, sibs: Sequence[str], mum: pd.DataFrame) -> pd.DataFrame:
+def copy_label_runs(results: Results, sibs: Sequence[str], mum: pd.DataFrame | None,
+                    claims: pd.DataFrame) -> pd.DataFrame:
     """The phasing's raw answer, before any anchor names it: per sibling and
     parent (F/M), which of that parent's two copies the sibling carries
     (label 0/1), as runs along each chromosome. Within one `block` (a run
-    where the mother's side is one of A/B throughout) a label means the same
-    copy for every sibling; across blocks it may not. For the copy model
+    where the mother's side is one of A/B throughout; without her kit, a whole
+    chromosome) a label means the same copy for every sibling; across blocks
+    it may not. `claims` decide the sides only when `mum` is None. For the copy model
     (copy_model.SiblingCopyModel), which names the copies itself."""
+    claims = lineage_claims(claims)
     rows = []
     for chrom, r in results.items():
         pos = r["pos"]
-        mside, _, _ = maternal_side(r, mum)
+        mside, _ = _sides(r, sibs, mum, claims[claims.chrom == chrom])
         block = _blocks(mside)
         g = _copy_labels(r["painting"], sibs, mside)
         for s in sibs:

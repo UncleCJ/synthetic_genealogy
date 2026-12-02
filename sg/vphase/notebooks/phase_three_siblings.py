@@ -16,8 +16,8 @@
 #
 # By default it makes up a family. To use real files, set `VPHASE_DATA` to a
 # folder holding `anna.csv.gz`, `bo.csv.gz`, `cia.csv.gz` (or other names:
-# `SIBS` below), `mum.csv.gz`, and optionally `segments.csv` and
-# `relatives.csv` (vphase-files(5)).
+# `SIBS` below), and optionally `mum.csv.gz` (the mother), `segments.csv` and
+# `relatives.csv` (vphase-files(5)). `VPHASE_NO_MOTHER=1` phases without her.
 
 # %%
 import os
@@ -53,10 +53,12 @@ else:
     synth.write(fam, folder)
 kits = {s: folder / f"{s}.csv.gz" for s in SIBS}
 mum_file = folder / "mum.csv.gz"
+if not mum_file.exists() or os.environ.get("VPHASE_NO_MOTHER"):   # three siblings alone
+    mum_file = None
 print(folder)
 
 # %% [markdown]
-# ## Are these three full siblings and their mother?
+# ## Are these three full siblings (and their mother)?
 #
 # Kinship from genotypes alone. On a few chromosomes it is too noisy to trust.
 
@@ -85,11 +87,12 @@ pairs.assign(pos_mb=results[first]["pos"] / 1e6).iloc[::200].head(10)
 # %% [markdown]
 # ## Name the grandparents
 #
-# The mother's kit says which side is hers; relatives of known lineage say
-# which copy is which grandparent.
+# Relatives of known lineage say which copy is which grandparent; the
+# mother's kit, if there is one, says which side is hers (without it, the
+# relatives choose that too).
 
 # %%
-mum = model.load_raw(mum_file, "mum")
+mum = model.load_raw(mum_file, "mum") if mum_file else None
 segs = (pd.read_csv(folder / "segments.csv", dtype={"chrom": str})
         if (folder / "segments.csv").exists() else None)
 rel = pd.read_csv(folder / "relatives.csv") if (folder / "relatives.csv").exists() else None

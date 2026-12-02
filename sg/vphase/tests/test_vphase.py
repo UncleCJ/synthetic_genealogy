@@ -104,6 +104,17 @@ class CliTest(unittest.TestCase):
             self.assertEqual(len(held), 4)
             self.assertGreater(held.agrees.min(), 0.8)
 
+    def test_run_without_the_mother(self):
+        """Three siblings alone: the relatives choose the sides."""
+        fam = synth.family(seed=3, chroms=ONE_CHROM, spacing=25_000)
+        with tempfile.TemporaryDirectory() as d:
+            f = synth.write(fam, Path(d) / "family")
+            out = Path(d) / "out"
+            cli.main(["run", *[str(f[s]) for s in fam["sibs"]], "--names", ",".join(fam["sibs"]),
+                      "--segments", str(f["segments"]), "--relatives", str(f["relatives"]),
+                      "--out", str(out), "--force"])
+            self.assertGreater(cli.agreement(out, synth.truth(fam)), 0.8)
+
     def test_relatives_from_the_tree(self):
         """The synthetic family's GEDCOM gives each relative its grandparent."""
         fam = synth.family(seed=1, chroms=ONE_CHROM, spacing=200_000)

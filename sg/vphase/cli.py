@@ -1,12 +1,12 @@
 """
 vphase(1): phase three full siblings from their raw DNA files.
 
-    python3 -m sg.vphase demo [--out DIR] [--seed N]
+    python3 -m sg.vphase demo [--out DIR] [--seed N] [--no-mother]
     python3 -m sg.vphase synth DIR [--seed N]
     python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
     python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
     python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
-    python3 -m sg.vphase run KIT KIT KIT --mother KIT [--names A,B,C]
+    python3 -m sg.vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
                          [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
                          [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
                          [--out DIR] [--force]
@@ -74,6 +74,7 @@ def parser() -> argparse.ArgumentParser:
     d = sub.add_parser("demo", help="a synthetic family, phased and checked against the truth")
     d.add_argument("--out", default="vphase-demo")
     d.add_argument("--seed", type=int, default=1)
+    d.add_argument("--no-mother", action="store_true", help="phase without the mother's kit")
     d.set_defaults(func=demo)
     s = sub.add_parser("synth", help="write a synthetic family: kits, segments, relatives, truth")
     s.add_argument("out")
@@ -83,7 +84,7 @@ def parser() -> argparse.ArgumentParser:
         c = sub.add_parser(name, help="check the kits' relationships" if name == "check"
                            else "check, phase and name the grandparents")
         c.add_argument("kits", nargs=3, metavar="KIT")
-        c.add_argument("--mother", required=name == "run")
+        c.add_argument("--mother", help="the mother's raw kit (optional)")
         c.add_argument("--names", help="sibling names, comma-separated (default: file names)")
         c.set_defaults(func=func)
     _run_options(sub.choices["run"])
@@ -160,14 +161,14 @@ def run_check(a: argparse.Namespace) -> int:
 def run(a: argparse.Namespace) -> int:
     sibs = sibling_files(a)
     kits = {k: model.load_raw(v, k) for k, v in sibs.items()}
-    mum = model.load_raw(a.mother, "mum")
+    mum = model.load_raw(a.mother, "mum") if a.mother else None
     problems, notes = check.check(kits, mum)
     print("\n".join(notes))
     for p in problems:
         print(f"PROBLEM: {p}")
     if problems and not a.force:
-        raise SystemExit("stopped: the kits do not look like three full siblings and their "
-                         "mother (--force runs anyway)")
+        raise SystemExit("stopped: the kits do not look like three full siblings"
+                         + (" and their mother" if mum is not None else "") + " (--force runs anyway)")
     gm = genetic_map(a.map)
     results = model.run(kits, genetic_map=gm, parent=mum)
     segs = read_segments(a)
@@ -196,19 +197,19 @@ def gather_claims(a: argparse.Namespace, sibs: Sequence[str], segs: pd.DataFrame
     claims = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(
         columns=["assertion_id", "kind", "subject", "chrom", "start", "end", "match", "lineage"])
     if not len(claims):
-        print("no relatives given (--segments and --relatives, or --dnapainter): the sides "
-              "are named from the mother, the grandparents stay unnamed")
+        print("no relatives given (--segments and --relatives, or --dnapainter): the "
+              "grandparents stay unnamed")
     return claims
 
 
-def write_outputs(out: Path, results: Results, sibs: Sequence[str], mum: pd.DataFrame,
+def write_outputs(out: Path, results: Results, sibs: Sequence[str], mum: pd.DataFrame | None,
                   claims: pd.DataFrame, match_segs: pd.DataFrame | None = None) -> Outputs:
     out.mkdir(parents=True, exist_ok=True)
     paint, verdicts, stats = labels.label(results, sibs, mum, claims)
     segs = labels.to_segments(paint)
     placed = place.segments(match_segs, segs, sibs) if match_segs is not None else None
     o = Outputs(out=out, paint=paint, stats=stats, grandparent_segments=segs, verdicts=verdicts,
-                claims=claims, copy_labels=labels.copy_label_runs(results, sibs, mum),
+                claims=claims, copy_labels=labels.copy_label_runs(results, sibs, mum, claims),
                 crossovers=pd.concat([r["crossovers"].assign(chrom=c) for c, r in results.items()]))
     if placed is not None:
         o["placed_segments"], o["matches"] = placed, place.matches(placed)
@@ -240,6 +241,10 @@ def summary(results: Results, out: Outputs, gm: GeneticMap) -> list[str]:
     v = out["verdicts"]
     if len(v):
         lines.append("claims: " + ", ".join(f"{k} {n}" for k, n in v.verdict.value_counts().items()))
+    if "side_from_claims" in out["stats"]:
+        won = out["stats"].side_from_claims
+        lines.append(f"sides from the claims (no mother's kit): {(won >= 0.75).sum()} of {len(won)} "
+                     f"chromosomes clear (75% of the vote or more), {won.isna().sum()} without claims")
     lines.append(f"named: {out['paint'].grandparent.ne('').mean():.0%} of the siblings' DNA")
     m = out.get("matches")
     if m is not None:
@@ -247,7 +252,7 @@ def summary(results: Results, out: Outputs, gm: GeneticMap) -> list[str]:
     return lines
 
 
-def checks(a: argparse.Namespace, results: Results, sibs: Sequence[str], mum: pd.DataFrame,
+def checks(a: argparse.Namespace, results: Results, sibs: Sequence[str], mum: pd.DataFrame | None,
            claims: pd.DataFrame, out: Path) -> list[str]:
     """Optional validation: --holdout, --gedmatch. Returns summary lines."""
     lines = []
@@ -280,8 +285,13 @@ def demo(a: argparse.Namespace) -> int:
     print("relatives from the family tree:")
     main(["relatives", "--gedcom", str(f["tree"]), "--proband", "@S1@", "--links", str(f["links"]),
           "--out", str(rel)])
-    run(parser().parse_args(["run", *[str(f[s]) for s in fam["sibs"]], "--mother", str(f["mum"]),
-                             "--names", ",".join(fam["sibs"]), "--segments", str(f["segments"]),
+    mother, segments = ["--mother", str(f["mum"])], f["segments"]
+    if a.no_mother:                     # as if she had never tested: no kit, no match list
+        mother, segments = [], out / "family" / "segments_without_mother.csv"
+        seg = pd.read_csv(f["segments"])
+        seg[seg.subject != "mum"].to_csv(segments, index=False)
+    run(parser().parse_args(["run", *[str(f[s]) for s in fam["sibs"]], *mother,
+                             "--names", ",".join(fam["sibs"]), "--segments", str(segments),
                              "--relatives", str(rel), "--holdout", "--out", str(out)]))
     print(f"against the simulated truth: {agreement(out, synth.truth(fam)):.1%} of the named DNA "
           f"has the right grandparent; {sorted_right(out, f['truth_matches'])}")

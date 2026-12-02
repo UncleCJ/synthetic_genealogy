@@ -10,7 +10,7 @@ sibling inherited, where, from their raw DNA files.
 model: the inheritance-vector HMM (sides A/B, anonymous copy labels).
 anchors: segments.csv + relatives.csv -> lineage claims.
 dnapainter: DNA Painter backups -> lineage claims.
-labels: names sides and grandparents from a parent and lineage claims.
+labels: names sides and grandparents from lineage claims (and a parent's kit).
 plot: the grandparent painting.
 lineage, intervals: lineage codes and segment overlap (the rest of sg
 imports them from here).

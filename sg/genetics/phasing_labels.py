@@ -3,7 +3,7 @@ The project's run of the three-sibling phasing (sg.vphase): kits, map and
 anchors from family.toml and data/, results into data/output.
 
 sg.vphase decodes and names the copies; this module only gathers its inputs
-(raw kits, the mother, the genetic map, shared-segment evidence, lineage
+(raw kits, the mother's if family.toml names one, the genetic map, shared-segment evidence, lineage
 assertions from documented_anchors and optionally dnapainter_io) and writes
 its outputs: per-assertion verdicts, grandparent segments (themselves
 assertions, citing the assertions they rest on), copy labels, crossovers and
@@ -43,11 +43,11 @@ def anchor_claims(cfg, D):
     return claims, files
 
 
-def write_outputs(cfg, D, results, sibs, mum, paint, verdicts, provenance):
+def write_outputs(cfg, D, results, sibs, mum, claims, paint, verdicts, provenance):
     segs = labels.to_segments(paint).assign(**provenance)
     outputs.write(D, "phasing_verdicts.csv", verdicts)
     outputs.write(D, "phasing_grandparent_segments.csv", segs)
-    outputs.write(D, "phasing_copy_labels.csv", labels.copy_label_runs(results, sibs, mum))
+    outputs.write(D, "phasing_copy_labels.csv", labels.copy_label_runs(results, sibs, mum, claims))
     outputs.write(D, "phasing_crossovers.csv",
                   pd.concat([r["crossovers"].assign(chrom=c) for c, r in results.items()]))
     plot.plot(segs, sibs, D / "phasing_grandparents.png",
@@ -61,8 +61,8 @@ def main():
     D = cfg["data_dir"]
     kits = {k: D / f for k, f in cfg["raw_kits"]["children"].items()}
     sibs = list(kits)
-    mother = D / cfg["raw_kits"]["mother"]
-    mum = model.load_raw(mother, "mum")      # in the model itself, as side B
+    mother = D / cfg["raw_kits"]["mother"] if cfg["raw_kits"].get("mother") else None
+    mum = model.load_raw(mother, "mum") if mother else None     # in the model itself, as side B
     ibd = shared_segment_evidence(D, sibs)
     gm = intervals.GeneticMap.load(cfg)
     print("genetic map:", gm)
@@ -70,11 +70,12 @@ def main():
     claims, files = anchor_claims(cfg, D)
     paint, verdicts, stats = labels.label(results, sibs, mum, claims)
     provenance = dict(
-        asserted_by="sg.vphase (TEMPER=%s, map %s, mother in model, shared-segment evidence %s)"
-                    % (model.TEMPER, gm.name, "on" if ibd is not None else "off"),
+        asserted_by="sg.vphase (TEMPER=%s, map %s, mother %s, shared-segment evidence %s)"
+                    % (model.TEMPER, gm.name, "in model" if mum is not None else "absent",
+                       "on" if ibd is not None else "off"),
         source="raw kits: " + ", ".join(p.name for p in kits.values())
-               + "; mother: " + mother.name + "; anchors: " + ", ".join(files))
-    write_outputs(cfg, D, results, sibs, mum, paint, verdicts, provenance)
+               + "; mother: " + (mother.name if mother else "none") + "; anchors: " + ", ".join(files))
+    write_outputs(cfg, D, results, sibs, mum, claims, paint, verdicts, provenance)
     print(stats.to_string())
     src = verdicts.assertion_id.str.split(":").str[0].replace({"anchor": "documented"})
     print(pd.crosstab(src, verdicts.verdict).to_string())
