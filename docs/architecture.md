@@ -79,7 +79,7 @@ a check says so.
   classed against the proband (ancestor, relative with branch, spouse of a
   relative, unlinked).
 - `assertions.py`: lineage and descent assertions from every source in one
-  shape, with an independence group so one match can count once.
+  shape, with an independence group (recorded; the model does not use it yet).
 - `outputs.py`: the pipeline's tables through the store: `write` (store
   table plus CSV view), `read`, and which step wrote what.
 

@@ -5,7 +5,8 @@ or from a couple; no interval) and **lineage** (over [start, end] of `chrom`,
 one of the subject's copies came down path P; `copy` is F/M when known, ""
 for "one of the two"). Both share the record `COLUMNS`; interval columns are
 empty for descent claims. `group` is the independence key: claims sharing it
-are one piece of evidence (by default the match). `lineage` is kept at full
+are one piece of evidence (by default the match); nothing weights by it yet
+(one_per_group is an unused sketch). `lineage` is kept at full
 depth; use lineage.grandparent() at grandparent level.
 
     source        file (output/)                  kind of state
