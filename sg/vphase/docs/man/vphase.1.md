@@ -136,7 +136,9 @@ X is not modelled. Without `--map` positions use a flat 1 cM per Mb; on
 one real family the HapMap map moved half the crossovers, by a median of
 40 kb, and none appeared or vanished. Without the mother's kit the demo
 drops from 97.5% to 89% right (sides chosen by few claims, side swaps
-inside a chromosome unseen, close crossovers merged); untried on real kits.
+inside a chromosome unseen, close crossovers merged); on the real family
+the painting agrees with the one made with her on 89%, and held-out
+relatives agree with the others as often as with her (88%, 87%).
 The
 synthetic families are easier than real data (no genotyping errors or
 linkage disequilibrium): the demo shows the method working, not how well

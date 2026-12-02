@@ -137,7 +137,11 @@ disequilibrium): they show the method working, not its accuracy.
 Without the mother the demo drops from 97.5% to 89%: a chromosome with
 few claims is close to a coin toss, the decoding can swap the sides partway
 along a chromosome where nothing marks it, and close crossovers merge.
-Untried on real kits.
+On the real family, the mother's kit and her match list held back: the
+painting agrees with the one made with her on 89% (17 of 22 chromosomes
+at 98% or more, five near 50%), and the 77 held-out relatives agree with
+the others on 88% of their SNPs, as with her (87%). Which of the two
+paintings is right on those five chromosomes is open.
 
 Not done: the X chromosome; the father's kit in place of the mother's;
 sorting matches without the mother's list.

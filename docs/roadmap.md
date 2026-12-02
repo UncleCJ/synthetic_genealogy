@@ -237,7 +237,12 @@ each step on its own and behaviour unchanged:
   both repositories. The mother is optional (2026-12-02): without her kit
   the claims choose each chromosome's side (`labels.side_from_claims`;
   `run` and `phasing_labels` without one; `demo --no-mother`). On the demo
-  89% right against 97.5% with her; untried on real kits. Open: weak sides
+  89% right against 97.5% with her. On the maintainer's family, her kit
+  and list held back: 89% agreement with the painting made with her (17
+  of 22 chromosomes at 98% or more, five near 50%: 1, 8, 15, 19, 20,
+  though on 1 and 8 the claims chose the side her kit gives), and held-out
+  relatives at 88% of SNPs (87% with her). Open: which painting is right
+  on those five; weak sides
   on chromosomes with few claims, side swaps inside a chromosome that only
   her kit shows, sorting matches without her list, the father's kit in her
   place. Later, GitHub Pages from its docs/ (the demo report as a live
