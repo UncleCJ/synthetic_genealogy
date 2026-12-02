@@ -20,7 +20,15 @@ beside it. Sketch: errata, store edits and research entries are not read here ye
 
 Concept: docs/concepts.md, "Assertions with provenance".
 """
+from __future__ import annotations
+
+from collections.abc import Collection, Sequence
+from typing import TYPE_CHECKING
+
 import pandas as pd
+
+if TYPE_CHECKING:                       # config imports this module
+    from sg.common.config import DataDir
 
 COLUMNS = ["assertion_id", "kind", "subject", "match_key", "match", "chrom", "start", "end",
            "lineage", "copy", "weight", "group", "evidence", "asserted_by", "source", "date"]
@@ -34,7 +42,7 @@ FILES = {"documented": "assertions_documented.csv",
          "icw": "assertions_icw.csv"}
 
 
-def normalise(df, source):
+def normalise(df: pd.DataFrame, source: str) -> pd.DataFrame:
     """Bring one source's table into the common shape (COLUMNS first,
     every original column kept after them)."""
     df = df.copy()
@@ -46,11 +54,13 @@ def normalise(df, source):
         # one vote per match and donor: a grandparent or side, no interval
         df["kind"] = df["kind"].map({"icw_candidate": "descent",
                                      "icw_deeper_hint": "descent"}).fillna(df["kind"])
-        df["weight"] = pd.to_numeric(df.get("share"), errors="coerce").fillna(1.0)
+        df["weight"] = pd.to_numeric(df["share"], errors="coerce").fillna(1.0)
+
         df["evidence"] = df.get("why", "")
         if "assertion_id" not in df:
-            df["assertion_id"] = ["icw:" + "{}:{}:{}".format(r.subject, r.match_key, r.lineage)
-                                  for r in df.itertuples()]
+            df["assertion_id"] = ("icw:" + df["subject"].astype(str) + ":" + df["match_key"].astype(str)
+                                  + ":" + df["lineage"].astype(str))
+
     if source == "dnapainter":
         df["weight"] = 1.0
     for c in COLUMNS:
@@ -63,13 +73,14 @@ def normalise(df, source):
     return df[COLUMNS + ["source_kind"] + [c for c in df.columns if c not in COLUMNS + ["source_kind"]]]
 
 
-def read(data_dir, sources, kinds=None):
+def read(data_dir: DataDir, sources: Sequence[str],
+         kinds: Collection[str] | None = None) -> pd.DataFrame:
     """Assertions from the given sources (names in FILES) that exist, in
     the common shape: from the store's assertion table (outputs.py) when
     it holds every source asked for, else from the files.
     kinds: keep only these (e.g. {"lineage"})."""
     from sg.common import outputs
-    out = outputs.read_assertions(data_dir, list(sources))
+    out = outputs.read_assertions(data_dir, sources)
     if out is not None:
         return out[out.kind.isin(kinds)] if kinds is not None else out
     parts = []
@@ -85,7 +96,8 @@ def read(data_dir, sources, kinds=None):
     return out
 
 
-def one_per_group(df, weight="weight"):
+def one_per_group(df: pd.DataFrame, weight: str = "weight") -> pd.DataFrame:
+
     """Weights rescaled so each independence group sums to its largest
     single weight: one match counts once, however often it is repeated.
     (A sketch of "one match counts once"; correlated groups, e.g. several

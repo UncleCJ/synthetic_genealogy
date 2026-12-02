@@ -16,7 +16,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff", "vulture"]
+dev = [
+    "pandas-stubs>=3.1.0.261029",
+    "ruff",
+    "ty>=1.0.0",
+    "vulture",
+]
 # Riksarkivet's handwriting model, in a venv of its own (register_ocr/README.md)
 htr = ["torch", "transformers<5", "pillow"]
 
@@ -34,4 +39,7 @@ ignore_names = [
     "mh_match_id", "mh_pair", "mh_match_in", "key_strength", "precision",
     "from_ahnentafel", "calibration", "copy_labels", "written_parish",
     "cited_guess", "parish_how", "name_fold",
+    # TypedDict keys, read as strings (k["same_selection"])
+    "same_selection", "inputs", "ran",
 ]
+

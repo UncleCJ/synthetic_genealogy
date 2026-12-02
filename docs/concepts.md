@@ -19,6 +19,15 @@ The Unix way, kept small:
   a small helper saying what it answers. `ruff check` (ruff.toml) guards
   unused names and function size; its limits only go down. `vulture`
   (pyproject.toml) finds functions nothing calls.
+- **Type hints say what a function takes and gives.** Parameters take what
+  the body needs (`Iterable` for one pass, `Sequence` to index or pass
+  again, `Mapping` to read); returns say exactly what comes back
+  (`tuple[int, int] | None`). A shape that recurs gets a name (`Config`,
+  `Kit`, `Kinship`); TypedDict for dicts with fixed keys, `Literal` for a
+  closed set of strings, a TypeVar or `@overload` where a type passes
+  through. Python 3.11 spelling while CI tests it (`TypeVar`, `TypeAlias`).
+  `sg/common` is typed and checks clean with `ty check sg/common`; the rest
+  gets hints when next touched.
 - **Plain over clever.** Plain text and simple files by default. The store
   is used only where joins need it, always with a CSV view beside it.
 - **Honest docs.** Describe what exists. Intentions belong in the roadmap,

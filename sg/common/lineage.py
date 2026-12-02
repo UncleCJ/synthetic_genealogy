@@ -14,22 +14,34 @@ places that work at grandparent level, not a reason to truncate stored codes.
                                   self, ancestor, relative, spouse of relative,
                                   unlinked; with branch and codes
 """
+from __future__ import annotations
+
+import colorsys
+import math
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Literal, TypeAlias
+
 from sg.vphase.lineage import (GRANDPARENTS, OTHER, common_prefix,  # noqa: F401 (moved there)
                                grandparent, side, split, via)
+
+if TYPE_CHECKING:                       # gedcom_io imports this module
+    from sg.readers.gedcom_io import Tree
+
+Kinship: TypeAlias = Literal["self", "ancestor", "relative", "spouse of relative", "unlinked"]
 
 # a match descending from a grandparent couple shares DNA on both of its
 # grandparents: at least this share of the pair, and this much in all
 COUPLE_MIN_SHARE, COUPLE_MIN_CM = 0.25, 100.0
 
 
-def ahnentafel(code):
+def ahnentafel(code: str | None) -> int:
     n = 1
     for c in code or "":
         n = 2 * n + (c == "M")
     return n
 
 
-def from_ahnentafel(n):
+def from_ahnentafel(n: int) -> str:
     n, out = int(n), ""
     while n > 1:
         out = "FM"[n % 2] + out
@@ -37,7 +49,8 @@ def from_ahnentafel(n):
     return out
 
 
-def is_couple_split(a, b, min_share=COUPLE_MIN_SHARE, min_cm=COUPLE_MIN_CM):
+def is_couple_split(a: float, b: float, min_share: float = COUPLE_MIN_SHARE,
+                    min_cm: float = COUPLE_MIN_CM) -> bool:
     """True if a and b cM (the two grandparents of one side) look like DNA
     from the grandparent couple, not from one of them."""
     return a + b >= min_cm and min(a, b) / (a + b) >= min_share
@@ -62,7 +75,7 @@ COUPLE_STEP, CHROMA, CHROMA_FADE = 0.035, 0.17, 0.12
 YELLOW_LIFT, YELLOW_HUE = 0.20, 95.0
 
 
-def hue_sector(code):
+def hue_sector(code: str) -> tuple[float, float] | None:
     """(start, width) in hue degrees; None for the proband ("")."""
     if not code:
         return None
@@ -75,14 +88,12 @@ def hue_sector(code):
     return a % 360, w
 
 
-def _lin(v):
+def _lin(v: float) -> float:
     return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
 
 
-def _oklab_hue(hsl_hue):
+def _oklab_hue(hsl_hue: float) -> float:
     """The OKLCH hue (radians) of the full-saturation HSL colour at hsl_hue."""
-    import colorsys
-    import math
     r, g, b = (_lin(v) for v in colorsys.hls_to_rgb(hsl_hue / 360, 0.5, 1.0))
     l, m, s = (math.copysign(abs(x) ** (1 / 3), x) for x in (
         0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
@@ -92,8 +103,7 @@ def _oklab_hue(hsl_hue):
                       1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s)
 
 
-def _oklch_rgb(L, C, h):
-    import math
+def _oklch_rgb(L: float, C: float, h: float) -> tuple[float, float, float]:
     a, b = C * math.cos(h), C * math.sin(h)
     l, m, s = ((L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
                (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
@@ -103,7 +113,7 @@ def _oklch_rgb(L, C, h):
             -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
 
 
-def color(code, dark=False, pale=False):
+def color(code: str, dark: bool = False, pale: bool = False) -> str:
     """Hex colour for a code (grey for the proband or no code); pale for
     backdrops behind the full colours."""
     sec = hue_sector(code)
@@ -119,29 +129,29 @@ def color(code, dark=False, pale=False):
         L, C = (0.30, 0.05) if dark else (0.92, 0.05)
     h = _oklab_hue(sec[0])
     if not dark and not pale:
-        import math
         L = min(L + YELLOW_LIFT * max(0.0, math.cos(h - math.radians(YELLOW_HUE))) ** 6, 0.9)
     while C > 0 and not all(-1e-4 <= v <= 1 + 1e-4 for v in _oklch_rgb(L, C, h)):
         C -= 0.004
     rgb = _oklch_rgb(L, max(C, 0.0), h)
     enc = (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055 for v in rgb)
-    return "#%02x%02x%02x" % tuple(round(min(max(v, 0.0), 1.0) * 255) for v in enc)
+    return "#" + "".join(f"{round(min(max(v, 0.0), 1.0) * 255):02x}" for v in enc)
 
 
-def css_vars(dark=False, codes=("F", "M") + GRANDPARENTS):
+def css_vars(dark: bool = False, codes: Iterable[str] = ("F", "M") + GRANDPARENTS) -> str:
     """CSS custom properties ("--FF:#...;...") for the views' :root."""
     return ";".join(f"--{c}:{color(c, dark)}" for c in codes)
 
 
 # -- kinship ----------------------------------------------------------------------
 
-def kinship(tree, proband):
+def kinship(tree: Tree, proband: str | None) -> dict[str, tuple[Kinship, str, str]]:
     """person -> (class, branch, lineage codes). A relative's branch is the
     deepest ancestor of the proband shared by all their paths, cut to
     grandparent level (a first cousin through a grandparent couple: F)."""
     P = tree.id(proband)
-    out = {}
-    anc = {}
+    out: dict[str, tuple[Kinship, str, str]] = {}
+    anc: dict[str, list[str]] = {}
+
     for x, code in tree.ancestors(P):
         anc.setdefault(x, []).append(code)
     for i in tree.people:

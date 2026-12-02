@@ -16,9 +16,17 @@ marks are left alone.
 Run by hand (docs/man/textfix.1.md): text from arguments or stdin, or
 -c to repair the macOS clipboard in place.
 """
+from __future__ import annotations
+
 import html
 import re
 import unicodedata
+from collections.abc import Sequence
+from typing import TypeVar, overload
+
+import pandas as pd
+
+T = TypeVar("T")
 
 # Mojibake: UTF-8 read as Windows-1252 or Latin-1. A lead byte shows as
 # Â/Ã (Latin-1 letters) or Ì/Ë (UTF-8 combining marks and modifiers); the
@@ -32,18 +40,18 @@ _MOJIBAKE = re.compile("[\u00c2\u00c3\u00cb\u00cc][" + re.escape(_CONT) + "]")
 _BROKEN_A_RING = re.compile(r"\u00c3(?:\r?\n|<br\s*/?>)(?=\w)")
 
 
-def _byte(ch):
+def _byte(ch: str) -> bytes:
     return bytes([ord(ch)]) if ord(ch) < 0x100 else ch.encode("cp1252")
 
 
-def _demojibake(m):
+def _demojibake(m: re.Match[str]) -> str:
     try:
         return b"".join(_byte(c) for c in m.group(0)).decode("utf-8")
     except UnicodeError:
         return m.group(0)
 
 
-def _c1(m):
+def _c1(m: re.Match[str]) -> str:
     """A lone C1 control is a Windows-1252 character read as Latin-1
     ("person\x92s" -> "person’s"); NEL alone is a line break."""
     c = m.group(0)
@@ -58,7 +66,7 @@ _BREAK = re.compile(r"<br\s*/?>|</p>", re.I)
 _PARA = re.compile(r"<p>", re.I)
 
 
-def unhtml(s):
+def unhtml(s: str) -> str:
     """Entities decoded (repeatedly, for double encoding), cut entities
     repaired, <br> and </p> as line breaks, <p> dropped. Other tags
     (links to records) are kept for the readers that use them."""
@@ -76,7 +84,11 @@ _DIAERESIS = re.compile(r"([aouAOU])\u00a8")
 _RING = re.compile(r"([aA])[\u00b0\u02da]")
 
 
-def fix(s):
+@overload
+def fix(s: str) -> str: ...
+@overload
+def fix(s: T) -> T: ...
+def fix(s: object) -> object:
     """Text with damaged å/ä/ö repaired; non-strings pass through."""
     if not isinstance(s, str):
         return s
@@ -90,7 +102,7 @@ def fix(s):
     return unicodedata.normalize("NFC", s)
 
 
-def fix_frame(df):
+def fix_frame(df: pd.DataFrame) -> pd.DataFrame:
     """Apply fix() to every text column of a pandas DataFrame."""
     for c in df.columns:
         if df[c].dtype == object:
@@ -99,8 +111,10 @@ def fix_frame(df):
     return df
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
+
     import argparse
+    import io
     import subprocess
     import sys
     p = argparse.ArgumentParser(
@@ -116,13 +130,14 @@ def main(argv=None):
     elif a.text:
         raw = " ".join(a.text)
     else:
-        if hasattr(sys.stdin, "reconfigure"):
+        if isinstance(sys.stdin, io.TextIOWrapper):
             sys.stdin.reconfigure(encoding="utf-8", errors="surrogateescape")
         raw = sys.stdin.read()
     out = fix(raw)
     if a.clip:
         subprocess.run(["pbcopy"], input=out, check=True, env=env, encoding="utf-8")
-    if hasattr(sys.stdout, "reconfigure"):
+    if isinstance(sys.stdout, io.TextIOWrapper):
+
         sys.stdout.reconfigure(encoding="utf-8", errors="surrogateescape")
     sys.stdout.write(out if out.endswith("\n") or not out else out + "\n")
     print("textfix: changed" if out != raw else "textfix: unchanged", file=sys.stderr)

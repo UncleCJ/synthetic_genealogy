@@ -11,14 +11,21 @@ Config ([match_filter] in family.toml):
   family_kits   = ["D-00000000-0000-0000-0000-000000000004", ...]
   close_family  = [...]   # DNA Painter: painted as matches, no lineage
 """
+from __future__ import annotations
+
 import re
+from collections.abc import Iterable
+
+import pandas as pd
+
+from sg.common.config import Config
 
 _CO = re.compile(r"\s+c/o\s.*$", re.I)
 _PAREN = re.compile(r"\([^)]*\)")
 _PUNCT = re.compile(r"[*,\-]")
 
 
-def name_core(s):
+def name_core(s: object) -> str:
     s = _CO.sub("", str(s))
     s = _PAREN.sub(" ", s)
     s = _PUNCT.sub(" ", s)
@@ -26,15 +33,15 @@ def name_core(s):
 
 
 class FamilyFilter:
-    def __init__(self, names=(), kits=()):
+    def __init__(self, names: Iterable[str] = (), kits: Iterable[str] = ()) -> None:
         self.names = {name_core(n) for n in names}
         self.kits = {str(k).strip().upper() for k in kits}
 
-    def is_family(self, name, key=None):
+    def is_family(self, name: str, key: str | None = None) -> bool:
         return (name_core(name) in self.names
                 or (key is not None and str(key).upper() in self.kits))
 
-    def mask(self, segs):
+    def mask(self, segs: pd.DataFrame) -> pd.Series:
         """Boolean Series over a segment table: True for family rows."""
         by_name = segs["match"].map(name_core).isin(self.names)
         if "match_key" in segs and self.kits:
@@ -43,7 +50,7 @@ class FamilyFilter:
         return by_name
 
 
-def from_config(cfg):
+def from_config(cfg: Config) -> FamilyFilter:
     f = cfg.get("match_filter", {})
     if "family_regex" in f:
         raise ValueError(
@@ -53,11 +60,12 @@ def from_config(cfg):
     return FamilyFilter(f.get("family_names", ()), f.get("family_kits", ()))
 
 
-def close_family(cfg):
+def close_family(cfg: Config) -> FamilyFilter:
     return FamilyFilter(cfg.get("match_filter", {}).get("close_family", ()))
 
 
-def drop_exact_duplicates(df, label):
+def drop_exact_duplicates(df: pd.DataFrame, label: str) -> pd.DataFrame:
+
     """Drop rows identical in every column, saying how many."""
     dup = df.duplicated()
     n = int(dup.sum())
