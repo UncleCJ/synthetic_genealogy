@@ -51,8 +51,8 @@ TrOCR's text where it read a box, Vision's otherwise; no image, no model.
 
 Columns and rows land mostly right; the readings are the weak part
 (TrOCR misreads digits, so "124 22/3" for 24 22/3), and a volume whose
-pages are few or whose headers are misread gets a poor template. On CJ's
-shelf (2026-11-29) 8 638 of 21 718 rows have a birth; on the 814 rows
+pages are few or whose headers are misread gets a poor template. On the
+maintainer's shelf (2026-11-29) 8 638 of 21 718 rows have a birth; on the 814 rows
 the citation check found with a full birth in the tree, 526 have one
 parsed: 281 the tree's date, 179 its year only (mostly a misread day),
 66 another year. Of 4 734 places read, 2 042 are parishes or towns

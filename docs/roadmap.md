@@ -215,12 +215,12 @@ each step on its own and behaviour unchanged:
   `relatives.csv`; vphase-files(5)) and DNA Painter backups as claims;
   the lineage-code and overlap helpers, imported back by `sg.common`;
   synthetic families with the truth, a relationship check from genotypes
-  (right on CJ's kits), match sorting, a self-contained report, DNA
+  (right on the maintainer's kits), match sorting, a self-contained report, DNA
   Painter backups both ways, slim vendor readers, GEDCOM to
   `relatives.csv`, held-out relatives and GEDmatch agreement, and a
   command, vphase(1): `demo`, `synth`, `check`, `segments`, `relatives`,
   `run`. `phasing_labels.py` is its project caller, `documented_anchors`
-  uses its claim rules. Held out on CJ's data, the 78 tree-linked
+  uses its claim rules. Held out on the maintainer's data, the 78 tree-linked
   relatives agree with the others' painting on 87% of their SNPs; 15
   mostly disagree, nearly all deep name joins (a list to review). The folder
   carries what a split-out repository needs (README, CLAUDE.md, LICENSE,
@@ -812,7 +812,7 @@ Swedish rules. Open:
   marked; in a volume labelled one page an image MyHeritage counts
   sides, so such a page is looked for around half its number
   (`riksarkivet.side_page`), as is a labelled page whose own image left
-  the person unsure (a second look, `Vol.second`). On CJ's tree (before the name
+  the person unsure (a second look, `Vol.second`). On the maintainer's tree (before the name
   matching below): 2 200 of 3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
   looks; 10 still past the last label. Open: those 10 (volumes labelled
   1.1-1.25 pages an image, partly
@@ -835,7 +835,7 @@ Swedish rules. Open:
   look by eye first (one 1793-1836 A I volume, 3 of 33 found). Name
   matching (rows(1), 2026-11-29): spelling-blind, name forms, abbreviations,
   patronymics kept apart from given names, a birth no longer lifting a
-  weak name; on CJ's tree 2 282 rows found against 2 200, about 100 old
+  weak name; on the maintainer's tree 2 282 rows found against 2 200, about 100 old
   matches dropped (two thirds other people) and 80 new (two thirds
   right). Open: the name groups too wide (Maja Stina for Kerstin), a
   partial name with the birth year still passing.
@@ -959,7 +959,7 @@ must be simulated on top, or the results flatter the method; the vendor
 calibration (section 1, order for the genetics) measures it. The
 paternity's simulation-based inference starts now, in parallel with the
 deep-crossover test (Ped-sim is read; msprime's fixed pedigree next); the
-rest after the store becomes the hub. A short tutorial for CJ comes
+rest after the store becomes the hub. A short tutorial for the maintainer comes
 before any design.
 
 ## 10. Agents as scoped tasks
@@ -967,7 +967,7 @@ before any design.
 A task is a bounded hypothesis: which parent slots, how many generations,
 which sources, what counts as done. Findings come back as assertions
 marked agent-sourced, with citations and confidence, into a review queue;
-nothing counts until CJ accepts it, and rejections keep their reason. Same
+nothing counts until the researcher accepts it, and rejections keep their reason. Same
 read and write path as everything else. Delivery stays open: reports,
 served pages, batch runs and notebooks are renderers over the same
 queries. Segments stay typed rows with a shared provenance id, and

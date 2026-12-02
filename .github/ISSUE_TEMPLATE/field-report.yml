@@ -1,0 +1,22 @@
+name: Field report
+description: You ran it on your own family's data. What worked, what did not, what was missing?
+labels: [field report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports from other families show where the code assumes too much about one family's data. Keep personal data out: counts, vendors and the shape of the data are enough.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Your data
+      description: Kits and vendors, tree size and source (e.g. a MyHeritage GEDCOM of about 3 000 people), country and record types.
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: What worked and what did not
+      description: Steps that failed or needed changes, views that helped, results that looked wrong. Link your branch if you changed code.
+    validations:
+      required: true

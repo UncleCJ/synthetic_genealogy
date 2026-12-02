@@ -35,6 +35,7 @@ Det här är mitt hobbyprojekt för att låta släktträdet, kyrkböckerna, orte
 - [Who it's for](#who-its-for)
 - [Keeping your research private](#keeping-your-research-private)
 - [Trying it](#trying-it)
+- [Your own copy, issues and contributions](#your-own-copy-issues-and-contributions)
 - [Showcase](#showcase)
 - [Documentation](#documentation)
 - [Background](#background)
@@ -58,7 +59,7 @@ Nothing edits the master tree; corrections are kept beside it with sources, so e
 
 ## Who it's for
 
-My own family's research comes first. After that, a few pilots, who talk to me before they try it. It is not a public service.
+My own family's research comes first. After that, a few pilots, who talk to me before they try it, and anyone who wants to read the code, learn from it or run their own copy. It is not a public service.
 
 ## Keeping your research private
 
@@ -86,6 +87,12 @@ uv run python3 serve.py                     # browse the results on http://127.0
 ```
 
 [docs/pipeline.md](docs/pipeline.md) walks through each step with an anonymised run, and what a run on new data needs. Every tool run by hand has a man page: [docs/man/intro.1.md](docs/man/intro.1.md). To keep several families or experiments apart, point `FAMILY_CONFIG` at another `family.toml`.
+
+## Your own copy, issues and contributions
+
+Clone it, fork it, take what is useful: the licence is MIT. If you keep real DNA or family data in your copy, clone it rather than forking on GitHub (a fork of a public repository is public), and set up the guard that refuses to push private commits. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps, and how to take in later changes.
+
+Questions, bugs, ideas and reports from running it on other families go in the [issues](https://github.com/UncleCJ/synthetic_genealogy/issues), where the open design questions are kept too. Pull requests are not accepted for now. In a copy, "I" and "my family" in these docs are still the upstream author, and the figures come from the author's data.
 
 ## Showcase
 

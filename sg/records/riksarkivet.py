@@ -167,7 +167,7 @@ def folio(lab):
 
 
 def side_window(lab, half, count):
-    """Images around a halved page (8 below, 4 above: on CJ's tree the
+    """Images around a halved page (8 below, 4 above: on the maintainer's tree the
     person's row was mostly at or below it); [] when no image fits."""
     n = lab.get(half) or next(iter(page_guess(lab, half, count, near=0)), None)
     return [i for i in range(n - 8, n + 5) if 1 <= i <= count] if n else []

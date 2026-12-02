@@ -1,0 +1,25 @@
+name: Bug
+description: Something does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public. Do not paste names of living people, kit ids, segment data or other personal data; describe the shape of the data instead, or use a made-up example.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The command you ran and what it printed (trimmed), and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data
+      description: Which vendor exports or files are involved (MyHeritage, FTDNA, GEDCOM from ...), without their contents.
+  - type: input
+    id: version
+    attributes:
+      label: Commit
+      description: Output of `git log -1 --format=%h`, and whether your copy has changes of its own.

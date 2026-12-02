@@ -1,0 +1,14 @@
+name: Question or idea
+description: How something works, why it is done this way, or what could come next.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The [roadmap](https://github.com/UncleCJ/synthetic_genealogy/blob/main/docs/roadmap.md) and the [open issues](https://github.com/UncleCJ/synthetic_genealogy/issues) may already cover it; a comment there is welcome too.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question or idea
+    validations:
+      required: true
