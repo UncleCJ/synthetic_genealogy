@@ -31,46 +31,58 @@ unbounded.
 
 Sketch-level: no vendor endpoint noise, centromeres or pile-ups.
 """
-from __future__ import annotations
+from __future__ import annotations  # drop with 3.11: from 3.14 annotations are lazy anyway
 
 import re
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Literal, Self, TypeAlias, TypeVar
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 from sg.vphase.intervals import GeneticMap as _CoreMap
 from sg.vphase.intervals import _read_map_file, _read_map_tab4, jaccard, overlap  # noqa: F401 (moved there)
 
 AUTOSOMES = [str(c) for c in range(1, 23)]
 
+Pair: TypeAlias = tuple[float, float]               # closed (start, end): bp, or years
+OpenYears: TypeAlias = tuple[int | None, int | None]  # (start, end), None where open
+Precision: TypeAlias = Literal["day", "year", "none"]
+
+T = TypeVar("T")                 # whatever runs() is grouping
+N = TypeVar("N", int, float)     # a span's numbers: years stay int, bp stay float
+
 
 # ------------------------------------------------------------------ genome
 
-def runs(items, span, gap=0):
+def runs(items: Iterable[T], span: Callable[[T], tuple[N, N]], gap: float = 0
+         ) -> list[tuple[N, N, list[T]]]:
     """Items joined where their spans overlap (or lie within `gap`), keeping
     what each run is made of: span(item) -> (start, end). Returns
     [(start, end, items)] sorted by start; items keep their order within
     equal spans, and the values keep their type (years stay ints)."""
-    out = []
+    out: list[tuple[N, N, list[T]]] = []
     for it in sorted(items, key=span):
         a, b = span(it)
         if out and a <= out[-1][1] + gap:
-            out[-1][1] = max(out[-1][1], b)
-            out[-1][2].append(it)
+            start, end, members = out[-1]
+            members.append(it)
+            out[-1] = (start, max(end, b), members)
         else:
-            out.append([a, b, [it]])
-    return [tuple(r) for r in out]
+            out.append((a, b, [it]))
+    return out
 
 
-def merge(intervals, gap=0):
+def merge(intervals: Iterable[Pair], gap: float = 0) -> list[list[float]]:
     """Union of (start, end) pairs: sorted, overlapping (or closer than
     `gap`) ones joined. Returns a list of [start, end]."""
     pairs = [(float(a), float(b)) for a, b in intervals]
     return [[a, b] for a, b, _ in runs(pairs, lambda p: p, gap)]
 
 
-def covered(start, end, others):
+def covered(start: float, end: float, others: Iterable[Pair]) -> float:
     """Length of [start, end] covered by the union of `others` ((start,
     end) pairs)."""
     total = 0.0
@@ -81,35 +93,36 @@ def covered(start, end, others):
     return total
 
 
-def bins(start, end, size):
+def bins(start: ArrayLike, end: ArrayLike, size: float) -> NDArray[np.int_]:
     """Index of the fixed-size bin holding each interval's midpoint."""
     return ((np.asarray(start) + np.asarray(end)) / 2 // size).astype(int)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class IntervalSet:
     """A set of stretches on one chromosome: sorted, disjoint (start, end)
     bp pairs, normalised by `merge` (touching stretches join, empty ones
     drop). Lengths are end − start, as everywhere in this module. Not copy
     aware, no fuzzy ends or Allen relations: plain sets of bp."""
     chrom: str
-    spans: tuple = ()
+    spans: tuple[Pair, ...] = ()
 
     @classmethod
-    def of(cls, chrom, intervals=(), gap=0):
+    def of(cls, chrom: str | int, intervals: Iterable[Pair] = (), gap: float = 0) -> Self:
         return cls(str(chrom), tuple((a, b) for a, b in merge(intervals, gap) if b > a))
 
-    def _same(self, other):
+    def _same(self, other: IntervalSet) -> None:
         if self.chrom != other.chrom:
             raise ValueError(f"chromosome {self.chrom} vs {other.chrom}")
 
-    def __or__(self, other):
+    def __or__(self, other: IntervalSet) -> IntervalSet:
         self._same(other)
         return IntervalSet.of(self.chrom, self.spans + other.spans)
 
-    def __and__(self, other):
+    def __and__(self, other: IntervalSet) -> IntervalSet:
         self._same(other)
-        out, i, j = [], 0, 0
+        out: list[Pair] = []
+        i = j = 0
         a, b = self.spans, other.spans
         while i < len(a) and j < len(b):
             lo, hi = max(a[i][0], b[j][0]), min(a[i][1], b[j][1])
@@ -121,9 +134,9 @@ class IntervalSet:
                 j += 1
         return IntervalSet(self.chrom, tuple(out))
 
-    def __sub__(self, other):
+    def __sub__(self, other: IntervalSet) -> IntervalSet:
         self._same(other)
-        out = []
+        out: list[Pair] = []
         for lo, hi in self.spans:
             for c, d in other.spans:
                 if d <= lo:
@@ -139,22 +152,22 @@ class IntervalSet:
 
     union, intersection, difference = __or__, __and__, __sub__
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[Pair]:
         return iter(self.spans)
 
-    def __bool__(self):
+    def __bool__(self) -> bool:
         return bool(self.spans)
 
     @property
-    def bp(self):
+    def bp(self) -> float:
         """Total length in bp."""
         return sum(b - a for a, b in self.spans)
 
-    def cm(self, gm):
+    def cm(self, gm: _CoreMap) -> float:
         """Total length in cM through a GeneticMap."""
         return sum(float(gm.length(self.chrom, a, b)) for a, b in self.spans)
 
-    def longest(self, gm=None):
+    def longest(self, gm: _CoreMap | None = None) -> float:
         """The longest stretch's length: bp, or cM through `gm`."""
         if not self.spans:
             return 0.0
@@ -167,7 +180,8 @@ class GeneticMap(_CoreMap):
     """sg.vphase.intervals.GeneticMap, with the map named in family.toml."""
 
     @classmethod
-    def load(cls, cfg, sex=None, quiet=False):
+    def load(cls, cfg: Mapping[str, Any], sex: Literal["female", "male"] | None = None,
+             quiet: bool = False) -> Self:
         """The map named in family.toml:
 
             [genetic_map]
@@ -178,7 +192,7 @@ class GeneticMap(_CoreMap):
 
         Without it, or if the folder is missing: flat 1 cM/Mb, with a note."""
         g = cfg.get("genetic_map") or {}
-        key = {"female": "female", "male": "male"}.get(sex, "dir")
+        key = sex or "dir"
         rel = g.get(key)
         if rel:
             p = Path(rel)
@@ -197,15 +211,15 @@ YEAR = re.compile(r"\b(1[5-9]\d\d|20\d\d)\b")
 DAY = re.compile(r"\b\d{1,2}\s+[A-Za-z]{3}\b")
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class YearSpan:
     start: int | None
     end: int | None
-    precision: str = "year"        # "day", "year" or "none"
+    precision: Precision = "year"
     approx: bool = False           # ABT, EST, CAL
 
     @classmethod
-    def parse(cls, date):
+    def parse(cls, date: str | None) -> Self:
         """GEDCOM date text -> YearSpan. "BEF"/"TO" leave the start open,
         "AFT"/"FROM" (without TO) the end; otherwise the earliest and
         latest year written."""
@@ -222,39 +236,39 @@ class YearSpan:
         return cls(min(ys), max(ys), prec, approx)
 
     @property
-    def known(self):
+    def known(self) -> bool:
         return self.start is not None or self.end is not None
 
-    def bounds(self, open_=9999):
+    def bounds(self, open_: int = 9999) -> tuple[int, int]:
         """(start, end) with open ends as -open_ / +open_."""
         return (self.start if self.start is not None else -open_,
                 self.end if self.end is not None else open_)
 
-    def overlaps(self, other):
+    def overlaps(self, other: YearSpan) -> bool:
         if not (self.known and other.known):
             return False
         a0, a1 = self.bounds()
         b0, b1 = other.bounds()
         return a0 <= b1 and b0 <= a1
 
-    def as_tuple(self):
+    def as_tuple(self) -> OpenYears:
         return self.start, self.end
 
 
-def year_count(start, end, others):
+def year_count(start: int, end: int, others: Iterable[tuple[int, int]]) -> int:
     """Years of the closed span [start, end] covered by the union of the
     closed spans `others`."""
     return int(covered(start, end + 1, [(a, b + 1) for a, b in others]))
 
 
-def year_range(text):
+def year_range(text: str | None) -> tuple[int, int] | tuple[None, None]:
     """(earliest, latest) year written in a text, ignoring BEF/AFT and the
     like ("1850-1856" -> (1850, 1856)); (None, None) without a year."""
     ys = [int(y) for y in YEAR.findall(text or "")]
     return (min(ys), max(ys)) if ys else (None, None)
 
 
-def year_span(text):
+def year_span(text: str | None) -> tuple[int, int] | None:
     """(earliest, latest) year 1500-1999 in a text, else None (for `or` and
     truthiness). Unlike year_range it finds years glued to letters
     ("1690t-1872") and skips 2000s; volume spans and household dates rely
@@ -263,11 +277,11 @@ def year_span(text):
     return (min(ys), max(ys)) if ys else None
 
 
-def years(date):
+def years(date: str | None) -> OpenYears:
     """(start, end) years of a GEDCOM date; open ends None."""
     return YearSpan.parse(date).as_tuple()
 
 
-def is_dated(date):
+def is_dated(date: str | None) -> bool:
     """True if the date names a day ("12 MAR 1850")."""
     return bool(DAY.search(date or ""))
