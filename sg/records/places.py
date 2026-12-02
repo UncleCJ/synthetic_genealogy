@@ -163,13 +163,6 @@ def parish(wd, qid):
         replaces=succ("P1365"), replaced_by=succ("P1366"))
 
 
-def code_at(p, year):
-    """The parish code (P778) valid in `year`, or None."""
-    for code, start, end in p["codes"]:
-        if (start is None or start <= year) and (end is None or year <= end):
-            return code
-
-
 def history(wd, qid, depth=3, limit=30):
     """Parishes linked to qid by replaces / replaced-by, up to `depth`
     links away, in order of their earliest known year. Non-parish

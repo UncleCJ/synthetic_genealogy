@@ -103,7 +103,7 @@ def read_entry(path):
     return tomllib.loads(head), body
 
 
-def build(cfg, focus, title, entry_body=""):
+def build(cfg, focus, title):
     D = cfg["data_dir"]
     children = cfg["children"]
     names = {k: v["short"] for k, v in donors_named(cfg).items()}

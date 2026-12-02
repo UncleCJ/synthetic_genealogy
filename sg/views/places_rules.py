@@ -41,11 +41,6 @@ def parish_how(g, part):
     return g.parish_rule(part)
 
 
-def place_how(g, parish, written):
-    """(place id or None, rule) as Gazetteer.place resolves it."""
-    return g.place_rule(parish, written)
-
-
 def explain_plac(g, plac):
     """(id, rule, parish rule, part used): Gazetteer.explain_plac, the
     resolver itself."""

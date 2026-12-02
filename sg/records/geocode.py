@@ -39,8 +39,6 @@ TORA = "https://tora.entryscape.net/store/sparql"
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 UA = "synthetic-genealogy/0.1 (geocode.py; research sketch)"
 MAX_KM = 12
-LEVEL_KM = {"farm": 0.3, "village": 1, "parent": 2, "parish": 6, "town": 5,
-            "region": 60, "country": 300}
 OSM_LEVEL = {"isolated_dwelling": "farm", "farm": "farm", "hamlet": "farm",
              "locality": "farm", "neighbourhood": "village", "village": "village",
              "suburb": "village", "quarter": "village", "town": "town", "city": "town",

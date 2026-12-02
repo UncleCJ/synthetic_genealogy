@@ -435,21 +435,9 @@ def label_lookup(labels):
             .groupby(["sibling", "chrom", "parent"])}
 
 
-def label_over(look, sib, chrom, parent, start, end, share=0.9):
-    """The sibling's copy label of `parent` over [start, end], when one label
-    covers at least `share` of it; else None."""
-    r = look.get((sib, str(chrom), parent))
-    if r is None:
-        return None
-    ov = _overlap(start, end, r[0], r[1])
-    if not len(ov) or ov.max() <= 0:
-        return None
-    by = pd.Series(ov).groupby(r[2]).sum()
-    return int(by.idxmax()) if by.max() >= share * (end - start) else None
-
-
 def labels_over(look, sib, chroms, parent, starts, ends, share=0.9):
-    """label_over for many segments at once: an int array, -1 for None."""
+    """Per segment, the sibling's copy label of `parent` over [start, end] when one
+    label covers at least `share` of it: an int array, -1 for None."""
     chroms = np.asarray(chroms).astype(str)
     starts, ends = np.asarray(starts, float), np.asarray(ends, float)
     out = np.full(len(chroms), -1)

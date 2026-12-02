@@ -221,7 +221,7 @@ def _add_stays(points, pinfo):
     for pt in res:
         by_person.setdefault(pt["p"], []).append(pt)
     kind = {pid: k for pid, (_, _, k) in pinfo.items()}
-    for pid_, pts in by_person.items():
+    for pts in by_person.values():
         agg = stays_mod.aggregate(pts, key=lambda q: q["place"] or q["name"])
         first = {st["key"]: st["items"][0] for st in agg}
         # what the place is, not how precisely it is located: a farm without

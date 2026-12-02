@@ -82,10 +82,6 @@ _squash = references.squash
 _series = references.series
 
 
-def _vol(v):
-    return v.replace(" ", "")
-
-
 def _first(node, tag):
     return next((s for s in node["sub"] if s["tag"] == tag), None)
 
@@ -1003,16 +999,7 @@ def attach_volumes(ra, rows, parishes):
             r["ra_image_count"] = (ra.cache.get(r["ra_code"]) or {}).get("image_count", "")
 
 
-def tier_table(rows):
-    t = defaultdict(Counter)
-    for r in rows:
-        if r.get("parish"):
-            t[r["parish"]][r["tier"]] += 1
-    return t
-
-
 TIERS = ["ra-full", "ra-link", "mh-record", "mh-index", "tree", "plac-only", "other"]
-KINS = ["self", "ancestor", "relative", "spouse of relative", "unlinked"]
 
 
 def write_csv(rows, path):
