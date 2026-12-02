@@ -177,7 +177,7 @@ reverse; inputs come as DataFrames or paths, the map as anything with
   self-contained HTML page; `dnapainter.py` also writes backups.
 - `readers.py`: vendors' segment exports and GEDmatch one-to-one pages as
   `segments.csv` rows; `gedcom.py`: a GEDCOM tree and linked matches as
-  `relatives.csv` (same lineages as `lineage.kinship` on CJ's tree);
+  `relatives.csv` (same lineages as `lineage.kinship` on the maintainer's tree);
   `validate.py`: held-out relatives and GEDmatch agreement
   (`gedmatch_io` imports it back).
 - `cli.py`: the standalone command, [vphase(1)](../sg/vphase/docs/man/vphase.1.md).

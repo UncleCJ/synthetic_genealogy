@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Forking, cloning and pull requests
+    url: https://github.com/UncleCJ/synthetic_genealogy/blob/main/CONTRIBUTING.md
+    about: Pull requests are not accepted for now; how to run your own copy.
