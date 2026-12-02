@@ -1,10 +1,19 @@
 """Figures of a phasing: the grandparent painting."""
+from __future__ import annotations
+
+import os
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:                       # matplotlib is imported when plot() runs
+    import pandas as pd
 
 # Grandparent colours (FF FM MF MM, "?" unanchored); pass your own to plot().
-COLORS = {"FF": "#2e69c0", "FM": "#469b44", "MF": "#9f438b", "MM": "#d17317", "?": "#e2e8f0"}
+COLORS: dict[str, str] = {"FF": "#2e69c0", "FM": "#469b44", "MF": "#9f438b", "MM": "#d17317", "?": "#e2e8f0"}
 
 
-def plot(segs, sibs, path, names=None, colors=None):
+def plot(segs: pd.DataFrame, sibs: Sequence[str], path: str | os.PathLike[str],
+         names: Mapping[str, str] | None = None, colors: Mapping[str, str] | None = None) -> None:
     """segs: labels.to_segments() output; names: {sibling key: display
     name}; colors: {lineage code: colour}, default COLORS."""
     import matplotlib.pyplot as plt
@@ -18,9 +27,9 @@ def plot(segs, sibs, path, names=None, colors=None):
         for s in sibs:
             for k, par in enumerate("FM"):
                 d = segs[(segs.chrom == chrom) & (segs.subject == s) & (segs.parent == par)]
-                for t in d.itertuples():
-                    ax.barh(y + k * 0.42, (t.end - t.start) / 1e6, left=t.start / 1e6,
-                            height=0.4, color=colors.get(t.lineage, colors["?"]), lw=0)
+                for t in d.to_dict("records"):
+                    ax.barh(y + k * 0.42, (t["end"] - t["start"]) / 1e6, left=t["start"] / 1e6,
+                            height=0.4, color=colors.get(t["lineage"], colors["?"]), lw=0)
             ticks.append((y + 0.2, f"{chrom}  {names.get(s, s)}"))
             y += 1
         y += 0.6

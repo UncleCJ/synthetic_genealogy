@@ -13,7 +13,11 @@ cousins through both grandparents of a side get one letter and name no
 grandparent. Reads only names, sex and family links (INDI, FAM: NAME, SEX,
 FAMC, HUSB, WIFE, CHIL); the project's gedcom_io reads much more.
 """
+from __future__ import annotations
+
+import os
 import re
+from typing import TypedDict
 
 import pandas as pd
 
@@ -22,44 +26,72 @@ from .lineage import via
 LINE = re.compile(r"^\s*(\d+)\s+(@[^@]+@\s+)?(\S+)\s?(.*)$")
 
 
-def read(path):
-    """{"people": {id: {"name", "sex", "famc": [...]}}, "families": {id:
-    {"husb", "wife"}}} from a GEDCOM file."""
-    people, families, cur = {}, {}, None
-    for raw in open(path, encoding="utf-8-sig", errors="replace"):
-        m = LINE.match(raw.rstrip("\r\n"))
-        if not m:
-            continue
-        level, xref, tag, value = int(m[1]), (m[2] or "").strip(), m[3], m[4].strip()
-        if level == 0:
-            cur = (people.setdefault(xref, dict(name="", sex="", famc=[])) if tag == "INDI" else
-                   families.setdefault(xref, dict(husb=None, wife=None)) if tag == "FAM" else None)
-        elif level == 1 and cur is not None:
-            _field(cur, tag, value)
-    return dict(people=people, families=families)
+class Person(TypedDict):
+    name: str
+    sex: str                    # "M", "F", "U" or ""
+    famc: list[str]             # the families the person is a child of
 
 
-def _field(rec, tag, value):
-    if tag == "NAME" and not rec.get("name"):
+class Family(TypedDict):
+    husb: str | None
+    wife: str | None
+
+
+class Tree(TypedDict):
+    people: dict[str, Person]       # by id ("@I1@")
+    families: dict[str, Family]
+
+
+def read(path: str | os.PathLike[str]) -> Tree:
+    """People (name, sex, the families they are a child of) and families
+    (husband, wife) by id, from a GEDCOM file."""
+    people: dict[str, Person] = {}
+    families: dict[str, Family] = {}
+    person: Person | None = None
+    family: Family | None = None
+    with open(path, encoding="utf-8-sig", errors="replace") as f:
+        for raw in f:
+            m = LINE.match(raw.rstrip("\r\n"))
+            if not m:
+                continue
+            level, xref, tag, value = int(m[1]), (m[2] or "").strip(), m[3], m[4].strip()
+            if level == 0:
+                person = people.setdefault(xref, Person(name="", sex="", famc=[])) if tag == "INDI" else None
+                family = families.setdefault(xref, Family(husb=None, wife=None)) if tag == "FAM" else None
+            elif level == 1 and person is not None:
+                _person_field(person, tag, value)
+            elif level == 1 and family is not None:
+                _family_field(family, tag, value)
+    return Tree(people=people, families=families)
+
+
+def _person_field(rec: Person, tag: str, value: str) -> None:
+    if tag == "NAME" and not rec["name"]:
         rec["name"] = re.sub(r"\s+", " ", value.replace("/", " ")).strip()
     elif tag == "SEX":
         rec["sex"] = value[:1]
     elif tag == "FAMC":
         rec["famc"].append(value)
-    elif tag in ("HUSB", "WIFE"):
-        rec[tag.lower()] = value
 
 
-def parents(tree, pid):
+def _family_field(rec: Family, tag: str, value: str) -> None:
+    if tag == "HUSB":
+        rec["husb"] = value
+    elif tag == "WIFE":
+        rec["wife"] = value
+
+
+def parents(tree: Tree, pid: str) -> list[tuple[str | None, str | None]]:
     """[(father or None, mother or None)] per family the person is a child of."""
+    person = tree["people"].get(pid)
     out = []
-    for f in tree["people"].get(pid, {}).get("famc", []):
-        fam = tree["families"].get(f, {})
-        out.append((fam.get("husb"), fam.get("wife")))
+    for f in person["famc"] if person else []:
+        fam = tree["families"].get(f)
+        out.append((fam["husb"], fam["wife"]) if fam else (None, None))
     return out
 
 
-def ancestors(tree, pid, code=""):
+def ancestors(tree: Tree, pid: str, code: str = "") -> dict[str, list[str]]:
     """{ancestor id: [codes]} including the person ("" code), by every path."""
     out = {pid: [code]}
     for father, mother in parents(tree, pid):
@@ -70,7 +102,7 @@ def ancestors(tree, pid, code=""):
     return out
 
 
-def lineage(tree, proband, pid):
+def lineage(tree: Tree, proband: str, pid: str) -> str:
     """The lineage code of `pid`'s DNA relative to the proband: via() of the
     codes of the closest ancestors they share, by generations up from both
     (a couple: two codes); common ancestors further up, on other branches
@@ -85,20 +117,20 @@ def lineage(tree, proband, pid):
     return via([min(mine[a], key=len) for a in shared if dist[a] == closest])
 
 
-def relatives(tree, proband, links):
+def relatives(tree: Tree, proband: str, links: pd.DataFrame) -> pd.DataFrame:
     """links: match, person. Returns relatives.csv rows (match, lineage,
     note); links whose person is missing or unrelated get an empty lineage."""
     proband, rows = _id(proband), []
-    for r in links.itertuples():
-        pid = _id(r.person)
+    for r in links.to_dict("records"):
+        pid = _id(r["person"])
         known = pid in tree["people"]
         code = lineage(tree, proband, pid) if known else ""
         note = (f"GEDCOM: {tree['people'][pid]['name']} ({pid})" if known
                 else f"GEDCOM: {pid} not in the tree")
-        rows.append(dict(match=r.match, lineage=code, note=note))
+        rows.append(dict(match=r["match"], lineage=code, note=note))
     return pd.DataFrame(rows, columns=["match", "lineage", "note"])
 
 
-def _id(x):
+def _id(x: object) -> str:
     x = str(x).strip()
     return x if x.startswith("@") else f"@{x}@"

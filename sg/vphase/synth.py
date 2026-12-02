@@ -12,13 +12,20 @@ linkage disequilibrium), crossovers Poisson at 1 cM per Mb, no genotyping
 errors: easier than real data, so the demo shows the method working, not
 how well it works on real chips.
 """
+from __future__ import annotations
+
 import gzip
+import os
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any, TypedDict
 
 import numpy as np
 import pandas as pd
 
-from .lineage import GRANDPARENTS
+from .intervals import runs_of
+from .lineage import GRANDPARENTS, Parent
+from .model import Ints
 
 # the 22 autosomes at their GRCh37 lengths (Mb): a whole genome, so that
 # kinship and crossover counts look like real families
@@ -30,30 +37,46 @@ ALLELES = ("AG", "CT", "AC", "GT")
 MIN_SEGMENT = 7e6        # vendors list shared segments from about 7 cM
 
 
-def family(seed=1, chroms=CHROMS, sibs=SIBS, spacing=20_000):
+class SynthChrom(TypedDict):
+    length: float                       # bp
+    pos: Ints                           # SNP positions
+    hap: Ints                           # (4, N) alleles 0/1 of F0 F1 M0 M1
+    copies: dict[tuple[str, Parent], Ints]  # per (sibling, parent): which copy, 0/1 per SNP
+    letters: np.ndarray                 # per SNP, the two alleles' letters ("AG")
+
+
+class SynthFamily(TypedDict):
+    sibs: list[str]
+    chroms: dict[str, SynthChrom]
+    rng: np.random.Generator            # drawn from again by relatives()
+
+
+def family(seed: int = 1, chroms: Iterable[tuple[str, float]] = CHROMS, sibs: Iterable[str] = SIBS,
+           spacing: int = 20_000) -> SynthFamily:
     """Positions, the four parental haplotypes (F0 F1 M0 M1: father's copies
     from his father and mother, then the mother's), each sibling's copy per
     parent along each chromosome (0: from that parent's father) and the
     alleles' letters."""
     rng = np.random.default_rng(seed)
-    fam = dict(sibs=list(sibs), chroms={}, rng=rng)
+    fam = SynthFamily(sibs=list(sibs), chroms={}, rng=rng)
+    parents: tuple[Parent, ...] = ("F", "M")
     for chrom, length in chroms:
         pos = np.arange(spacing // 2, int(length), spacing)
-        copies = {(s, par): _copy_track(rng, pos, length) for s in sibs for par in "FM"}
-        fam["chroms"][chrom] = dict(
+        copies = {(s, par): _copy_track(rng, pos, length) for s in fam["sibs"] for par in parents}
+        fam["chroms"][chrom] = SynthChrom(
             length=length, pos=pos, hap=rng.integers(0, 2, (4, len(pos))), copies=copies,
             letters=np.array(ALLELES)[rng.integers(0, len(ALLELES), len(pos))])
     return fam
 
 
-def _copy_track(rng, pos, length):
+def _copy_track(rng: np.random.Generator, pos: Ints, length: float) -> Ints:
     """0/1 per position: which of the parent's two copies, switching at
     Poisson crossovers (1 per 100 Mb)."""
     xs = np.sort(rng.uniform(0, length, rng.poisson(length / 1e8)))
     return (rng.integers(2) + np.searchsorted(xs, pos)) % 2
 
 
-def genotypes(fam, who):
+def genotypes(fam: SynthFamily, who: str) -> dict[str, np.ndarray]:
     """Per chromosome, genotype strings ("AG") of a sibling or "mum"."""
     out = {}
     for chrom, c in fam["chroms"].items():
@@ -67,30 +90,25 @@ def genotypes(fam, who):
     return out
 
 
-def _letter(letters, allele):
+def _letter(letters: np.ndarray, allele: Ints) -> np.ndarray:
     return np.array([pair[a] for pair, a in zip(letters, allele)])
 
 
-def truth(fam):
+def truth(fam: SynthFamily) -> pd.DataFrame:
     """Runs of which grandparent each sibling carries: sibling, parent,
     chrom, start, end, grandparent (FF, FM, MF or MM)."""
     rows = []
     for chrom, c in fam["chroms"].items():
         pos = c["pos"]
         for (s, par), track in c["copies"].items():
-            for a, b in _runs(track):
+            for a, b in runs_of(track):
                 rows.append(dict(sibling=s, parent=par, chrom=chrom, start=int(pos[a]),
                                  end=int(pos[b]), grandparent=par + "FM"[track[a]]))
     return pd.DataFrame(rows)
 
 
-def _runs(track):
-    starts = np.flatnonzero(np.r_[True, track[1:] != track[:-1]])
-    ends = np.r_[starts[1:], len(track)] - 1
-    return zip(starts, ends)
-
-
-def relatives(fam, stretches=40, others=12):
+def relatives(fam: SynthFamily, stretches: int = 40, others: int = 12
+              ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """One relative per grandparent, sharing `stretches` random 15-40 Mb
     stretches of that grandparent's DNA, and `others` matches of unstated
     lineage (one to three stretches each, through a random grandparent) for
@@ -99,7 +117,9 @@ def relatives(fam, stretches=40, others=12):
     that grandparent (pieces under 7 Mb are not listed), the mother all of
     hers."""
     rng = fam["rng"]
-    rels, segs, truth = [], [], []
+    rels: list[dict[str, str]] = []
+    segs: list[dict[str, Any]] = []
+    truth: list[dict[str, str]] = []
     for gp in GRANDPARENTS:
         name = f"relative_{gp.lower()}"
         rels.append(dict(match=name, lineage=gp, note=f"synthetic, through {gp}"))
@@ -112,8 +132,9 @@ def relatives(fam, stretches=40, others=12):
     return pd.DataFrame(rels), pd.DataFrame(segs), pd.DataFrame(truth)
 
 
-def _stretches(fam, gp, name, n):
-    rng, chroms, rows = fam["rng"], list(fam["chroms"]), []
+def _stretches(fam: SynthFamily, gp: str, name: str, n: int) -> list[dict[str, Any]]:
+    rng, chroms = fam["rng"], list(fam["chroms"])
+    rows: list[dict[str, Any]] = []
     for _ in range(n):
         chrom = chroms[rng.integers(len(chroms))]
         width = rng.uniform(15e6, 40e6)
@@ -122,23 +143,26 @@ def _stretches(fam, gp, name, n):
     return rows
 
 
-def _shared(fam, chrom, gp, name, start, end):
+def _shared(fam: SynthFamily, chrom: str, gp: str, name: str, start: float, end: float
+            ) -> list[dict[str, Any]]:
     c = fam["chroms"][chrom]
-    pos, rows = c["pos"], []
+    pos = c["pos"]
+    rows: list[dict[str, Any]] = []
     if gp[0] == "M":
         rows.append(dict(subject="mum", match=name, chrom=chrom, start=int(start), end=int(end),
                          cM=round((end - start) / 1e6, 1)))
     inside = (pos >= start) & (pos <= end)
     for s in fam["sibs"]:
-        carries = inside & (c["copies"][(s, gp[0])] == "FM".index(gp[1]))
-        for a, b in _runs(carries):
+        par: Parent = "F" if gp[0] == "F" else "M"
+        carries = inside & (c["copies"][(s, par)] == "FM".index(gp[1]))
+        for a, b in runs_of(carries):
             if carries[a] and pos[b] - pos[a] >= MIN_SEGMENT:
                 rows.append(dict(subject=s, match=name, chrom=chrom, start=int(pos[a]),
                                  end=int(pos[b]), cM=round((pos[b] - pos[a]) / 1e6, 1)))
     return rows
 
 
-def write(fam, folder):
+def write(fam: SynthFamily, folder: str | os.PathLike[str]) -> dict[str, Path]:
     """Kits as FTDNA-style CSVs (gzipped), segments.csv, relatives.csv,
     truth.csv, truth_matches.csv, and the family as tree.ged with links.csv
     (relatives to tree persons) in `folder`. Returns {name: path}."""
@@ -158,7 +182,7 @@ def write(fam, folder):
     return files
 
 
-def _write_kit(fam, who, path):
+def _write_kit(fam: SynthFamily, who: str, path: Path) -> Path:
     with gzip.open(path, "wt") as f:
         f.write("RSID,CHROMOSOME,POSITION,RESULT\n")
         for chrom, g in genotypes(fam, who).items():
@@ -167,14 +191,18 @@ def _write_kit(fam, who, path):
     return path
 
 
-def gedcom_text(fam, relative_names):
+def gedcom_text(fam: SynthFamily, relative_names: Iterable[str]) -> str:
     """The family as GEDCOM: siblings @S1@.., parents, grandparents (@FF@..)
     and each relative (@R0@.., in GRANDPARENTS order) as that grandparent's
     child by a second partner, so a half-uncle or half-aunt through them."""
     out = ["0 HEAD", "1 GEDC", "2 VERS 5.5.1", "1 CHAR UTF-8"]
-    indi = lambda i, name, sex, famc=None: out.extend(            # noqa: E731
-        [f"0 {i} INDI", f"1 NAME {name}", f"1 SEX {sex}"] + ([f"1 FAMC {famc}"] if famc else []))
-    fam_ = lambda f, h, w: out.extend([f"0 {f} FAM", f"1 HUSB {h}", f"1 WIFE {w}"])  # noqa: E731
+
+    def indi(i: str, name: str, sex: str, famc: str | None = None) -> None:
+        out.extend([f"0 {i} INDI", f"1 NAME {name}", f"1 SEX {sex}"] + ([f"1 FAMC {famc}"] if famc else []))
+
+    def fam_(f: str, h: str, w: str) -> None:
+        out.extend([f"0 {f} FAM", f"1 HUSB {h}", f"1 WIFE {w}"])
+
     for k, s in enumerate(fam["sibs"]):
         indi(f"@S{k + 1}@", s.title(), "U", "@FAM@")
     indi("@F@", "Father", "M", "@FAMF@")

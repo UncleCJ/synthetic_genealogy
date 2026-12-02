@@ -16,6 +16,8 @@ dependencies = ["numpy>=1.26", "pandas>=2.2", "matplotlib>=3.8"]
 
 [project.optional-dependencies]
 notebook = ["jupytext>=1.16", "notebook>=7"]
+# lint and type checks: `ruff check .`, `ty check` (pandas-stubs types pandas for ty)
+dev = ["ruff", "ty>=1.0.0", "pandas-stubs"]
 
 [project.scripts]
 vphase = "vphase.cli:main"
@@ -23,3 +25,8 @@ vphase = "vphase.cli:main"
 [tool.setuptools]
 packages = ["vphase", "vphase.tests"]
 package-dir = { "vphase" = "." }
+
+[tool.ty.environment]
+# This folder is the package "vphase" (relative imports): ty finds it from the
+# folder above, so the checkout's folder must be named vphase, as a clone is.
+root = [".."]

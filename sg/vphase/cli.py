@@ -13,16 +13,21 @@ vphase(1): phase three full siblings from their raw DNA files.
 
 Standalone: `vphase ...` or `python3 -m vphase ...`. Files: vphase-files(5).
 """
+from __future__ import annotations
+
 import argparse
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 import numpy as np
 import pandas as pd
 
 from . import (anchors, check, dnapainter, gedcom, labels, model, place, plot, readers, report,
                synth, validate)
-from .intervals import GeneticMap
+from .intervals import GeneticMap, overlap
+from .model import Results
 
 README = """\
 vphase output
@@ -39,14 +44,32 @@ vphase output
 Columns: vphase-files(5).
 """
 
+# the tables write_outputs() writes as <name>.csv
+TABLES = ("grandparent_segments", "verdicts", "claims", "copy_labels", "crossovers",
+          "placed_segments", "matches")
 
-def main(argv=None):
+
+class Outputs(TypedDict):
+    """What write_outputs() wrote (the tables also as <name>.csv in `out`)."""
+    out: Path
+    paint: pd.DataFrame                 # labels.label()'s per-SNP painting
+    stats: pd.DataFrame
+    grandparent_segments: pd.DataFrame
+    verdicts: pd.DataFrame
+    claims: pd.DataFrame
+    copy_labels: pd.DataFrame
+    crossovers: pd.DataFrame
+    placed_segments: NotRequired[pd.DataFrame]     # with segments.csv
+    matches: NotRequired[pd.DataFrame]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
     a = parser().parse_args(argv)
     return a.func(a)
 
 
-def parser():
-    p = argparse.ArgumentParser(prog="vphase", description=__doc__.split("\n\n")[0].strip())
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="vphase", description=(__doc__ or "").split("\n\n")[0].strip())
     sub = p.add_subparsers(required=True)
     d = sub.add_parser("demo", help="a synthetic family, phased and checked against the truth")
     d.add_argument("--out", default="vphase-demo")
@@ -63,7 +86,12 @@ def parser():
         c.add_argument("--mother", required=name == "run")
         c.add_argument("--names", help="sibling names, comma-separated (default: file names)")
         c.set_defaults(func=func)
-    r = sub.choices["run"]
+    _run_options(sub.choices["run"])
+    _converters(sub)
+    return p
+
+
+def _run_options(r: argparse.ArgumentParser) -> None:
     r.add_argument("--segments", help="segments.csv: who matches whom where")
     r.add_argument("--relatives", help="relatives.csv: matches of known lineage")
     r.add_argument("--dnapainter", action="append", default=[], metavar="NAME=FILE",
@@ -76,6 +104,10 @@ def parser():
                    help="GEDmatch one-to-one pages of siblings A and B (default and FIR-only)")
     r.add_argument("--out", default="vphase-out")
     r.add_argument("--force", action="store_true", help="run even if the check finds problems")
+
+
+def _converters(sub: argparse._SubParsersAction) -> None:
+    """The commands that make vphase's input files from other formats."""
     g = sub.add_parser("segments", help="vendors' segment exports -> segments.csv")
     g.add_argument("files", nargs="+", metavar="NAME=FILE",
                    help="a tester's chromosome-browser export (FTDNA, MyHeritage)")
@@ -87,53 +119,52 @@ def parser():
     t.add_argument("--links", required=True, help="CSV with match, person (the tree id)")
     t.add_argument("--out", default="relatives.csv")
     t.set_defaults(func=to_relatives)
-    return p
 
 
-def to_segments(a):
+def to_segments(a: argparse.Namespace) -> int:
     parts = []
     for spec in a.files:
         name, _, path = spec.partition("=")
         parts.append(readers.read_segments(path, name))
         print(f"{name}: {len(parts[-1])} segments from {path}")
     pd.concat(parts, ignore_index=True).to_csv(a.out, index=False)
-    print("->", a.out)
+    print(f"-> {a.out}")
     return 0
 
 
-def to_relatives(a):
+def to_relatives(a: argparse.Namespace) -> int:
     rel = gedcom.relatives(gedcom.read(a.gedcom), a.proband, pd.read_csv(a.links, dtype=str))
     rel.to_csv(a.out, index=False)
     usable = rel.lineage.str.len() >= 2
     print(f"{usable.sum()} of {len(rel)} linked matches name a grandparent -> {a.out}")
-    for r in rel[~usable].itertuples():
-        print(f"  {r.match}: {r.lineage or 'no common ancestor'} ({r.note})")
+    for match, lineage, note in rel[~usable][["match", "lineage", "note"]].itertuples(index=False):
+        print(f"  {match}: {lineage or 'no common ancestor'} ({note})")
     return 0
 
 
-def sibling_files(a):
+def sibling_files(a: argparse.Namespace) -> dict[str, str]:
     names = a.names.split(",") if a.names else [Path(k).name.split(".")[0] for k in a.kits]
     if len(set(names)) != 3:
         raise SystemExit("three different sibling names needed (--names A,B,C)")
     return dict(zip(names, a.kits))
 
 
-def run_check(a):
+def run_check(a: argparse.Namespace) -> int:
     problems, notes = check.check(sibling_files(a), a.mother)
     print("\n".join(notes))
     for p in problems:
-        print("PROBLEM:", p)
+        print(f"PROBLEM: {p}")
     return 1 if problems else 0
 
 
-def run(a):
+def run(a: argparse.Namespace) -> int:
     sibs = sibling_files(a)
     kits = {k: model.load_raw(v, k) for k, v in sibs.items()}
     mum = model.load_raw(a.mother, "mum")
     problems, notes = check.check(kits, mum)
     print("\n".join(notes))
     for p in problems:
-        print("PROBLEM:", p)
+        print(f"PROBLEM: {p}")
     if problems and not a.force:
         raise SystemExit("stopped: the kits do not look like three full siblings and their "
                          "mother (--force runs anyway)")
@@ -149,13 +180,13 @@ def run(a):
     return 0
 
 
-def read_segments(a):
+def read_segments(a: argparse.Namespace) -> pd.DataFrame | None:
     if not a.segments:
         return None
     return pd.read_csv(a.segments, dtype={"chrom": str, "subject": str, "match": str})
 
 
-def gather_claims(a, sibs, segs):
+def gather_claims(a: argparse.Namespace, sibs: Sequence[str], segs: pd.DataFrame | None) -> pd.DataFrame:
     parts = []
     if segs is not None and a.relatives:
         parts.append(anchors.from_relatives(segs, pd.read_csv(a.relatives), sibs, parent="mum"))
@@ -170,27 +201,29 @@ def gather_claims(a, sibs, segs):
     return claims
 
 
-def write_outputs(out, results, sibs, mum, claims, match_segs=None):
+def write_outputs(out: Path, results: Results, sibs: Sequence[str], mum: pd.DataFrame,
+                  claims: pd.DataFrame, match_segs: pd.DataFrame | None = None) -> Outputs:
     out.mkdir(parents=True, exist_ok=True)
     paint, verdicts, stats = labels.label(results, sibs, mum, claims)
     segs = labels.to_segments(paint)
     placed = place.segments(match_segs, segs, sibs) if match_segs is not None else None
-    tables = dict(grandparent_segments=segs, verdicts=verdicts, claims=claims,
-                  copy_labels=labels.copy_label_runs(results, sibs, mum),
-                  crossovers=pd.concat([r["crossovers"].assign(chrom=c) for c, r in results.items()]))
+    o = Outputs(out=out, paint=paint, stats=stats, grandparent_segments=segs, verdicts=verdicts,
+                claims=claims, copy_labels=labels.copy_label_runs(results, sibs, mum),
+                crossovers=pd.concat([r["crossovers"].assign(chrom=c) for c, r in results.items()]))
     if placed is not None:
-        tables.update(placed_segments=placed, matches=place.matches(placed))
-    for name, df in tables.items():
-        df.to_csv(out / f"{name}.csv", index=False)
+        o["placed_segments"], o["matches"] = placed, place.matches(placed)
+    for name in TABLES:
+        if name in o:
+            o[name].to_csv(out / f"{name}.csv", index=False)
     for s in sibs:
         mine = placed[placed.subject == s] if placed is not None else None
         (out / f"dnapainter_{s}.txt").write_text(dnapainter.backup(s, segs[segs.subject == s], mine))
     plot.plot(segs, sibs, out / "painting.png")
     (out / "README.txt").write_text(README)
-    return dict(out=out, paint=paint, stats=stats, **tables)
+    return o
 
 
-def genetic_map(path):
+def genetic_map(path: str | None) -> GeneticMap:
     if not path:
         print("no --map: positions in cM at a flat 1 cM per Mb (coarser crossovers)")
         return GeneticMap.flat()
@@ -199,7 +232,7 @@ def genetic_map(path):
     return gm
 
 
-def summary(results, out, gm):
+def summary(results: Results, out: Outputs, gm: GeneticMap) -> list[str]:
     n = sum(len(r["crossovers"]) for r in results.values())
     span = sum(float(gm.length(c, r["pos"][0], r["pos"][-1])) for c, r in results.items() if gm.has(c))
     lines = [f"crossovers: {n} (expected about {6 * span / 100:.0f} for three children "
@@ -208,13 +241,14 @@ def summary(results, out, gm):
     if len(v):
         lines.append("claims: " + ", ".join(f"{k} {n}" for k, n in v.verdict.value_counts().items()))
     lines.append(f"named: {out['paint'].grandparent.ne('').mean():.0%} of the siblings' DNA")
-    if "matches" in out:
-        m = out["matches"]
+    m = out.get("matches")
+    if m is not None:
         lines.append(f"matches: {(m.grandparent != '').sum()} of {len(m)} sorted to a grandparent")
     return lines
 
 
-def checks(a, results, sibs, mum, claims, out):
+def checks(a: argparse.Namespace, results: Results, sibs: Sequence[str], mum: pd.DataFrame,
+           claims: pd.DataFrame, out: Path) -> list[str]:
     """Optional validation: --holdout, --gedmatch. Returns summary lines."""
     lines = []
     if a.holdout and len(claims):
@@ -226,18 +260,18 @@ def checks(a, results, sibs, mum, claims, out):
                          f"{len(n)} agree on 90% or more; {(n.agrees < 0.5).sum()} mostly disagree")
     for spec in a.gedmatch:
         x, y, ibd, fir = spec.split(",")
-        conf = validate.gedmatch_agreement(results, sibs, [dict(
+        conf = validate.gedmatch_agreement(results, sibs, [validate.Comparison(
             a=x, b=y, ibd=readers.read_one_to_one(ibd), fir=readers.read_one_to_one(fir))])[(x, y)]
         lines.append(f"GEDmatch one-to-one {x}-{y}: {np.trace(conf) / conf.sum():.1%} of the bp agree")
     return lines
 
 
-def write_report(out, results, sibs, notes):
+def write_report(out: Outputs, results: Results, sibs: Sequence[str], notes: Sequence[str]) -> None:
     (out["out"] / "report.html").write_text(report.page(
         results, sibs, out["grandparent_segments"], out["verdicts"], out.get("matches"), notes))
 
 
-def demo(a):
+def demo(a: argparse.Namespace) -> int:
     out = Path(a.out)
     print(f"writing a synthetic family (seed {a.seed}) to {out}/family/")
     fam = synth.family(a.seed)
@@ -254,7 +288,7 @@ def demo(a):
     return 0
 
 
-def sorted_right(out, truth_file):
+def sorted_right(out: Path, truth_file: Path) -> str:
     m = pd.read_csv(out / "matches.csv").merge(pd.read_csv(truth_file), on="match",
                                                 suffixes=("", "_true"))
     m = m[m.match.str.startswith("match_")]                 # the ones not given as relatives
@@ -263,19 +297,19 @@ def sorted_right(out, truth_file):
             f"{(done.grandparent == done.grandparent_true).sum()} to the right grandparent")
 
 
-def agreement(out, truth):
+def agreement(out: Path, truth: pd.DataFrame) -> float:
     """Share of named SNP tracks whose grandparent is the true one."""
     paint = pd.read_csv(out / "grandparent_segments.csv", dtype={"chrom": str})
     ok = tot = 0
-    for t in paint[paint.lineage != "?"].itertuples():
-        tt = truth[(truth.chrom == t.chrom) & (truth.sibling == t.subject) & (truth.parent == t.parent)]
-        cover = np.clip(np.minimum(tt.end, t.end) - np.maximum(tt.start, t.start), 0, None)
-        ok += cover[tt.grandparent == t.lineage].sum()
+    for t in paint[paint.lineage != "?"].to_dict("records"):
+        tt = truth[(truth.chrom == t["chrom"]) & (truth.sibling == t["subject"]) & (truth.parent == t["parent"])]
+        cover = overlap(tt.start.to_numpy(), tt.end.to_numpy(), t["start"], t["end"])
+        ok += cover[(tt.grandparent == t["lineage"]).to_numpy()].sum()
         tot += cover.sum()
     return ok / tot if tot else float("nan")
 
 
-def print_files(files):
+def print_files(files: Mapping[str, Path]) -> int:
     for name, path in files.items():
         print(f"{name:10} {path}")
     return 0

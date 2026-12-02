@@ -179,7 +179,7 @@ class BoundaryTest(unittest.TestCase):
                 if isinstance(node, ast.Import):
                     names = [a.name for a in node.names]
                 elif isinstance(node, ast.ImportFrom) and not node.level:
-                    names = [node.module]
+                    names = [node.module or ""]
                 else:
                     continue
                 for n in names:

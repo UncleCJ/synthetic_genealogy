@@ -6,37 +6,46 @@ F for father and M for mother ("MFF" is the mother's father's father).
                         MRCA ("FMF", "FMM") -> "FM"
     grandparent("MFM")  == "MF"; OTHER["MF"] == "MM"
 """
-GRANDPARENTS = ("FF", "FM", "MF", "MM")
-OTHER = {"FF": "FM", "FM": "FF", "MF": "MM", "MM": "MF"}
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import Literal, TypeAlias
+
+Parent: TypeAlias = Literal["F", "M"]                    # a code's first letter
+Grandparent: TypeAlias = Literal["FF", "FM", "MF", "MM"]  # its first two
+
+GRANDPARENTS: tuple[Grandparent, ...] = ("FF", "FM", "MF", "MM")
+# keyed by str: grandparent() of a code read from a file is only known to be one at run time
+OTHER: dict[str, Grandparent] = {"FF": "FM", "FM": "FF", "MF": "MM", "MM": "MF"}
 
 
-def common_prefix(codes):
-    codes = [c for c in codes if c is not None]
-    if not codes:
+def common_prefix(codes: Iterable[str | None]) -> str:
+    known = [c for c in codes if c is not None]
+    if not known:
         return ""
-    p = codes[0]
-    for c in codes[1:]:
+    p = known[0]
+    for c in known[1:]:
         while not c.startswith(p):
             p = p[:-1]
     return p
 
 
-def via(codes):
+def via(codes: Iterable[str]) -> str:
     """The deepest code every path in `codes` passes through (their common
     prefix). For the two codes of a couple MRCA it is the couple's child on
     the siblings' line."""
-    return common_prefix(list(codes))
+    return common_prefix(codes)
 
 
-def split(text):
+def split(text: object) -> list[str]:
     """Codes from a space-separated string ("FMF FMM" -> ["FMF", "FMM"])."""
     return [c for c in str(text or "").split() if c]
 
 
-def grandparent(code):
+def grandparent(code: str | None) -> str:
     """The grandparent-level part of a code ("" if shallower)."""
     return code[:2] if code and len(code) >= 2 else ""
 
 
-def side(code):
+def side(code: str | None) -> str:
     return code[:1] if code else ""
