@@ -2,7 +2,7 @@
 
 ## NAME
 
-experiments/register_ocr/shelf.py — keep cited archive volumes locally as a readable shelf (sketch)
+register_ocr/shelf.py — keep cited archive volumes locally as a readable shelf (sketch)
 
 ## SYNOPSIS
 
@@ -108,7 +108,7 @@ is new, the image full size, and its Vision text, stored as `fetch` and
 `htr` runs TrOCR on each Vision file without a `.trocr.tsv`, skipping
 covers and typed pages. The model needs torch and `transformers<5`, so
 `htr` runs `htr.py` with `~/.cache/sg-htr-venv/bin/python` and
-`HF_HUB_OFFLINE=1` (set up once as in `experiments/register_ocr/README.md`;
+`HF_HUB_OFFLINE=1` (set up once as in `register_ocr/README.md`;
 `htr.py ROOT …` can also be run there directly). `--follow` as for
 `ocr`. Greedy decoding (3 beams took twice as long; on 40 cited
 pages 95 of 99 citation verdicts were unchanged, and the 4 changes went both ways).

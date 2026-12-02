@@ -2,7 +2,7 @@
 
 ## NAME
 
-experiments/register_ocr/table.py — printed register pages on the shelf as tables, row by row (sketch)
+register_ocr/table.py — printed register pages on the shelf as tables, row by row (sketch)
 
 ## SYNOPSIS
 

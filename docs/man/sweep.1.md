@@ -2,7 +2,7 @@
 
 ## NAME
 
-experiments/register_ocr/sweep.py — find a place's pages in whole volumes, then read them (sketch, unvalidated)
+register_ocr/sweep.py — find a place's pages in whole volumes, then read them (sketch, unvalidated)
 
 ## SYNOPSIS
 
@@ -71,4 +71,4 @@ volumes), `sweep/TAG.tsv`, `TAG-heads.tsv`, `TAG-extra.tsv`.
 
 ## SEE ALSO
 
-shelf(1), fetch(1), `experiments/register_ocr/README.md`
+shelf(1), fetch(1), `register_ocr/README.md`

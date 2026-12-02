@@ -757,7 +757,7 @@ Swedish rules. Open:
   (Danish sogn) as places of their own.
 - Riksarkivet: check the guessed image for a page (uppslag versus pages);
   volumes without a page span.
-- Register OCR without cloud AI (`experiments/register_ocr`): Vision
+- Register OCR without cloud AI (`register_ocr`): Vision
   finds the lines and reads print on every held page, TrOCR reads the
   handwriting on them (shelf(1)); rows(1) and table(1) read the result.
   Next: cache each volume's structure (image→page, farm index, form) as
@@ -787,7 +787,7 @@ Swedish rules. Open:
   ledgers (no columns) fail. Matching must take name and age together (a
   namesake on the same page scored higher once). Next: match against
   every tree death in the parish and year. The readers (`htr.py`,
-  `cells.py`) are in `experiments/register_ocr`; the scoring stays private.
+  `cells.py`) are in `register_ocr`; the scoring stays private.
   The cited people's rows (rows(1), 2026-11-23): read from the shelf's
   line files without images, everyone cited on a page placed at once;
   moves and remarks (lyte, frejd, notes; flagged words such as

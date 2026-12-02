@@ -2,7 +2,7 @@
 
 ## NAME
 
-experiments/register_ocr/fetch.py — fetch page images or regions from Riksarkivet (proof of concept)
+register_ocr/fetch.py — fetch page images or regions from Riksarkivet (proof of concept)
 
 ## SYNOPSIS
 
@@ -13,7 +13,7 @@ experiments/register_ocr/fetch.py — fetch page images or regions from Riksarki
 A proof of concept: unvalidated, for a few pages at a time. It downloads
 images FIRST to LAST (inclusive) of one image series from Riksarkivet's
 IIIF image server, for the register OCR experiment
-(`experiments/register_ocr/README.md`). It is not part of the pipeline.
+(`register_ocr/README.md`). It is not part of the pipeline.
 
 *SERIES* is the volume's image series id, *FIRST* and *LAST* image numbers
 as in the viewer link `sok.riksarkivet.se/bildvisning/<series>_<number>`.
@@ -93,4 +93,4 @@ closed in 2026). A login in the viewer is the only way in.
 
 ## SEE ALSO
 
-riksarkivet(1), `experiments/register_ocr/README.md`, `docs/records.md`
+riksarkivet(1), `register_ocr/README.md`, `docs/records.md`

@@ -17,5 +17,5 @@ dependencies = [
 
 [dependency-groups]
 dev = ["ruff"]
-# Riksarkivet's handwriting model, in a venv of its own (experiments/register_ocr/README.md)
+# Riksarkivet's handwriting model, in a venv of its own (register_ocr/README.md)
 htr = ["torch", "transformers<5", "pillow"]

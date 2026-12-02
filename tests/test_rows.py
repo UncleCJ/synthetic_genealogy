@@ -1,9 +1,9 @@
-"""rows.py (experiments/register_ocr): rows and remarks from line files, on made-up lines."""
+"""rows.py (register_ocr): rows and remarks from line files, on made-up lines."""
 import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "experiments/register_ocr"))
+sys.path.insert(0, str(Path(__file__).parents[1] / "register_ocr"))
 import rows  # noqa: E402
 
 
