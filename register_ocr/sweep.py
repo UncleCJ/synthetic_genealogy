@@ -66,12 +66,8 @@ def score(text, names):
 
 class Reader:
     """Vision for line boxes, TrOCR for the text (loaded once)."""
-    def __init__(s, root):
-        s.exe = root / ".bin/vision"
-        if not s.exe.exists():
-            s.exe.parent.mkdir(exist_ok=True)
-            subprocess.run(["swiftc", "-O", str(Path(__file__).with_name("vision.swift")),
-                            "-o", str(s.exe)], check=True)
+    def __init__(s):
+        s.exe = shelf.vision_exe()
         import torch
         from transformers import TrOCRProcessor, VisionEncoderDecoderModel
         import htr
@@ -169,7 +165,7 @@ def text_of(tsv_text):
 
 
 def heads(root, tag, ids, names, step, floor):
-    rd = Reader(root)
+    rd = Reader()
     sd = root / "sweep"
     sd.mkdir(exist_ok=True)
     hits = sd / f"{tag}.tsv"
@@ -207,7 +203,7 @@ def register(root, tag, ids, names, width, floor):
     """Read the unnumbered front images (farm/property registers) whole;
     for each line naming a place, take the numbers on it as page (Sida)
     numbers and list those images in TAG-extra.tsv."""
-    rd = Reader(root)
+    rd = Reader()
     sd = root / "sweep"
     sd.mkdir(exist_ok=True)
     def folios(v):
@@ -278,7 +274,7 @@ def locate(root, tag, ids, names, frac, tries, width, floor):
     of the numbered pages until a short line names a place; the hit's
     position becomes the start for the next volume (a parish keeps its
     farms in much the same order from book to book)."""
-    rd = Reader(root)
+    rd = Reader()
     sd = root / "sweep"
     sd.mkdir(exist_ok=True)
     for vid in ids:
@@ -341,7 +337,7 @@ def wanted(sd, tag, pad):
 
 
 def pages(root, tag, pad, width, floor):
-    rd = Reader(root)
+    rd = Reader()
     for vid, full in wanted(root / "sweep", tag, pad).items():
         v = volume(root, vid)
         for n in sorted(full):

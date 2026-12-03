@@ -17,7 +17,8 @@ Tullberg forms, 1890s). The tools below up to the table are from then.
   terms: see docs/records.md (the archive shelf); bulk use is a matter
   of capacity, so ask them first.
 - `vision.swift`: text lines with boxes and three candidates
-  (`swiftc -O vision.swift -o vision`; about 0.4 s per page).
+  (built on first use into `~/.cache/sg-vision`, named by a hash of
+  the source; about 0.4 s per page, 50 s on a new build's first run).
 - `find.py`: scans a few images for a name (fuzzy), with the year column
   as a squinted tie-breaker; prints each image's page number and farm.
 - `grid.py`, `extract.py`: frame rules, 30 evenly spaced rows, the year
