@@ -36,8 +36,8 @@ family links its archive to the first's, families.txt lists both):
   <Arkiv>/<ref> <serie> (<dates>) <id>/
       manifest.json.gz  volume.md  Bild 0060 - Sida 106.jpg ...
   structure.tsv (public structure only), pending-login.tsv, log.tsv
-`ocr` runs Apple Vision (vision.swift, compiled once into ROOT/.bin) on
-every full-size image without output yet, writing <volume>/ocr/<image>.vision.tsv
+`ocr` runs Apple Vision (vision.swift, compiled once into ~/.cache/sg-vision)
+on every full-size image without output yet, writing <volume>/ocr/<image>.vision.tsv
 (box x y w h, then three candidates|confidence). --follow keeps polling
 while fetch adds images, and stops after an idle day. Vision is the first
 of two readers: it finds the lines and reads print; `htr` then reads the
@@ -53,6 +53,7 @@ pending-login.tsv. Polite: one request at a time, ~1/s, Referer as the
 viewer sends it (CJ approved fair use, 2026-11-15)."""
 import csv
 import gzip
+import hashlib
 import json
 import os
 import re
@@ -438,12 +439,24 @@ def index(root):
     print(len(vols), "volumes indexed")
 
 
-def vision_exe(root):
-    exe = root / ".bin/vision"
+VISION_DIR = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "sg-vision"
+
+
+def vision_exe():
+    """vision.swift compiled once per version, shared by checkouts and shelves.
+
+    Named by a hash of the source, not rebuilt on a checkout's new mtime:
+    Vision prepares its models for each new binary (about 50 s on its first run)."""
     src = Path(__file__).with_name("vision.swift")
-    if not exe.exists() or exe.stat().st_mtime < src.stat().st_mtime:
-        exe.parent.mkdir(exist_ok=True)
-        subprocess.run(["swiftc", "-O", str(src), "-o", str(exe)], check=True)
+    exe = VISION_DIR / ("vision-" + hashlib.sha1(src.read_bytes()).hexdigest()[:12])
+    if not exe.exists():
+        VISION_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = exe.with_name(exe.name + ".%d.tmp" % os.getpid())
+        subprocess.run(["swiftc", "-O", str(src), "-o", str(tmp)], check=True)
+        tmp.rename(exe)
+        for old in VISION_DIR.glob("vision-*"):
+            if old != exe and not old.name.endswith(".tmp"):
+                old.unlink()
     return exe
 
 
@@ -476,7 +489,7 @@ def htr(root, flags):
 
 
 def ocr(root, follow):
-    exe = vision_exe(root)
+    exe = vision_exe()
     idle = 0
     while True:
         done = 0
@@ -512,7 +525,7 @@ def rush(root, url, floor):
     img = v.dir / (v.label(n) + ".jpg")
     if not img.exists():
         raise SystemExit(f"bild {n}: {r} (see log.tsv)")
-    out = vision(root, vision_exe(root), img)
+    out = vision(root, vision_exe(), img)
     print(r, img.relative_to(root))
     if out:
         print(len(out.read_text(encoding="utf-8").splitlines()), "lines:", out.relative_to(root))

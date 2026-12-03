@@ -94,8 +94,8 @@ Whoever reads the text (rows(1), table(1), serve(1)) takes TrOCR's
 where it read a box and Vision's otherwise. Vision sets the layout: where
 its boxes split or merge a handwritten line, TrOCR's text does too.
 
-`ocr` runs Vision (`vision.swift`, compiled once into
-`ROOT/.bin/vision`) on each full-size image that has no output yet.
+`ocr` runs Vision (`vision.swift`, compiled once per version into
+`~/.cache/sg-vision`) on each full-size image that has no output yet.
 `--follow` polls every ten minutes while `fetch` adds images and stops
 after an idle day.
 
@@ -161,7 +161,7 @@ ROOT is `<data_dir>/archive` of the family in `FAMILY_CONFIG` (default
   verdict, numbers read.
 - `families.txt`: the data folders sharing the shelf, one a line (a
   family is added on its first run).
-- `log.tsv`, `pending-login.tsv`, `cookie.txt`, `.bin/vision`.
+- `log.tsv`, `pending-login.tsv`, `cookie.txt`.
 
 ## ENVIRONMENT
 

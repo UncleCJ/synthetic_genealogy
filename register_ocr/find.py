@@ -8,9 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fetch import get
-
-HERE = Path(__file__).parent
+from fetch import get  # noqa: E402
+from shelf import vision_exe  # noqa: E402
 
 
 def norm(s):
@@ -21,7 +20,7 @@ def norm(s):
 
 
 def vision(path):
-    out = subprocess.run([str(HERE / "vision"), str(path)], capture_output=True, text=True).stdout
+    out = subprocess.run([str(vision_exe()), str(path)], capture_output=True, text=True).stdout
     for line in out.splitlines():
         box, cands = line.split("\t")
         x, y, w, h = map(float, box.split())
