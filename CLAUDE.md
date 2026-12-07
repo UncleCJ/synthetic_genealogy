@@ -25,21 +25,15 @@ modules by layer (@docs/architecture.md). Read the rest when the task needs it:
   (docs/privacy-workflow.md). Never push `private`.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
   `kits.py` and `family.toml`); keep vendor quirks there.
-- Code may be readable sketches; flag what is unvalidated.
-- A long function reads as an outline: a short body calling named steps
-  (`homes.homes` is the model). Split one when you lengthen it; run
-  `uv run ruff check .`, `uv run vulture` and `uv run ty check sg/common`
-  before committing (limits in ruff.toml; vulture's ignore list in
-  pyproject.toml; type hints in docs/concepts.md).
-
-- Python is a uv project (pyproject.toml, uv.lock): run things with
-  `uv run python3 …`; plain `python3` outside `.venv` lacks networkx.
+- Before committing: `uv run ruff check .`, `uv run vulture` and
+  `uv run ty check sg/common` (limits in ruff.toml only go down; vulture's
+  ignore list in pyproject.toml). A long function reads as an outline;
+  `homes.homes` is the model. Code may be a readable sketch; flag what is
+  unvalidated. The rest of how we work is in
+  docs/concepts.md, "How we work" (loaded above).
+- Run Python with `uv run python3 …`; plain `python3` outside `.venv`
+  lacks networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
-- Work frugally (docs/concepts.md, "How we work"). Before adding a module,
-  flag, file or doc section, ask whether an existing one can do the job.
-- Docs describe what exists: intentions go in the roadmap, findings in the
-  research log or design docs; roadmap entries record state, not a diary.
-- When a shared concept stops fitting, say so in one line (and in the
-  roadmap if it lasts). Don't fix it unasked.
-- After substantial work, propose a short delta for docs/roadmap.md, and
-  docs/concepts.md for a new term or decision.
+- Roadmap entries record state, not a diary. After substantial work,
+  propose a short delta for docs/roadmap.md, and docs/concepts.md for a
+  new term or decision.
