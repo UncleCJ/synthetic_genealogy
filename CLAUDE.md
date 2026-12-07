@@ -1,7 +1,12 @@
 # synthetic_genealogy
 
-Always loaded: principles, glossary and decisions (@docs/concepts.md) and the
-modules by layer (@docs/architecture.md). Read the rest when the task needs it:
+Always loaded: principles, glossary and decisions (@docs/concepts.md). Read
+the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
+
+- docs/architecture.md: the modules by layer, one section per package
+  (`sg/common`, `sg/readers`, `sg/genetics`, `sg/vphase`, `sg/records`,
+  `sg/store`, `sg/views`). Read the package's section before changing or
+  adding code there.
 
 - docs/genetics.md, docs/records.md: how the genetics and the records work.
 - docs/archive-sources.md: record series beyond the parish books (tax,
