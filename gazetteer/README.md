@@ -18,7 +18,7 @@ these places is not.
 - `cache/`: answers from Riksarkivet (volume facts by reference code,
   archive codes by parish name) and Wikidata, so reruns need no network.
 
-`gazetteer.py build` adds entries and fills empty fields; it never
+`sg gazetteer build` adds entries and fills empty fields; it never
 overwrites or deletes, so hand edits survive. Spelling variants are joined
 by hand from the proposals it writes to a (private) to-do list. Entries
 come only from household-examination citations and pre-1950 place strings,

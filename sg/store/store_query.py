@@ -2,11 +2,11 @@
 Quick read-only questions to the tree store: who is this, whose child, whose
 parent. For a session that needs one fact without reading the store's code.
 
-    python3 store_query.py find "anna andersson"   # matching people, one line each
-    python3 store_query.py person "anna andersson" # parents, spouses, children, kits
-    python3 store_query.py person MH:I123             # by store id
-    python3 store_query.py sql "select count(*) from person"   # anything else, read-only
-    python3 store_query.py --bare sql "select id from person"  # no header line, for $(...)
+    sg store_query find "anna andersson"   # matching people, one line each
+    sg store_query person "anna andersson" # parents, spouses, children, kits
+    sg store_query person MH:I123             # by store id
+    sg store_query sql "select count(*) from person"   # anything else, read-only
+    sg store_query --bare sql "select id from person"  # no header line, for $(...)
 
 Names match case- and accent-insensitively and ignoring doubled letters
 (Andersson finds Anderson), every word against given name,

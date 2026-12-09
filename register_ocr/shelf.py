@@ -1,12 +1,12 @@
 """Keep archive volumes locally as a human-readable shelf (sketch, unvalidated).
 
-python3 shelf.py fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
-python3 shelf.py index [--root DIR]
-python3 shelf.py ocr [--follow] [--root DIR]
-python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
-python3 shelf.py rush <viewer URL> [--floor-gb 15] [--root DIR]
-python3 shelf.py frontmatter [--root DIR]
-python3 shelf.py pages [--root DIR]
+sg shelf fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
+sg shelf index [--root DIR]
+sg shelf ocr [--follow] [--root DIR]
+sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
+sg shelf rush <viewer URL> [--floor-gb 15] [--root DIR]
+sg shelf frontmatter [--root DIR]
+sg shelf pages [--root DIR]
 
 Volumes come from the family's output/volume_refs.csv (ra_images =
 Riksarkivet image-series id; the family is FAMILY_CONFIG, default

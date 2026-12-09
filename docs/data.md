@@ -6,13 +6,13 @@ not versioned on the public line. It is split by what a file *is*:
 | Folder | Holds | Written by code? | Back up? |
 | --- | --- | --- | --- |
 | `input/` | downloads as received: vendor exports (FTDNA, MyHeritage, GEDmatch pages), GEDCOM exports, raw genotype files, AutoCluster runs, DNA Painter backups | never | yes: it cannot be downloaded again later |
-| `notes/` | files kept by hand: `errata.toml`, `plac_map.toml`, `successors.tsv`, `reviews.tsv`, `research/` entries | only `research_log.py` (its INDEX.md), `gedcom_audit.py successors --keep` and serve.py's review page (appends to `reviews.tsv`) | yes |
+| `notes/` | files kept by hand: `errata.toml`, `plac_map.toml`, `successors.tsv`, `reviews.tsv`, `research/` entries | only `research_log.py` (its INDEX.md), `sg gedcom_audit successors --keep` and serve.py's review page (appends to `reviews.tsv`) | yes |
 | `store/` | `tree.sqlite` (rebuildable), `tree_edits.json` and `tree_notes.md` (the edits made in the store and their log: not rebuildable) | yes | the two text files, yes |
 | `cache/` | answers from web services for private place strings; map layers cut from `input/maps/` (maplayers(1)) | yes | no: refetched on demand |
-| `output/` | everything the pipeline writes: views (HTML), reports (Markdown), tables, images, logs | yes | no: delete it and run `python3 pipeline.py` (a data export for reading elsewhere: below); five small Markdown reports are copied to the cloud folder for reading |
+| `output/` | everything the pipeline writes: views (HTML), reports (Markdown), tables, images, logs | yes | no: delete it and run `sg pipeline` (a data export for reading elsewhere: below); five small Markdown reports are copied to the cloud folder for reading |
 
 What to back up and where (a private cloud folder, kept current with
-`python3 backup.py status`): [privacy-workflow.md](privacy-workflow.md), "Backing up the private side".
+`sg backup status`): [privacy-workflow.md](privacy-workflow.md), "Backing up the private side".
 
 Code does not need to know about the folders. `cfg["data_dir"] / "name"`
 finds a file in whichever folder holds it, and a new file goes to `output/`
@@ -44,7 +44,7 @@ link points to serve.py's default address, `127.0.0.1:8000`. The index
 page notes when it is opened as a file. To use everything:
 
 ```bash
-python3 serve.py
+sg serve
 ```
 
 writes `data/output/index.html` (every output with a one-line description,
@@ -53,7 +53,7 @@ and serves `data/output` at <http://127.0.0.1:8000>, on this machine only.
 `--lan` opens it to the local network and prints the address to share
 (this machine's IP and its `.local` name). There is no password, so use it
 on a home network only and stop it when done.
-With Docker instead of a local Python (run `python3 serve.py --index` once
+With Docker instead of a local Python (run `sg serve --index` once
 for the index page):
 
 ```bash
@@ -76,8 +76,8 @@ be bookmarked or shared between views, e.g.
 ## Reading the results on another computer
 
 ```bash
-python3 backup.py snapshot            # output/ + notes/ as one dated zip
-python3 backup.py snapshot --input    # ... with the downloads in input/ too
+sg backup snapshot            # output/ + notes/ as one dated zip
+sg backup snapshot --input    # ... with the downloads in input/ too
 ```
 
 writes `synthetic_genealogy_output_<date>.zip` to `data/snapshots/` (or
@@ -87,11 +87,11 @@ folder isn't synced. The zip holds `serve.py`, so on the other computer,
 with only Python 3:
 
 ```bash
-python3 serve.py --dir path/to/unzipped/folder
+python3 path/to/unzipped/folder/serve.py --dir path/to/unzipped/folder
 ```
 
 This is a point-in-time copy for reading, not the backup of record: the
-hand-kept files go through `backup.py status`, the downloads to their
+hand-kept files go through `sg backup status`, the downloads to their
 archive folders ([privacy-workflow.md](privacy-workflow.md)). With `--input` it is also a single
 restorable copy of all the downloads at that date. It holds names and DNA
 results, so keep it in the private folder only.
@@ -103,5 +103,5 @@ tools on another person's kits and tree, copy `examples/family.example.toml` to 
 file pointing at another data folder and run with it:
 
 ```bash
-FAMILY_CONFIG=other/family.toml python3 pipeline.py
+FAMILY_CONFIG=other/family.toml sg pipeline
 ```

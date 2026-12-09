@@ -1,6 +1,6 @@
 """The cited people's rows on the shelf: moves and remarks (sketch, unvalidated).
 
-python3 rows.py [ROOT] [--person MH:ID]   (ROOT: the shelf, default <data_dir>/archive;
+sg rows [ROOT] [--person MH:ID]   (ROOT: the shelf, default <data_dir>/archive;
 the family is FAMILY_CONFIG, default family.toml)
 
 Text only: works on the line files the shelf already holds (Vision's

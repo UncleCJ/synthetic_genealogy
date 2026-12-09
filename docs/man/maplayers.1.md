@@ -2,11 +2,11 @@
 
 ## NAME
 
-maplayers.py — dated map layers (old maps, aerial photos) for the geography view
+sg maplayers — dated map layers (old maps, aerial photos) for the geography view
 
 ## SYNOPSIS
 
-    python3 maplayers.py [--list]
+    sg maplayers [--list]
 
 ## DESCRIPTION
 
@@ -57,8 +57,8 @@ Needs `pdftotext`, `pdfimages` and `pdfinfo` (poppler), Pillow and numpy.
 
 ## EXAMPLES
 
-    python3 maplayers.py --list
-    python3 maplayers.py && python3 serve.py
+    sg maplayers --list
+    sg maplayers && sg serve
 
 ## SEE ALSO
 

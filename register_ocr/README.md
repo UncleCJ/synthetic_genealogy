@@ -3,8 +3,8 @@
 Riksarkivet's register pages read on this machine, with no cloud AI.
 Two readers do it now, in two passes over the archive shelf (shelf(1)):
 Apple Vision (on-device, macOS) finds the text lines and reads print
-(`shelf.py ocr`); Riksarkivet's TrOCR model reads the handwriting on
-Vision's lines (`shelf.py htr`, which runs `htr.py` in its venv). rows(1) and table(1) read their text.
+(`sg shelf ocr`); Riksarkivet's TrOCR model reads the handwriting on
+Vision's lines (`sg shelf htr`, which runs `htr.py` in its venv). rows(1) and table(1) read their text.
 
 It began as a proof of concept, "are they there?" for a few pages of a
 household examination: Tesseract for print, Vision for everything else,
@@ -55,7 +55,7 @@ uv pip install -p ~/.cache/sg-htr-venv -r pyproject.toml --group htr
 After the first download, run with `HF_HUB_OFFLINE=1`.
 
 - `htr.py ROOT [--follow] [--only TEXT] [--cited]`: the shelf's second
-  pass, TrOCR on Vision's line boxes; usually run as `shelf.py htr`
+  pass, TrOCR on Vision's line boxes; usually run as `sg shelf htr`
   (`docs/man/shelf.1.md`).
 - `cells.py IMG OUT [--vision TSV] [--cols name,in,out]`: one reader for
   ruled forms. Printed headers in the page's Vision lines name the columns

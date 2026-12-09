@@ -2,13 +2,13 @@
 
 ## NAME
 
-backup.py — which hand-kept private files changed since the last backup, and zip snapshots for reading elsewhere
+sg backup — which hand-kept private files changed since the last backup, and zip snapshots for reading elsewhere
 
 ## SYNOPSIS
 
-    python3 backup.py [status]
-    python3 backup.py mark [FILE ...]
-    python3 backup.py snapshot [--input] [--to DIR]
+    sg backup [status]
+    sg backup mark [FILE ...]
+    sg backup snapshot [--input] [--to DIR]
 
 ## DESCRIPTION
 
@@ -26,7 +26,7 @@ by path). Run it after the upload, not before.
 (as `notes/`), plus `serve.py` and a README. `--input` adds the downloads
 in `input/`. It goes to `--to`, else `[backup] snapshot_dir` in
 `family.toml`, else `snapshots/` in the data folder. On another computer,
-unzip and run `serve.py --dir` on the folder. A snapshot is for reading,
+unzip and run `python3 serve.py --dir .` in the folder. A snapshot is for reading,
 not the backup of record.
 
 The program never uploads. The upload is done by hand or through the
@@ -58,9 +58,9 @@ one tracked, and `PRIVATE_NOTES.md` and the public docs are left out.
 
 ## EXAMPLES
 
-    python3 backup.py status
-    python3 backup.py mark notes/research/q-example.md
-    python3 backup.py snapshot --input --to ~/Example/snapshots
+    sg backup status
+    sg backup mark notes/research/q-example.md
+    sg backup snapshot --input --to ~/Example/snapshots
 
 ## SEE ALSO
 

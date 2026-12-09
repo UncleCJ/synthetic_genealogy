@@ -1,7 +1,7 @@
 """
 Places in the tree store: the public gazetteer as an import step.
 
-    python3 tree_store.py import-places [label]
+    sg tree_store import-places [label]
 
 One import (origin "import:gazetteer <label> <date>"): replaces the
 imported rows of table `place` with the gazetteer (parishes "parish:<name>",

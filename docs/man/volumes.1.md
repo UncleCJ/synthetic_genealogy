@@ -2,13 +2,13 @@
 
 ## NAME
 
-volumes.py — the record volumes the tree's citations point at, and who is on the pages
+sg volumes — the record volumes the tree's citations point at, and who is on the pages
 
 ## SYNOPSIS
 
-    python3 volumes.py [--wikidata] [--no-riksarkivet]
-    python3 volumes.py [--wikidata] [--no-riksarkivet] farm <farm name regex>
-    python3 volumes.py [--no-riksarkivet] home [<name regex>]
+    sg volumes [--wikidata] [--no-riksarkivet]
+    sg volumes [--wikidata] [--no-riksarkivet] farm <farm name regex>
+    sg volumes [--no-riksarkivet] home [<name regex>]
 
 ## DESCRIPTION
 
@@ -74,10 +74,10 @@ record of the volumes step is current (`volumes.shared_run`).
 
 ## EXAMPLES
 
-    python3 volumes.py --no-riksarkivet
-    python3 volumes.py farm "Exempelby|Exempeltorp"
-    python3 volumes.py home
-    python3 volumes.py home "Anna Exempeldotter"
+    sg volumes --no-riksarkivet
+    sg volumes farm "Exempelby|Exempeltorp"
+    sg volumes home
+    sg volumes home "Anna Exempeldotter"
 
 ## BUGS
 

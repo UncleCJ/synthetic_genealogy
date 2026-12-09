@@ -1,10 +1,10 @@
 """The shelf's handwriting pass: Riksarkivet's TrOCR on Vision's line boxes.
 
-The second of the shelf's two readers (shelf(1)): `shelf.py ocr` runs Apple
+The second of the shelf's two readers (shelf(1)): `sg shelf ocr` runs Apple
 Vision, which finds the lines and reads print; this reads the handwriting on
 the same boxes. A separate script because the model needs its own venv.
 
-python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
+sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
 HF_HUB_OFFLINE=1 ~/.cache/sg-htr-venv/bin/python htr.py ROOT [--follow] [--only TEXT] [--cited]
 
 For each <volume>/ocr/<image>.vision.tsv without a .trocr.tsv beside it,

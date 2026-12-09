@@ -1,9 +1,9 @@
 """Public screenshots of the private views (geography, archives, family),
 with the people pseudonymised and the places left as they are.
 
-    python3 showcase.py                 # pseudonymised copies in data/output/showcase/
+    sg showcase                 # pseudonymised copies in data/output/showcase/
                                         # and docs/img/painting.png (matplotlib)
-    python3 showcase.py shots           # ... and PNGs in docs/img/ (headless Chrome,
+    sg showcase shots           # ... and PNGs in docs/img/ (headless Chrome,
                                         #     serve.py must be running: --port N)
 
 Kept: ancestors from the great-grandparents back (lineage code of three or

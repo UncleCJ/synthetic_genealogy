@@ -2,7 +2,7 @@
 
 ## NAME
 
-register_ocr/sweep.py — find a place's pages in whole volumes, then read them (sketch, unvalidated)
+sg sweep — find a place's pages in whole volumes, then read them (sketch, unvalidated)
 
 ## SYNOPSIS
 
@@ -11,7 +11,7 @@ register_ocr/sweep.py — find a place's pages in whole volumes, then read them 
     $PY sweep.py locate TAG ID... --names "Name,Variant" [--frac 0.5] [--tries 12]
     $PY sweep.py heads TAG ID... --names "Name,Variant" [--step 3] [--floor-gb 5]
     $PY sweep.py pages TAG [--pad 1] [--width 2600] [--floor-gb 5]
-    python3 sweep.py report TAG [--pad 1]
+    sg sweep report TAG [--pad 1]
 
 ## DESCRIPTION
 

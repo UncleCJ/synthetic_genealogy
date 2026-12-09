@@ -8,27 +8,27 @@ to a tree person), shared totals, segments, and the phased grandparent
 painting; imported from the pipeline's outputs, exported as CSV (and DNA
 Painter backups via dnapainter_export).
 
-    python3 tree_store.py import data/tree.ged "MyHeritage export 2026-11-09"
-    python3 tree_store.py export data/tree_out.ged [--places]   # --places: MAP/LATI/LONG, _QID
-    python3 tree_store.py import-tree            # the configured GEDCOM replaces the tree (edits kept)
-    python3 tree_store.py import-places [label]   # gazetteer -> place table, event.place_id
-    python3 tree_store.py import-genetics "pipeline 2026-11-09"
-    python3 tree_store.py export-genetics data/genetics_out
-    python3 tree_store.py notes          # the provenance notes, readable
-    python3 tree_store.py rebuild data/tree.ged "label"   # from GEDCOM + pipeline + tree_edits.json, in place
-    python3 tree_store.py stats
+    sg tree_store import data/tree.ged "MyHeritage export 2026-11-09"
+    sg tree_store export data/tree_out.ged [--places]   # --places: MAP/LATI/LONG, _QID
+    sg tree_store import-tree            # the configured GEDCOM replaces the tree (edits kept)
+    sg tree_store import-places [label]   # gazetteer -> place table, event.place_id
+    sg tree_store import-genetics "pipeline 2026-11-09"
+    sg tree_store export-genetics data/genetics_out
+    sg tree_store notes          # the provenance notes, readable
+    sg tree_store rebuild data/tree.ged "label"   # from GEDCOM + pipeline + tree_edits.json, in place
+    sg tree_store stats
 
 Edits (each prints the new id alone; --why is required, --who defaults to
 $TREE_WHO, else $USER). Additions only: imported facts go to errata.toml.
 
-    python3 tree_store.py add-source SRC:letter-1953 "Letter, A to B, 1953" --why "..."
-    python3 tree_store.py add-event MH:I123 EVEN --type "Letter" --date "17 MAR 1953" \
+    sg tree_store add-source SRC:letter-1953 "Letter, A to B, 1953" --why "..."
+    sg tree_store add-event MH:I123 EVEN --type "Letter" --date "17 MAR 1953" \
         --source SRC:letter-1953 --page "p. 1" --why "..."
-    python3 tree_store.py cite SRC:letter-1953 --event 4711 --page "p. 2" --why "..."
-    python3 tree_store.py cite SRC:letter-1953 --person MH:I123 --why "..."
-    python3 tree_store.py set-event 4711 --date "ABT 1953" --why "..."    # own events only
-    python3 tree_store.py link-match MyHeritage:D-... MH:I123 --why "..."
-    python3 tree_store.py drop event 4711 --why "..."    # own rows only (event, citation, source)
+    sg tree_store cite SRC:letter-1953 --event 4711 --page "p. 2" --why "..."
+    sg tree_store cite SRC:letter-1953 --person MH:I123 --why "..."
+    sg tree_store set-event 4711 --date "ABT 1953" --why "..."    # own events only
+    sg tree_store link-match MyHeritage:D-... MH:I123 --why "..."
+    sg tree_store drop event 4711 --why "..."    # own rows only (event, citation, source)
 
 Not an assertion log: one current value per thing, editable in place. Every
 row has an `origin` ("import:<label>" or "edit:<who>"); edits and re-import

@@ -3,9 +3,9 @@ Where things change along a chromosome, as terse text: for reading segment
 edges and reasoning about paths and unknown crossovers without opening the
 HTML views.
 
-    python3 edges.py --at 15:60-102          # events on chr15, 60-102 Mb
-    python3 edges.py --at 1                  # the whole of chr1
-    python3 edges.py --summary --top 30      # unexplained end clusters, genome-wide
+    sg edges --at 15:60-102          # events on chr15, 60-102 Mb
+    sg edges --at 1                  # the whole of chr1
+    sg edges --summary --top 30      # unexplained end clusters, genome-wide
 
 Events, in cM order (one line each): X, a sibling's crossover (from the
 phasing's copy labels); B, a change of the copy model's most likely code;

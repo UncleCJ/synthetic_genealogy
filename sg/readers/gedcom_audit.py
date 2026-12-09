@@ -1,9 +1,9 @@
 """
 Compare two exports of one family tree, and look for redundancy in one.
 
-    python3 gedcom_audit.py diff OLD.ged NEW.ged
-    python3 gedcom_audit.py successors [--keep]
-    python3 gedcom_audit.py audit FILE.ged
+    sg gedcom_audit diff OLD.ged NEW.ged
+    sg gedcom_audit successors [--keep]
+    sg gedcom_audit audit FILE.ged
 
 `diff` matches people by their MyHeritage ID (FACT or RIN "MH:I<n>"), so a
 Gramps-cleaned export and a raw MyHeritage export of the same tree line up.
@@ -20,7 +20,7 @@ the same parents, partners or children; a re-entered couple pulls in
 their re-entered children round by round. Candidates: read them, and
 set a wrong one to `no` by hand. Unvalidated beyond two real exports.
 
-    python3 gedcom_audit.py cross THEIRS.ged PROBAND [OURS.ged OUR_PROBAND]
+    sg gedcom_audit cross THEIRS.ged PROBAND [OURS.ged OUR_PROBAND]
 
 `cross` compares the ancestors of a match's tree (another vendor's
 export, or one typed up by hand) with ours (family.toml's tree and

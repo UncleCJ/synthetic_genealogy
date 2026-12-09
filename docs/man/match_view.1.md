@@ -2,16 +2,16 @@
 
 ## NAME
 
-match_view.py — a match-centred chromosome browser and research report, as one HTML file
+sg match_view — a match-centred chromosome browser and research report, as one HTML file
 
 ## SYNOPSIS
 
-    python3 match_view.py --entry NAME
-    python3 match_view.py --focus "Erik Example" [--focus "Anna Example" ...] [--title T]
-    python3 match_view.py --like REGEX [--title T]
-    python3 match_view.py ... [--out FILE] [--md]
-    python3 match_view.py --report NAME [--focus ... | --like REGEX] [--title T]
-    python3 match_view.py --all-reports
+    sg match_view --entry NAME
+    sg match_view --focus "Erik Example" [--focus "Anna Example" ...] [--title T]
+    sg match_view --like REGEX [--title T]
+    sg match_view ... [--out FILE] [--md]
+    sg match_view --report NAME [--focus ... | --like REGEX] [--title T]
+    sg match_view --all-reports
 
 ## DESCRIPTION
 
@@ -73,16 +73,16 @@ relation section.
 
 A report on one match:
 
-    python3 match_view.py --focus "Erik Example" --title "Erik Example"
+    sg match_view --focus "Erik Example" --title "Erik Example"
 
 Everyone with one surname, as a group:
 
-    python3 match_view.py --like '\bExempel\b'
+    sg match_view --like '\bExempel\b'
 
 Keep a report, then refresh it after new data:
 
-    python3 match_view.py --report erik --focus "Erik Example"
-    python3 match_view.py --all-reports
+    sg match_view --report erik --focus "Erik Example"
+    sg match_view --all-reports
 
 ## SEE ALSO
 

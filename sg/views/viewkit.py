@@ -95,7 +95,7 @@ DATA_TAG = '<script id="view-data" type="application/octet-stream">'
 LOAD_JS = ("<script>(async()=>{const n=document.body.dataset.serve;if(n&&location.protocol==='file:'){"
            "const u='http://127.0.0.1:8000/'+location.pathname.split('/').pop()+location.hash;"
            "document.body.innerHTML=`<p style=\"max-width:40em;margin:3em auto;font:15px/1.5 system-ui,sans-serif\">${n} "
-           "Run <code>python3 serve.py</code> in the project (in an unzipped snapshot, <code>python3 serve.py --dir FOLDER</code>), "
+           "Run <code>sg serve</code> in the project (in an unzipped snapshot, <code>python3 serve.py --dir FOLDER</code>), "
            "then <a href=\"${u}\">open this view there</a>.</p>`;return}"
            "const b=Uint8Array.from(atob(document.getElementById('view-data').textContent),c=>c.charCodeAt(0));"
            "window.DATA=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();"

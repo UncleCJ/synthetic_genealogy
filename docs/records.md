@@ -174,7 +174,7 @@ written (the hierarchy adds the country when only a state or such words
 say it). On two families unresolved events fell from 258 to 191 and from
 208 to 187.
 
-**The gazetteer's entries** (`gazetteer.py build`) come only from places of
+**The gazetteer's entries** (`sg gazetteer build`) come only from places of
 record: household-examination citations and parts of place strings before
 1950 without digits or street words, so modern addresses stay out of the
 public file. Variants match after `fold()` (case, w/v, q/k, ph/f, th/t,
@@ -243,7 +243,7 @@ birth). So a reference supports the person, rarely a claim, and which
 claim it bears on is left to the reader (the volume's span against the
 person's events).
 
-**The parental household at birth** (`volumes.py home`, a sketch). A
+**The parental household at birth** (`sg volumes home`, a sketch). A
 child is found at home through the farm: the birth entry (series C) names
 the parents and where they lived, and the farm's page in the household
 book (A I) of that year holds the family. A birth counts as placed when

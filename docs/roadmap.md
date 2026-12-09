@@ -180,7 +180,7 @@ end-cluster evidence survives the mask (enough candidates for 2?).
 4. Pile-up masking in placement; the X chromosome model; the records
     tools (`volumes`, `gazetteer build`, `geocode places`, `residences`) as
     pipeline steps (places a build adds have no coordinates until
-    `geocode.py places` runs, so their events sit on the parish point); a
+    `sg geocode places` runs, so their events sit on the parish point); a
     shared view helper for the HTML views; output descriptions in `serve.py`
     supplied by the writing step; the showcase check through the identity
     module.
@@ -206,11 +206,9 @@ each step on its own and behaviour unchanged:
   `pyproject.toml` must ship `pages/` as package data.
 - Done 2026-11-23: `volumes.py` split; kinship is `lineage.kinship`, the
   Archives page `archivesview.py`, the `home` and `farm` reports
-  `homes.py` (still run as `volumes.py farm|home`).
+  `homes.py` (still run as `sg volumes farm|home`).
 - One parish rule instead of two (section 7), once the gazetteer is a
   pipeline step.
-- Later, with `pyproject.toml`: one `sg` command with the hand-run tools
-  as subcommands, matching the man pages.
 - Done 2026-12-01: three-sibling phasing in its own self-contained
   package `sg/vphase` (no `sg.` imports, checked in its tests): model,
   labels, plot; anchors from two file contracts (`segments.csv`,
@@ -321,7 +319,7 @@ event filter under a selection.
 **Where it runs.** Derived kinds and their measures in Python (a module
 beside `stays.py`, reading the store and the gazetteer), written as
 rebuilt tables, so the pages only compare values; one rule parser in
-Python (page writers, `store_query.py select <rule>`) and a JS twin
+Python (page writers, `sg store_query select <rule>`) and a JS twin
 emitted from Python (as `FOLD_JS` is), tested on the same synthetic
 cases. Descent and ancestry rules need parent links on the page, which no
 view embeds today: the first case for a shared people table (below, how
@@ -359,7 +357,7 @@ burial is no step; `step:` and `end:` rules,
 drawn as lines and open rings; a loose end says whether the parish has a
 later household volume, from the offline inventory cache, and leads
 with one the person or their household is cited in). Open: the
-Python twin and `store_query.py select`; named selections; other pages;
+Python twin and `sg store_query select`; named selections; other pages;
 descent rules (need parent links on the page); steps summed per parish
 pair; loose ends in Archives and the work list; the cache holds
 inventories only for archives once looked up.
@@ -655,7 +653,7 @@ Architecture, before the lenses multiply:
 2. How the views get their data, decided with the rule parser as its
    first test: a shared people table (ids, names, years, parents,
    partners, codes, places) loaded by every page, page data beside it.
-3. One rule parser (Python, its JS twin, `store_query.py select`) and
+3. One rule parser (Python, its JS twin, `sg store_query select`) and
    the derived kinds (steps, loose ends) as rebuilt tables, tested on
    synthetic data.
 4. The records tools as pipeline steps (section 1, item 4), so the views

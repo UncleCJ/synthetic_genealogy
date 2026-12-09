@@ -6,18 +6,18 @@ what has changed since. What is backed up, and where it goes: docs/privacy-workf
 files, PRIVATE_NOTES.md, and for reading only the small Markdown reports
 and docs/concepts.md and roadmap.md).
 
-    python3 backup.py status    # new / changed / unchanged since the last backup
-    python3 backup.py mark      # record the current files as backed up
-    python3 backup.py mark FILE # ... only these
+    sg backup status    # new / changed / unchanged since the last backup
+    sg backup mark      # record the current files as backed up
+    sg backup mark FILE # ... only these
 
-    python3 backup.py snapshot          # output/ + notes/ as one dated zip
-    python3 backup.py snapshot --input  # ... and the downloads in input/ too
-    python3 backup.py snapshot --to DIR
+    sg backup snapshot          # output/ + notes/ as one dated zip
+    sg backup snapshot --input  # ... and the downloads in input/ too
+    sg backup snapshot --to DIR
 
 A snapshot is for reading the results elsewhere, not the backup of record. It is
 written to --to, else `[backup] snapshot_dir` in family.toml, else
 data/snapshots/. On the other computer unzip it and run
-`python3 serve.py --dir <unzipped folder>`. The record of the last backup is
+`python3 serve.py --dir .` inside the unzipped folder. The record of the last backup is
 data/cache/backup_state.json (private); the upload itself is done by hand or
 through the Drive connector.
 """
@@ -31,7 +31,7 @@ from pathlib import Path
 
 from sg.common import config
 
-ROOT = Path(__file__).parent
+ROOT = config.ROOT
 # Rebuilt reports copied to Drive for reading (small Markdown only).
 REPORTS = ("revelations.md", "prospects.md", "relationship_check.md",
            "icw_report.md", "errata_report.md")
@@ -124,7 +124,7 @@ def snapshot(cfg, with_input=False, to=None):
                 if p.is_file() and p.name != ".DS_Store":
                     z.write(p, prefix + p.relative_to(src).as_posix())
                     n += 1
-        z.write(ROOT / "serve.py", "serve.py")
+        z.write(Path(__file__).with_name("serve.py"), "serve.py")
         z.writestr("README.txt", f"synthetic_genealogy snapshot, {stamp}. Private: names and DNA results.\n\n"
                    "Browse:  python3 serve.py --dir .   (then http://127.0.0.1:8000)\n"
                    "The pipeline's outputs are at the top, the hand-kept notes in notes/"

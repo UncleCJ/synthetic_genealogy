@@ -3,8 +3,8 @@ Dated map layers for the geography view: old maps and aerial photos from
 data/input/maps, placed on the map so the view can draw them under its
 events (a layer switcher and an opacity slider).
 
-    python3 maplayers.py            # data/input/maps -> data/cache/maps (images + maps.json)
-    python3 maplayers.py --list     # what each input file would become, without writing
+    sg maplayers            # data/input/maps -> data/cache/maps (images + maps.json)
+    sg maplayers --list     # what each input file would become, without writing
 
 Each layer is one image, cut to its map frame and axis-aligned in a Swedish
 grid, plus the latitude and longitude of three of its corners; the view

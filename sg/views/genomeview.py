@@ -3,7 +3,7 @@ The genome page, donor focus (docs/lenses.md): one donor's matches on
 every platform, and their segments on the donor's two copies of each
 chromosome, painted with the copy model's blocks where the model applies.
 
-    python3 genomeview.py       # writes data/output/genome.html (private: names)
+    sg genomeview       # writes data/output/genome.html (private: names)
 
 From the top: the match list, each match with the tree's link to them
 (a hand link, or a join by name that is a candidate only), where

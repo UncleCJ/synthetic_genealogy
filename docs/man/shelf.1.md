@@ -2,17 +2,17 @@
 
 ## NAME
 
-register_ocr/shelf.py — keep cited archive volumes locally as a readable shelf (sketch)
+sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
 
 ## SYNOPSIS
 
-    python3 shelf.py fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
-    python3 shelf.py index [--root DIR]
-    python3 shelf.py ocr [--follow] [--root DIR]
-    python3 shelf.py htr [--follow] [--only TEXT] [--cited] [--root DIR]
-    python3 shelf.py rush <viewer URL> [--floor-gb 15] [--root DIR]
-    python3 shelf.py frontmatter [--root DIR]
-    python3 shelf.py pages [--root DIR]
+    sg shelf fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
+    sg shelf index [--root DIR]
+    sg shelf ocr [--follow] [--root DIR]
+    sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
+    sg shelf rush <viewer URL> [--floor-gb 15] [--root DIR]
+    sg shelf frontmatter [--root DIR]
+    sg shelf pages [--root DIR]
 
 ## DESCRIPTION
 
@@ -26,7 +26,7 @@ records, fetched and read once. The second family's `<data_dir>/archive`
 is a link to the first's (`ln -s ../data/archive data-example/archive`),
 and every tool is run with its `FAMILY_CONFIG`:
 
-    FAMILY_CONFIG=data-example/family.toml python3 shelf.py fetch --phases 1,3
+    FAMILY_CONFIG=data-example/family.toml sg shelf fetch --phases 1,3
 
 `fetch` and `rush` get that family's volumes; `volume.md`, `index` and
 `frontmatter` cover the cited images of every family listed in

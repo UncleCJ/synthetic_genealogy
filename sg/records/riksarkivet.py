@@ -22,8 +22,8 @@ data.riksarkivet.se/api/records. Sketch: tested on a handful of
 Västergötland and Östergötland codes; series names follow the usual
 kyrkoarkiv scheme, which some archives deviate from.
 
-    python riksarkivet.py "SE/VALA/00472/A II a/3"
-    python riksarkivet.py Gnosjö
+    sg riksarkivet "SE/VALA/00472/A II a/3"
+    sg riksarkivet Gnosjö
 """
 import json
 import re

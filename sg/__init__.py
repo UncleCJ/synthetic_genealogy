@@ -1,2 +1,3 @@
-"""synthetic_genealogy's library, by layer (docs/architecture.md). Hand-run
-tools keep a launcher at the top level (python3 volumes.py)."""
+"""synthetic_genealogy's library, by layer (docs/architecture.md): a
+subpackage per layer, the runners (pipeline, serve, backup, baseline,
+research_log) and the `sg` command (cli.py) at the top."""

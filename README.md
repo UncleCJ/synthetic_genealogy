@@ -67,10 +67,10 @@ The code is public; the family's DNA and research are not. The project treats th
 
 - **A data folder in layers** by what a file is: `input/` (downloads as received, never edited), `notes/` and `store/` (kept by hand), `cache/` and `output/` (rebuilt) ([docs/data.md](docs/data.md)).
 - **Two lines of history:** public commits on `main`, and one `PRIVATE:` commit on top holding the data and config. A git pre-push hook and jj's `git.private-commits` refuse to push it ([docs/privacy-workflow.md](docs/privacy-workflow.md)).
-- **Backups outside git:** `python3 backup.py status` lists hand-kept files that changed since the last backup to a private cloud folder, and `backup.py mark` records them; everything else is rebuilt by `pipeline.py`.
-- **Data exports:** `python3 backup.py snapshot` writes the outputs and notes as one dated zip that `serve.py` can browse on another computer.
+- **Backups outside git:** `sg backup status` lists hand-kept files that changed since the last backup to a private cloud folder, and `sg backup mark` records them; everything else is rebuilt by `sg pipeline`.
+- **Data exports:** `sg backup snapshot` writes the outputs and notes as one dated zip that its own copy of `serve.py` can browse on another computer.
 - **A research log:** questions, hypotheses and findings as dated entries that cite the computed output ([schema](research/README.md); the entries stay private).
-- **A pseudonymised showcase:** `showcase.py` makes the public screenshots on this page, with a check for names and ids.
+- **A pseudonymised showcase:** `sg showcase` makes the public screenshots on this page, with a check for names and ids.
 
 ## Trying it
 
@@ -82,11 +82,11 @@ cd synthetic_genealogy
 uv sync                                     # .venv; with direnv, `direnv allow` activates it on cd
 uv run python3 -m unittest discover -s tests      # synthetic data only, no private files
 cp examples/family.example.toml family.toml # then describe your own kits, exports and tree
-uv run python3 pipeline.py                  # runs the chain, outputs to data/output/
-uv run python3 serve.py                     # browse the results on http://127.0.0.1:8000
+uv run sg pipeline                          # runs the chain, outputs to data/output/
+uv run sg serve                             # browse the results on http://127.0.0.1:8000
 ```
 
-[docs/pipeline.md](docs/pipeline.md) walks through each step with an anonymised run, and what a run on new data needs. Every tool run by hand has a man page: [docs/man/intro.1.md](docs/man/intro.1.md). To keep several families or experiments apart, point `FAMILY_CONFIG` at another `family.toml`.
+[docs/pipeline.md](docs/pipeline.md) walks through each step with an anonymised run, and what a run on new data needs. Every tool run by hand is a subcommand of `sg` (`sg` alone lists them) with a man page: [docs/man/intro.1.md](docs/man/intro.1.md). To keep several families or experiments apart, point `FAMILY_CONFIG` at another `family.toml`.
 
 ## Your own copy, issues and contributions
 
@@ -96,7 +96,7 @@ Questions, bugs, ideas and reports from running it on other families go in the [
 
 ## Showcase
 
-The screenshots below come from one family's own data, as of December 2026. Places, parishes, volumes and pages are left as they are; people are pseudonymised ([showcase.py](showcase.py)). Only ancestors from the great-grandparents back are shown, each named by Ahnentafel number and lineage code: No. 12 · MFF is the mother's father's father. Their children and spouses born before 1900 are named after them ("Son 3 of No. 38"). Colours are the four grandparent branches (FF, FM, MF, MM).
+The screenshots below come from one family's own data, as of December 2026. Places, parishes, volumes and pages are left as they are; people are pseudonymised ([showcase.py](sg/views/showcase.py)). Only ancestors from the great-grandparents back are shown, each named by Ahnentafel number and lineage code: No. 12 · MFF is the mother's father's father. Their children and spouses born before 1900 are named after them ("Son 3 of No. 38"). Colours are the four grandparent branches (FF, FM, MF, MM).
 
 **Family: one person in focus.** A great-grandfather, No. 12 · MFF: four generations up, his parents' household and his own, each person with a lifeline on one time scale (the tick is the marriage; a life with no recorded end fades). Two sons born the same day are twins. Over each household, how its parent links are supported: read in a record, found on one page by the citation check, or the tree alone. Below are his life events in date order: residences, occupations, his moves and his parents' (who moved along, who was there already, how far), and what happened around him (children born, the last grandparent's death), linked to the people involved. Further down (not shown), his references, volume by volume and page by page. A line on top says how the focus is related to No. 1, with the people along the path as links. Clicking anyone moves the focus.
 
