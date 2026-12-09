@@ -4,7 +4,7 @@ Tracks the Drive-folder backup: what was backed up, with which checksum, and
 what has changed since. What is backed up, and where it goes: docs/privacy-workflow.md,
 "Backing up the private side" (family.toml, data/notes/**, the store's edit
 files, PRIVATE_NOTES.md, and for reading only the small Markdown reports
-and docs/concepts.md and roadmap.md).
+and docs/concepts.md, roadmap.md and CHANGELOG.md).
 
     sg backup status    # new / changed / unchanged since the last backup
     sg backup mark      # record the current files as backed up
@@ -36,7 +36,7 @@ ROOT = config.ROOT
 REPORTS = ("revelations.md", "prospects.md", "relationship_check.md",
            "icw_report.md", "errata_report.md")
 # Public docs copied beside PRIVATE_NOTES.md for claude.ai chats.
-DOCS = ("concepts.md", "roadmap.md")
+DOCS = ("docs/concepts.md", "docs/roadmap.md", "CHANGELOG.md")
 
 
 def files(cfg):
@@ -49,7 +49,7 @@ def files(cfg):
         out["PRIVATE_NOTES.md"] = (ROOT / "PRIVATE_NOTES.md", "Claude")
     if not other:   # public docs, copied for chats that cannot reach GitHub
         for name in DOCS:
-            out[f"docs/{name}"] = (ROOT / "docs" / name, "Claude")
+            out[name] = (ROOT / name, "Claude")
     notes = D / "notes"
     if notes.is_dir():
         for p in sorted(notes.rglob("*")):

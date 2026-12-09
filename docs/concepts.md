@@ -3,7 +3,8 @@
 The ideas the code is built on, the words used for them, and the decisions
 taken along the way. How the genetics and the records work:
 [genetics.md](genetics.md), [records.md](records.md). How the code is laid out:
-[architecture.md](architecture.md). What comes next: [roadmap.md](roadmap.md).
+[architecture.md](architecture.md). What comes next: [roadmap.md](roadmap.md); what came in:
+[CHANGELOG.md](../CHANGELOG.md).
 
 ## How we work
 
@@ -31,8 +32,10 @@ The Unix way, kept small:
   hints when next touched.
 - **Plain over clever.** Plain text and simple files by default. The store
   is used only where joins need it, always with a CSV view beside it.
-- **Honest docs.** Describe what exists. Intentions belong in the roadmap,
-  findings in the research log or a design doc. Wordy or aspirational
+- **Honest docs.** Describe what exists. Intentions belong in the roadmap
+  (what is open, never what was done), what came in to the changelog (by
+  day, later changes under the same item), findings in the research log, a
+  design doc or the commit message. Wordy or aspirational
   text is trimmed when its section is next touched. A tool run by hand
   has a man page (docs/man/), changed with its flags and files.
 - **Mindful scope.** Hard, costly problems are written up and left for
@@ -283,7 +286,7 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   can outline an unnamed ancestor in a slot before the tree has one; a tree
   link is an identity assertion binding the slot to a person, weighty but
   reversible. Documented and biological parentage, where they differ, are
-  rival assertions (the contested paternity, roadmap §2). Today only groups
+  rival assertions (the contested paternity, roadmap §3). Today only groups
   exist: "siblings of X" links to one, possibly unnamed, couple, which
   pools its members' evidence. A slot is addressed by its lineage path from
   the child, and becomes a node only when evidence lands on it; pedigree
