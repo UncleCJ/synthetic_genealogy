@@ -1,6 +1,7 @@
 # Roadmap
 
-What comes next, roughly in order. Terms are explained in
+What comes next, roughly in order: open items only, what was done is in
+the [changelog](../CHANGELOG.md). Terms are explained in
 [concepts.md](concepts.md); the current modules in
 [architecture.md](architecture.md).
 
@@ -43,12 +44,8 @@ Painter paintings have equal standing, weight follows evidence quality, and
 one match counts once however many sources name it. Lineage paths are kept
 at full depth, not truncated to two letters.
 
-**Round 1: foundations** (done, 2026-11-10): an interval type with a real
-genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
-(`simulate.py`); one assertion record and identity module (`assertions.py`,
-`identity.py`, `lineage.py`); hand-kept assertions in
-`data/notes/assertions.toml`; the genetics steps' tables through the store
-(`outputs.py`); prospects without the mother. Still open from it:
+**Round 1: foundations** (the [changelog](../CHANGELOG.md), 2026-11-10).
+Still open from it:
 
 - reading errata, store edits and research entries as assertions
   ([#2](https://github.com/UncleCJ/synthetic_genealogy/issues/2)); a new
@@ -71,12 +68,8 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
 
 **Round 2: the new core** ([genetics.md](genetics.md))
 
-1. The copy model. Done: single donor and phased siblings, calibrated,
-   segment ends as crossover votes, placement through it by default, sides
-   from phased siblings, deep labels read back, distinctive-surname joins
-   counted as confirmed. Recursive deduction for one grandparent works on
-   the simulator; on real data it waits for donors through her mother.
-   Open:
+1. The copy model. Recursive deduction for one grandparent works on the
+   simulator; on real data it waits for donors through her mother. Open:
    - deeper labels need confirmed identities on deep paths (`deep_labels.py
      --confirm` lists the joins worth confirming), or a footprint prior
      (section 8);
@@ -94,40 +87,25 @@ genetic map (`intervals.py`, HapMap II GRCh37); synthetic scenarios
      still to test: a half-sibling as phasing partner, an unknown
      half-sibling's side from sex-specific maps, coverage per added
      anchor, findings on genotype-level virtual kits, pedigree collapse;
-   - absence from a mother's one-to-many file counts only with
-     `same_selection` (2026-11-12); later inside a complete panel, computed
-     from the accessions (concepts.md, Scope and panel). Since 2026-11-13
-     it counts only from 10 cM and for matches first seen (any donor's
-     accession) by the mother's list date; FTDNA match dates are read,
-     MyHeritage has none.
+   - absence from a mother's one-to-many file: later counted inside a
+     complete panel, computed from the accessions (concepts.md, Scope and
+     panel); MyHeritage gives no match dates.
 2. A pipeline driven by the data available: steps declare needs and
    outputs and skip rather than fail; `--without <person>` runs for
    validation; an explicit fixed-point loop instead of running twice.
    Later at the level of assertions: a new one marks what was computed
    from it stale, what lacks inputs waits rather than fails, and the
-   result does not depend on the order evidence arrived in.
-   Meanwhile `--keep-going` lists failed steps, and placement runs without
-   a painting from the copy models and relatives at a known path
-   (`[[placement.relatives]]`); on one such family 15 of 22 steps run, the
-   rest lack data and should skip.
-   Runtime: a full run takes about 8 min (2026-12-01; 36 before).
-   `volumes.run` spent its time folding place names: `region_abbrev` rebuilt
-   its table on every call (now built once, and `fold` is cached), 685 s ->
-   120 s; `residences` and `geography` read the volumes step's result
-   instead of rebuilding it, 2 s and 6 s. Geography so gets the Riksarkivet
-   lookups it skipped before. A step now runs only when what it read last
-   time changed (pipeline(1), `stepdeps`); not seen: reads outside Python,
-   uncached web answers, a file only tested with exists().
-   The shelf refresh after an export (2026-11-30: about 3.5 h) is now
-   faster. Scouts narrower than 1000 px returned 400 and were retried
-   for about 5 min each (45 min a run); they are now taken at full size.
-   TrOCR now decodes greedily, twice as fast as 3 beams, with the same
-   citation verdicts. Tried and dropped (2026-12-01): Vision alone finds
-   618 rows against TrOCR's 2 304; TrOCR on the name and birth columns
-   only finds 1 600; skipping the printed header band loses farm reads
-   (849 → 490, because farm names are written there); fp16 fails on the
-   Apple GPU (MPS); larger batches gain nothing. TrOCR still reads every
-   line of a cited page, at about 25 s a page.
+   result does not depend on the order evidence arrived in. Today a
+   family without a painting runs 15 of 22 steps with `--keep-going`; the
+   rest lack data and should skip. Step skipping (pipeline(1),
+   `stepdeps`) does not see reads outside Python, uncached web answers,
+   or a file only tested with exists().
+   The shelf refresh after an export: TrOCR reads every line of a cited
+   page, at about 25 s a page. Tried and dropped (2026-12-01): Vision
+   alone (618 rows against TrOCR's 2 304), TrOCR on the name and birth
+   columns only (1 600), skipping the printed header band (farm names are
+   written there: 849 → 490 farm reads), fp16 on the Apple GPU (fails),
+   larger batches (no gain).
 3. Sharpeners: the HMM for any n ≥ 2 siblings with an optional parent; a
    twin-cousin or half-sibling kit; an "at least half" sibling kind
    (concepts.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"
@@ -187,64 +165,26 @@ end-cluster evidence survives the mask (enough candidates for 2?).
 
     The views and their focus: section 2.
 
-Package layout done 2026-11-23 (`sg/`, architecture.md). Open: a
-`pyproject.toml` (the top-level launchers and runners are not in the
-package, so `pip install .` would need them listed or moved). With it,
-move `research/README.md` to `docs/research-log.md` and drop the fallback
-in `research_log.py`.
+**Refactoring**, each step on its own and behaviour unchanged:
 
-**Refactoring** (proposed 2026-11-23; about 60 modules, 20,000 lines),
-each step on its own and behaviour unchanged:
-
-- Done 2026-11-23: packages from architecture.md's sections (`sg/`),
-  launchers at the top level for the tools run by hand.
-- Done 2026-11-23: the four pages' HTML and JS in `sg/views/pages/`
-  (`<page>.html`, `<page>.js`, shared snippets in `shared/`), read by
-  `viewkit.template`; scripts syntax-checked in the tests. Still in
-  Python: the generated fold JS, the loader, the nav CSS, and the HTML
-  that `match_view`, `locus_view` and `places_rules` build in code. A
-  `pyproject.toml` must ship `pages/` as package data.
-- Done 2026-11-23: `volumes.py` split; kinship is `lineage.kinship`, the
-  Archives page `archivesview.py`, the `home` and `farm` reports
-  `homes.py` (still run as `sg volumes farm|home`).
+- Still in Python rather than `sg/views/pages/`: the generated fold JS,
+  the loader, the nav CSS, and the HTML that `match_view`, `locus_view`
+  and `places_rules` build in code.
 - One parish rule instead of two (section 7), once the gazetteer is a
   pipeline step.
-- Done 2026-12-01: three-sibling phasing in its own self-contained
-  package `sg/vphase` (no `sg.` imports, checked in its tests): model,
-  labels, plot; anchors from two file contracts (`segments.csv`,
-  `relatives.csv`; vphase-files(5)) and DNA Painter backups as claims;
-  the lineage-code and overlap helpers, imported back by `sg.common`;
-  synthetic families with the truth, a relationship check from genotypes
-  (right on the maintainer's kits), match sorting, a self-contained report, DNA
-  Painter backups both ways, slim vendor readers, GEDCOM to
-  `relatives.csv`, held-out relatives and GEDmatch agreement, and a
-  command, vphase(1): `demo`, `synth`, `check`, `segments`, `relatives`,
-  `run`. `phasing_labels.py` is its project caller, `documented_anchors`
-  uses its claim rules. Held out on the maintainer's data, the 78 tree-linked
-  relatives agree with the others' painting on 87% of their SNPs; 15
-  mostly disagree, nearly all deep name joins (a list to review). The folder
-  carries what a split-out repository needs (README, CLAUDE.md, LICENSE,
-  `pyproject.toml`, CI, a pre-push guard, a jupytext notebook); a copy
-  installed on its own passes its tests and runs the demo. Published
-  2026-12-01 as [UncleCJ/vphase](https://github.com/UncleCJ/vphase) by
-  `git subtree split` (architecture.md says how to refresh it). The command
-  takes a genetic map (`run --map`; `GeneticMap` now lives in the package).
-  Since 2026-12-02 it stands as its own project: a README for people
-  (picture, what you need, install, try it), a showcase built from the
-  synthetic family (`docs/showcase.py`), and type hints checked by ty in
-  both repositories. The mother is optional (2026-12-02): without her kit
-  the claims choose each chromosome's side (`labels.side_from_claims`;
-  `run` and `phasing_labels` without one; `demo --no-mother`). On the demo
-  89% right against 97.5% with her. On the maintainer's family, her kit
-  and list held back: 89% agreement with the painting made with her (17
-  of 22 chromosomes at 98% or more, five near 50%: 1, 8, 15, 19, 20,
-  though on 1 and 8 the claims chose the side her kit gives), and held-out
-  relatives at 88% of SNPs (87% with her). Open: which painting is right
-  on those five; weak sides
-  on chromosomes with few claims, side swaps inside a chromosome that only
-  her kit shows, sorting matches without her list, the father's kit in her
-  place. Later, GitHub Pages from its docs/ (the demo report as a live
-  page).
+- `research/README.md` to `docs/research-log.md`, and the fallback in
+  `research_log.py` dropped.
+
+**vphase** (`sg/vphase`, published as
+[UncleCJ/vphase](https://github.com/UncleCJ/vphase); architecture.md says
+how to refresh it). Open: held out on the maintainer's data, 15 of the 78
+tree-linked relatives mostly disagree with the others' painting, nearly
+all deep name joins (a list to review); without the mother's kit, which
+painting is right on chromosomes 1, 8, 15, 19 and 20; weak sides on
+chromosomes with few claims, side swaps inside a chromosome that only her
+kit shows, sorting matches without her list, the father's kit in her
+place. Later, GitHub Pages from its docs/ (the demo report as a live
+page).
 
 ## 2. Views: focus, lenses, links
 
@@ -265,10 +205,10 @@ lenses hidden; every state addressable by URL, as the two views are
 today. Before building one, a design on paper per lens (focus, what it
 draws, what it reads, which assertions it writes) gives the list of
 questions the store must answer, and rounds 1 and 2 are checked
-against it. Since 2026-11-14 the model separates lenses (one shape)
-from pages (lenses sharing a focus) and adds overlays keyed by person
-or lineage code ([lenses.md](lenses.md)); Family is a page, and its
-tree lens is pulled out when a second page needs it.
+against it. The model separates lenses (one shape) from pages (lenses
+sharing a focus) and adds overlays keyed by person or lineage code
+([lenses.md](lenses.md)); Family is a page, and its tree lens is pulled
+out when a second page needs it.
 
 ### Focus selection
 
@@ -345,40 +285,26 @@ code), with `sel=`/`mark=` from the start; then the life path settled
 and steps with distance; then loose ends with the volumes that would
 close them.
 
-State (2026-11-23): people rules in Geography, `sel=` and `mark=`
-(`pages/shared/rules.js`, tested with node on synthetic people): born,
-died, married, lived or any event at a place (any level of the
-hierarchy) or in a year span, lineage code, relationship, surname,
-name; `!` negates, `a|b` either. Place popups link the people born,
-living or with any event there. Steps and loose ends since 2026-11-23
-(`lifepath.py`, which settles the life path: a citation dated only by
-its volume stands back for a better-dated point at the same place, a
-burial is no step; `step:` and `end:` rules,
-drawn as lines and open rings; a loose end says whether the parish has a
-later household volume, from the offline inventory cache, and leads
-with one the person or their household is cited in). Open: the
-Python twin and `sg store_query select`; named selections; other pages;
-descent rules (need parent links on the page); steps summed per parish
-pair; loose ends in Archives and the work list; the cache holds
-inventories only for archives once looked up.
+Built (the changelog, 2026-11-23): people rules on Geography with `sel=`
+and `mark=`, the life path, steps and loose ends. Open: the Python twin
+and `sg store_query select`; named selections; other pages; descent rules
+(need parent links on the page); steps summed per parish pair; loose ends
+in Archives and the work list; the cache holds inventories only for
+archives once looked up.
 
 ### Linking
 
-Proposed 2026-11-23. Family links to Geography and Archives; Geography
-and Archives to each other and to Family; Genome to Family; Archives and
-Family to the shelf (⌂). Nothing links to Genome, and the match report and
+Proposed 2026-11-23. The nav bar carries the focus to every page. Inside
+the pages, Family links to Geography and Archives; Geography and Archives
+to each other and to Family; Genome to Family; Archives and Family to the
+shelf (⌂). Nothing inside a page links to Genome, and the match report and
 the locus view are reached only by hand.
 
-- Done 2026-11-23, in part: `pages/shared/links.js` (`linkTo`) builds
-  each view's address from a focus (person, parish, lineage code, rule)
-  and the nav bar carries it; the links inside the pages still build
-  their own addresses (moved to `linkTo` when next touched).
+- The links inside the pages still build their own addresses; they move
+  to `linkTo` (`pages/shared/links.js`) when next touched.
 - Every mark that names a person, place, volume, lineage code or match
   links to the page for it: a click moves there, a context link
   (glossary) keeps the current page.
-- Done 2026-11-23: the nav bar carries the focus where the target takes
-  it (a person on Family opens Geography on their path, Archives on
-  their references, Genome on their code; a rule carries to Geography).
 - Missing links, first: Family → Genome per person with linked matches,
   and per ancestor once the ancestor focus exists; Genome → Geography (a
   match's tree path as a footprint, section 8); the shelf viewer → the
@@ -406,10 +332,6 @@ Refinements (proposed 2026-11-23), roughly in order:
 
 Open from before:
 
-- The life path: settled 2026-11-23 in `lifepath.py` (dated points of
-  every kind, in order; a parish point after a farm in it is no move),
-  used for steps, loose ends and the person's path on the map
-  (`lines=1`, its stops numbered).
 - Geography against the lens model (noted 2026-11-14): its focus is
   loose (a group by facets, with a Person facet beside them), and its
   table lists events of mixed kinds: tree events, citations and stays,
@@ -442,13 +364,11 @@ Open from before:
   the parish or place in view, beside the map. Both views are built
   after the steps they read (volumes, store, places), a second stage
   once the pipeline drives the records tools.
-- Dated map layers under the geography view's events
-  (`maplayers.py`, 2026-11-17): Lantmäteriet print-outs (SWEREF 99 TM)
-  and ekonomiska kartan scans, one image per layer. Open:
-  Generalstabskartan, häradsekonomiska kartan and laga skifte maps by
-  control points against the ekonomiska kartan; Lantmäteriet's
-  historical orthophotos (1949–2005, a WMS behind credentials, so
-  through serve.py); the chosen layers and opacity in the address.
+- Map layers (maplayers(1)), open: Generalstabskartan, häradsekonomiska
+  kartan and laga skifte maps by control points against the ekonomiska
+  kartan; Lantmäteriet's historical orthophotos (1949–2005, a WMS behind
+  credentials, so through serve.py); the chosen layers and opacity in the
+  address.
 - Family branch as a drill-down, generation by generation: M as the
   superset of MF and MM, MF of MFM and MFF, and so on (today one
   grandparent branch at a time). Ancestors already carry their full
@@ -459,54 +379,32 @@ Open from before:
 
 ### The family page
 
-- The family page (2026-11-13) walks relations and lineage paths, read
-  only, with households, life events and references; open: the person
-  section as a life narrative (the life path, under Geography), references tied to
-  the claims they support (span against events), comparison focus,
-  the contested parentage drawn as rival parent slots, household
-  entries linked child to adult. The People view's lifeline (volume
-  years per parish, gaps, moves) could return in it; until then
-  `residences.py` lists the gaps. Since 2026-11-13 it says how the
-  focus is related to the proband (shortest path, blood before
-  marriage) and draws household lifelines; since 2026-11-14 the
-  pedigree grows upward and descendants follow the references, so
-  time runs down the page, joined by lines in the lineage colours, the
-  great-grandparents by given name (full name on hover); the lifeline column narrows
-  the names. Open, for keeping the shape in sight while walking:
-  relatives coloured, paler, by where their branch leaves the
-  proband's line, and people reached by marriage dashed or plain;
-  people reached only by marriage and with no matches or sources
-  dimmed, as candidates for pruning in the master tree; an overview of
-  where the focus sits beyond the four generations shown.
-  The union web (people joined by partner links: a widow's next
-  husband, his late first wife, step-siblings), sliced at a date by the
-  unions standing then, as the household the examination books should
-  show; the lens still says half-sibling where the kind is open.
-- **Context of a life** (2026-11-23): the life events add the moves
-  from the life path, each step labelled by where relatives were (step
-  labels: back, born, parents, ageing parent, kin, near, together,
-  following; Geography writes them to `life_steps.json`); the parents'
-  moves, siblings' and children's first moves out; siblings' weddings
-  (the same day marked), a parent's new marriage, cousins married the
-  same day; grandparents living at the birth and left at each death.
-  Remarks read from the person's rows (rows(1)) show beside the moves.
-  Household role from the row titles (rows(1): in service, lodger,
-  undantag, elders in the household). Open: household size beyond a
-  rough count (farm headings to split households; titles boxed apart);
-  care of elderly relatives beyond the few elders read; neighbours (tree people on
-  adjacent pages); the parish's own context (epidemics in the death
-  book, famine years); the quick back-and-forth steps left (127, from
-  the tree's residence entries) as fix notes.
-- **Relation evidence** (2026-11-29, `relations.py`): each parent link
-  has a level (seen or conflict by hand in `[[relation]]`; machine,
-  cited, tree computed from the citation check and the store); the
-  pedigree's parent lines fade with it, a line above the parents names
-  the record, and the work list's `link` tasks cover the direct line,
-  each with the ancestors resting on it. Open: marriages; a count of
-  seen links per generation on the page; a link not found as "machine"
-  because the check found the child's baptism row alone (the entry
-  names the parents, the OCR does not read them); a rule that holds new
-  parents above a link not yet seen.
+- The family page, open: the person section as a life narrative (the life
+  path, under Geography), references tied to the claims they support
+  (span against events), comparison focus, the contested parentage drawn
+  as rival parent slots, household entries linked child to adult. The
+  People view's lifeline (volume years per parish, gaps, moves) could
+  return in it; until then `residences.py` lists the gaps. For keeping the
+  shape in sight while walking: relatives coloured, paler, by where their
+  branch leaves the proband's line, and people reached by marriage dashed
+  or plain; people reached only by marriage and with no matches or
+  sources dimmed, as candidates for pruning in the master tree; an
+  overview of where the focus sits beyond the four generations shown.
+  The union web (people joined by partner links: a widow's next husband,
+  his late first wife, step-siblings), sliced at a date by the unions
+  standing then, as the household the examination books should show; the
+  lens still says half-sibling where the kind is open.
+- **Context of a life**, open: household size beyond a rough count (farm
+  headings to split households; titles boxed apart); care of elderly
+  relatives beyond the few elders read; neighbours (tree people on
+  adjacent pages); the parish's own context (epidemics in the death book,
+  famine years); the quick back-and-forth steps left (127, from the tree's
+  residence entries) as fix notes.
+- **Relation evidence** (`relations.py`), open: marriages; a count of seen
+  links per generation on the page; a link not found as "machine" because
+  the check found the child's baptism row alone (the entry names the
+  parents, the OCR does not read them); a rule that holds new parents
+  above a link not yet seen.
 - **Spreading the mesh:** drawing the tree on a time axis rather than
   by generation, so the drift shows (a cousin's children can be older
   than the proband); the household lifelines are the local first step.
@@ -516,13 +414,10 @@ Open from before:
 The **genome lens** (design in
 [lenses.md](lenses.md#design-on-paper-the-genome-lens)): one segments
 lens with donor, ancestor, match and locus as focus kinds, reading the
-copy model's blocks and verdicts. The donor focus (`genome.html`)
-leads with the donor's match list (tree links, placement, verdicts;
-filters in the column heads), draws the listed matches' segments under
-the copies, and paints blocks, dissents and counts where the copy
-model applies (the proband and full siblings); the painting PNGs
-stay until it also draws segment ends and crossovers, and the
-showcase has no genome page yet (its nav links one). Open, in order:
+copy model's blocks and verdicts. The donor focus is built
+(`genome.html`); the painting PNGs stay until it also draws segment ends
+and crossovers, and the showcase has no genome page yet (its nav links
+one). Open, in order:
 ancestor focus as templates (a code's interval sets per donor and
 copy, `intervals.IntervalSet`) with a link from the
 family page; match and locus focus, folding in `match_view`'s browser
@@ -560,10 +455,9 @@ ordered by what they give for the effort.
   recruitment (section 4) and the sister test (section 3) need it.
   Private by nature.
 - **Who else researches** (a branch): the other trees holding it and
-  their keepers. `other_trees.py` writes the list (MyHeritage sites,
-  WikiTree managers, the DNA match keeping a site); the family page shows
-  a person's. Open: WikiTree ancestors with several same-year namesakes
-  stay unlinked; activity of a tree is unknown.
+  their keepers (other_trees(1); the family page shows a person's). Open:
+  WikiTree ancestors with several same-year namesakes stay unlinked;
+  activity of a tree is unknown.
 - **Occupations** (moved from "Earlier ideas"): `sel=person:occupation@snickare`,
   titles normalised and dated as places are.
 - **Family statistics** (later, for enjoyment): age at marriage, at first
@@ -603,10 +497,8 @@ ordered by what they give for the effort.
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.
-- Family and Archives searches fold Swedish spelling variants
-  (`viewkit.name_fold` / `FOLD_JS`). Later: a place search could also
-  list matching people (linked to the family page, or to their
-  places); left out for now to avoid clutter.
+- A place search could also list matching people (linked to the family
+  page, or to their places); left out for now to avoid clutter.
 - How the views get their data, to consider closely before the lenses
   multiply (for now each view embeds its own, concepts.md): one data
   file or store export shared by the views, a backend over the store
@@ -615,41 +507,25 @@ ordered by what they give for the effort.
   decided, with its assumptions, before it is built. Archives' data
   repeats parish and volume strings on every row (it gzips about 25
   times smaller).
-- Lineage colours (2026-11-13/14) come from one scheme in
-  `lineage.py` for every view and plot. Hue says where in the tree:
-  each code owns a sector of the HSL wheel holding its ancestors'
-  sectors (F from 225°, M from 45°); a person keeps a share of it
-  that grows with the generation (`OWN_SHARE`, tuned by eye in a fan
-  chart) and the parents split the rest, the same-sex parent first,
-  so the straight lines stay opposite. OKLCH lightness says how far
-  back (older fades), a father is a step darker than the mother, and
-  dark yellows are lifted so they don't read as brown. The family
-  lens colours each ancestor by full code (colours computed at write
-  time); the other pages carry only F, M and grandparent colours
-  (`lineage.css_vars`). Open: pedigree collapse gives one person
-  several codes, and the lens takes the first; relatives off the
-  direct line carry no code, so no colour; unvalidated past five
-  generations.
+- Lineage colours (one scheme, described in `lineage.py`), open: pedigree
+  collapse gives one person several codes, and the lens takes the first;
+  relatives off the direct line carry no code, so no colour; unvalidated
+  past five generations.
 
 ### Next, by effort
 
 Easy, a session each:
 
-1. Done 2026-11-23: the nav bar carries the focus. Open: the missing
-   Family → Genome links per person with linked matches.
-2. Done 2026-11-23: people rules on Geography (`sel=`/`mark=`).
-3. Back and forward as undo in Geography and Archives.
-4. Place precision as dot or ring; marriages drawn once.
-5. The work list as a table page from existing outputs: started
-   2026-11-23 with the loose ends, the errata, age checks, unresolved
-   places, empty parent slots and stay gaps (`worklist.html`). Open:
-   events without a source, dates against a cited record (the work list
-   entry under "Other perspectives").
+1. The missing Family → Genome links per person with linked matches.
+2. Back and forward as undo in Geography and Archives.
+3. Place precision as dot or ring; marriages drawn once.
+4. The work list (`worklist.html`), open: events without a source, dates
+   against a cited record (the work list entry under "Other
+   perspectives").
 
 Architecture, before the lenses multiply:
 
-1. The link builder in `viewkit.py` (the helper itself moved out of
-   `geoview.py` on 2026-11-23).
+1. The link builder in `viewkit.py`.
 2. How the views get their data, decided with the rule parser as its
    first test: a shared people table (ids, names, years, parents,
    partners, codes, places) loaded by every page, page data beside it.
@@ -663,11 +539,8 @@ For genealogists:
 
 1. Farm history, then the place card.
 2. Coverage and who could test: the next search and the next kit.
-3. Done 2026-11-23: steps over a distance and loose ends on the map,
-   loose ends with the volumes that would close them, ranked by a
-   citation of the person or their household there.
-4. The one-name study.
-5. Where to look (section 8) as a column in the work list.
+3. The one-name study.
+4. Where to look (section 8) as a column in the work list.
 
 ## 3. The contested paternity
 
@@ -734,11 +607,7 @@ Linnea's unknown father, with the same tools and its own config
 
 ## 7. Places as dated assertions
 
-Done ([records.md](records.md)): one place-string resolver in the
-gazetteer, a full parish list from Wikidata, short and old forms, places
-shown with their whole hierarchy, one reference reader, Riksarkivet's
-volume facts from each archive's inventory, and places abroad skipping the
-Swedish rules. Open:
+What exists is in [records.md](records.md). Open:
 
 - **Parishes, congregations and towns as separate entities** (decision in
   concepts.md, model in records.md): harvest all Wikidata items per cited
@@ -772,119 +641,70 @@ Swedish rules. Open:
   (Danish sogn) as places of their own.
 - Riksarkivet: check the guessed image for a page (uppslag versus pages);
   volumes without a page span.
-- Register OCR without cloud AI (`register_ocr`): Vision
-  finds the lines and reads print on every held page, TrOCR reads the
-  handwriting on them (shelf(1)); rows(1) and table(1) read the result.
-  Next: cache each volume's structure (image→page, farm index, form) as
-  public facts, person hits and crops privately; it replaces the guessed
-  image. Riksarkivet's terms are published (records Public Domain Mark,
-  metadata CC0, open APIs for material over 110 years, rate limits, IP
-  logging; docs/records.md): bulk use is a question of capacity and
-  goodwill, not rights. Next: write to RA before anything beyond the
-  citations (pre-1916 church books only, one paced proxy, results back as
-  CC0 PAGE or ALTO XML, bulk transfer instead of crawling); their own HTR
-  list (2025-10-22) covers court, police and commission archives, no
-  parish archives. Until then, fetch per citation.
-  Started by hand (2026-11-14): `data/cache/iiif/volumes.tsv` (private for
-  now) maps image → pages → years, rote or farm for the volumes read while
-  checking one line, with the fetched images cached beside it. Lessons:
-  pastorates bind several parishes' series in one volume; MyHeritage's
-  household "Sida" differs from Riksarkivet's page labels (the viewer's
-  own labels match); farm order within a rote holds between rounds; tiled
-  header strips find a year or farm cheaply. Next: make the file public
-  (structure only), read it in `volumes` instead of guessing, and pace
-  image reading (each read costs tokens).
-  Death and burial books (sketch, tried on 11 cached
-  pages): Apple Vision finds lines and reads header years, not names;
-  Riksarkivet's open handwriting model (TrOCR, run locally) reads the
-  name column cut along the form's rules and split at ink valleys: the
-  right name on 9 of 12 known entries, the age beside it on 6. Free-form
-  ledgers (no columns) fail. Matching must take name and age together (a
-  namesake on the same page scored higher once). Next: match against
-  every tree death in the parish and year. The readers (`htr.py`,
-  `cells.py`) are in `register_ocr`; the scoring stays private.
-  The cited people's rows (rows(1), 2026-11-23): read from the shelf's
-  line files without images, everyone cited on a page placed at once;
-  moves and remarks (lyte, frejd, notes; flagged words such as
-  sinnessjuk, dömd, fattighjon). Next: the front-matter registers of the
-  insane in the församlingsböcker; flagged remarks checked by eye and
-  cited.
+- Register OCR without cloud AI (`register_ocr`; shelf(1), rows(1),
+  table(1)). Next: cache each volume's structure (image→page, farm index,
+  form) as public facts, person hits and crops privately; it replaces the
+  guessed image. Riksarkivet's terms leave bulk use a question of capacity
+  and goodwill, not rights (records.md): write to RA before anything
+  beyond the citations (pre-1916 church books only, one paced proxy,
+  results back as CC0 PAGE or ALTO XML, bulk transfer instead of
+  crawling); their own HTR list (2025-10-22) covers court, police and
+  commission archives, no parish archives. Until then, fetch per citation.
+  The hand-kept volume layout (`data/cache/iiif/volumes.tsv`, private for
+  now: image → pages → years, rote or farm): make it public (structure
+  only), read it in `volumes` instead of guessing, and pace image reading
+  (each read costs tokens). Lessons from it: pastorates bind several
+  parishes' series in one volume; MyHeritage's household "Sida" differs
+  from Riksarkivet's page labels (the viewer's own labels match); farm
+  order within a rote holds between rounds; tiled header strips find a
+  year or farm cheaply.
+  Death and burial books (a sketch on 11 cached pages): TrOCR on the name
+  column cut along the form's rules and split at ink valleys read the
+  right name on 9 of 12 known entries, the age beside it on 6; free-form
+  ledgers fail; matching must take name and age together (a namesake on
+  the same page scored higher once). Next: match against every tree death
+  in the parish and year (`htr.py` and `cells.py` read; the scoring stays
+  private).
+  Rows, next: the front-matter registers of the insane in the
+  församlingsböcker; flagged remarks checked by eye and cited.
 - A virtual archive shelf: per parish archive, its series and volumes as
   a browsable shelf (years, image count, open or login-only, digitised or
-  not), each volume opening on its known structure (the volume layout
-  file: image → years, pages, sections) and the tree's citations into it;
-  the archives view grows into it. State: shelf(1) keeps cited volumes in
-  `data/archive` (manifests with Riksarkivet's structure; cited pages,
-  by image or by page through Riksarkivet's label, and index pages full
-  size; covers and spines small; thumbnails between; raw Vision and TrOCR
-  text; front matter classed; written page numbers in `pages.tsv`);
-  serve(1) pages through them and the Archives and Family views link ⌂ to
-  held images. Citation check (rows(1), 2026-11-28): one verdict a
-  citation in `citations_read.tsv` (the person's line read, the farm
-  only, unsure, not read), shown under each reference in the Family view;
-  a MyHeritage page no label names is looked for on three guessed images
-  (`riksarkivet.page_guess`), and one past the volume's last label is
-  marked; in a volume labelled one page an image MyHeritage counts
-  sides, so such a page is looked for around half its number
-  (`riksarkivet.side_page`), as is a labelled page whose own image left
-  the person unsure (a second look, `Vol.second`). On the maintainer's tree (before the name
-  matching below): 2 200 of 3 753 rows found, 827 farms only; 101 on guessed images, 27 of them second
-  looks; 10 still past the last label. Open: those 10 (volumes labelled
-  1.1-1.25 pages an image, partly
-  by opening; two past even at half); a same-named child taking the closest line (unsure); the
-  matched line kept with the reference; a shelf view per parish archive;
-  fill on any miss; `structure.tsv` into the repo.
-  Unfound citations (2026-11-29, about 1 450: farm only, unsure, not
-  read) almost all have TrOCR text, and for nearly all the person's names
-  are not in the image's text at all; a neighbour image explains under
-  1 %. Found share falls with age (some 25 % before 1800, 40 % in
-  1800-1840, 65 % after 1860) and is lower in A I than A II a, and lower
-  for Riksarkivet image links (46 %) than for MyHeritage pages (61 %:
-  MyHeritage's converted links often name another image). Causes seen in
-  a sample, each a lead: a name split over boxes (surname alone on a
-  line; joining the cell's boxes was tried and mostly found other
-  people, the line below being the next person); the household's son or
-  father taking the line; an image holding no household rows (a form or
-  header page: the label points elsewhere); a missing birth date leaving
-  only the name to score. Volumes where most citations fail are worth a
-  look by eye first (one 1793-1836 A I volume, 3 of 33 found). Name
-  matching (rows(1), 2026-11-29): spelling-blind, name forms, abbreviations,
-  patronymics kept apart from given names, a birth no longer lifting a
-  weak name; on the maintainer's tree 2 282 rows found against 2 200, about 100 old
-  matches dropped (two thirds other people) and 80 new (two thirds
-  right). Open: the name groups too wide (Maja Stina for Kerstin), a
-  partial name with the birth year still passing.
-  Review page (serve(1) `/review/`, 2026-11-29): tools write review queues
-  (`output/review/*.tsv`), judged right, wrong or unsure by hand into
-  `notes/reviews.tsv` with the claim as judged; the first queue is the
-  citation check's name lines (row found and unsure, by group). Nothing
-  judged yet. Open: a measured precision for "row found" (some 100
-  judged); tuning rows.py against the judged set; a "right" judgement
-  feeding relation evidence (close to *seen*); further queues.
-  Page tables (table(1), 2026-11-29): printed A II a pages as tables,
-  columns from where the writing starts across a volume (headers name
-  them where read), a row per name line. On the shelf: 427 volumes, some
-  21 600 rows; 97 % of the name lines the check found are rows, and the
-  tree's birth date is read in the same row for 41 % (TrOCR's digits and
-  some wrong templates the rest). Births parsed (2026-11-29: the birth
-  column found by its dates, 'yy d/m Place' into born and born_place):
-  8 638 of 21 718 rows; on 814 found rows with a full tree birth, 281
-  the same date, 179 the year only, 66 another year, 288 none.
-  Birthplaces as parishes (2026-11-29, `Gazetteer.written_parish`: read
-  in the volume's parish, "ibm", namesakes in its county, misread
-  parish names): 2 042 of 4 734 places; where row and tree both give a
-  parish, 82 agree, 7 differ. Open: the births and places used for
-  record linkage (who lived on a page, with what birth, born where);
-  rerun after the TrOCR pass
-  of 2026-11-29 (some 1 230 images). Row numbers and
+  not), each volume opening on its known structure and the tree's
+  citations into it; the archives view grows into it. Today: shelf(1)
+  and serve(1)'s volume viewer, linked ⌂ from Archives and Family. Open:
+  a shelf view per parish archive; fill on any miss; `structure.tsv` into
+  the repo.
+- The citation check (rows(1)), open: 10 citations still past the last
+  label (volumes labelled 1.1-1.25 pages an image, partly by opening; two
+  past even at half); a same-named child taking the closest line
+  (unsure); the matched line kept with the reference; name groups too wide
+  (Maja Stina for Kerstin); a partial name with the birth year still
+  passing. On the maintainer's tree 2 282 of 3 753 rows are found. The
+  unfound (about 1 450) almost all have TrOCR text without the person's
+  names, and a neighbour image explains under 1 %. The found share falls
+  with age (some 25 % before 1800, 40 % in 1800-1840, 65 % after 1860), is
+  lower in A I than A II a, and lower for Riksarkivet image links (46 %)
+  than MyHeritage pages (61 %: MyHeritage's converted links often name
+  another image). Leads: a name split over boxes (joining a cell's boxes
+  mostly found other people); the household's son or father taking the
+  line; an image holding no household rows (a form or header page); a
+  missing birth date leaving only the name to score. Volumes where most
+  citations fail are worth a look by eye first.
+- The review page (serve(1) `/review/`), open: nothing judged yet; a
+  measured precision for "row found" (some 100 judged); tuning rows.py
+  against the judged set; a "right" judgement feeding relation evidence
+  (close to *seen*); further queues.
+- Page tables (table(1)), open: the births and places used for record
+  linkage (who lived on a page, with what birth, born where); a rerun
+  after the TrOCR pass of 2026-11-29 (some 1 230 images); row numbers and
   page references out of the name cell; a template per printed edition
   rather than per volume (few pages make a poor one); then A I
-  (hand-ruled spreads, households in blocks). Tried 2026-11-29: the
-  citation check reading the birth in the table row (the whole row, or
-  its born/date cells) found 2-8 more rows, mostly other people's; on
-  printed forms the birth stands on the name's line, so 'same height'
-  already reads it, and the readings (names, TrOCR's digits) are the
-  limit, not placing lines in rows. Kept out of rows.py.
+  (hand-ruled spreads, households in blocks). Births parse on 8 638 of
+  21 718 rows, birthplaces as parishes on 2 042 of 4 734 places. Tried
+  2026-11-29 and kept out of rows.py: the citation check reading the
+  birth in the table row found 2-8 more rows, mostly other people's; the
+  readings (names, TrOCR's digits) are the limit, not placing lines in
+  rows.
 - A public reference layer beside the gazetteer: a source ontology of
   record types (births and baptisms, marriages, burials, household
   examinations, moving records, estate inventories), each with its era,
@@ -962,7 +782,7 @@ living people.
 
 ## 9. Simulation on the actual pedigree
 
-Ped-sim (read by `simulate.from_pedsim` since 2026-11-12) or msprime's
+Ped-sim (read by `simulate.from_pedsim`) or msprime's
 fixed-pedigree mode on the pedigree from the tree store: many simulated genetic outcomes of one known pedigree, with
 crossovers placed by a genetic map. It would calibrate today's judgement
 calls (the 7 cM floor, the short-block rule, the mother-window rule, the

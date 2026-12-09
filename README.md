@@ -135,6 +135,7 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 | [docs/myheritage-download.md](docs/myheritage-download.md) | Downloading MyHeritage segments, for donors sharing theirs ([svenska](docs/myheritage-download.sv.md)) |
 | [docs/privacy-workflow.md](docs/privacy-workflow.md) | Public and private changesets (git and jj), backups |
 | [docs/roadmap.md](docs/roadmap.md) | What comes next |
+| [CHANGELOG.md](CHANGELOG.md) | What came in, by day |
 | [gazetteer/README.md](gazetteer/README.md) | The public gazetteer of parishes and farms |
 | [research/README.md](research/README.md) | The research log's entry format |
 

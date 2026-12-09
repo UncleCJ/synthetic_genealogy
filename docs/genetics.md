@@ -278,7 +278,7 @@ the next level: a grandparent G's two copies, P (from her father) and M
 (from her mother), reached through her other children's lines. Their union
 is G's partly reconstructed virtual genome, the idea behind Borland
 Genetics' ancestor reconstruction, and the prerequisite for the
-contested-paternity tests ([roadmap](roadmap.md) §2):
+contested-paternity tests ([roadmap](roadmap.md) §3):
 
 - **Copy test:** do matches from the named father's family fall only on P?
 - **Sister test:** do her sisters' descendants match on P and M (full

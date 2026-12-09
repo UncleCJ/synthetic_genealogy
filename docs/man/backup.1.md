@@ -42,7 +42,7 @@ Drive connector, then `mark`. What is tracked and where it goes:
 ## FILES
 
 Tracked: `family.toml`; for the main family also `PRIVATE_NOTES.md` and
-`docs/concepts.md`, `docs/roadmap.md` (for chats that cannot reach GitHub);
+`docs/concepts.md`, `docs/roadmap.md`, `CHANGELOG.md` (for chats that cannot reach GitHub);
 everything under the data folder's `notes/` except `INDEX.md`; the store's
 `tree_edits.json` and `tree_notes.md`; and the small Markdown reports in
 `output/` (read-only copies).

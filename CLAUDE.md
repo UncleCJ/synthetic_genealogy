@@ -14,6 +14,7 @@ the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/lenses.md: focus, lens, page, overlay; lens designs on paper.
 - docs/roadmap.md: what comes next, and the open items per area. Read it
   before proposing new work or a roadmap delta.
+- CHANGELOG.md: what came in, by day; `git log` has the detail.
 - docs/privacy-workflow.md: public/private changesets (git and jj),
   parallel sessions, backups. Read it before any commit, rebase or push.
 - docs/pipeline.md, docs/data.md: run order, the data folder's layers.
@@ -40,6 +41,8 @@ the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
   Python with `uv run python3 …`; plain `python3` outside `.venv` lacks
   networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
-- Roadmap entries record state, not a diary. After substantial work,
-  propose a short delta for docs/roadmap.md, and docs/concepts.md for a
+- The roadmap keeps what is open; what was done goes to CHANGELOG.md (a
+  new item under today's date, or a dated note on the part's item). After
+  substantial work, add that entry and propose a short delta for
+  docs/roadmap.md (closing what was done), and docs/concepts.md for a
   new term or decision.
