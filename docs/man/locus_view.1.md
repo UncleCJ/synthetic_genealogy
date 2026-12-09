@@ -2,11 +2,11 @@
 
 ## NAME
 
-locus_view.py — everyone who shares DNA at one place on one chromosome
+sg locus_view — everyone who shares DNA at one place on one chromosome
 
 ## SYNOPSIS
 
-    python3 locus_view.py --at CHROM:MB [--window MB] [--min-cm CM] [--out FILE]
+    sg locus_view --at CHROM:MB [--window MB] [--min-cm CM] [--out FILE]
 
 ## DESCRIPTION
 
@@ -51,8 +51,8 @@ made without the links.
 
 ## EXAMPLES
 
-    python3 locus_view.py --at 2:236
-    python3 locus_view.py --at 15:75 --window 30 --min-cm 10 --out data/output/locus.html
+    sg locus_view --at 2:236
+    sg locus_view --at 15:75 --window 30 --min-cm 10 --out data/output/locus.html
 
 ## SEE ALSO
 

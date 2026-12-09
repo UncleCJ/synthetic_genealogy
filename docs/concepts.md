@@ -365,7 +365,7 @@ an assertion, so that withdrawal is clean, is an intention, not code yet.
   per-claim verdicts; that is a field and an identifier, not a second term.
 - **virtual ancestor** → an unnamed ancestor in a **parent slot**.
 - **snapshot** (of an export) → **accession** (2026-11-12); the backup's
-  dated zip is a **data export** (code: `backup.py snapshot`).
+  dated zip is a **data export** (code: `sg backup snapshot`).
 - **export** (a received file) → **segment list**, **match list**
   (code: `segment_exports`); export stays the vendor's word for its
   download.

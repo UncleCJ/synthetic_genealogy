@@ -2,22 +2,22 @@
 
 ## NAME
 
-tree_store.py — the editable store: imports, rebuilds, and additions with provenance
+sg tree_store — the editable store: imports, rebuilds, and additions with provenance
 
 ## SYNOPSIS
 
-    python3 tree_store.py [stats | notes]
-    python3 tree_store.py import-tree | import-places | import-genetics [label]
-    python3 tree_store.py rebuild <gedcom> [label]
-    python3 tree_store.py export <out.ged> [--places]
+    sg tree_store [stats | notes]
+    sg tree_store import-tree | import-places | import-genetics [label]
+    sg tree_store rebuild <gedcom> [label]
+    sg tree_store export <out.ged> [--places]
 
-    python3 tree_store.py [--who W] add-source <id> <title> [--author A] [--text T] --why R
-    python3 tree_store.py [--who W] add-event <owner> <tag> [--type T] [--date D] [--place P]
+    sg tree_store [--who W] add-source <id> <title> [--author A] [--text T] --why R
+    sg tree_store [--who W] add-event <owner> <tag> [--type T] [--date D] [--place P]
                           [--value V] [--source S [--page P]] --why R
-    python3 tree_store.py [--who W] cite <source> (--event N | --person ID) [--page P] --why R
-    python3 tree_store.py [--who W] set-event <n> [--type T] [--date D] [--place P] [--value V] --why R
-    python3 tree_store.py [--who W] link-match <match-id> <person> --why R
-    python3 tree_store.py [--who W] drop (event|citation|source) <key> --why R
+    sg tree_store [--who W] cite <source> (--event N | --person ID) [--page P] --why R
+    sg tree_store [--who W] set-event <n> [--type T] [--date D] [--place P] [--value V] --why R
+    sg tree_store [--who W] link-match <match-id> <person> --why R
+    sg tree_store [--who W] drop (event|citation|source) <key> --why R
 
 ## DESCRIPTION
 
@@ -83,36 +83,36 @@ back it up), `tree_notes.md` (the log), `family.toml` or `$FAMILY_CONFIG`
 
 A letter, an event dated by it, and the letter cited on the event:
 
-    src=$(python3 tree_store.py add-source SRC:letter-1931-05-02 \
+    src=$(sg tree_store add-source SRC:letter-1931-05-02 \
           "Letter, Anna Exempel to her sister, 2 May 1931" --author "Anna Exempel" \
           --text "Transcribed from a scan" --why "family papers, scanned")
-    ev=$(python3 tree_store.py add-event MH:I123 RESI --date "BEF 2 MAY 1931" \
+    ev=$(sg tree_store add-event MH:I123 RESI --date "BEF 2 MAY 1931" \
           --place "Exempelstad" --source "$src" --page "p. 1" --why "letter is written from there")
 
 The same memoir cited on every child of a couple:
 
-    for c in $(python3 store_query.py --bare sql "select c.child from child c
+    for c in $(sg store_query --bare sql "select c.child from child c
                  join family f on f.id=c.family where f.husb='MH:I200'"); do
-      python3 tree_store.py cite SRC:memoir-1960 --person "$c" --why "the memoir names all children"
+      sg tree_store cite SRC:memoir-1960 --person "$c" --why "the memoir names all children"
     done
 
 Cite a source on an imported birth:
 
-    n=$(python3 store_query.py --bare sql "select n from event where owner='MH:I123' and tag='BIRT'")
-    python3 tree_store.py cite SRC:memoir-1960 --event "$n" --page "p. 3" --why "gives the farm"
+    n=$(sg store_query --bare sql "select n from event where owner='MH:I123' and tag='BIRT'")
+    sg tree_store cite SRC:memoir-1960 --event "$n" --page "p. 3" --why "gives the farm"
 
 Link a DNA match:
 
-    m=$(python3 store_query.py --bare sql "select id from dna_match where name like 'Erik Ex%'")
-    python3 tree_store.py link-match "$m" MH:I456 --why "shared ancestors confirmed with Erik"
+    m=$(sg store_query --bare sql "select id from dna_match where name like 'Erik Ex%'")
+    sg tree_store link-match "$m" MH:I456 --why "shared ancestors confirmed with Erik"
 
 Undo your last event:
 
-    python3 tree_store.py drop event "$ev" --why "wrong person"
+    sg tree_store drop event "$ev" --why "wrong person"
 
 What you have added so far:
 
-    python3 tree_store.py notes | grep -v '· import:'
+    sg tree_store notes | grep -v '· import:'
 
 ## BUGS
 

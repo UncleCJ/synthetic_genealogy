@@ -2,13 +2,13 @@
 
 ## NAME
 
-pipeline.py — run the analysis chain in order and log what each step did
+sg pipeline — run the analysis chain in order and log what each step did
 
 ## SYNOPSIS
 
-    python3 pipeline.py [--keep-going] [--all]
-    python3 pipeline.py [--keep-going] [--all] <step>
-    python3 pipeline.py [--keep-going] --only <step> [<step> ...]
+    sg pipeline [--keep-going] [--all]
+    sg pipeline [--keep-going] [--all] <step>
+    sg pipeline [--keep-going] --only <step> [<step> ...]
 
 ## DESCRIPTION
 
@@ -83,21 +83,21 @@ Passed on to every step.
 
 Everything, watching the log in another terminal:
 
-    python3 pipeline.py
-    python3 serve.py
+    sg pipeline
+    sg serve
 
 After new segment exports, from placement onward:
 
-    python3 pipeline.py placement
+    sg pipeline placement
 
 Rebuild the tree, the records views and the errata report (a new
 GEDCOM also changes tree links, so prefer a full run then):
 
-    python3 pipeline.py tree
+    sg pipeline tree
 
 A second family, whatever fails:
 
-    FAMILY_CONFIG=data-example/family.toml python3 pipeline.py --keep-going
+    FAMILY_CONFIG=data-example/family.toml sg pipeline --keep-going
 
 ## SEE ALSO
 

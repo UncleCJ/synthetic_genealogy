@@ -6,7 +6,7 @@ settled, kept apart from computed output. `revelations.md` and the CSVs in
 persist, change status, and cite the computed output rather than repeat it.
 
 One Markdown file per entry, named `<id>.md`. A TOML header between `+++`
-lines, then free prose. `python3 research_log.py` checks every entry and
+lines, then free prose. `sg research_log` checks every entry and
 writes `INDEX.md`. The entries are private (they name living relatives);
 this README and the tool are public.
 
@@ -57,7 +57,7 @@ Free prose. Suggested sections, all optional:
 ## Tool
 
 ```bash
-python3 research_log.py                  # check entries, write research/INDEX.md
-python3 research_log.py new question "How is Anna related to us?"
-python3 research_log.py at 3 30000000    # entries with a segment covering chr3:30 Mb
+sg research_log                  # check entries, write research/INDEX.md
+sg research_log new question "How is Anna related to us?"
+sg research_log at 3 30000000    # entries with a segment covering chr3:30 Mb
 ```

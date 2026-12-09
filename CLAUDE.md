@@ -36,8 +36,9 @@ the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
   `homes.homes` is the model. Code may be a readable sketch; flag what is
   unvalidated. The rest of how we work is in
   docs/concepts.md, "How we work" (loaded above).
-- Run Python with `uv run python3 …`; plain `python3` outside `.venv`
-  lacks networkx.
+- Run the tools as `uv run sg TOOL …` (`sg` lists them, sg/cli.py), other
+  Python with `uv run python3 …`; plain `python3` outside `.venv` lacks
+  networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
 - Roadmap entries record state, not a diary. After substantial work,
   propose a short delta for docs/roadmap.md, and docs/concepts.md for a

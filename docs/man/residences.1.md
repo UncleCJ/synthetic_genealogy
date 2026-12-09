@@ -2,12 +2,12 @@
 
 ## NAME
 
-residences.py — residence histories from household examinations, against the tree's own residence events
+sg residences — residence histories from household examinations, against the tree's own residence events
 
 ## SYNOPSIS
 
-    python3 residences.py
-    python3 residences.py <MH id> [<MH id> ...]
+    sg residences
+    sg residences <MH id> [<MH id> ...]
 
 ## DESCRIPTION
 
@@ -48,8 +48,8 @@ volume lookups use the network on a cache miss.
 
 ## EXAMPLES
 
-    python3 residences.py
-    python3 residences.py MH:I123
+    sg residences
+    sg residences MH:I123
 
 ## BUGS
 

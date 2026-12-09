@@ -2,11 +2,11 @@
 
 ## NAME
 
-register_ocr/table.py — printed register pages on the shelf as tables, row by row (sketch)
+sg table — printed register pages on the shelf as tables, row by row (sketch)
 
 ## SYNOPSIS
 
-    python3 table.py [ROOT] [--series "A II a"] [--volume ID]
+    sg table [ROOT] [--series "A II a"] [--volume ID]
 
 ## DESCRIPTION
 
@@ -69,4 +69,4 @@ row and the tree give a parish, 82 agree and 7 differ.
 
 ## SEE ALSO
 
-rows(1), shelf(1), gazetteer(1), `shelf.py htr` (the TrOCR pass over the shelf)
+rows(1), shelf(1), gazetteer(1), `sg shelf htr` (the TrOCR pass over the shelf)

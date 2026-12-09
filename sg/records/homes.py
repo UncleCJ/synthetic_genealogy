@@ -3,7 +3,7 @@ Where the cited people sat, read from the volume rows volumes.py builds:
 one farm across volumes (page by page, who is cited there), and the
 parental household at birth (which household-examination volume and page
 should show each person as a newborn in their parents' home, and whether
-the tree cites it). Run through `volumes.py farm|home` (volumes(1)).
+the tree cites it). Run through `sg volumes farm|home` (volumes(1)).
 """
 import re
 from collections import Counter, defaultdict

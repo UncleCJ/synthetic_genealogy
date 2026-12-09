@@ -15,10 +15,10 @@ at an event's date, farm-level places, TORA lookups. Wikidata answers are
 cached in gazetteer/cache/wikidata.json (public); the action API and its
 `haswbstatement` search are used because WDQS is often rate-limited.
 
-    python places.py codes             # archive codes cited in the tree
-    python places.py volumes           # vendor volume labels cited
-    python places.py history Q10717331 # one parish's chain of successors
-    python places.py name "Norra Ryr"  # candidate parishes for a name
+    sg places codes             # archive codes cited in the tree
+    sg places volumes           # vendor volume labels cited
+    sg places history Q10717331 # one parish's chain of successors
+    sg places name "Norra Ryr"  # candidate parishes for a name
 """
 import json
 import re

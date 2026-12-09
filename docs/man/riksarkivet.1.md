@@ -2,12 +2,12 @@
 
 ## NAME
 
-riksarkivet.py — look up a church-archive volume or parish archive at Riksarkivet
+sg riksarkivet — look up a church-archive volume or parish archive at Riksarkivet
 
 ## SYNOPSIS
 
-    python3 riksarkivet.py "SE/XXXA/00000/A I/1" [...]
-    python3 riksarkivet.py <parish name> [...]
+    sg riksarkivet "SE/XXXA/00000/A I/1" [...]
+    sg riksarkivet <parish name> [...]
 
 ## DESCRIPTION
 
@@ -51,8 +51,8 @@ people, never for lookups.
 
 ## EXAMPLES
 
-    python3 riksarkivet.py "SE/XXXA/00000/A I/1"
-    python3 riksarkivet.py Exempelby
+    sg riksarkivet "SE/XXXA/00000/A I/1"
+    sg riksarkivet Exempelby
 
 ## SEE ALSO
 

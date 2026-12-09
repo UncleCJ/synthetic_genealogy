@@ -19,7 +19,7 @@ def _research_dir():
             return d
     except SystemExit:
         pass
-    d = Path(__file__).parent / "research"
+    d = Path(__file__).resolve().parents[1] / "research"
     print(f"research_log: no notes/research/ in the data folder; using {d}"
           " (git-ignored but for README.md)", file=sys.stderr)
     return d

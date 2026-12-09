@@ -1,6 +1,6 @@
 """Printed register pages as tables: every row, cell by cell (sketch, unvalidated).
 
-python3 table.py [ROOT] [--series "A II a"] [--volume ID]   (ROOT: the shelf,
+sg table [ROOT] [--series "A II a"] [--volume ID]   (ROOT: the shelf,
 default <data_dir>/archive)
 
 Text only, from the line files the shelf holds (rows.read_lines: TrOCR's

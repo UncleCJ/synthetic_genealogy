@@ -1,9 +1,9 @@
 """Freeze the pipeline's tables and compare a later run with them: the
 safety net for refactors that should not change results.
 
-    python3 baseline.py freeze [label]     # copy output/ tables to cache/baseline/<label>/
-    python3 baseline.py compare [label]    # what differs now (default: newest baseline)
-    python3 baseline.py list
+    sg baseline freeze [label]     # copy output/ tables to cache/baseline/<label>/
+    sg baseline compare [label]    # what differs now (default: newest baseline)
+    sg baseline list
 
 Only tables and reports are kept (CSV, Markdown, DNA Painter text). A baseline
 is private and lives in data/cache/ (not backed up). The comparison is per
@@ -100,7 +100,7 @@ def compare(cfg, label=None):
     if label is None:
         dirs = sorted(d for d in root.iterdir() if d.is_dir()) if root.exists() else []
         if not dirs:
-            raise SystemExit("no baseline: run `python3 baseline.py freeze` first")
+            raise SystemExit("no baseline: run `sg baseline freeze` first")
         base = dirs[-1]
     else:
         base = root / label

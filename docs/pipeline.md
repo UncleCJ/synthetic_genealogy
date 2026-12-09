@@ -8,14 +8,14 @@ segment positions are left out; the counts and rates are from a real run
 (November 2026).
 
 ```bash
-python3 pipeline.py              # every step below, in order
-python3 pipeline.py placement    # from one step onward
-python3 pipeline.py --only icw   # a single step
-python3 pipeline.py --keep-going # don't stop at a failed step; list them at the end
+sg pipeline              # every step below, in order
+sg pipeline placement    # from one step onward
+sg pipeline --only icw   # a single step
+sg pipeline --keep-going # don't stop at a failed step; list them at the end
 ```
 
-Setup: `uv sync` (python ≥ 3.11), then run with `uv run python3 …`, or plain
-`python3 …` once direnv has activated `.venv` (`.envrc`). The `python3` outside
+Setup: `uv sync` (python ≥ 3.11), then run with `uv run sg …`, or plain
+`sg …` once direnv has activated `.venv` (`.envrc`). The `python3` outside
 the project lacks the dependencies (networkx). The first step,
 `tests`, runs smoke tests on synthetic data (`python3 -m unittest discover -s
 tests`, under a second): the GEDCOM reader and its vendor quirks, kinship
@@ -287,12 +287,12 @@ a "DNA match" fact and cM per donor on each linked person) and CSVs of the
 genetics tables.
 
 ```bash
-python3 tree_store.py import data/tree.ged "MyHeritage export 2026-11-09"
-python3 tree_store.py import-tree        # the GEDCOM family.toml names
-python3 tree_store.py import-genetics "pipeline 2026-11-09"
-python3 tree_store.py export data/tree_export.ged
-python3 tree_store.py export-genetics data/genetics_export
-python3 tree_store.py notes
+sg tree_store import data/tree.ged "MyHeritage export 2026-11-09"
+sg tree_store import-tree        # the GEDCOM family.toml names
+sg tree_store import-genetics "pipeline 2026-11-09"
+sg tree_store export data/tree_export.ged
+sg tree_store export-genetics data/genetics_export
+sg tree_store notes
 ```
 
 Round trip on a 3,170-person MyHeritage export: no person, name, birth or
@@ -326,8 +326,8 @@ placement and short shared stretches below GEDmatch's 7 cM floor.
 Checks the research entries (TOML headers) and writes `notes/research/INDEX.md`.
 
 ```bash
-python3 research_log.py new hypothesis "Erik Example is Anna's father"
-python3 research_log.py at 9 120000000    # entries with a segment there
+sg research_log new hypothesis "Erik Example is Anna's father"
+sg research_log at 9 120000000    # entries with a segment there
 ```
 
 ## Tools used by hand
@@ -339,7 +339,7 @@ the locus (overlap + link = triangulation) and a pile-up check (segments
 covering the locus against each donor's genome median per Mb):
 
 ```bash
-python3 locus_view.py --at 2:237.5 --window 16
+sg locus_view --at 2:237.5 --window 16
 ```
 
 ```
@@ -352,8 +352,8 @@ python3 locus_view.py --at 2:237.5 --window 16
 report as one self-contained HTML file (no network; private, in `data/`):
 
 ```bash
-python3 match_view.py --entry q-some-question                 # focus = the entry's people
-python3 match_view.py --entry q-some-question --focus "Erik Example" --out data/report.html
+sg match_view --entry q-some-question                 # focus = the entry's people
+sg match_view --entry q-some-question --focus "Erik Example" --out data/report.html
 ```
 
 Per sibling, both parental copies painted by grandparent; the focus
@@ -368,15 +368,15 @@ it, hover for details.
 `gedcom_io.py` reads the tree:
 
 ```bash
-python3 gedcom_io.py summary              # people, families, adopted/foster links
-python3 gedcom_io.py find "Example"       # people, with lineage codes from the proband
-python3 gedcom_io.py descendants @I0042@ 4
-python3 gedcom_io.py rel @I0001@ @I0042@  # closest shared ancestors, as lineage codes
-python3 gedcom_io.py matches              # tree people named like DNA matches
+sg gedcom_io summary              # people, families, adopted/foster links
+sg gedcom_io find "Example"       # people, with lineage codes from the proband
+sg gedcom_io descendants @I0042@ 4
+sg gedcom_io rel @I0001@ @I0042@  # closest shared ancestors, as lineage codes
+sg gedcom_io matches              # tree people named like DNA matches
 ```
 
 ```
-$ python3 gedcom_io.py rel @I0001@ @I0042@
+$ sg gedcom_io rel @I0001@ @I0042@
 Erik Example (1830–1900): FMFF from @I0001@, 4 generations above @I0042@
 Anna Example (1832–1895): FMFM from @I0001@, 4 generations above @I0042@
 ```
@@ -390,19 +390,19 @@ not pipeline steps yet. Outputs go to `data/output/`, except the gazetteer,
 which is public geography and lives in `gazetteer/`.
 
 ```bash
-python3 places.py                 # archive codes in the tree's citations -> Wikidata parishes
-python3 places.py name "Ryr"      # candidate parishes for a name
-python3 places.py history Q...    # one parish's splits, merges and codes over time
-python3 riksarkivet.py "SE/VALA/00472/A II a/3"   # one volume: years, note, page span, viewer and catalogue links
-python3 volumes.py                # citations -> volumes, pages, farms; archives.html, volume_refs.csv
-python3 volumes.py farm Example   # one farm across volumes, as text
-python3 volumes.py home           # where to find ancestors in their parents' household at birth
-python3 other_trees.py            # other people's trees holding ours -> other_trees.csv
-python3 other_trees.py --wikitree # the same, asking WikiTree for what is not cached
-python3 gazetteer.py build        # add places from citations; variant proposals to data/gazetteer_todo.md
-python3 gazetteer.py show Example # look up a place or parish
-python3 residences.py             # stays, gaps and bracketed moves -> data/residences.csv
-python3 maplayers.py              # data/input/maps -> dated map layers for geography.html (data/cache/maps)
+sg places                 # archive codes in the tree's citations -> Wikidata parishes
+sg places name "Ryr"      # candidate parishes for a name
+sg places history Q...    # one parish's splits, merges and codes over time
+sg riksarkivet "SE/VALA/00472/A II a/3"   # one volume: years, note, page span, viewer and catalogue links
+sg volumes                # citations -> volumes, pages, farms; archives.html, volume_refs.csv
+sg volumes farm Example   # one farm across volumes, as text
+sg volumes home           # where to find ancestors in their parents' household at birth
+sg other_trees            # other people's trees holding ours -> other_trees.csv
+sg other_trees --wikitree # the same, asking WikiTree for what is not cached
+sg gazetteer build        # add places from citations; variant proposals to data/gazetteer_todo.md
+sg gazetteer show Example # look up a place or parish
+sg residences             # stays, gaps and bracketed moves -> data/residences.csv
+sg maplayers              # data/input/maps -> dated map layers for geography.html (data/cache/maps)
 ```
 
 How they read places, references and residences:
@@ -426,5 +426,5 @@ are sketches, written against one Gramps export of a MyHeritage tree.
   `[[mother_window]]`.
 - A new GEDCOM export of the same tree: the steps are in
   [tree-edits(7)](man/tree-edits.7.md), "A NEW EXPORT".
-- Then `python3 pipeline.py`. On a first run with new data, run it twice:
+- Then `sg pipeline`. On a first run with new data, run it twice:
   the phasing uses the shared segments the previous placement found.

@@ -4,7 +4,7 @@ and their close family around them, read from the tree store. Click anyone
 to move the focus; the focus lives in the address, so a person's page can be
 bookmarked or opened from another view.
 
-    python3 familyview.py       # writes data/output/family.html (private: names)
+    sg familyview       # writes data/output/family.html (private: names)
 
 Each person shows their years, their lineage codes from the proband (one
 per path under pedigree collapse), and counts: tree events, source

@@ -1,8 +1,8 @@
 """Segment-locus view: everyone in the family who shares DNA at one place on
 one chromosome, with whom, and on which copy. One self-contained HTML file.
 
-    python3 locus_view.py --at 2:236           # chromosome 2 at 236 Mb
-    python3 locus_view.py --at 15:75 --window 30 --min-cm 10 --out data/output/locus.html
+    sg locus_view --at 2:236           # chromosome 2 at 236 Mb
+    sg locus_view --at 15:75 --window 30 --min-cm 10 --out data/output/locus.html
 
 Per donor (siblings and the mother): the grandparent copy each sibling
 carries there, every segment overlapping the window packed under the copy it

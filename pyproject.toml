@@ -1,5 +1,9 @@
-# An application run from the checkout (python3 pipeline.py, python3 -m sg...),
-# not an installable package: no build system. Set up with `uv sync`.
+# An application run from the checkout: `uv sync` installs the package sg
+# editable into .venv, with the `sg` command (sg/cli.py) for the hand-run tools.
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
 [project]
 name = "synthetic-genealogy"
 version = "0.1.0"
@@ -14,6 +18,13 @@ dependencies = [
     "networkx>=3.2",   # match_graph.py, prospects.py
     "tabulate>=0.9",   # pandas DataFrame.to_markdown (relationship_check.py)
 ]
+
+[project.scripts]
+sg = "sg.cli:main"
+
+[tool.uv.build-backend]
+module-name = "sg"
+module-root = ""
 
 [dependency-groups]
 dev = [

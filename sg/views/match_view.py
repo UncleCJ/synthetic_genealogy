@@ -1,12 +1,12 @@
 """A match-centred chromosome browser and research report, as one HTML file.
 
-    python3 match_view.py --entry q-some-question            # focus = entry's people
-    python3 match_view.py --focus "Erik Example" --focus "Anna Example" --title "..."
-    python3 match_view.py --focus "Erik Example" --md      # also report_<title>.md, facts only
-    python3 match_view.py --like '\\bExample\\b'           # every match of that name, as a group
-    python3 match_view.py --report erik --focus "Erik Example"   # keep it: data/notes/reports/erik.md
-    python3 match_view.py --report erik                   # regenerate it, with the summary written there
-    python3 match_view.py --all-reports                   # regenerate every kept report
+    sg match_view --entry q-some-question            # focus = entry's people
+    sg match_view --focus "Erik Example" --focus "Anna Example" --title "..."
+    sg match_view --focus "Erik Example" --md      # also report_<title>.md, facts only
+    sg match_view --like '\\bExample\\b'           # every match of that name, as a group
+    sg match_view --report erik --focus "Erik Example"   # keep it: data/notes/reports/erik.md
+    sg match_view --report erik                   # regenerate it, with the summary written there
+    sg match_view --all-reports                   # regenerate every kept report
 
 Per sibling it paints both parental copies by grandparent, with the focus
 matches' segments, triangulation candidates (overlap >= half of the shorter

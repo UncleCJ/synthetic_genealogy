@@ -2,14 +2,14 @@
 
 ## NAME
 
-places.py — parish items on Wikidata: archive codes, volume labels, names, history
+sg places — parish items on Wikidata: archive codes, volume labels, names, history
 
 ## SYNOPSIS
 
-    python3 places.py [codes]
-    python3 places.py volumes
-    python3 places.py history <Q-id>
-    python3 places.py name <place name words>
+    sg places [codes]
+    sg places volumes
+    sg places history <Q-id>
+    sg places name <place name words>
 
 ## DESCRIPTION
 
@@ -50,9 +50,9 @@ standard output; writes nothing else.
 
 ## EXAMPLES
 
-    python3 places.py codes
-    python3 places.py history Q123
-    python3 places.py name "Norra Exempelby"
+    sg places codes
+    sg places history Q123
+    sg places name "Norra Exempelby"
 
 ## DIAGNOSTICS
 

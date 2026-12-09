@@ -2,11 +2,11 @@
 
 ## NAME
 
-register_ocr/rows.py — the cited people's rows on the archive shelf: moves and remarks (sketch)
+sg rows — the cited people's rows on the archive shelf: moves and remarks (sketch)
 
 ## SYNOPSIS
 
-    python3 rows.py [ROOT] [--person MH:ID]
+    sg rows [ROOT] [--person MH:ID]
 
 ## DESCRIPTION
 
@@ -120,7 +120,7 @@ writes nothing.
 
 `FAMILY_CONFIG` — another family's `family.toml`: its citations are read
 and its output written, from the shared shelf, e.g.
-`FAMILY_CONFIG=data-example/family.toml python3 rows.py`.
+`FAMILY_CONFIG=data-example/family.toml sg rows`.
 
 ## SEE ALSO
 

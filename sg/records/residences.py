@@ -11,8 +11,8 @@ volume's years, so moves are only bracketed. Reasoning: docs/records.md,
 "Residences and stays". Sketch: one tree; volumes with lettered numbers
 ("4c") get no next-volume suggestion.
 
-    python residences.py               # data/output/residences.csv + summary
-    python residences.py MH:I1         # one person's timeline as text
+    sg residences               # data/output/residences.csv + summary
+    sg residences MH:I1         # one person's timeline as text
 """
 import csv
 import re

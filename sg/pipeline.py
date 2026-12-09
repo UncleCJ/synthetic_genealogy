@@ -1,17 +1,17 @@
 """Run the analysis chain in order and keep a log of what each step did.
 
-    python3 pipeline.py              # every step
-    python3 pipeline.py placement    # from a step onward (see STEPS)
-    python3 pipeline.py --only icw   # one step, whether or not its inputs changed
-    python3 pipeline.py --all        # every step, whether or not its inputs changed
-    python3 pipeline.py --keep-going # run every step, list the failed ones at the end
+    sg pipeline              # every step
+    sg pipeline placement    # from a step onward (see STEPS)
+    sg pipeline --only icw   # one step, whether or not its inputs changed
+    sg pipeline --all        # every step, whether or not its inputs changed
+    sg pipeline --keep-going # run every step, list the failed ones at the end
 
 A step runs only when something it read last time has changed (its command,
 a file's content, a folder's listing, its own code) or an output is missing;
 sg/common/stepdeps.py records what each step read.
 
 The log is written as it goes: `output/pipeline_log.md` is the current or
-latest run (watch it with `python3 serve.py`), and each run keeps its own file
+latest run (watch it with `sg serve`), and each run keeps its own file
 in `output/logs/`. A lock file allows one run at a time. The log is private;
 docs/pipeline.md shows an anonymised example.
 
@@ -56,8 +56,8 @@ STEPS = [
     ("genome", ["-m", "sg.views.genomeview"], "one donor's matches and their segments on the copies the copy model paints -> genome.html"),
     ("placerules", ["-m", "sg.views.places_rules"], "place-recognition rules, and which rule resolved each place string -> places_rules.html"),
     ("gedmatch", ["-m", "sg.readers.gedmatch_io"], "model vs GEDmatch one-to-one FIR/HIR (validation)"),
-    ("research", ["research_log.py"], "check research entries, write notes/research/INDEX.md"),
-    ("index", ["serve.py", "--index"], "index page of all outputs (browse with: python3 serve.py)"),
+    ("research", ["-m", "sg.research_log"], "check research entries, write notes/research/INDEX.md"),
+    ("index", ["-m", "sg.serve", "--index"], "index page of all outputs (browse with: sg serve)"),
 ]
 # A fixed hash seed makes runs reproducible: several steps iterate sets of
 # names (shared-match graphs), and ties then break the same way every run.
@@ -111,7 +111,7 @@ def _step(name, cmd, env, cfg, manifest, force):
     trace = out / ".pipeline_trace.json"
     t0, started_ns = time.time(), time.time_ns()
     p = subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
-                       capture_output=True, text=True, env=env)
+                       capture_output=True, text=True, env=env, cwd=config.ROOT)
     dt = time.time() - t0
     lines = [l for l in (p.stdout + ("\n" + p.stderr if p.returncode else "")).splitlines()
              if l.strip() and not any(n in l for n in NOISE)]

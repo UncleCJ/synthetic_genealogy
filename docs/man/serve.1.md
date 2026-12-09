@@ -2,13 +2,13 @@
 
 ## NAME
 
-serve.py — browse the pipeline's results in a browser, without Claude
+sg serve — browse the pipeline's results in a browser, without Claude
 
 ## SYNOPSIS
 
-    python3 serve.py [--port N] [--no-browser] [--lan]
-    python3 serve.py --index
-    python3 serve.py --dir FOLDER [--port N] [--no-browser]
+    sg serve [--port N] [--no-browser] [--lan]
+    sg serve --index
+    sg serve --dir FOLDER [--port N] [--no-browser]
 
 ## DESCRIPTION
 
@@ -82,9 +82,9 @@ Not read with `--dir`.
 
 ## EXAMPLES
 
-    python3 serve.py
-    python3 serve.py --port 8765 --no-browser
-    python3 serve.py --dir ~/Downloads/example_snapshot
+    sg serve
+    sg serve --port 8765 --no-browser
+    sg serve --dir ~/Downloads/example_snapshot
 
 ## SEE ALSO
 

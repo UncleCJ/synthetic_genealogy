@@ -2,12 +2,12 @@
 
 ## NAME
 
-other_trees.py — other people's trees that hold ours, as pointers to genealogists
+sg other_trees — other people's trees that hold ours, as pointers to genealogists
 
 ## SYNOPSIS
 
-    python3 other_trees.py
-    python3 other_trees.py --wikitree
+    sg other_trees
+    sg other_trees --wikitree
 
 ## DESCRIPTION
 
@@ -47,5 +47,5 @@ birth year agree, conflict, ambiguous or namesake; `wt_birth`,
 
 ## EXAMPLES
 
-    python3 other_trees.py --wikitree   # first run: ask WikiTree
-    python3 other_trees.py              # later: from the cache
+    sg other_trees --wikitree   # first run: ask WikiTree
+    sg other_trees              # later: from the cache

@@ -92,7 +92,7 @@ def mh_id(facts: Iterable[str]) -> str | None:
 
 
 # -- tree people re-entered under a new MyHeritage id -----------------------
-# data/notes/successors.tsv, written by `gedcom_audit.py successors --keep`:
+# data/notes/successors.tsv, written by `sg gedcom_audit successors --keep`:
 # one row per person deleted from the tree and entered again, so everything
 # keyed by the old id (errata, store edits, identities) follows the person.
 # status: auto (found by the matcher), yes (confirmed), no (rejected: never

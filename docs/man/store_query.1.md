@@ -2,13 +2,13 @@
 
 ## NAME
 
-store_query.py — read-only questions to the tree store
+sg store_query — read-only questions to the tree store
 
 ## SYNOPSIS
 
-    python3 store_query.py [--db PATH] [--bare] find <name words>
-    python3 store_query.py [--db PATH] [--bare] person <name words | id>
-    python3 store_query.py [--db PATH] [--bare] sql "<select ...>"
+    sg store_query [--db PATH] [--bare] find <name words>
+    sg store_query [--db PATH] [--bare] person <name words | id>
+    sg store_query [--db PATH] [--bare] sql "<select ...>"
 
 ## DESCRIPTION
 
@@ -43,36 +43,36 @@ GEDCOM; compare years with `substr(date, -4)` or `like '%1890'`.
 
 A person's events with their numbers (for `cite --event`):
 
-    python3 store_query.py sql "select n, tag, type, date, place from event where owner='MH:I123' order by n"
+    sg store_query sql "select n, tag, type, date, place from event where owner='MH:I123' order by n"
 
 What cites a person, and on which event:
 
-    python3 store_query.py sql "select c.n, c.event, e.tag, s.title, c.page from citation c
+    sg store_query sql "select c.n, c.event, e.tag, s.title, c.page from citation c
       join source s on s.id=c.source left join event e on e.n=c.event where c.owner='MH:I123'"
 
 Is that source already here?
 
-    python3 store_query.py sql "select id, title from source where title like '%memoir%'"
+    sg store_query sql "select id, title from source where title like '%memoir%'"
 
 Every addition so far:
 
-    python3 store_query.py sql "select 'event' as kind, n, owner, tag, date from event where origin like 'edit:%'
+    sg store_query sql "select 'event' as kind, n, owner, tag, date from event where origin like 'edit:%'
       union all select 'citation', n, owner, source, page from citation where origin like 'edit:%'"
 
 Everyone born in one place in the 1800s:
 
-    python3 store_query.py sql "select owner, date from event where tag='BIRT' and place like 'Exempelby%'
+    sg store_query sql "select owner, date from event where tag='BIRT' and place like 'Exempelby%'
       and date like '%18__'"
 
 Person lines for a list of ids:
 
-    for p in $(python3 store_query.py --bare sql "select child from child where family='MH:F45'"); do
-      python3 store_query.py person "$p" | head -1
+    for p in $(sg store_query --bare sql "select child from child where family='MH:F45'"); do
+      sg store_query person "$p" | head -1
     done
 
 Unlinked DNA matches with a name like a tree surname:
 
-    python3 store_query.py sql "select id, name from dna_match where person is null and name like '%Exempel%'"
+    sg store_query sql "select id, name from dna_match where person is null and name like '%Exempel%'"
 
 ## ENVIRONMENT
 

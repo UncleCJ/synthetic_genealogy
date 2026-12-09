@@ -2,13 +2,13 @@
 
 ## NAME
 
-research_log.py — check the research entries, write their index, create entries, find entries by chromosome position
+sg research_log — check the research entries, write their index, create entries, find entries by chromosome position
 
 ## SYNOPSIS
 
-    python3 research_log.py
-    python3 research_log.py new <kind> <title>
-    python3 research_log.py at <chrom> <bp>
+    sg research_log
+    sg research_log new <kind> <title>
+    sg research_log at <chrom> <bp>
 
 ## DESCRIPTION
 
@@ -55,9 +55,9 @@ entries. Writes `INDEX.md` there, and new entries.
 
 ## EXAMPLES
 
-    python3 research_log.py new question "How is Example related to us?"
-    python3 research_log.py
-    python3 research_log.py at 7 52000000
+    sg research_log new question "How is Example related to us?"
+    sg research_log
+    sg research_log at 7 52000000
 
 ## BUGS
 

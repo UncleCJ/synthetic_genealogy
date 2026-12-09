@@ -23,7 +23,7 @@ Flags and files of each tool run by hand: [man/intro.1.md](man/intro.1.md).
         reports, tables, paintings, views
                          |
                          v
-          serve.py (browse locally) · backup.py snapshot (read elsewhere)
+          sg serve (browse locally) · sg backup snapshot (read elsewhere)
 ```
 
 The genetics steps pass their tables through the store (`outputs.py`):
@@ -41,13 +41,13 @@ through the store yet.
 The library is the package `sg/`, one subpackage per section below:
 `sg/common`, `sg/readers`, `sg/genetics` (with `simulate`), `sg/records`,
 `sg/store`, `sg/views`, and `sg/vphase`; modules import each other as
-`from sg.records import volumes`. At the top level are the runners
+`from sg.records import volumes`. Beside the subpackages sit the runners
 (`pipeline.py`, `serve.py`, `backup.py`, `research_log.py`,
-`baseline.py`) and a two-line launcher for each tool run by hand
-(`volumes.py` runs `sg/records/volumes.py`), so every command in the
-man pages is unchanged. The pipeline runs its steps as modules
-(`python3 -m sg.genetics.copy_model`), which works from the repository
-root. Module docstrings carry the
+`baseline.py`) and `cli.py`, the `sg` command: `sg volumes home …` runs
+`sg/records/volumes.py`, one name per man page (`sg` lists them). `uv
+sync` installs the package editable into `.venv`, so the command and the
+imports work from any folder. The pipeline runs its steps as modules
+(`python3 -m sg.genetics.copy_model`) from the repository root. Module docstrings carry the
 details and the caveats; the code is readable sketches, unvalidated unless
 a check says so.
 
@@ -210,7 +210,7 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   `places_rules` share, and the one country list (`country`: a string
   outside Sweden skips the Swedish rules and is geocoded by the store,
   at the country itself when nothing finer is found). A family whose parishes are not in it yet needs
-  `gazetteer.py build --wikidata` once, or its places get no coordinates.
+  `sg gazetteer build --wikidata` once, or its places get no coordinates.
 - `parish_names.py`: every Swedish parish name from Wikidata
   (`gazetteer/parish_names.tsv`), indexed by the forms place strings use
   (suffix and genitive dropped, a town's congregation without its town,
@@ -237,7 +237,7 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   genealogists: MyHeritage sites by the cited URL's site token, WikiTree
   profiles (walked from the proband's, then searched) and their managers.
 - `homes.py`: from volumes' rows, one farm across volumes and the
-  parental household at birth (`volumes.py farm|home`).
+  parental household at birth (`sg volumes farm|home`).
 - `residences.py`: residence histories against the volumes, with the gap
   years and the volumes that would close them.
 - `stays.py`: repeated residence entries aggregated into stays.
@@ -323,7 +323,7 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
 - `places_rules.py`: the place-recognition rules as a page
   (`places_rules.html`): every normalisation with live examples, then the
   family's hand rules and which rule resolved each place string in the tree.
-  `places_rules.py trace <regex>` prints how matching place strings and
+  `sg places_rules trace <regex>` prints how matching place strings and
   citations are read by both parsers (volumes and gazetteer), for
   troubleshooting.
 - `showcase.py`: pseudonymised copies of the views and the README's
@@ -331,6 +331,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
 
 ## Running it and the private side
 
+- `cli.py`: the `sg` command, a table from tool name to module (or
+  script, for `register_ocr/`), each run as `python3 -m` would.
 - `pipeline.py`: runs the chain in order (smoke tests first) and logs each
   step to `data/output/pipeline_log.md`, one file per run in
   `data/output/logs/`.

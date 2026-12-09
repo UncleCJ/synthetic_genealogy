@@ -2,12 +2,12 @@
 
 ## NAME
 
-gazetteer.py — the curated places file: seed it from the tree, look entries up
+sg gazetteer — the curated places file: seed it from the tree, look entries up
 
 ## SYNOPSIS
 
-    python3 gazetteer.py [build] [--wikidata]
-    python3 gazetteer.py show <regex>
+    sg gazetteer [build] [--wikidata]
+    sg gazetteer show <regex>
 
 ## DESCRIPTION
 
@@ -51,9 +51,9 @@ files; the public gazetteer is shared).
 
 ## EXAMPLES
 
-    python3 gazetteer.py build
-    python3 gazetteer.py build --wikidata
-    python3 gazetteer.py show Exempelby
+    sg gazetteer build
+    sg gazetteer build --wikidata
+    sg gazetteer show Exempelby
 
 ## SEE ALSO
 

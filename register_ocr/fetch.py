@@ -1,5 +1,5 @@
 """Fetch IIIF regions politely, cached on disk. Limited scope (POC).
-python3 fetch.py SERIES first last region size outdir
+sg fetch SERIES first last region size outdir
 region: full | x,y,w,h (pixels) ; size: full | w, (e.g. 1600,)
 The server is IIIF level 1: no pct: regions. Man page: docs/man/fetch.1.md."""
 import sys

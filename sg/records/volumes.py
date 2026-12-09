@@ -23,11 +23,11 @@ numbers are its indexers' reading, Riksarkivet "sida" the book's own page.
 Not handled: Sveriges dödbok, the volume suffix in "Källeryd_AIIa3-296"
 (kept as written), farm names' spelling variants.
 
-    python volumes.py                 # volume_refs.csv + archives.html in data/output/
-    python volumes.py --wikidata      # also resolve parishes by name on Wikidata (slow)
-    python volumes.py --no-riksarkivet  # skip volume lookups (riksarkivet.py)
-    python volumes.py farm Hagelstorp # one farm across volumes, as text
-    python volumes.py home            # where to find ancestors in their parents' household at birth
+    sg volumes                 # volume_refs.csv + archives.html in data/output/
+    sg volumes --wikidata      # also resolve parishes by name on Wikidata (slow)
+    sg volumes --no-riksarkivet  # skip volume lookups (riksarkivet.py)
+    sg volumes farm Hagelstorp # one farm across volumes, as text
+    sg volumes home            # where to find ancestors in their parents' household at birth
 """
 import csv
 import os

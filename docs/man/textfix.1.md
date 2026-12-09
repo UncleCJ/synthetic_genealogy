@@ -2,13 +2,13 @@
 
 ## NAME
 
-textfix.py — repair Swedish letters damaged by vendor exports
+sg textfix — repair Swedish letters damaged by vendor exports
 
 ## SYNOPSIS
 
-    python3 textfix.py 'SkÃ¶vde Ka¨lleryd'
-    python3 textfix.py -c
-    python3 textfix.py < in.txt > out.txt
+    sg textfix 'SkÃ¶vde Ka¨lleryd'
+    sg textfix -c
+    sg textfix < in.txt > out.txt
 
 ## DESCRIPTION
 

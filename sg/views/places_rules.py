@@ -11,8 +11,8 @@ data/output/). The per-string trace is gazetteer.Gazetteer.explain_plac,
 so the rule named is the rule that fired. Not a source of truth: the code
 is. Sketch, unvalidated beyond the agreement check.
 
-    python3 places_rules.py                  # -> data/output/places_rules.html
-    python3 places_rules.py trace Fuxerna    # how each matching place string and
+    sg places_rules                  # -> data/output/places_rules.html
+    sg places_rules trace Fuxerna    # how each matching place string and
                                              # citation is read, by both parsers
 """
 import csv
@@ -296,7 +296,7 @@ def data_html(g, cfg_paths):
     out.append(f"<h3>Places (gazetteer/places.toml)</h3><p>{len(g.places)} places, {nv} written variants, "
                f"{chk} checked by hand, {len(jn)} with jordnatur. Every variant resolves to its place after fold(); "
                "variants come from build (written forms, automatic merges) or by hand. "
-               "<code>python3 gazetteer.py show NAME</code> lists one entry's variants.</p>")
+               "<code>sg gazetteer show NAME</code> lists one entry's variants.</p>")
     if jn:
         out.append("<table><tr><th>place</th><th>jordnatur</th></tr>"
                    + "".join(f"<tr><td>{_e(p)}</td><td>{_e(j)}</td></tr>" for p, j in jn) + "</table>")
@@ -329,7 +329,7 @@ def data_html(g, cfg_paths):
 
     tp = tree_places(cfg_paths["store"])
     if not tp:
-        out.append("<p>No tree store yet (<code>python3 tree_store.py</code>); place strings not traced.</p>")
+        out.append("<p>No tree store yet (<code>sg tree_store</code>); place strings not traced.</p>")
         return "\n".join(out)
     traced, mismatch = [], []
     for text, n, stored in tp:

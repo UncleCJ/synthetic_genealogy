@@ -19,8 +19,8 @@ overwritten. Lookups outside the gazetteer are cached privately in
 data/geocode_private.json (place_store.py passes that cache to locality);
 street names and numbers are never sent. Sketch status: run on one tree.
 
-    python geocode.py places          # fill gazetteer coordinates
-    python geocode.py show Mjölarp
+    sg geocode places          # fill gazetteer coordinates
+    sg geocode show Mjölarp
 """
 import difflib
 import json

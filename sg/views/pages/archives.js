@@ -32,7 +32,7 @@ $('plist').addEventListener('click',e=>{const p=e.target.closest('.par');if(p)pi
 const map=L.map('map',{zoomControl:false,attributionControl:false});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15}).addTo(map);
 if(location.protocol==='file:'){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','meta');
- d.style.cssText='background:var(--card);padding:3px 8px;border-radius:6px';d.textContent='No map tiles when opened as a file: run python3 serve.py';return d};c.addTo(map)}
+ d.style.cssText='background:var(--card);padding:3px 8px;border-radius:6px';d.textContent='No map tiles when opened as a file: run sg serve';return d};c.addTo(map)}
 const dots=L.layerGroup().addTo(map);let FITKEY='',VOL=null;
 // page position in a volume as a colour: first page blue, last red
 const pageCol=f=>`hsl(${220-200*f},70%,${45-5*Math.sin(Math.PI*f)}%)`;

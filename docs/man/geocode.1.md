@@ -2,12 +2,12 @@
 
 ## NAME
 
-geocode.py — coordinates for the gazetteer's places, each with its level and source
+sg geocode — coordinates for the gazetteer's places, each with its level and source
 
 ## SYNOPSIS
 
-    python3 geocode.py [places] [--offline]
-    python3 geocode.py show <regex>
+    sg geocode [places] [--offline]
+    sg geocode show <regex>
 
 ## DESCRIPTION
 
@@ -62,9 +62,9 @@ None; the gazetteer is shared by all families.
 
 ## EXAMPLES
 
-    python3 geocode.py places
-    python3 geocode.py places --offline
-    python3 geocode.py show "Exempelby/"
+    sg geocode places
+    sg geocode places --offline
+    sg geocode show "Exempelby/"
 
 ## BUGS
 

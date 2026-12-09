@@ -26,10 +26,10 @@ Place ids are "Parish/Name"; rename by adding the old name as a variant.
 Only places of record are added automatically; modern addresses stay out
 of the public file. Sketch status: run on one tree.
 
-    python gazetteer.py build              # seed/extend from the tree
-    python gazetteer.py build --wikidata   # also fetch archive codes (Riksarkivet),
+    sg gazetteer build              # seed/extend from the tree
+    sg gazetteer build --wikidata   # also fetch archive codes (Riksarkivet),
                                            # Wikidata items and coordinates
-    python gazetteer.py show Hagelstorp    # entries and what resolves to them
+    sg gazetteer show Hagelstorp    # entries and what resolves to them
 """
 import difflib
 import functools

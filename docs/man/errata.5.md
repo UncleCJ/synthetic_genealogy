@@ -33,9 +33,9 @@ Something that survives a re-export:
 | `mh:<itemId>` | a MyHeritage record (household examination etc.) | Archives view, the record link |
 | `bild:<imageid>_<NNNNN>` | a Riksarkivet image, e.g. `bild:C0012345_00042` | the citation's bildid |
 | `volume:<refcode>` | a volume, e.g. `volume:SE/XXXA/00000/A I/20` | Archives view |
-| `person:<MH:I123>` | a person | `store_query.py find` |
+| `person:<MH:I123>` | a person | `sg store_query find` |
 | `place:<Parish/Name>` | a gazetteer place | Geography view |
-| `plac:<raw string>` | one place string as written in the tree | `store_query.py sql` on `event.place` |
+| `plac:<raw string>` | one place string as written in the tree | `sg store_query sql` on `event.place` |
 
 ## FIELDS
 
@@ -80,7 +80,7 @@ A death not in the tree yet:
 
 What the export says now, before writing `was`:
 
-    python3 store_query.py sql "select tag, date, place from event where owner='MH:I123' and tag in ('BIRT','DEAT')"
+    sg store_query sql "select tag, date, place from event where owner='MH:I123' and tag in ('BIRT','DEAT')"
 
 Entries that can go:
 

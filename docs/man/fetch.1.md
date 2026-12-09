@@ -2,11 +2,11 @@
 
 ## NAME
 
-register_ocr/fetch.py — fetch page images or regions from Riksarkivet (proof of concept)
+sg fetch — fetch page images or regions from Riksarkivet (proof of concept)
 
 ## SYNOPSIS
 
-    python3 fetch.py SERIES FIRST LAST REGION SIZE OUTDIR
+    sg fetch SERIES FIRST LAST REGION SIZE OUTDIR
 
 ## DESCRIPTION
 
@@ -45,11 +45,11 @@ None.
 
 Whole images 20 to 22, 1600 pixels wide:
 
-    python3 fetch.py SERIESID 20 22 full 1600, img
+    sg fetch SERIESID 20 22 full 1600, img
 
 The top strip of one image (pixel region):
 
-    python3 fetch.py SERIESID 20 20 0,0,2400,300 full strip
+    sg fetch SERIESID 20 20 0,0,2400,300 full strip
 
 ### Finding one entry in a volume
 
@@ -58,20 +58,20 @@ death-book pass (the same works for births, marriages or a household).
 About three to five images per person; skim small, read large.
 
 1. **Which volume.** The event's parish and year give the archive
-   (`riksarkivet.py <parish>`) and, in its inventory, the volume whose
+   (`sg riksarkivet <parish>`) and, in its inventory, the volume whose
    years cover the event: series F (deaths and burials), or C where births,
    marriages and deaths share a book. Catalogue years can mislead: a C
    volume catalogued 1861–1877 kept its death pages in use to 1888, and
    the next C volume held births only. When the year is not where it
    should be, try the neighbouring volume of the series.
-2. **Where in it.** `riksarkivet.py "<code>"` gives the image series and,
+2. **Where in it.** `sg riksarkivet "<code>"` gives the image series and,
    through the manifest, the image count. A combined C volume runs births,
    then marriages, then deaths, each a block of its own; a printed page of
    instructions ("Anvisningar … Död- och Begrafnings-Bok") opens the death
    block. Estimate the image from the years (a small rural parish fills
    one image a year or less; a large one two or three), and skim one:
 
-        python3 fetch.py SERIESID 60 60 full 800, img
+        sg fetch SERIESID 60 60 full 800, img
 
 3. **Bisect on the year.** Printed forms carry it in the header
    ("18__ års Död- och Begrafnings-Bok", the last two digits by hand);

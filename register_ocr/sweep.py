@@ -4,7 +4,7 @@ PY=~/.cache/sg-htr-venv/bin/python; export HF_HUB_OFFLINE=1
 $PY sweep.py locate TAG ID... --names "Name,..." [--frac 0.5] [--tries 12]
 $PY sweep.py heads TAG ID... --names "Name,Variant,..." [--step 3] [--floor-gb 5]
 $PY sweep.py pages TAG [--pad 1] [--width 2600] [--floor-gb 5]
-python3 sweep.py report TAG
+sg sweep report TAG
 
 For household examinations and parish books whose pages are headed by
 rote, village or property. `heads` takes every STEP-th numbered image of
