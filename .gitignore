@@ -14,6 +14,9 @@ donors.csv
 research/*
 !research/README.md
 .vscode/
+# Claude Code skills for this checkout (Drive folders, the family's names);
+# Code's worktree sessions read them from the main checkout
+.claude/skills/
 segment_placement.py
 
 # From the claude.ai sync (union with the lines above)
