@@ -9,7 +9,7 @@ files: [gazetteer/README.md](../gazetteer/README.md).
 
 ## Parishes, congregations and towns
 
-*Adopted 2026-11-10, not implemented yet* (decision in concepts.md; work
+*Adopted 2026-11-10, not implemented yet* (decision in decisions.md; work
 order in the roadmap, places).
 
 The bare string `parish` does five jobs: the old territory (socken), the

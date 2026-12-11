@@ -3,7 +3,7 @@
 A design doc (2026-11-14). The model below names what exists; of the
 genome lens, the donor focus is built (`genomeview.py`), the rest is a
 design on paper. State and next steps are in the
-[roadmap](roadmap.md), terms in the [glossary](concepts.md#glossary).
+[roadmap](roadmap.md), terms in the [glossary](glossary.md).
 
 ## The model
 

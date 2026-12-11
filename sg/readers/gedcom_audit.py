@@ -29,7 +29,7 @@ birth parish beside it) with the relationship that would follow, then
 the parishes and the non-patronymic surnames both ancestries hold, with
 their years and lineage codes. PROBAND is an xref, a FACT value or a
 name pattern. Candidates only: a name match is no identity
-(concepts.md); confirm one by hand before `[[identity]]`. Unvalidated.
+(glossary.md, Confirmed identity); confirm one by hand before `[[identity]]`. Unvalidated.
 
 `audit` reports what tends to pile up in vendor exports:
 - source records with the same title (e.g. one per Smart Match),

@@ -1,6 +1,6 @@
 """
 How well each parent link in the tree is backed by records: the evidence
-ladder for the relation itself, not the person (docs/concepts.md,
+ladder for the relation itself, not the person (docs/glossary.md,
 "Relation evidence"). A child's link to each parent gets one level:
 
   seen      someone read a record that states the relation

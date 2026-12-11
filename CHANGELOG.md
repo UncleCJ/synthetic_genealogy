@@ -5,6 +5,15 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-11
+
+- **concepts.md, light enough to load always:** principles in brief and one
+  line per core term (133 lines, was 499). Every term in full and the
+  retired ones moved to `docs/glossary.md`, the decisions to
+  `docs/decisions.md`, Related tools to the README. "How we work" went to
+  the general ground rules (dotfiles), its repo-specific part to
+  CLAUDE.md. The backup copies the two new files to the mailbox.
+
 ## 2026-12-09
 
 - **The `sg` command** (`sg/cli.py`): every tool run by hand as `sg TOOL`,

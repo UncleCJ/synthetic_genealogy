@@ -1,0 +1,216 @@
+# Glossary
+
+Every term in full: its meaning, the code that holds it and when it was
+settled. The one-line core is in [concepts.md](concepts.md), with the
+principles; the decisions are in [decisions.md](decisions.md). Read an
+entry when a term is unclear, and this file before adding or renaming a
+term.
+
+## Terms
+
+- **Proband:** the person the lineage codes and Ahnentafel numbers start
+  from (`proband` in `family.toml`).
+- **Donor:** a person whose DNA data we hold (a raw kit, a match list), as
+  in data donor. Matches are the people a donor's data is compared with.
+- **Kit:** one person's test at one vendor; a donor can have several.
+- **Accession:** a received file, recorded with its accession date,
+  source and scope; to accession is to receive one. Segment lists and
+  match lists are accessioned per donor, vendor and date, and compared
+  with earlier accessions. Proposed (2026-11-12), not code yet: the tree is
+  received as successive GEDCOM accessions, the latest superseding the
+  earlier; every assertion carries its accession's id, so a whole
+  accession can be retracted or re-weighted at once.
+- **Segment list, match list:** what a vendor calls an export, named by its
+  content: one donor's segments with their matches, or one donor's matches
+  with their totals. A one-to-many file is a segment list over a panel.
+- **Match entry:** what match lists say about one match of one donor, in
+  the superset of the vendors' fields (`kits.ENTRY`: the match, shared
+  DNA, the person, contact, their tree), the newest list winning per
+  field. A match may have an entry, segments, or both.
+- **Scope and panel:** an accession's scope is what was looked up: a full
+  list covers one donor and every match above the vendor's minimum; a
+  one-to-many file covers one donor and a panel, a fixed set of matches
+  meant to be looked up for every donor. Absence is observed only inside a
+  scope (whether it counts: [decisions.md](decisions.md), placement). Proposed: a panel's
+  completeness computed from the accessions, not declared.
+- **Meiosis and crossover:** each person carries two copies of every
+  chromosome, one from each parent. Making an egg or sperm, a parent's two
+  copies pair up and swap stretches at a few points, the crossovers, and
+  one mixed copy goes on. So a zygote becomes a person carrying, from each
+  parent, a mosaic of that parent's two copies. One centimorgan (cM) is the
+  length with a 1% chance of a crossover per meiosis. A shared segment is
+  a stretch that came down one path between crossovers.
+- **End and breakpoint:** an end is where an observed segment starts or
+  stops; a breakpoint is the inferred position of a crossover.
+- **Inheritance vector:** for n siblings, which grandparental copy each
+  carries relative to sibling 1, giving 4^(n−1) states (16 for three). A
+  Lander–Green HMM decodes it along each chromosome with Viterbi.
+- **Crossover attribution:** if both relative bits on one side flip,
+  sibling 1 recombined; if one bit flips, sibling 2 or 3 did.
+- **Side A/B, copy 0/1:** unanchored labels. Siblings alone cannot tell
+  paternal from maternal, or grandfather from grandmother, which leaves 8
+  labellings per chromosome. Known relatives resolve them ("anchoring").
+- **Donor parent:** sorts matches by side directly. In raw-data phasing it
+  makes that side near-certain and the other follows by elimination.
+- **`via` node:** the deepest direct ancestor shared DNA must have passed
+  through. For a couple MRCA (2k, 2k+1), it is k.
+- **Shared copies:** a label from one sibling's match applies to every
+  sibling carrying that copy at that position.
+- **Ancestral breakpoint:** adjacent incompatible labels on one copy
+  imply a crossover in their deepest common node's meiosis.
+- **Residual ends:** segment ends the donor's own painting does not
+  explain. Ends shared by matches from different branches suggest a
+  crossover on the donor's own copy; ends unique to one match's family
+  belong to that branch, and when several of its matches share them they
+  pin one ancestor's meiosis.
+- **Descent and lineage assertions:** a descent assertion is about people (match
+  m descends from the ancestor on path P, or from a couple), with no
+  interval; a lineage assertion is about a chromosome (over an interval, one
+  of the subject's copies came down path P, the copy named when known).
+  A lineage assertion is derived from a descent assertion and the match's segments,
+  or painted by hand. Both share one record (`assertions.py`), whose
+  `group` makes one match count once.
+- **Placement:** assigning a match segment to a grandparent copy (or, for
+  matches descending from a grandparent couple, only to a side). The
+  placement likelihood uses absence too: a real segment appears in exactly
+  the siblings carrying that copy. It is combined with deep labels and a cM
+  prior, and reported as nested subtree mass.
+- **Support:** for a painted block, the match segments placed on it and how
+  many tree-linked ones agree (✓) or disagree (✗) with its grandparent; for
+  a shared-match link, reported / observable runs; for an assertion, the
+  copy model's posterior, judged without it, that its copy is under its
+  code.
+- **Verdict:** on an assertion, judged leave-one-out against the prior (a
+  coin toss between the codes on its copy): it **agrees**, **dissents**
+  (the model places the segment under another code) or is **unclear**.
+- **Shared-match link:** two matches who both share DNA with one donor, as
+  an in-common-with list or an AutoCluster run reports it; the graph's
+  nodes are matches.
+- **Successor:** a tree person deleted upstream and entered again under a
+  new MyHeritage id; `notes/successors.tsv` says which old id is now
+  which (found by name, dates and shared relatives, status auto, yes or
+  no), so errata, store edits and identities keyed by the old id follow.
+- **Confirmed identity:** a match joined to a tree person by hand
+  (`[[identity]]` in `data/notes/assertions.toml`). A join by name counts
+  the same when the surname is distinctive (the tree's placement is trusted;
+  only the join is in doubt), and stays weak for patronymic names (-son,
+  -dotter), which repeat (2026-11-11).
+- **Relation evidence:** how well a parent link (child to one parent) is
+  backed by records, a ladder per link rather than per person: *seen* (a
+  record read by a person states it; `[[relation]]` in
+  `data/notes/assertions.toml`), *conflict* (a record read says otherwise),
+  *machine* (the citation check read both rows on one image), *cited* (a
+  record cited, not read), *tree* (nothing). Only the hand-read levels are
+  kept; the rest is computed each run (`relations.py`). Grow the tree above
+  a link once it is seen (2026-11-29).
+- **Review queue and judgement** (2026-11-29): a tool's claims worth
+  checking by eye, one a row in `output/review/<queue>.tsv` (the citation
+  check's name lines first); a person judges each right, wrong or unsure on
+  serve.py's review page, kept in `data/notes/reviews.tsv` with the claim
+  as judged. The judged claims are a labelled set: a group's precision
+  ("row found") is measured, not guessed. Not a *verdict*.
+- **Verified path:** a confirmed identity plus `down`, for a match whose
+  line below a tree person is not in the tree (2026-11-11).
+- **Match identity:** MyHeritage IDs (`D-<donor kit>-D-<match kit>`) are a
+  strong cross-donor key; FTDNA gives names only.
+- **Identical twins:** one genome, two persons. A twin's child is
+  genetically a half-sibling of the co-twin's children.
+- **Parent slots:** every person has two biological parent slots, which
+  always exist, filled or not. Evidence (segments, clusters, expected cM)
+  can outline an unnamed ancestor in a slot before the tree has one; a tree
+  link is an identity assertion binding the slot to a person, weighty but
+  reversible. Documented and biological parentage, where they differ, are
+  rival assertions (the contested paternity, roadmap §3). Today only groups
+  exist: "siblings of X" links to one, possibly unnamed, couple, which
+  pools its members' evidence. A slot is addressed by its lineage path from
+  the child, and becomes a node only when evidence lands on it; pedigree
+  collapse is an identity assertion joining two slots. Proposed 2026-11-12.
+- **Union and sibling kind:** a union is a GEDCOM family, a couple and
+  their children; a partner may be unrecorded, which is someone unnamed,
+  not someone else. Sibling kind is derived from unions, never stored: full
+  (one union, or the same couple twice), half (unions with different
+  recorded partners), *at least half* (different unions, a partner
+  unrecorded: DNA can settle it), step (only through a parent's union, no
+  shared DNA). `gedcom_io` (`sibship`, and an unrecorded partner standing
+  in once per union for kinship) and the family page apply the same rule.
+- **Pile-up flag:** the top 5% of 1 Mb bins by match coverage per donor. A
+  cM/Mb below about 0.35 flags segments spanning a centromere.
+- **Triage by information value:** ask about the matches whose answer most
+  changes the model.
+- **Other tree and keeper:** another person's tree that holds some of ours
+  (a MyHeritage site by its URL token, a WikiTree manager's profiles); its
+  keeper is the genealogist behind it, placed by the youngest people it
+  holds. A pointer to a person, not evidence (docs/records.md).
+- **Stay:** one person at one place for a period, aggregated from repeated
+  residence entries and household-examination citations.
+- **Life path:** a person's dated points (tree events, stays, record
+  citations) in year order, birth first and burial last within a year;
+  undated points are left out, and a record citation (dated only by its
+  volume's span) that overlaps a better-dated point at the same place
+  stands back for it (`lifepath.py`, 2026-11-23).
+- **Step:** a move on a life path, to a place other than where the person
+  was last placed; a parish-level point after a farm in that parish is the
+  same place written less precisely; a burial is no step. Its distance is
+  approximate when an end is only a parish point.
+- **Step label:** what the family says about a step, from where the
+  person's relatives were (tree families only, each relative's place held
+  from their point until their next step): back (to a place lived in
+  before; born: the birthplace), parents (a parent there), ageing (back to
+  a parent of 60 or more, or widowed, the person grown), kin (a relative
+  on that farm), near (only in that parish), together (a relative taking
+  the same step within a year), following (one who went there before).
+  Overlapping spans, not dates (`lifepath.labels`, 2026-11-23).
+- **Loose end:** where a life path stops with no death or burial
+  recorded, for someone presumed dead; a lead, not an error. It names the
+  last place and year and, unless the person emigrated or moved out, the
+  parish's next household volume. Not a segment **end**.
+- **Volume and reference code:** an archive volume as Riksarkivet writes it
+  (series/volume, `A II a/3`) within an archive identified by its reference
+  code (`SE/VALA/00204`). The series follow the archive schema
+  ([records.md](records.md)). A volume's **span** is the years it covers,
+  its **coverage** the congregations it covers.
+- **Congregation (församling):** the unit the church books were kept by,
+  dated; distinct from the socken (territory), the archive (kyrkoarkiv) and
+  the town (stad).
+- **Jordnatur:** a farm's tenure (krono, skatte, frälse): a dated attribute
+  of the farm, not part of its name.
+- **Focus, lens, page, overlay** (2026-11-14, [lenses.md](lenses.md)): a
+  lens draws one shape (tree, timeline, map, segments, documents) over one
+  focus (a person, a group, a comparison set, a match, a locus, a place, a
+  volume); a page is lenses sharing a focus; an overlay draws a value from
+  another domain on a lens's marks, keyed by person or lineage code.
+- **Selection and mark** (2026-11-23): a focus picked by rule, of people,
+  steps or loose ends (`sel=`); a mark is the same rule drawn as a
+  highlight with the rest faded (`mark=`). Not a partial export (Retired
+  terms).
+- **Context link and plain link:** a link from one page to another either
+  carries the current focus along (one person's stays in a parish) or
+  drops it (the parish). The context link comes first; the plain one sits
+  beside it, shown on demand (2026-11-13).
+- **Erratum:** a correction kept beside the master data, with was/now, a
+  source and a key that survives new accessions.
+
+## Retired terms
+
+- **family lens** → **family page** (2026-11-14): it holds several lenses.
+- **conflicts** (a verdict) → **dissents** (2026-11-14); errata, shared-match
+  votes and grandparent calls still say conflict.
+- **two halves** (DNA and records) → **domains** of evidence that check
+  each other (2026-11-14): DNA, trees, records, places, history.
+- **claim** → **assertion** (2026-11-12). Code still says `claim` for an
+  assertion's content (the `claim` field) and in the copy model's
+  per-claim verdicts; that is a field and an identifier, not a second term.
+- **virtual ancestor** → an unnamed ancestor in a **parent slot**.
+- **snapshot** (of an export) → **accession** (2026-11-12); the backup's
+  dated zip is a **data export** (code: `sg backup snapshot`).
+- **export** (a received file) → **segment list**, **match list**
+  (code: `segment_exports`); export stays the vendor's word for its
+  download.
+- **selection** (of matches), **partial export** → a segment list over a
+  **panel** (code: `partial`, `same_selection`, groups marked
+  "(selection)"; renamed when that code is next touched). **Selection**
+  now means a focus picked by rule.
+- **edge** → **shared-match link** for the graph, **end** or **breakpoint**
+  along a chromosome (code: `edges.py`, `match_graph`); **ancestral
+  crossover edge** → **ancestral breakpoint**. Older prose in genetics.md
+  and pipeline.md is renamed when next touched.
