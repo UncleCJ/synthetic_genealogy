@@ -1,0 +1,124 @@
+# Decisions
+
+What was chosen and why, with the date where it was settled; proposals not
+yet in code say so. The principles and core terms are in
+[concepts.md](concepts.md), every term in full in [glossary.md](glossary.md).
+Read the entries for an area (phasing and placement, accessions and
+retraction, scope of the genetics, privacy, views, places) before changing
+it, and before going against an earlier choice.
+
+## Decisions
+
+- A probabilistic HMM rather than rule-based visual phasing: it weighs
+  near-coincident crossovers instead of failing on them.
+- Sides stay A/B until anchored.
+- Placement names a segment's grandparent from the donor's copy model
+  where there is one (a belief, placed when at least 0.9 sure), with the
+  painting's reading kept beside it as the check (2026-11-10). The side
+  comes from the mother's match list, and where that is silent from which
+  phased siblings share the segment (2026-11-11, 10 cM and up); the
+  mother's absence too counts from 10 cM, for matches first seen by her
+  list's date (2026-11-13). Without
+  a donor mother or phased siblings, a donor's relatives at a known path
+  name the side (and grandparent) of the segments they share with the
+  match. Absence counts only for close relatives (a parent, a
+  grandparent) with a full list, or inside a complete panel; never for
+  distant ones (2026-11-12; today only
+  the mother's absence is read).
+- Grandparent labels are anchored by documented relatives and tree links
+  (weighted votes, judged leave-one-out); DNA Painter paintings are a
+  held-out check unless `[phasing] anchors` lists them. Conflicting tree
+  links are listed for review.
+- Store assertions with provenance, never edits to the master data.
+- Retraction is per assertion, never a cascade (proposed 2026-11-12, not
+  code yet). A new accession retracts each assertion of the last one it no
+  longer makes, a person's citations each on their own; a person gone
+  from the tree is often merged, and the identity module joins the ids.
+  Entities in the world (archives, volumes) are not retracted, only left
+  uncited. Rebuilt state follows by rebuilding. Queries read live
+  assertions by default (live: not retracted), without joins to check
+  their subject is live; retracted ones stay readable for history. Hand-kept assertions naming
+  a retracted subject are listed for review. Deletion is only erasure on
+  withdrawn consent ([concepts.md](concepts.md), principle 7).
+- A new accession is compared with the last by meaning (proposed
+  2026-11-12, not code yet): assertions keyed by canonical content, never
+  by position or internal ids, so tidied text or a new order with the same
+  reading changes nothing. Order counts only where GEDCOM gives it meaning
+  (children's birth order, a person's families, the first name).
+- Personal research stays private and is backed up outside git: the
+  private line of history never leaves the computer, and hand-kept files
+  go to a private cloud folder.
+- The project works with autosomal DNA. X is a later, separate model; Y and
+  mtDNA (haplogroups, mutation rates) are out of scope.
+- Inference uses autosomal segments of at least 7 cM. The loader keeps
+  everything, with flags. X needs its own sex-aware model.
+- GRCh37 coordinates throughout. Analysis converts to cM through a real
+  genetic map, which equalises recombination across chromosomes. No extra
+  per-chromosome standardisation. The map is HapMap II on GRCh37
+  (sex-averaged), downloaded into `data/input/maps/` and named by
+  `[genetic_map]` in `family.toml`. It is the map MyHeritage's cM values
+  follow (vendor cM / map cM: median 1.001 over about 50,000 segments);
+  FTDNA's are close (median 1.02). Sex-specific maps are a later choice.
+- Family-specific settings (people, kits, segment lists, anchors) come from
+  `family.toml`, which stays private; `examples/family.example.toml` shows
+  the format. Code holds no names.
+- Data sources: GEDmatch, FTDNA and MyHeritage exports, plus raw data
+  borrowed with recorded consent. MyHeritage has crippled its bulk segment
+  export, so new MyHeritage data arrives as selective chromosome-browser
+  captures of chosen matches, segment lists over a panel; `myheritage_io`
+  reads that format and `kits` marks them partial.
+- Public documents use generic examples only.
+- Views are static pages that carry their own data, gzipped into the
+  page (2026-11-13). They work opened as files wherever they can; a view
+  that cannot (Geography, whose map tiles need a served page) says so and
+  links to `serve.py`, which is a static file server with conveniences, not
+  a backend. The deployment contexts and their assumptions are listed in
+  [data.md](data.md#viewing-the-results-without-claude); changing them (a
+  shared data file, a backend, views melded into one page) is a decision
+  of its own, not a refactor (roadmap, section 1).
+- Visual vocabulary, the same in every view (2026-11-13): time runs to
+  the right (within a life or a family) or down (a list); a span (a life,
+  a marriage, a stay) is a bar whose length means something, an instant a
+  tick; an uncertain or missing end fades instead of stopping; derived
+  facts are drawn lighter than sourced ones; bubbles mean weight or
+  cluster, never time. Each picture answers one question and picks its
+  axis for it (generation, years, or path length from the proband), as
+  UML picks a diagram type: ancestors form a regular doubling graph,
+  descendants an irregular one, and mixing them gives an hourglass that
+  reads well only near its centre.
+- Positioning: the integrating layer. Phase-aware, copy-specific inference
+  is the gap no current tool fills.
+- Match-space clustering (Jaccard on intervals, binned occupancy, UMAP or
+  MDS, Leiden or spectral clustering on overlap graphs) is an exploratory
+  view, not the primary method. It runs only after side or copy assignment
+  and pile-up masking, because unphased overlap mixes both parents at every
+  locus and pile-ups dominate it. Gaussian smoothing over bins is for
+  display only, since segment ends carry the inferential signal.
+- Jordnatur is a dated attribute of a farm, not part of its name. Written
+  beside a name ("Possarp Skatte") it goes into the place's `jordnatur`
+  list, since it can change. As a compound ("Ödeshögs Skattegård") it names
+  a farm of its own; one farm under different compounds in different years
+  is joined by hand with a note.
+- The gazetteer's parish is the congregation, identified by its Wikidata
+  item for that era. Archive, socken and town are separate entities; when
+  the evidence doesn't pick a congregation, a record stays at its archive.
+  Dated names and mergers are attributes of one entity, never part of a
+  key; old keys become aliases. *Adopted 2026-11-10, not implemented yet:*
+  it reverses the earlier folding of Gränna's lands- and stadsförsamling
+  into one parish, which the gazetteer still does (roadmap: places).
+
+## Epistemic kind
+
+Each assertion also has an **epistemic kind**, a different axis from the
+kind of state: *asserted* (from a source or a person), *derived*
+(calculated without judgement: an age at marriage, an expected cM) or
+*inferred* (a judgement: a copy-model belief, "these two records are one
+man"). Proposed (2026-11-12), not code yet: rebuilt output never re-enters
+as evidence for itself; derived values carry their inputs and are
+recalculated; inferred ones carry their method (module, version,
+parameters), so an improved model supersedes its old beliefs while history
+keeps them. The copy model's beliefs, which placement then reads, are a
+view judged leave-one-out, not evidence. Two further intentions: *valid
+time* and *recorded time* apart, to ask what the model believed on a past
+date; and a small versioned schema per assertion type (a predicate
+registry), checked against today's record before anything is added.

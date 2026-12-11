@@ -1,7 +1,12 @@
 # synthetic_genealogy
 
-Always loaded: principles, glossary and decisions (@docs/concepts.md). Read
-the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
+Always loaded: principles and core terms (@docs/concepts.md). Read the rest
+when the task needs it, a section at a time (`grep -n '^#' FILE`):
+
+- docs/glossary.md: every term in full, and the retired ones. Read an
+  entry when a term is unclear, and before adding or renaming a term.
+- docs/decisions.md: what was chosen and why. Read an area's entries
+  before changing it or going against an earlier choice.
 
 - docs/architecture.md: the modules by layer, one section per package
   (`sg/common`, `sg/readers`, `sg/genetics`, `sg/vphase`, `sg/records`,
@@ -31,12 +36,13 @@ the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
   (docs/privacy-workflow.md). Never push `private`.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
   `kits.py` and `family.toml`); keep vendor quirks there.
-- Before committing: `uv run ruff check .`, `uv run vulture` and
-  `uv run ty check sg/common` (limits in ruff.toml only go down; vulture's
-  ignore list in pyproject.toml). A long function reads as an outline;
-  `homes.homes` is the model. Code may be a readable sketch; flag what is
-  unvalidated. The rest of how we work is in
-  docs/concepts.md, "How we work" (loaded above).
+- Before committing: `uv run ruff check .`, `uv run vulture`,
+  `uv run ty check sg/common` and `uv run ty check sg/vphase
+  --extra-search-path sg`. Types are spelled for Python 3.11 while CI tests
+  it; the other packages get hints when next touched. `homes.homes` is the
+  model of a long function read as an outline.
+- The store (`tree.sqlite`) is used only where joins need it, always with
+  a CSV view beside it.
 - Run the tools as `uv run sg TOOL …` (`sg` lists them, sg/cli.py), other
   Python with `uv run python3 …`; plain `python3` outside `.venv` lacks
   networkx.
@@ -44,5 +50,6 @@ the rest when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - The roadmap keeps what is open; what was done goes to CHANGELOG.md (a
   new item under today's date, or a dated note on the part's item). After
   substantial work, add that entry and propose a short delta for
-  docs/roadmap.md (closing what was done), and docs/concepts.md for a
-  new term or decision.
+  docs/roadmap.md (closing what was done), and docs/glossary.md or
+  docs/decisions.md for a new term or decision (a core term also gets its
+  line in docs/concepts.md).

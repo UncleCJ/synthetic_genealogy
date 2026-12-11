@@ -28,7 +28,7 @@ Waypoints, in order:
 
 The test for any task: does it bring the next waypoint closer? If not, it
 is parked, not dropped. Confusion and fragmentation are what the path
-avoids; "How we work" in [concepts.md](concepts.md) keeps them off.
+avoids; the ways of working in [CLAUDE.md](../CLAUDE.md) keep them off.
 
 ## 1. One coherent codebase
 
@@ -49,7 +49,7 @@ Still open from it:
 
 - reading errata, store edits and research entries as assertions
   ([#2](https://github.com/UncleCJ/synthetic_genealogy/issues/2)); a new
-  tree accession compared with the last by meaning (concepts.md), with what the tree no longer
+  tree accession compared with the last by meaning (decisions.md), with what the tree no longer
   says retracted rather than deleted, and the store's own person ids,
   never reused, with GEDCOM xrefs and vendor ids as keys of stated
   strength (`identity.py`); a citation's raw text kept as received and
@@ -88,7 +88,7 @@ Still open from it:
      half-sibling's side from sex-specific maps, coverage per added
      anchor, findings on genotype-level virtual kits, pedigree collapse;
    - absence from a mother's one-to-many file: later counted inside a
-     complete panel, computed from the accessions (concepts.md, Scope and
+     complete panel, computed from the accessions (glossary.md, Scope and
      panel); MyHeritage gives no match dates.
 2. A pipeline driven by the data available: steps declare needs and
    outputs and skip rather than fail; `--without <person>` runs for
@@ -108,7 +108,7 @@ Still open from it:
    larger batches (no gain).
 3. Sharpeners: the HMM for any n ≥ 2 siblings with an optional parent; a
    twin-cousin or half-sibling kit; an "at least half" sibling kind
-   (concepts.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"
+   (glossary.md) settled by shared cM and fully identical regions; sibling consistency as "same copy"
    links instead of a painting editor; a relatedness check for kits whose
    sharing doesn't fit their stated relationship; relationship odds
    calibrated against the Shared cM Project, with population IBD for
@@ -500,7 +500,7 @@ ordered by what they give for the effort.
 - A place search could also list matching people (linked to the family
   page, or to their places); left out for now to avoid clutter.
 - How the views get their data, to consider closely before the lenses
-  multiply (for now each view embeds its own, concepts.md): one data
+  multiply (for now each view embeds its own, decisions.md): one data
   file or store export shared by the views, a backend over the store
   (lenses that write assertions need one), or the views melded into
   one page. Each changes the deployment contexts in data.md, so it is
@@ -610,7 +610,7 @@ Linnea's unknown father, with the same tools and its own config
 What exists is in [records.md](records.md). Open:
 
 - **Parishes, congregations and towns as separate entities** (decision in
-  concepts.md, model in records.md): harvest all Wikidata items per cited
+  decisions.md, model in records.md): harvest all Wikidata items per cited
   archive code, with dates, dated codes and successions (archives with more
   than one item are the Gränna-like cases); tag cached volumes by the
   congregation their notes name; split Gränna and review the odd keys

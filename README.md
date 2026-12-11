@@ -39,6 +39,7 @@ Det här är mitt hobbyprojekt för att låta släktträdet, kyrkböckerna, orte
 - [Showcase](#showcase)
 - [Documentation](#documentation)
 - [Background](#background)
+- [Related tools](#related-tools)
 - [License](#license)
 
 ## What it is
@@ -126,7 +127,9 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 
 | Document | What it covers |
 | --- | --- |
-| [docs/concepts.md](docs/concepts.md) | Principles, glossary and decisions |
+| [docs/concepts.md](docs/concepts.md) | Principles and core terms, in brief |
+| [docs/glossary.md](docs/glossary.md) | Every term in full, and the retired ones |
+| [docs/decisions.md](docs/decisions.md) | The decisions taken along the way |
 | [docs/genetics.md](docs/genetics.md) | How the genetics work: phasing, placement, the copy model, recursive deduction |
 | [docs/records.md](docs/records.md) | How the records work: parishes and congregations, place strings, volumes |
 | [docs/architecture.md](docs/architecture.md) | How the modules fit together, by layer |
@@ -142,6 +145,32 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 ## Background
 
 The project started as an enumeration of what a "synthetic genealogy" could combine, written in October 2020 ([Synthetic Genealogy.md](https://gist.github.com/UncleCJ/6f9b36f55214e1d9ca5d128a9854e9f3)). Its 2026 revision, which marked each facet by where it stood and surveyed the tool landscape, is kept as the [README at commit 3e7bc20](https://github.com/UncleCJ/synthetic_genealogy/blob/3e7bc20e0669fcb98de3ba4b20e09edd9b89a854/README.md).
+
+## Related tools
+
+This project reads several of these tools' outputs and leans on public
+archives; it does not replace them.
+
+| Tool | What it does | Here |
+| --- | --- | --- |
+| [Genetic Affairs](https://dna-explained.com/2022/02/21/autokinship-at-gedmatch-by-genetic-affairs) | AutoCluster, AutoSegment, AutoTree, AutoKinship | AutoCluster runs are read |
+| [DNA Painter](https://dnapainter.com) | Manual chromosome mapping, WATO | backups are read, and the painting is written back |
+| [GEDmatch](https://www.gedmatch.com) | One-to-one and one-to-many comparisons | one-to-one pages validate the phasing |
+| [Borland Genetics](https://borlandgenetics.blogspot.com/2024/09/explore-advanced-chromosome-mapping.html) | Ancestor DNA reconstruction from relatives' raw data | a different route to grandparent copies |
+| [BanyanDNA](https://www.yourdnaguide.com/ydgblog/wato-plus-vs-banyandna) / WATO | Ranks pedigree hypotheses from shared cM | relationship hypotheses without segment positions |
+| [Gramps](https://gramps-project.org) | Open-source genealogy program | opens the store's GEDCOM export |
+| [Underlay](https://underlay.mit.edu) | A distributed graph of assertions with provenance | the model for how assertions are stored |
+
+Archives and open data: [Riksarkivet](https://riksarkivet.se), [Wikidata](https://www.wikidata.org), [OpenStreetMap](https://www.openstreetmap.org).
+
+How assertions are stored follows the core idea of the [Underlay](https://underlay.mit.edu) from
+MIT's Knowledge Futures Group: contested or contradictory statements are
+stored together with their context and chains of provenance, and
+evaluation is left to separate layers. Their own
+[short intro](https://notes.knowledgefutures.org/pub/underlay-short-intro)
+uses a genealogical example. Wikibase offers the same shape in practice
+(statements with qualifiers, references and ranks), and could link private
+families to public anchors on Wikidata.
 
 ## License
 

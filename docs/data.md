@@ -27,7 +27,7 @@ caches) is not here but in `gazetteer/`, on the public line.
 
 Each view is one static page that carries its own data (gzipped into the
 page, `viewkit.embed`); nothing queries the store at viewing time. What
-works depends on how the folder is opened (a decision, concepts.md):
+works depends on how the folder is opened (a decision, decisions.md):
 
 | Opened | Family, Archives | Geography | Reports, tables | Research notes |
 |---|---|---|---|---|
