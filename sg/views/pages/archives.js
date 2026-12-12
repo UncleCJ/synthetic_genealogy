@@ -66,6 +66,7 @@ function span(r){const m=/^(\d+)-(\d+)(?: (\w+))?/.exec(r.ra_pages||'');return m
 function guess(r){const s=span(r),n=+r.ra_image_count,p=+r.page;if(!s||!n||!r.ra_images||!(p>=s.a&&p<=s.b))return 0;
  return Math.min(n,Math.max(1,Math.round(1+(n-1)*(p-s.a)/Math.max(1,s.b-s.a))))}
 function imglink(r){if(r.image_id&&r.image_no)return ` <a class="tag" href="${BILD(esc(r.image_id),r.image_no)}" target="_blank" rel="noopener">bild ${esc(r.image_no)}</a>`+OFF(esc(r.image_id),r.image_no);
+ if(r.shelf_image&&r.ra_images)return ` <a class="tag" href="${BILD(esc(r.ra_images),r.shelf_image)}" target="_blank" rel="noopener" title="the page found on the archive shelf, by Riksarkivet's page label or the number written on the page">bild ${esc(r.shelf_image)}</a>`+OFF(esc(r.ra_images),r.shelf_image);
  const g=guess(r);return g?` <a class="tag" href="${BILD(esc(r.ra_images),g)}" target="_blank" rel="noopener" title="estimated from the page's place in the volume (${esc(r.ra_pages)}, ${esc(r.ra_image_count)} images): look a few images either side">≈ bild ${g}</a>`+OFF(esc(r.ra_images),g):''}
 // the page strip runs over the volume's page span where Riksarkivet's note gives
 // it, else to the highest cited page (or the image count, when larger): an estimate

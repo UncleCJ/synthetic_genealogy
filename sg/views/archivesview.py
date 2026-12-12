@@ -19,7 +19,7 @@ def write(rows, parishes, path, proband_label):
     ways with the geography view."""
     keep = ["person", "label", "kin", "branch", "lineage", "event", "event_date",
             "event_place", "tier", "resourced", "parish", "archive_code", "volume",
-            "series", "vol", "years", "page", "row", "farm", "plac_detail", "image_id", "image_no",
+            "series", "vol", "years", "page", "row", "farm", "plac_detail", "image_id", "image_no", "shelf_image",
             "url", "source_title", "mh_volume", "conflict", "ra_code", "code_from", "series_name",
             "place_id", "place", "village", "place_from", "notes", "errata", "mh_id",
             "ra_years", "ra_note", "ra_viewer", "ra_images", "ra_nad", "ra_pages", "ra_image_count", "ra_status", "cited_as", "lat", "lon", "lv"]

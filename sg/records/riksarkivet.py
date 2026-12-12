@@ -183,15 +183,49 @@ def cited_guess(lab, page, count):
 
 def shelf_pages(root):
     """{image series: {page: image}} for every volume on the archive shelf
-    (shelf(1)), from its manifest; {} without a shelf."""
-    out = {}
+    (shelf(1)), from its manifest; a page no label names comes from the
+    number written on the page (written_pages). {} without a shelf."""
+    out, written = {}, written_pages(root)
     for m in Path(root).glob("*/*/manifest.json.gz"):
         try:
             items = json.loads(gzip.decompress(m.read_bytes()))["items"]
         except (OSError, ValueError, KeyError):
             continue
-        out[m.parent.name.rsplit(" ", 1)[-1]] = page_images(_label(c["label"]) for c in items)
+        vid = m.parent.name.rsplit(" ", 1)[-1]
+        out[vid] = {**written.get(vid, {}), **page_images(_label(c["label"]) for c in items)}
     return out
+
+
+def written_pages(root):
+    """{image series: {page: image}} from the page numbers written on the
+    pages (`shelf pages`: ROOT/pages.tsv, read or fitted in a run; a spread's
+    "448-449" gives both pages). Where Riksarkivet labels images by count
+    while the book numbers its sides, MyHeritage cites the written number.
+    Only where the number differs from the label or there is none: one
+    that agrees adds nothing, and would hide a cited page past the labels
+    that MyHeritage counted by sides (side_page). {} without the file."""
+    out = {}
+    p = Path(root) / "pages.tsv"
+    if not p.exists():
+        return out
+    for line in p.read_text(encoding="utf-8").splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) < 5 or not f[3] or not f[1].isdigit() or f[4].startswith("agrees"):
+            continue
+        for x in f[3].split("-"):
+            if x.isdigit():
+                out.setdefault(f[0], {}).setdefault(int(x), int(f[1]))
+    return out
+
+
+def written_guess(written, page, count, reach=12):
+    """Images that may hold a page no label names, from the written page
+    numbers nearest it (page_guess on written_pages), when one lies within
+    `reach` pages: further off, another bound book may start. []
+    otherwise."""
+    if not written or page in written or min(abs(p - page) for p in written) > reach:
+        return []
+    return page_guess(written, page, count)
 
 
 def _label(x):

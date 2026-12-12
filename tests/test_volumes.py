@@ -155,6 +155,29 @@ class Homes(unittest.TestCase):
         self.assertEqual(page_guess({10: 5}, 15, 30), [])            # one label: no line
         self.assertEqual(page_guess(lab, 10, 30), [])                # labelled: no guess
 
+    def test_written_pages(self):
+        """Pages found by the number written on them (pages.tsv), where no
+        label names them; a run on to nearby pages, not far."""
+        import tempfile
+        from pathlib import Path
+        from sg.records import riksarkivet
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "pages.tsv").write_text(
+                "volume\timage\tra_label\twritten\tverdict\tnumbers_read\n"
+                "X1\t40\t7\t100-101\tlabel differs\t100\n"
+                "X1\t41\t8\t102-103\tlabel differs, fitted\t\n"
+                "X1\t42\t9\t\tunread\t\n"
+                "X1\t43\t10\t10\tagrees\t10\n", encoding="utf-8")   # agrees: the label says it
+            w = riksarkivet.written_pages(d)
+        self.assertEqual(w, {"X1": {100: 40, 101: 40, 102: 41, 103: 41}})
+        self.assertEqual(riksarkivet.written_guess(w["X1"], 105, 90), [41, 42, 43])   # 104-105 on image 42
+        self.assertEqual(riksarkivet.written_guess(w["X1"], 160, 90), [])             # too far: another book?
+        self.assertEqual(riksarkivet.written_guess(w["X1"], 101, 90), [])             # written: no guess
+        rows = [dict(ra_images="X1", page="101", image_no=""), dict(ra_images="X1", page="101", image_no="3"),
+                dict(ra_images="X1", page="7", image_no="")]
+        v.mark_shelf_images(rows, {"X1": {7: 40, 101: 40}})
+        self.assertEqual([r.get("shelf_image") for r in rows], [40, None, 40])
+
     def test_side_page(self):
         """One label an image (each opening numbered once): a cited page past
         the last label is MyHeritage counting sides, read at half."""

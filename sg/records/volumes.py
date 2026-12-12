@@ -768,6 +768,24 @@ def mark_same_citations(rows, pages):
                 r["same_as"] = label
 
 
+def mark_shelf(rows, archive):
+    """Copies of one citation and the shelf images of cited pages, by the
+    archive shelf's page map (riksarkivet.shelf_pages)."""
+    pages = riksarkivet.shelf_pages(archive)
+    mark_same_citations(rows, pages)
+    mark_shelf_images(rows, pages)
+
+
+def mark_shelf_images(rows, pages):
+    """`shelf_image` on a citation that gives a page but no image: the
+    image on the archive shelf that page is on, by Riksarkivet's label or
+    the number written on the page (riksarkivet.shelf_pages)."""
+    for r in rows:
+        series, page = r.get("ra_images") or "", str(r.get("page", ""))
+        if series and page.isdigit() and not r.get("image_no"):
+            r["shelf_image"] = pages.get(series, {}).get(int(page), "")
+
+
 def _cited_entry(r, pages):
     """(person, image series, image) when the image is known, else
     (person, volume, page)."""
@@ -1006,7 +1024,7 @@ def write_csv(rows, path):
     cols = ["person", "label", "kin", "branch", "lineage", "event", "event_date",
             "event_place", "tier", "resourced", "source", "source_title", "parish",
             "archive_code", "series", "vol", "vol_suffix", "volume", "years", "page",
-            "row", "farm", "born", "plac_detail", "image_id", "image_no", "vol_from_image", "restored_from", "mh_volume", "conflict", "same_as", "place_id", "place", "village",
+            "row", "farm", "born", "plac_detail", "image_id", "image_no", "shelf_image", "vol_from_image", "restored_from", "mh_volume", "conflict", "same_as", "place_id", "place", "village",
             "place_from", "notes", "errata", "mh_id", "ra_code", "code_from", "series_name", "ra_years",
             "ra_note", "ra_viewer", "ra_images", "ra_nad", "ra_pages", "ra_image_count", "ra_status", "mh_collection",
             "mh_item", "cite_date", "url", "cited_as", "mh_label", "ref_format", "ref_in",
@@ -1097,7 +1115,7 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
         for k in ("notes", "errata"):
             if isinstance(r.get(k), list):
                 r[k] = " | ".join(r[k])
-    mark_same_citations(rows, riksarkivet.shelf_pages(Path(cfg["data_dir"]) / "archive"))
+    mark_shelf(rows, Path(cfg["data_dir"]) / "archive")
     display = {}
     for name, p in gaz.parishes.items():
         display[name] = dict(code=p.get("archive", ""), qid=p.get("wikidata", ""),

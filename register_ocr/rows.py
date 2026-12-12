@@ -610,8 +610,9 @@ def cited_pages(root, refs):
         ck = (r["mh_id"], vid, r["image_no"] or r["page"])
         if ck in checks:
             continue
-        half = shelf.riksarkivet.side_page(v.labels(), int(r["page"])) if guess else None
-        checks[ck] = dict(r=r, images=ns, guess=guess, half=half,
+        written = guess and v.by_written(int(r["page"]))
+        half = shelf.riksarkivet.side_page(v.labels(), int(r["page"])) if guess and not written else None
+        checks[ck] = dict(r=r, images=ns, guess=guess, half=half, written=written,
                           why=unlabelled(v.labels(), r["page"]) if guess else "")
         for n in ns:
             if (r["mh_id"], vid, n) not in seen:
@@ -649,7 +650,9 @@ def verdicts(checks, seen):
     none), 'past the last label' (another numbering, or another volume),
     'before the first label', 'no page label'. A guessed page's
     verdict says so, on the guess that agrees best; 'counted by sides? p. N'
-    where MyHeritage seems to count sides (riksarkivet.side_page), and on a
+    where MyHeritage seems to count sides (riksarkivet.side_page), 'from the
+    written page numbers' where the guess runs on from the numbers read on
+    nearby pages (riksarkivet.written_guess), and on a
     labelled page whose image left the person unsure, when the images
     around half the page find the row (Vol.second). `direct` keeps the
     verdict on the cited image alone, which picks the second looks."""
@@ -660,7 +663,8 @@ def verdicts(checks, seen):
         verdict, n = judge(mh, vid, imgs, seen, c["why"])
         direct = "" if c["guess"] else verdict
         if c["guess"] and c["images"]:
-            how = f"counted by sides? p. {c['half']}" if c.get("half") else "page not labelled"
+            how = (f"counted by sides? p. {c['half']}" if c.get("half")
+                   else "from the written page numbers" if c.get("written") else "page not labelled")
             verdict = f"{how}, guessed {c['images'][0]}-{c['images'][-1]}: {verdict}"
         elif len(c["images"]) > 1 and verdict != "row found":     # the second look: half the page
             v2, n2 = judge(mh, vid, c["images"][1:], seen, "")

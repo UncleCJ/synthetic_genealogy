@@ -135,3 +135,18 @@ class TestCitationCheck(unittest.TestCase):
         self.assertEqual({c["mh_id"]: c["direct"] for c in rows.verdicts(checks, seen)}["p6"], "unsure")
         p1 = rows.verdicts(checks, seen)[0]          # the line's box and image, for the review queue
         self.assertEqual((p1["box"], p1["jpg"]), ("0.1 0.3 0.2 0.02", "x/Bild 0003.jpg"))
+
+
+class ReadNumbers(unittest.TestCase):
+    def test_bottom_band(self):
+        """A page number standing alone at the foot of a page counts, as do
+        the outer top corners; other numbers and years do not."""
+        import tempfile
+        import shelf
+        lines = ["0.05 0.03 0.03 0.02\t17|0.3", "0.40 0.50 0.05 0.02\t44|0.3",
+                 "0.32 0.97 0.03 0.02\t448|0.3", "0.80 0.95 0.05 0.02\t1826 Nov|0.3",
+                 "0.60 0.96 0.05 0.02\tSumma 12|0.3"]
+        with tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False) as f:
+            f.write("\n".join(lines) + "\n")
+        self.assertEqual(shelf.read_numbers(f.name), [(17, True), (448, True)])
+        Path(f.name).unlink()

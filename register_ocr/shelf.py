@@ -153,10 +153,18 @@ class Vol:
         return s.m["items"]
 
     def paged(s):
-        """{MyHeritage page: image whose Riksarkivet label is that page, or
-        None} (riksarkivet.page_images: a spread's right-hand page too)."""
-        lab = s.labels()
-        return {p: lab.get(p) for p in PAGED.get(s.id, ())}
+        """{MyHeritage page: image whose Riksarkivet label is that page, else
+        the image that page number is written on (pages.tsv), or None}
+        (riksarkivet.page_images: a spread's right-hand page too)."""
+        lab, wr = s.labels(), s.written()
+        return {p: lab.get(p) or wr.get(p) for p in PAGED.get(s.id, ())}
+
+    def written(s):
+        """{page: image} from the numbers written on the pages
+        (riksarkivet.written_pages, read from ROOT/pages.tsv once)."""
+        if s.root not in WRITTEN:
+            WRITTEN[s.root] = riksarkivet.written_pages(s.root)
+        return WRITTEN[s.root].get(s.id, {})
 
     def labels(s):
         """{page: image} from Riksarkivet's labels (riksarkivet.page_images)."""
@@ -167,8 +175,15 @@ class Vol:
     def guesses(s):
         """{cited page no label names: [images that may hold it]}
         (riksarkivet.cited_guess), for rows.py to look for the person on."""
-        return {p: riksarkivet.cited_guess(s.labels(), p, len(s.canvases()))
-                for p, n in s.paged().items() if not n}
+        n = len(s.canvases())
+        return {p: riksarkivet.written_guess(s.written(), p, n) or riksarkivet.cited_guess(s.labels(), p, n)
+                for p, img in s.paged().items() if not img}
+
+    def by_written(s, page):
+        """Is a cited page's image, or its guess, taken from the written
+        page numbers rather than Riksarkivet's labels?"""
+        return page not in s.labels() and (page in s.written() or bool(
+            riksarkivet.written_guess(s.written(), page, len(s.canvases()))))
 
     def second(s):
         """{cited page: images around half of it}: a second look, in a
@@ -216,6 +231,7 @@ class Vol:
             yield from walk(r, [])
 
 
+WRITTEN = {}  # shelf root -> riksarkivet.written_pages
 PAGED = {}   # volume -> Counter of MyHeritage page numbers cited without an image
 UNSURE = {}  # volume -> MyHeritage pages whose own image left the person unsure (rows.py)
 
@@ -589,17 +605,22 @@ def frontmatter(root):
 
 
 def read_numbers(tsv):
-    """Numbers in the outer top corners of a page, years left out:
-    [(number, left half?)]."""
+    """Numbers in the outer top corners of a page, and a number standing
+    alone in the bottom band (some books write it there, under each side
+    of a spread), years left out: [(number, left half?)]."""
     out = []
     for line in open(tsv, encoding="utf-8"):
         box, _, text = line.rstrip("\n").partition("\t")
         x, y, w, h = map(float, box.split())
         cx = x + w / 2
+        text = text.split("  ")[0].rsplit("|", 1)[0]
         if y < 0.12 and (cx < 0.2 or cx > 0.8):
-            for m in re.findall(r"\b\d{1,4}\b", text.split("  ")[0].rsplit("|", 1)[0]):
-                if not 1500 <= int(m) <= 2000:
-                    out.append((int(m), cx < 0.5))
+            nums = re.findall(r"\b\d{1,4}\b", text)
+        elif y > 0.92:
+            nums = re.findall(r"^\s*(\d{1,4})\.?\s*$", text)
+        else:
+            continue
+        out += [(int(m), cx < 0.5) for m in nums if not 1500 <= int(m) <= 2000]
     return out
 
 

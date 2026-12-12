@@ -63,6 +63,14 @@ def _lead_key(r):
     return (m[1], m[2]) if m else ""
 
 
+def _shelf_url(r):
+    """Riksarkivet's link to the shelf image a page-only citation's page is
+    on (volumes.mark_shelf_images), or ""."""
+    from sg.records import riksarkivet
+    n = str(r.get("shelf_image") or "")
+    return riksarkivet.image_url(r["ra_images"], int(n)) if n.isdigit() and r.get("ra_images") else ""
+
+
 def references(rows, pages=None, checks=None):
     """volume_refs rows -> {store id: [[event, date, volume, years, page, url, tier,
     parish, count, other [event, date]s, other urls]]}, one row per volume and
@@ -85,7 +93,7 @@ def references(rows, pages=None, checks=None):
             vol = r.get("volume") or r.get("mh_volume") or r.get("source_title") or ""
             out[pid].append((k, [r.get("event", ""), r.get("event_date", ""), vol, r.get("years", ""),
                                  r.get("page", ""), r.get("url") or r.get("ra_viewer") or "", tier,
-                                 r.get("parish", ""), _lead_key(r)]))
+                                 r.get("parish", ""), _lead_key(r), _shelf_url(r)]))
     res = {}
     for p, v in out.items():
         rows, seen = [], {}
@@ -100,10 +108,11 @@ def references(rows, pages=None, checks=None):
                 r[8] += 1
                 if x[0] != r[0] and [x[0], x[1]] not in r[9]:
                     r[9].append([x[0], x[1]])
-                if x[5] and x[5] != r[5] and x[5] not in r[10]:
-                    r[10].append(x[5])
+                for u in (x[5], x[9]):
+                    if u and u != r[5] and u not in r[10]:
+                        r[10].append(u)
             else:
-                seen[k] = x[:8] + [1, [], []]
+                seen[k] = x[:8] + [1, [], [x[9]] if x[9] else []]
                 rows.append(seen[k])
         for r in rows:
             r.append(" · ".join(h for h in (page_hint(pages or {}, [r[5]] + r[10], r[4]),
@@ -161,7 +170,7 @@ def check_hint(c):
         return ""
     verdict, image, name, farm = c
     guess, _, v = verdict.rpartition(": ")
-    how = guess.split(",")[0] if guess.startswith("counted by sides") else "page not labelled"
+    how = guess.split(",")[0] if guess.startswith(("counted by sides", "from the written")) else "page not labelled"
     where = f"{how}; on image {image}: " if guess and image else ""
     if v == "row found":
         return f"{where}read on the page: '{name}'"

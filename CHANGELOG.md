@@ -5,6 +5,67 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-12
+
+- **A contributor's data, run as a third family:** a tree exported from
+  another program (Genney, not MyHeritage), two sisters' kits and many
+  Finnish relatives showed where the code assumed MyHeritage and Sweden.
+  Fixed along the way:
+  - *Trees without MyHeritage ids:* the family and geography views find
+    people by the GEDCOM xref, as the store keys them.
+  - *Country first:* "Finland, Salla" is read as Finland; "Lappland" says
+    Sweden only when no other country is named. Finnish places had matched
+    Swedish lookalikes (a farm of the same name, Espoo as Äspö).
+  - *References in ABBR:* sources with a reference but no title (one source
+    a cited page) get their title from it, and the archives read volume and
+    page from it; Arkiv Digital's "Bild: 46 Sida: 85" is read too. Arkiv
+    Digital numbers sides as MyHeritage does (MyHeritage's Swedish church
+    images come from it).
+  - An impossible day in a date ("185 DEC 1837") keeps the month; FTDNA
+    chromosome-browser exports saved as xlsx are read; the copy model runs
+    with one donor and nothing placed.
+  - *Genome view:* a segment with no placed side takes its match's tree-path
+    colour (still in the no-side lane); grey only for neither.
+  - *Finnish places:* a Finnish place string finds its parish in a Wikidata
+    list of Finland's municipalities, current and former, by any of their
+    names (Kuolajärvi is Salla), and its village or house near that parish:
+    from the GeoNames dump for Finland (fetched by hand), then
+    OpenStreetMap, even where the map has only the hill or lake the village
+    is named after. Country-first strings ("Finland, Kuusamo, Alakitka")
+    are read finest part first; map hits count by any of their names (Inkoo
+    is Ingå). Events left at the Finland centroid fell from 226 to 36.
+    12-13: a lone name searched across Finland or Sweden is looked up again
+    near the family's own towns or parishes, taken when they agree (a
+    village named Salmela 800 km off moved beside the family); a misspelt
+    Finnish parish is read ("Utsijoki"); a Swedish county alone finds no
+    village of its name. Labels abroad read finest first, with the parish
+    found ("Kuolajärvi, Salla, Finland", not "Finland, Kuolajärvi").
+    A name written bare goes with the same name written with its parish
+    (a farm's namesake 30 km away moved to its parish); GeoNames dumps for
+    Sweden and Denmark beside Finland's.
+  - 12-13: errata and the citation check key people by xref too (the
+    check had read none of the contributor's citations); Arkiv Digital
+    parishes ending in "stadsförsamling" or "socken" are read; the
+    shared-match graph runs with nothing placed. Steps that need three
+    siblings' raw kits (phasing, consistency, placement2, gedmatch) are
+    skipped without `[raw_kits]`, not failed. A snapshot carries
+    `view.cmd` and `view.sh`, which serve it and open the browser with
+    only uv (or Python) installed.
+
+  Open: placement for a single donor without a parent or third sibling
+  (one kit places nothing; a full aunt or cousin gives only the side,
+  which the copy model does not take yet). Finnish villages GeoNames
+  lacks (Kellokumpu) and strings naming only a village stay at the
+  country.
+- **Cited pages found by their written number:** `shelf pages` also reads
+  a page number standing alone at the foot of a page, and a MyHeritage
+  page no Riksarkivet label names is looked up by the number written on
+  the page (or guessed from written numbers within 12 pages). Books whose
+  images Riksarkivet labels by count while the pages number each side now
+  resolve; e.g. a cited p. 449 that was guessed three images off. The
+  page→image map gives page-only citations a `shelf_image`
+  (volume_refs.csv), linked with ⌂ in the archives and family views.
+
 ## 2026-12-11
 
 - **concepts.md, light enough to load always:** principles in brief and one

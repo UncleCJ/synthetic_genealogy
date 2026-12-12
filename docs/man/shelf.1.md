@@ -45,8 +45,11 @@ first among them. Each image fetched or failed is one line on stdout.
 3. Cited images and the image after each, full size. A citation with
    only a page number (MyHeritage's) is mapped to the image Riksarkivet
    labels with that page, or, where Riksarkivet labels a spread by its
-   left page only, the image labelled one lower. A page no label names
-   gets three guessed images, on a line through the nearest labels (two on
+   left page only, the image labelled one lower; else the image that page
+   number is written on (`pages.tsv`: books whose images Riksarkivet labels
+   by count while the pages number each side). A page no label names
+   gets three guessed images, on a line through the nearest written page
+   numbers when one lies within 12 pages, else through the nearest labels (two on
    one side past the first or last label; none past the volume's end);
    past the last label of a volume labelled one page an image, eight
    below half the page and four above (MyHeritage counts sides there),
@@ -129,8 +132,9 @@ only when classed as index, and leaves typed or printed pages (Vision
 confident on 80% of the lines) to Vision.
 
 `pages` writes `pages.tsv`: the page number written on each held image
-beside Riksarkivet's label. Numbers in the outer top corners, years left
-out, vote for a line page = image + b, or 2 × image + b for spreads; a
+beside Riksarkivet's label. Numbers in the outer top corners, and a
+number standing alone in the bottom band (some books write it under each
+side of a spread), years left out, vote for a line page = image + b, or 2 × image + b for spreads; a
 line two or more images agree on is a run, so a single misreading is
 outvoted, and images inside a run get the fitted number when nothing was
 read, unless that number was read on another image, or an image between
