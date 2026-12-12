@@ -37,9 +37,14 @@ with exists(). After changes like those, use `--all`.
 
 The first failing step stops the run, exit status 1. With `--keep-going`
 the run continues and the failed steps are listed at the end; steps that
-read a failed step's output will fail too (a family without raw kits fails
-at the painting and everything after it). Exit status is 1 if any step
+read a failed step's output will fail too. Exit status is 1 if any step
 failed, else 0.
+
+A step that needs a part of `family.toml` the family lacks does not apply
+and is skipped with the reason, not failed: without `[raw_kits]` (three
+siblings' raw kits) `phasing`, `consistency`, `placement2` and `gedmatch`
+("skipped (no [raw_kits] in family.toml)"); placement then reads an empty
+painting (`sg/pipeline.py`, NEEDS).
 
 `PYTHONHASHSEED=0` is set for every step so runs are reproducible.
 One run at a time: the lock `output/.pipeline.lock` holds the running pid;

@@ -101,9 +101,19 @@ def _write(paths, text):
         os.replace(tmp, p)
 
 
+# Steps that need a part of family.toml a family may not have: without it
+# they do not apply (skipped, not failed). The painting comes from three
+# siblings' raw kits; with fewer donors placement reads an empty painting.
+NEEDS = {"phasing": "raw_kits", "consistency": "raw_kits", "placement2": "raw_kits",
+         "gedmatch": "raw_kits"}
+
+
 def _step(name, cmd, env, cfg, manifest, force):
-    """Run one step, traced (sg.common.stepdeps), unless nothing it read last
-    time has changed. Returns (status, seconds, output lines, why it ran)."""
+    """Run one step, traced (sg.common.stepdeps), unless it does not apply
+    (NEEDS) or nothing it read last time has changed. Returns (status,
+    seconds, output lines, why it ran or was skipped)."""
+    if NEEDS.get(name) and NEEDS[name] not in cfg:
+        return "skipped", 0.0, [], f"no [{NEEDS[name]}] in family.toml"
     why = "asked" if force else stepdeps.changed(manifest.get(name), cmd)
     if not why:
         return "skipped", 0.0, [], "inputs unchanged"

@@ -253,7 +253,9 @@ def main():
     rows = [dict(a=M.nodes[u]["label"], a_place=lab[u], b=M.nodes[v]["label"], b_place=lab[v],
                  support=d["support"], reported=d["reported"], observable=d["observable"])
             for u, v, d in M.edges(data=True) if lab[u] in GP and lab[v] in GP and lab[u][0] != lab[v][0]]
-    outputs.write(D, "match_graph_cross_side.csv", pd.DataFrame(rows).sort_values("support", ascending=False))
+    cols = ["a", "a_place", "b", "b_place", "support", "reported", "observable"]   # none placed: an empty table
+    outputs.write(D, "match_graph_cross_side.csv",
+                  pd.DataFrame(rows, columns=cols).sort_values("support", ascending=False))
     print(f"-> match_graph.gexf (Gephi), match_graph.png, match_graph_strong.png, match_graph_cross_side.csv ({len(rows)} cross-side edges)")
 
 

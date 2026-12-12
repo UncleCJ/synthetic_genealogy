@@ -763,10 +763,12 @@ def main():
         return
     from sg.genetics import match_placement as mp
     placed = outputs.read(D, "placed_segments.csv", dtype={"chrom": str})
-    placed["parent"] = placed.parent.fillna("")
+    # a column with no value is read back as float: text columns as object
+    placed["parent"] = placed.parent.astype(object).fillna("")
+    placed["grandparent"] = placed.grandparent.astype(object)
     if "painting_grandparent" in placed:           # placed through the copy model: compare with the painting's reading
         has = placed.painting_purity.notna()       # rows placed through a copy model ("" read back as NaN)
-        placed.loc[has, "grandparent"] = placed.painting_grandparent[has].fillna("")
+        placed.loc[has, "grandparent"] = placed.painting_grandparent[has].astype(object).fillna("")
         placed.loc[has, "purity"] = placed.painting_purity[has]
     placed["grandparent"] = placed.grandparent.fillna("")
     cmp_ = place(placed[placed.subject.isin(use)], use)
