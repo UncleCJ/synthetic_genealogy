@@ -14,8 +14,10 @@ A match row carries a `match_key`, made by its reader and stored as is
 To join rows from different sources use name_key() on the display names;
 key_strength() says how much a join on a key is worth. Trees and places:
 mh_id(facts) gives the "MH:I<n>" id; "Parish/Name" is a gazetteer place,
-"parish:<n>" a parish, "osm:<id>" an OpenStreetMap point (gazetteer.py,
-geocode.py).
+"parish:<n>" a parish, "osm:<id>" an OpenStreetMap point, "wikidata:<Q>"
+a parish abroad from a Wikidata list, "geonames:<id>" a village or house
+abroad from a GeoNames dump (gazetteer.py, geocode.py, parish_names.py,
+geonames.py).
 
 Sketch: no fuzzy matching here (see prospects.loose_tree_hits); key strength
 is a label, not yet a weight anyone uses.

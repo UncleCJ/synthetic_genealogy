@@ -38,7 +38,52 @@ whose id matches.
 The module also holds `locality()`, used by the life-path views for place
 strings outside the gazetteer: town level at best, parts with digits or
 street words dropped before anything is sent; `place_store.py` passes it
-the private cache `data/geocode_private.json`.
+the private cache `data/geocode_private.json`. A hit counts by any of its
+names (Inkoo is Ingå; Nominatim's `namedetails`, kept in the cache); a
+string with the country first ("Finland, Kuusamo, Alakitka") is read from
+its last part. A Finnish parish comes from `gazetteer/parish_names_fi.tsv`
+(level parish, id `wikidata:Q…`). A finer part not found alone is looked
+up in a 30 km box around the parish or town found (in a Finnish parish,
+then out to 120 km when the dump has one village of the name there), as a village, house
+(farm), or the hill or lake a village is named after (`nearby()`): first
+in a GeoNames country dump where one is in `gazetteer/cache/geonames/`
+(`geonames.py`; per country `CC`: `curl -o gazetteer/cache/geonames/CC.zip
+https://download.geonames.org/export/dump/CC.zip`, CC BY 4.0; FI 14 MB, SE 2.6 MB, DK 0.5 MB), then
+OpenStreetMap; a string left at
+its country is looked up the same way near the tree's three most used
+towns in that country, and one left at a region in the GeoNames dump only
+(`near_anchor()`); taken only when the towns agree on one place, a
+village before a house before a hill or lake. A name searched across
+Finland, or across Sweden (not a kommun's name), is looked up the same
+way, near the tree's three most used parishes in Sweden. A misspelt
+Finnish parish (one letter dropped or two swapped: "Utsijoki") is read as
+the parish unless a village bears the name. A Swedish county or province
+alone finds only a county ("Älvsborg" no village of that name). A name
+written bare that the tree also writes with its parish ("Linneryd,
+Jönköpings län" beside "Linneryd, Hultsjö, Jönköpings län") goes where the
+parish strings went, when they name one parish and no other county,
+unless what it found lies within 10 km of that parish (`place_store`).
+A string abroad still at its country or a region, or a Finnish village
+farther than 50 km from every other place of the people who wrote it (not
+a kunta's name), is looked up last in the GeoNames dump within 50 km of
+those places (a family's events count for husband and wife), a one-letter
+slip allowed ("Tuohinkylä" for Tuohikylä), and taken when they agree.
+A Finnish name not found so is looked for across the border near the same
+places, in Cyrillic as Russian maps write Finnish names (Sotkajärvi as
+Соткаярви: the ceded parishes, `near_ceded()`).
+Abroad, a string placed at its parish lends each part it names to the
+same name written bare at its country ("Kemikylä" alone goes where
+"Nousu, Kemikylä, Sodankylä" went).
+A historical region now in another country gives that country and is not
+searched for ("Finland, Lempaala, Inkeri" is Lempaala in Ingria, Russia;
+`gazetteer.HISTORIC_REGIONS`).
+A Russian name written in Latin letters that finds nothing is searched
+again in Cyrillic, transliterated back ("Kuoloyarvi" as Куолоярви), and
+taken when one of the hit's names is that spelling.
+A Finnish village or town found with no parish takes the kunta it lies in
+from the GeoNames dump (admin3; an OpenStreetMap point that of the nearest
+dump place within 5 km), after the retries near the family, for its label
+("Salmivaara, Salla, Finland").
 
 ## OPTIONS
 

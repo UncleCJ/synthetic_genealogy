@@ -20,6 +20,7 @@ Sketch status: unvalidated beyond two family trees. The county is today's
 wrongly.
 """
 import csv
+import difflib
 import json
 import re
 import sys
@@ -172,8 +173,8 @@ SELECT DISTINCT ?label WHERE { ?k wdt:P31 wd:Q127448 ; rdfs:label ?label . FILTE
 """
 
 
-def _sparql(query):
-    url = SPARQL + "?" + urllib.parse.urlencode(dict(query=query))
+def _sparql(query, endpoint=SPARQL):
+    url = endpoint + "?" + urllib.parse.urlencode(dict(query=query))
     req = urllib.request.Request(url, headers={"User-Agent": UA,
                                                "Accept": "application/sparql-results+json"})
     rows = json.load(urllib.request.urlopen(req, timeout=300))["results"]["bindings"]
@@ -215,14 +216,29 @@ def build(path=PATH, names=None, links=None, kommuner=None):
 _fill_regions()
 
 
+def _kommun_keys(kommuner):
+    """Modern kommun names, folded: "Aneby kommun" -> aneby, "Region Gotland" -> gotland."""
+    return {gazetteer.fold(degenitive(re.sub(r"^Region\s+|\s+kommun$", "", k.strip()))) for k in kommuner if k.strip()}
+
+
+_KOMMUNER = None
+
+
+def is_kommun(name):
+    """Whether a name is a modern kommun's (a county's name may be a town's
+    too: Uppsala, Kalmar; Älvsborg is not one)."""
+    global _KOMMUNER
+    if _KOMMUNER is None:
+        _KOMMUNER = _kommun_keys(KOMMUNER.read_text(encoding="utf-8").split("\n") if KOMMUNER.exists() else [])
+    return bool(_kommun_keys([name or ""]) & _KOMMUNER)               # "Osby kommun" too
+
+
 class Names:
     def __init__(self, rows=None, path=PATH, kommuner=None):
         if kommuner is None:
             k = Path(path).with_name(KOMMUNER.name)
             kommuner = k.read_text(encoding="utf-8").split("\n") if k.exists() else []
-        # modern kommun names, folded: "Aneby kommun" -> aneby
-        self.kommuner = {gazetteer.fold(degenitive(re.sub(r"\s+kommun$", "", k.strip())))
-                         for k in kommuner if k.strip()}
+        self.kommuner = _kommun_keys(kommuner)
         if rows is None:
             rows = []
             if Path(path).exists():
@@ -444,10 +460,138 @@ def load():
     return _DEFAULT
 
 
+# -- Finland ---------------------------------------------------------------
+# A Finnish parish (pitäjä) was a municipality too, and Wikidata keeps the
+# parishes as the municipalities, current (Q856076) and former (Q17468533),
+# their old names as aliases (Kuolajärvi is Salla); the church's parish
+# items (seurakunta) have no coordinates.
+
+PATH_FI = gazetteer.ROOT / "parish_names_fi.tsv"
+COLUMNS_FI = ["qid", "kind", "label", "label_sv", "aliases", "lat", "lon", "succ"]
+QUERY_FI = """
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+SELECT ?p ?t (SAMPLE(?fi) AS ?lfi) (SAMPLE(?sv) AS ?lsv)
+       (GROUP_CONCAT(DISTINCT ?alias; SEPARATOR="|") AS ?aliases) (SAMPLE(?coord) AS ?coords)
+       (GROUP_CONCAT(DISTINCT STRAFTER(STR(?s),"entity/"); SEPARATOR="|") AS ?succ)
+WHERE {
+  VALUES ?t { wd:Q856076 wd:Q17468533 }
+  ?p wdt:P31 ?t .
+  OPTIONAL { ?p rdfs:label ?fi FILTER(LANG(?fi) = "fi") }
+  OPTIONAL { ?p rdfs:label ?sv FILTER(LANG(?sv) = "sv") }
+  OPTIONAL { ?p skos:altLabel ?alias FILTER(LANG(?alias) IN ("fi", "sv")) }
+  OPTIONAL { ?p wdt:P625 ?coord }
+  OPTIONAL { ?p wdt:P1366 ?s }
+} GROUP BY ?p ?t
+"""
+# What follows a Finnish name in an alias or a place string: "Sallan kunta",
+# "Kemin maalaiskunta" (the rural parish around the town keeps it), "Enare kommun".
+KIND_FI = re.compile(r"\s+(?:kunta|kaupunki|pitäjä|seurakunta|kommun|socken|församling|stad)$", re.I)
+
+
+def build_fi(path=PATH_FI, rows=None, endpoint=SPARQL):
+    """Fetch (or take) the Finnish municipalities and write the list.
+    WDQS rate-limits at times; the QLever mirror answers the same query
+    (endpoint=https://qlever.cs.uni-freiburg.de/api/wikidata)."""
+    rows = rows if rows is not None else _sparql(QUERY_FI, endpoint)
+    qid = lambda u: u.rsplit("/", 1)[-1]
+    out = []
+    for r in rows:
+        m = re.match(r"Point\(([-\d.]+) ([-\d.]+)\)", r.get("coords", ""), re.I)
+        out.append(dict(qid=qid(r["p"]), kind="kunta" if r["t"].endswith("Q856076") else "entinen kunta",
+                        label=r.get("lfi") or r.get("lsv", ""), label_sv=r.get("lsv", ""),
+                        aliases=r.get("aliases", ""), lat=m[2] if m else "", lon=m[1] if m else "",
+                        succ=r.get("succ", "")))
+    out.sort(key=lambda d: (d["label"], d["qid"]))
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, COLUMNS_FI, delimiter="\t", lineterminator="\n")
+        w.writeheader()
+        w.writerows(out)
+    return out
+
+
+class FinnishParishes:
+    """Finnish parish names (fold of label, Swedish label, aliases, without
+    a kind word) -> rows; a former parish without coordinates takes its
+    successor's."""
+
+    def __init__(self, rows=None, path=PATH_FI):
+        if rows is None:
+            with open(path, encoding="utf-8") as f:
+                rows = list(csv.DictReader(f, delimiter="\t"))
+        self.items = {r["qid"]: r for r in rows}
+        self.index = defaultdict(list)
+        for r in rows:
+            for n in {r["label"], r["label_sv"], *filter(None, r["aliases"].split("|"))}:
+                k = self.key(n)
+                if k and r["qid"] not in self.index[k]:
+                    self.index[k].append(r["qid"])
+
+    @staticmethod
+    def key(name):
+        return gazetteer.fold(KIND_FI.sub("", re.sub(r"\s*\(.*?\)", "", name or "").strip()))
+
+    def coords(self, qid, depth=3):
+        r = self.items.get(qid)
+        if not r:
+            return None
+        if r["lat"]:
+            return float(r["lat"]), float(r["lon"])
+        for s in r["succ"].split("|") if depth else ():
+            c = self.coords(s, depth - 1)
+            if c:
+                return c
+        return None
+
+    def find(self, name, loose=False):
+        """The parish a written name is, with coordinates: a current one
+        before a former one of the same name; None when unknown or when two
+        of one kind share it. loose: a misspelt name of six letters or more
+        is the one name it is a slip from (_one_slip: "Utsijoki", "Juotseno";
+        not "Sotkajärvi", a village, for Sonkajärvi)."""
+        k = self.key(name)
+        if loose and k not in self.index and len(k) >= 6:
+            close = [c for c in difflib.get_close_matches(k, self.index, n=5, cutoff=0.8) if _one_slip(k, c)]
+            k = close[0] if len(close) == 1 else k
+        qs = [q for q in self.index.get(k, []) if self.coords(q)]
+        for kind in ("kunta", "entinen kunta"):
+            of = [q for q in qs if self.items[q]["kind"] == kind]
+            if len(of) == 1:
+                return self.items[of[0]]
+            if of:
+                return None
+        return None
+
+
+def _one_slip(a, b):
+    """b is a with one letter dropped or added, or two neighbours swapped
+    (not one letter for another: Finnish names differ so)."""
+    if len(a) == len(b):
+        d = [i for i in range(len(a)) if a[i] != b[i]]
+        return len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] == b[d[1]] and a[d[1]] == b[d[0]]
+    short, long = sorted((a, b), key=len)
+    return len(long) - len(short) == 1 and any(long[:i] + long[i + 1:] == short for i in range(len(long)))
+
+
+_FI = None
+
+
+def finnish():
+    global _FI
+    if _FI is None:
+        _FI = FinnishParishes() if PATH_FI.exists() else FinnishParishes(rows=[])
+    return _FI
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["build"]:
         rows = build()
         print(f"wrote {len(rows)} parishes to {PATH}")
+    elif sys.argv[1:2] == ["build-fi"]:
+        rows = build_fi(endpoint=(sys.argv[2:3] or [SPARQL])[0])
+        print(f"wrote {len(rows)} Finnish parishes to {PATH_FI}")
     else:
         n = load()
         for name in sys.argv[1:]:

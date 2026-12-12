@@ -33,6 +33,8 @@ import urllib.request
 from pathlib import Path
 
 from sg.records import gazetteer as gz
+from sg.records import geonames
+from sg.records import parish_names
 from sg.common import textfix
 
 TORA = "https://tora.entryscape.net/store/sparql"
@@ -116,15 +118,21 @@ def tora(cache, names):
 # -- Nominatim --------------------------------------------------------------------------
 
 _last = [0.0]
+# The names a hit is known by besides its own: local languages, old and other names
+# (Kuolajärvi is the old name of Salla, Inkoo the Finnish name of Ingå).
+_NAME_TAG = re.compile(r"^(?:name|old_name|alt_name|official_name|short_name|loc_name)"
+                       r"(?::(?:fi|sv|se|smn|no|nb|nn|da|en|de))?$")
 OFFLINE = [False]          # set True to use cached answers only
 
 
-def nominatim(cache, q, around=None, box_km=15, country="se"):
-    """OpenStreetMap search; inside a box around (lat, lon) when given."""
+def nominatim(cache, q, around=None, box_km=15, country="se", refresh=False):
+    """OpenStreetMap search; inside a box around (lat, lon) when given. Each
+    hit keeps its other names too (`names`: name:fi, name:sv, old_name, ...);
+    refresh asks again for an answer cached before they were kept."""
     key = f"osm:{q}|{country}|{around and (round(around[0], 2), round(around[1], 2))}"
-    if key in cache.d or OFFLINE[0]:
+    if OFFLINE[0] or (key in cache.d and not (refresh and any("names" not in o for o in cache.d[key]))):
         return cache.d.get(key, [])
-    params = dict(q=q, format="jsonv2", limit=5)
+    params = dict(q=q, format="jsonv2", limit=5, namedetails=1)
     if country:
         params["countrycodes"] = country
     if around:
@@ -139,7 +147,10 @@ def nominatim(cache, q, around=None, box_km=15, country="se"):
     _last[0] = time.time()
     cache.d[key] = [dict(name=x.get("name", ""), type=x.get("addresstype") or x.get("type"),
                          lat=float(x["lat"]), lon=float(x["lon"]),
-                         osm=f"{x.get('osm_type')}/{x.get('osm_id')}") for x in out]
+                         osm=f"{x.get('osm_type')}/{x.get('osm_id')}",
+                         names=sorted({v for k, v in (x.get("namedetails") or {}).items()
+                                       if _NAME_TAG.match(k)}))
+                    for x in out]
     return cache.d[key]
 
 
@@ -276,6 +287,75 @@ def _swedish(s):
     return s
 
 
+# Latin letters back to Cyrillic, for a Russian name written transliterated
+# (the map has it only in Cyrillic): longest first.
+_TO_CYRILLIC = [("shch", "щ"), ("zh", "ж"), ("kh", "х"), ("ts", "ц"), ("ch", "ч"), ("sh", "ш"), ("ya", "я"),
+                ("yu", "ю"), ("yo", "ё"), ("ye", "е"), ("a", "а"), ("b", "б"), ("v", "в"), ("w", "в"),
+                ("g", "г"), ("d", "д"), ("e", "е"), ("z", "з"), ("i", "и"), ("j", "й"), ("k", "к"), ("c", "к"),
+                ("l", "л"), ("m", "м"), ("n", "н"), ("o", "о"), ("p", "п"), ("r", "р"), ("s", "с"), ("t", "т"),
+                ("u", "у"), ("f", "ф"), ("h", "х"), ("y", "ы")]
+
+
+def _cyrillic(name):
+    """A transliterated Russian name in Cyrillic: Kuoloyarvi -> Куолоярви."""
+    s, out = name.lower(), ""
+    while s:
+        lat, cyr = next(((a, b) for a, b in _TO_CYRILLIC if s.startswith(a)), (s[0], s[0]))
+        if lat == "y" and out and out[-1] in "аеёиоуыэюя":
+            cyr = "й"                          # after a vowel: Kuoloyarvi's y is in я; Nikolay
+        elif lat == "y" and len(s) == 1 and out:
+            cyr = "ий"                         # a word's end after a consonant: Zelenoborsky
+        out += cyr
+        s = s[len(lat):]
+    return out[:1].upper() + out[1:]
+
+
+# A Finnish name as Russian maps write it (the ceded parishes: Salla's east,
+# Karelia, Petsamo): Kuolajärvi -> Куолаярви, Kylä -> Кюля.
+_FI_TO_CYRILLIC = [("jä", "я"), ("ja", "я"), ("ju", "ю"), ("jy", "ю"), ("jo", "йо"), ("je", "йе"), ("ä", "я"),
+                   ("ö", "ё"), ("y", "ю"), ("j", "й"), ("h", "х"), ("w", "в"), ("c", "к"), ("q", "к"), ("x", "кс")]
+
+
+def _finnish_cyrillic(name):
+    """A Finnish place name in Cyrillic, as maps of the ceded areas have it."""
+    s, out = name.lower(), ""
+    while s:
+        if s[0] == "ä" and not out:
+            lat, cyr = "ä", "э"                # a word's start: Äkäslompolo
+        else:
+            lat, cyr = next(((a, b) for a, b in _FI_TO_CYRILLIC + _TO_CYRILLIC if s.startswith(a) and len(a) <= 2
+                             and a not in ("zh", "kh", "ts", "ch", "sh", "ya", "yu", "yo", "ye")), (s[0], s[0]))
+        out += cyr
+        s = s[len(lat):]
+    return out[:1].upper() + out[1:]
+
+
+def near_ceded(private_cache, name, anchors, box_km=30):
+    """A Finnish village name looked up across the border near anchors, in
+    Cyrillic (Sotkajärvi as Соткаярви in old Salla, now Russia): the one
+    village, farm or lake of exactly that name in their boxes, else None."""
+    cy = _finnish_cyrillic(name)
+    hits = {}
+    for a in anchors:
+        for o in nominatim(private_cache, cy, around=a, box_km=box_km, country="ru"):
+            if ((o["type"] in NATURAL or OSM_LEVEL.get(o["type"]) in ("farm", "village", "town"))
+                    and any(n.lower() == cy.lower() for n in [o.get("name", ""), *o.get("names", [])])):
+                hits[o["osm"]] = o
+    if len(hits) != 1:
+        return None
+    o = next(iter(hits.values()))
+    return o["lat"], o["lon"], "village", f"osm:{o['osm']}", name, ""
+
+
+def _in_cyrillic(private_cache, written):
+    """Map hits in Russia for a transliterated name, searched in Cyrillic and
+    kept when one of their names is that name; each carries the name as
+    written, so it fits what was asked."""
+    cy = _cyrillic(written)
+    return [dict(o, names=[*o.get("names", []), written]) for o in nominatim(private_cache, cy, country="ru")
+            if any(n.lower() == cy.lower() for n in [o.get("name", ""), *o.get("names", [])])]
+
+
 def _name_fits(found, asked):
     """A hit counts only if its name is one of the words asked for
     (Nominatim matches loosely: "W. Ryr" finds Deir Jarir in Palestine)."""
@@ -285,22 +365,68 @@ def _name_fits(found, asked):
                            or w in f.split() for w in words + [_letters(asked)])
 
 
-def locality(private_cache, plac):
-    """(lat, lon, level, source, name) for a place string outside the
-    gazetteer, at town level at best; name is OpenStreetMap's spelling.
-    Parts with digits or street words are dropped before anything is sent.
-    The country is the gazetteer's reading (gazetteer.country): without
-    one the search stays in Sweden; a US state means the USA, misspelt
-    ones included ("Conneticut"); Danish and Norwegian kinds are dropped
-    ("Føns Sogn" -> Føns, "Vestergade i Hasle" -> Hasle). A hit must carry
-    one of the names asked for. When no part is found, the country alone
-    ("USA", "Norge", "Nordamerika"), at level country."""
-    parts = [re.sub(r"\([^()]*\)|\?", " ", p).strip()
-             for p in re.split(r"[,;]", textfix.fix(plac or ""))]
-    parts = [p for p in parts if p]
-    if not parts:
+def _hit_fits(hit, asked):
+    """_name_fits for any name the hit is known by."""
+    return any(_name_fits(n, asked) for n in [hit.get("name", ""), *hit.get("names", [])])
+
+
+def _latin(name):
+    return bool(name) and all(not c.isalpha() or ord(c) < 0x250 for c in name)
+
+
+def _latin_name(hit, written):
+    """The name a map hit is shown by: the map's own in Latin letters
+    ("Sturkoe" in a record is Sturkö), else one of its other names that fits
+    what was written (Лемболово is Lempaala by its name:fi), else as written."""
+    if _latin(hit.get("name", "")):
+        return hit["name"]
+    return next((n for n in hit.get("names", []) if _latin(n) and _name_fits(n, written)), written)
+
+
+def _county_name(part):
+    """Whether a part is a Swedish county or province written in full
+    ("Gävleborgs län", "Blekinge", "Älvsborg"; not "Sthlm", which is the
+    town as often)."""
+    k = re.sub(r"\s+län$", "", re.sub(r"\s+", " ", (part or "").lower().strip(" .,")))
+    return k in gz.PROVINCES or k in gz.COUNTIES or k + "s" in gz.COUNTIES
+
+
+def _finnish_parish(private_cache, core):
+    """A Finnish string's parish, by any of its names (Kuolajärvi is Salla):
+    the broadest part the list knows, since a house may share a parish's
+    name ("Alatalo, Kuusamo, Salla": a house Kuusamo in Salla), spelt right
+    before misspelt ("Utsijoki"); a finer part found near it (nearby)
+    before the parish itself."""
+    fi = parish_names.finnish()
+    j, par = next(((j, r) for loose in (False, True) for j in range(len(core) - 1, -1, -1)
+                   if not (loose and geonames.dump("fi").populated(core[j]))      # a village of that name
+                   for r in [fi.find(core[j], loose)] if r), (0, None))
+    if not par:
         return None
-    country = gz.country(parts) or "se"
+    c = fi.coords(par["qid"])
+    finer = core[:j] + core[j + 1:]            # "Finland, Nousu, Kemikylä, Sodankylä": written fine to broad
+    return (next(filter(None, (nearby(private_cache, n, c, country="fi", parish=par["label"])
+                               for n in finer)), None)
+            or next(filter(None, (_far_in_parish(n, c, par["label"]) for n in finer)), None)
+            or (*c, "parish", f"wikidata:{par['qid']}", par["label"], par["label"]))
+
+
+PARISH_KM = 120           # Lapland's old parishes ran far: Savukoski was Sodankylä's until 1925
+
+
+def _far_in_parish(name, around, parish):
+    """A village of that name farther from the parish's point than nearby()
+    looks, within PARISH_KM, when it is the only village of the name there
+    ("Nousu, Kemikylä, Sodankylä": Nousu 90 km off, now in Savukoski)."""
+    hit = geonames.dump("fi").only_village(name, around, PARISH_KM)
+    return hit and (*hit, parish)
+
+
+def _core(parts, country):
+    """The parts worth searching, finest first: the country's words off
+    ("Chicago Nord Amerika") and a historical region ("Inkeri"), a US state written out ("NE", "Conneticut"),
+    Danish and Norwegian kinds dropped, the modern spelling of a town;
+    streets and numbers never."""
     words = parts[-1].split()                  # "Chicago Nord Amerika": the country's words off
     for i in range(len(words)):                # the longest reading: "Nord Amerika" is a country
         if gz.country_code(" ".join(words[i:])):
@@ -309,8 +435,8 @@ def locality(private_cache, plac):
     core = []
     for i, p in enumerate(parts):
         k = p.lower().strip(". ")
-        if gz.country_code(p) or k in _COUNTRY_ABBR:
-            continue
+        if gz.country_code(p) or k in _COUNTRY_ABBR or k in gz.HISTORIC_REGIONS:
+            continue                           # Ingria gives the country, not a place on today's map
         if country == "us":
             st = gz.us_state(p) or (i and next(iter(difflib.get_close_matches(
                 p.title(), gz.US_STATES.values(), n=1, cutoff=0.85)), ""))
@@ -322,24 +448,130 @@ def locality(private_cache, plac):
         p = gz.modern_town(p)
         if p and not _STREET.search(p):
             core.append(p)
+    return core
+
+
+def locality(private_cache, plac):
+    """(lat, lon, level, source, name, parish) for a place string outside
+    the gazetteer, at town level at best, or a village near a town or
+    parish it names; name is OpenStreetMap's spelling. A Finnish parish
+    comes from the Finnish list (parish_names.finnish), by any of its
+    names, at level parish; parish is its name, for it and the villages
+    found in it, else "".
+    Parts with digits or street words are dropped before anything is sent.
+    The country is the gazetteer's reading (gazetteer.country): without
+    one the search stays in Sweden; a US state means the USA, misspelt
+    ones included ("Conneticut"); Danish and Norwegian kinds are dropped
+    ("Føns Sogn" -> Føns, "Vestergade i Hasle" -> Hasle); a Swedish county
+    or province alone finds only a county, unless a kommun bears its name
+    ("Älvsborg" no village, Uppsala the town); a string with the
+    country first is read from its last part ("Finland, Kuusamo, Alakitka").
+    A hit must carry one of the names asked for, in any of its names
+    (Inkoo is Ingå). When no part is found, the country alone
+    ("USA", "Norge", "Nordamerika"), at level country."""
+    parts = [re.sub(r"\([^()]*\)|\?", " ", p).strip()
+             for p in re.split(r"[,;]", textfix.fix(plac or ""))]
+    parts = [p for p in parts if p]
+    if not parts:
+        return None
+    country = gz.country(parts) or "se"
+    parts = gz.finest_first(parts)             # "Finland, Kuusamo, Alakitka"
+    core = _core(parts, country)
+    if country == "fi":
+        hit = _finnish_parish(private_cache, core)
+        if hit:
+            return hit
     for i in range(len(core)):
         q = ", ".join(dict.fromkeys(core[i:i + 3]))
         if not q:
             continue
+        county = country == "se" and i == len(core) - 1 and _county_name(q) and not parish_names.is_kommun(q)
         hits = nominatim(private_cache, q, country=country)
+        if hits and not any(_hit_fits(o, core[i]) for o in hits):     # Inkoo is Ingå's other name
+            hits = nominatim(private_cache, q, country=country, refresh=True)
         sv = _swedish(q) if country == "se" else q
-        if not any(_name_fits(o.get("name", ""), core[i]) for o in hits) and sv != q:
+        if not any(_hit_fits(o, core[i]) for o in hits) and sv != q:
             hits = nominatim(private_cache, sv, country=country)     # "Sturkoe" -> "Sturkö"
+        if not any(_hit_fits(o, core[i]) for o in hits) and country == "ru":
+            hits = _in_cyrillic(private_cache, core[i])          # "Kuoloyarvi" is Куолоярви
         for o in hits:
             lvl = OSM_LEVEL.get(o["type"])
-            if lvl and _name_fits(o.get("name", ""), core[i]):
+            if county and lvl != "region":     # a county alone is the county, no village: "Älvsborg"
+                continue
+            if lvl and _hit_fits(o, core[i]):
+                if i and country != "se" and lvl in ("farm", "village", "town"):
+                    # a finer part not found alone: near the place found ("Kellokumpu" in Kuolajärvi)
+                    for n in core[:i]:
+                        hit = nearby(private_cache, n, (o["lat"], o["lon"]), country)
+                        if hit:
+                            return hit
                 # the map's own spelling: "Sturkoe" in a record is Sturkö
                 return (o["lat"], o["lon"], "town" if lvl in ("farm", "village") else lvl,
-                        f"osm:{o['osm']}", o.get("name") or core[i])
+                        f"osm:{o['osm']}", _latin_name(o, core[i]), "")
     if country != "se" and country in gz.COUNTRY_NAMES:
         for o in nominatim(private_cache, gz.COUNTRY_NAMES[country][0], country=country):
             if o["type"] == "country":
-                return o["lat"], o["lon"], "country", f"osm:{o['osm']}", o.get("name") or gz.COUNTRY_NAMES[country][0]
+                return (o["lat"], o["lon"], "country", f"osm:{o['osm']}",
+                        _latin_name(o, gz.COUNTRY_NAMES[country][0]), "")    # "Россия" as Russia
+    return None
+
+
+# What a village abroad may be mapped as only: Finnish villages are often named
+# after their hill or lake (Vallovaara, Märkäjärvi), and the map has the hill.
+NATURAL = {"peak", "hill", "ridge", "water", "lake", "bay", "island", "islet", "wood", "farmyard",
+           "wetland", "river", "stream", "cape"}
+NEAR_KM = 30
+
+
+def nearby(private_cache, name, around, country, box_km=NEAR_KM, parish="", dump_only=False, slip=False):
+    """(lat, lon, level, source, name, parish) for a village, farm or natural
+    feature of that name in a box around a place already found (a
+    municipality the string names, or one the tree lives in), else None:
+    a GeoNames dump where there is one (geonames.py), then OpenStreetMap
+    unless dump_only.
+    The name must be one of the hit's names exactly: the box is the guard,
+    not the spelling."""
+    if not name or _STREET.search(name):
+        return None
+    hit = geonames.dump(country).near(name, around, box_km, slip)     # the dump first: no request
+    if hit or dump_only:
+        return hit and (*hit, parish)
+    for o in nominatim(private_cache, name, around=around, box_km=box_km, country=country):
+        if (((o["type"] in NATURAL and country != "se") or OSM_LEVEL.get(o["type"]) in ("farm", "village"))
+                and any(_letters(n) == _letters(name) for n in [o.get("name", ""), *o.get("names", [])])):
+            return o["lat"], o["lon"], "village", f"osm:{o['osm']}", name, parish
+    return None
+
+
+def in_municipality(hit, country):
+    """A village, farm or town with no parish takes the municipality it lies
+    in from the GeoNames dump ("Salmivaara" in Salla), where the dump's
+    admin3 is one (geonames.MUNICIPAL). Applied after every lookup: a hit
+    with no parish is what place_store retries near the family."""
+    if hit[5] or country not in geonames.MUNICIPAL or hit[2] not in ("village", "farm", "town"):
+        return hit
+    return (*hit[:5], geonames.dump(country).municipality(hit[3], hit[:2]))
+
+
+def near_anchor(private_cache, plac, anchors, dump_only=False, box_km=NEAR_KM, slip=False):
+    """locality's answer for a string it could place only at its country or
+    a region, looked up again near the places the tree already has there
+    (anchors: (lat, lon) of its towns): its finest part first, and only
+    when the towns agree on one place of the best kind found (a village
+    named Salmivaara near one town before a hill near another; "Niemelä",
+    a house near each of three towns, is none of them)."""
+    parts = [re.sub(r"\([^()]*\)|\?", " ", p).strip() for p in re.split(r"[,;]", textfix.fix(plac or ""))]
+    country = gz.country([p for p in parts if p]) or "se"
+    first = len(parts) > 1 and gz.country_code(parts[0])
+    parts = [p for p in parts if p and not gz.country_code(p) and not gz.region(p)]
+    if not parts or "," in country:
+        return None
+    for n in parts[::-1] if first else parts:
+        hits = {h[3]: h for a in anchors for h in [nearby(private_cache, n, a, country, box_km, dump_only=dump_only, slip=slip)] if h}
+        if hits:                               # a village near one town outranks a hill near another
+            best = min(geonames.rank(k, country) for k in hits)
+            hits = [h for k, h in hits.items() if geonames.rank(k, country) == best]
+            return hits[0] if len(hits) == 1 else None
     return None
 
 

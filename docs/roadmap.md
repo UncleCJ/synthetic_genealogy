@@ -639,6 +639,27 @@ What exists is in [records.md](records.md). Open:
 - The archives view without the place hierarchy.
 - Places abroad: a country facet in the geography view; foreign parishes
   (Danish sogn) as places of their own.
+- **Finnish church books** (asked 2026-12-13): a contributor's tree cites
+  them ("Salla, Rippikirja, 1858-1867", Kastettujen, Kuolleiden), with
+  HisKi and Atimoja beside them (some 50 and 900 citation rows), and
+  none is read: the archives know only Swedish parishes and Riksarkivet.
+  Open: Finnish volumes as a source of their own (the National Archives
+  of Finland, Digihakemisto's image ids, Katakri/HisKi transcripts as an
+  index rather than pages), its series names mapped onto ours, and
+  whether its images may be fetched and read as Riksarkivet's are.
+  Beyond the church books, Finland's archives at large (court, tax and
+  land records; the provincial archives), as archive-sources.md maps
+  Sweden's.
+- **Archives that are not parishes:** citations of other record creators
+  (a census by Statistiska centralbyrån, a town court and magistrate,
+  tax rolls; county offices, district courts, the military) are read as
+  a parish named after the archive, or have no volume at all. Open: the
+  creator kept apart from the parish list, with its own kind (census,
+  court, tax, military) and its place as an attribute; its volumes found
+  at Riksarkivet where it holds them (most of these archives are there,
+  but not always in the image service, and recent ones are behind the
+  login); the vendor's image number as the pointer meanwhile.
+  archive-sources.md maps the series.
 - Riksarkivet: check the guessed image for a page (uppslag versus pages);
   volumes without a page span.
 - Register OCR without cloud AI (`register_ocr`; shelf(1), rows(1),

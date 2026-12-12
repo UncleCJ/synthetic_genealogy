@@ -301,6 +301,7 @@ class Abroad(unittest.TestCase):
                  "Føns Sogn, Odense Amt": "dk,no", "Tjølling": "dk,no",
                  "Halmstad, Hallands län, Sverige": "se",
                  "Lunda, Södermanland, Schweiz": "se",      # a Swedish province wins
+                 "Finland, Uusikylä, Inkeri": "ru",         # a historical region wins
                  "Dädesjö, Uppvidinge": "", "Gården, Ore": "", "Ny": "", "Torpet, Amerika, Källeryd": ""}
         for plac, code in cases.items():
             self.assertEqual(gz.country(gz.plac_parts(plac)), code, plac)
@@ -338,9 +339,30 @@ class Abroad(unittest.TestCase):
                                      osm="relation/6")],
             "osm:Norway|no|None": [dict(name="Norge", type="country", lat=64.5, lon=11.5, osm="relation/3")],
             "osm:Føns, Odense|dk,no|None": [dict(name="Føns", type="village", lat=55.43, lon=9.88,
-                                                 osm="node/4")]}
-        old = geocode.OFFLINE[0]
+                                                 osm="node/4")],
+            "osm:Kuusamo|fi|None": [dict(name="Kuusamo", type="town", lat=65.96, lon=29.19, osm="relation/7")],
+            "osm:Pohja|fi|None": [dict(name="Raasepori", type="town", lat=60.0, lon=23.5, osm="relation/8",
+                                       names=["Raasepori", "Raseborg", "Pohja"])],
+            "osm:Alakylä, Kuusamo|fi|None": [],
+            "osm:Alakylä|fi|(65.96, 29.19)": [dict(name="Alakylä", type="peak", lat=65.9, lon=29.1, osm="node/9")],
+            "osm:Ylävaara|fi|(65.96, 29.19)": [dict(name="Ylävaara", type="peak", lat=66.0, lon=29.3,
+                                                     osm="node/10")],
+            "osm:Ylävaara|fi|(60.0, 23.5)": []}
+        from sg.records import geonames
+        from sg.records import parish_names as pn
+        old, old_fi, old_gn = geocode.OFFLINE[0], pn._FI, dict(geonames._DUMPS)
+        geo = lambda gid, name, code, lat, lon, alt="": "\t".join(
+            [gid, name, name, alt, str(lat), str(lon), "P", code] + [""] * 11)
+        geonames._DUMPS["fi"] = geonames.Dump("fi", lines=[
+            geo("1", "Kotikylä", "PPL", 66.2, 28.2), geo("2", "Kotikylä", "HLL", 66.01, 28.01),
+            geo("3", "Kotikylä", "PPL", 61.0, 23.0), geo("4", "Rantala", "HSE", 66.05, 28.1, "Rantalan talo")])
         geocode.OFFLINE[0] = True
+        row = lambda q, kind, label, aliases="", lat="", lon="", succ="": dict(
+            qid=q, kind=kind, label=label, label_sv="", aliases=aliases, lat=lat, lon=lon, succ=succ)
+        pn._FI = pn.FinnishParishes(rows=[row("Q1", "kunta", "Uusikunta", "Vanhakylä|Uudenkunnan kunta", "66.0", "28.0"),
+                                          row("Q2", "entinen kunta", "Ennen", succ="Q1")])
+        cache.d["osm:Ylävaara|fi|(66.0, 28.0)"] = [dict(name="Ylävaara", type="hill", lat=66.1, lon=28.1,
+                                                         osm="node/11")]
         try:
             self.assertEqual(geocode.locality(cache, "Omaha,Douglas,NE")[4], "Omaha")
             self.assertEqual(geocode.locality(cache, "Fairview Cemetary, West Hartford, Conneticut, U.S.A.")[4],
@@ -349,8 +371,48 @@ class Abroad(unittest.TestCase):
             self.assertEqual(geocode.locality(cache, "Føns Sogn, Odense Amt")[4], "Føns")
             self.assertEqual(geocode.locality(cache, "Nord Amerika")[2], "country")   # not a town "Nord"
             self.assertIsNone(geocode.locality(cache, "Danmark"))   # not in the cache: nothing, offline
+            self.assertEqual(geocode.locality(cache, "Finland, Kuusamo, Alakylä")[:3], (65.9, 29.1, "village"))
+            # the hill a village is named after, near the municipality found or the tree's towns
+            self.assertEqual(geocode.near_anchor(cache, "Finland, Ylävaara", [(60.0, 23.5), (65.96, 29.19)])[2],
+                             "village")
+            self.assertIsNone(geocode.near_anchor(cache, "Finland, Ylävaara", [(60.0, 23.5)]))
+            self.assertEqual(geocode.locality(cache, "Finland, Pohja")[4], "Raasepori")   # by its old name
+            # a Finnish parish by an old name or a kind word; a former one at its successor's point
+            self.assertEqual(geocode.locality(cache, "Finland, Vanhakylä")[2:],
+                             ("parish", "wikidata:Q1", "Uusikunta", "Uusikunta"))
+            self.assertEqual(geocode.locality(cache, "Uudenkunnan kunta, Finland")[3], "wikidata:Q1")
+            self.assertEqual(geocode.locality(cache, "Finland, Ennen")[:2], (66.0, 28.0))
+            self.assertEqual(geocode.locality(cache, "Finland, Uusikunta, Ylävaara")[2:],
+                             ("village", "osm:node/11", "Ylävaara", "Uusikunta"))
+            # the broadest parish named: a house may share another parish's name
+            self.assertEqual(geocode.locality(cache, "Ennen, Uusikunta, Finland")[3], "wikidata:Q1")
+            self.assertEqual(geocode.locality(cache, "Uusikunta, Ennen, Finland")[3], "wikidata:Q2")
+            # the GeoNames dump: a village before a hill of its name, within the box; a house
+            self.assertEqual(geocode.locality(cache, "Finland, Uusikunta, Kotikylä")[2:],
+                             ("village", "geonames:1", "Kotikylä", "Uusikunta"))
+            self.assertEqual(geocode.locality(cache, "Rantala, Vanhakylä, Finland")[2:4], ("farm", "geonames:4"))
+            # near the tree's towns only when they agree on one place
+            two = [(66.0, 28.0), (61.0, 23.0)]
+            self.assertIsNone(geocode.near_anchor(cache, "Finland, Lappland, Kotikylä", two, dump_only=True))
+            self.assertEqual(geocode.near_anchor(cache, "Finland, Lappland, Rantala", two, dump_only=True)[3],
+                             "geonames:4")
+            # a misspelt parish: one letter dropped or two swapped, not one for another, nor a village's name
+            self.assertEqual(geocode.locality(cache, "Finland, Uusikutna")[3], "wikidata:Q1")
+            self.assertEqual(pn.finnish().find("Uusiknta", loose=True)["qid"], "Q1")
+            self.assertIsNone(pn.finnish().find("Uusikanta", loose=True))
+            pn._FI.index[pn._FI.key("Kotikyä")] = ["Q1"]          # a village is never a misspelt parish
+            self.assertIsNone(geocode.locality(cache, "Finland, Kotikylä"))     # left for near_anchor
+            # a county alone is not a town: not searched (Uppsala, a kommun too, would be)
+            cache.d["osm:Älvsborg|se|None"] = [dict(name="Älvsborg", type="village", lat=65.0, lon=21.0,
+                                                    osm="node/12")]
+            self.assertIsNone(geocode.locality(cache, "Byn, Älvsborg, Sverige"))
+            near_hill = [(65.8, 27.8), (66.4, 28.4)]     # the hill near one, the village near the other
+            self.assertEqual(geocode.near_anchor(cache, "Finland, Kotikylä", near_hill, dump_only=True)[3],
+                             "geonames:1")
         finally:
-            geocode.OFFLINE[0] = old
+            geocode.OFFLINE[0], pn._FI = old, old_fi
+            geonames._DUMPS.clear()
+            geonames._DUMPS.update(old_gn)
 
 
 class PlacesRules(unittest.TestCase):
@@ -421,6 +483,94 @@ class Stays(unittest.TestCase):
         self.assertEqual(len(out), 2)
 
 
+class FarInParish(unittest.TestCase):
+    def test_village_far_in_a_large_parish(self):
+        """A village 90 km from its parish's point is taken when it is the only
+        village of the name within PARISH_KM; with two, the parish stays."""
+        from sg.records import geocode, geonames
+        from sg.records import parish_names as pn
+        row = lambda gid, name, lat, lon: "\t".join([gid, name, name, "", str(lat), str(lon), "P", "PPL"] + [""] * 11)
+        saved_d, saved_fi = dict(geonames._DUMPS), pn._FI
+        self.addCleanup(lambda: (geonames._DUMPS.clear(), geonames._DUMPS.update(saved_d),
+                                 setattr(pn, "_FI", saved_fi)))
+        pn._FI = pn.FinnishParishes(rows=[dict(qid="Q1", kind="kunta", label="Isokunta", label_sv="", aliases="",
+                                               lat="67.4", lon="26.6", succ="")])
+        geonames._DUMPS["fi"] = geonames.Dump("fi", lines=[row("1", "Kaukokylä", 67.16, 28.63),
+                                                           row("2", "Kaksi", 67.0, 28.0), row("3", "Kaksi", 67.9, 25.0)])
+        cache = geocode.Cache(Path(tempfile.mkdtemp()) / "c.json")
+        old, geocode.OFFLINE[0] = geocode.OFFLINE[0], True
+        self.addCleanup(lambda: geocode.OFFLINE.__setitem__(0, old))
+        hit = geocode._finnish_parish(cache, ["Kaukokylä", "Isokunta"])
+        self.assertEqual(hit[3:], ("geonames:1", "Kaukokylä", "Isokunta"))
+        self.assertEqual(geocode._finnish_parish(cache, ["Kaksi", "Isokunta"])[3], "wikidata:Q1")
+        hit = geocode._finnish_parish(cache, ["Isokunta", "Lapinkylä", "Kaukokylä"])     # parish written first
+        self.assertEqual(hit[3], "geonames:1")
+
+
+class MapNames(unittest.TestCase):
+    def test_latin_name(self):
+        """A map hit is shown in Latin letters: its own name, else one of its
+        other names that fits what was written, else as written."""
+        from sg.records import geocode
+        self.assertEqual(geocode._latin_name({"name": "Sturkö"}, "Sturkoe"), "Sturkö")
+        self.assertEqual(geocode._latin_name({"name": "Лемболово", "names": ["Lempaala", "Лемболово"]},
+                                             "Lempaala"), "Lempaala")
+        self.assertEqual(geocode._latin_name({"name": "Москва"}, "Moskva"), "Moskva")
+
+    def test_russian_name_in_cyrillic(self):
+        """A transliterated Russian name is searched in Cyrillic, and the hit
+        fits only when one of its names is that spelling."""
+        from sg.records import geocode
+        for latin, cyr in (("Kuoloyarvi", "Куолоярви"), ("Zelenoborsky", "Зеленоборский"),
+                           ("Nikolay", "Николай"), ("Vyborg", "Выборг")):
+            self.assertEqual(geocode._cyrillic(latin), cyr)
+        cache = geocode.Cache(Path(tempfile.mkdtemp()) / "c.json")
+        cache.d["osm:Куолоярви|ru|None"] = [
+            dict(name="Куолоярви", names=["Vanha Salla"], type="hamlet", lat=66.97, lon=29.25, osm="node/1"),
+            dict(name="Куолаярви", type="lake", lat=66.94, lon=29.6, osm="way/2")]
+        old, geocode.OFFLINE[0] = geocode.OFFLINE[0], True
+        self.addCleanup(lambda: geocode.OFFLINE.__setitem__(0, old))
+        hits = geocode._in_cyrillic(cache, "Kuoloyarvi")
+        self.assertEqual([h["osm"] for h in hits], ["node/1"])
+        self.assertTrue(geocode._hit_fits(hits[0], "Kuoloyarvi"))
+
+    def test_finnish_name_across_the_border(self):
+        """A Finnish village of a ceded parish is found in Cyrillic near the
+        people's places, the one of exactly that name."""
+        from sg.records import geocode
+        for fi, cy in (("Sotkajärvi", "Соткаярви"), ("Kylä", "Кюля"), ("Äkäslompolo", "Экясломполо")):
+            self.assertEqual(geocode._finnish_cyrillic(fi), cy)
+        cache = geocode.Cache(Path(tempfile.mkdtemp()) / "c.json")
+        cache.d["osm:Соткаярви|ru|(66.83, 28.67)"] = [
+            dict(name="Соткаярви", type="water", lat=67.15, lon=29.54, osm="way/1"),
+            dict(name="Соткаярвинен", type="water", lat=67.0, lon=29.0, osm="way/2")]
+        old, geocode.OFFLINE[0] = geocode.OFFLINE[0], True
+        self.addCleanup(lambda: geocode.OFFLINE.__setitem__(0, old))
+        self.assertEqual(geocode.near_ceded(cache, "Sotkajärvi", [(66.83, 28.67)], 50),
+                         (67.15, 29.54, "village", "osm:way/1", "Sotkajärvi", ""))
+
+
+class Municipality(unittest.TestCase):
+    def test_village_takes_its_municipality(self):
+        """A village from the dump names the kunta it lies in, one from the map
+        the kunta of the nearest dump place; Sweden and a parish found keep theirs."""
+        from sg.records import geocode, geonames
+        row = lambda gid, name, code, lat, lon, adm: "\t".join(
+            [gid, name, name, "", str(lat), str(lon), "P", code, "FI", "", "19", "194", adm] + [""] * 6)
+        d = geonames.Dump("fi", lines=[row("9", "Uusikunta", "ADM3", 66.0, 28.0, "732"),
+                                       row("1", "Kotikylä", "PPL", 66.2, 28.2, "732")])
+        saved = dict(geonames._DUMPS)
+        self.addCleanup(lambda: (geonames._DUMPS.clear(), geonames._DUMPS.update(saved)))
+        geonames._DUMPS["fi"] = d
+        self.assertEqual(d.municipality("geonames:1", (0, 0)), "Uusikunta")
+        self.assertEqual(d.municipality("osm:node/5", (66.21, 28.21)), "Uusikunta")
+        self.assertEqual(d.municipality("osm:node/5", (61.0, 23.0)), "")          # nothing near
+        hit = (66.21, 28.21, "village", "osm:node/5", "Mäki", "")
+        self.assertEqual(geocode.in_municipality(hit, "fi")[5], "Uusikunta")
+        self.assertEqual(geocode.in_municipality(hit, "se")[5], "")
+        self.assertEqual(geocode.in_municipality((*hit[:5], "Ennen"), "fi")[5], "Ennen")
+
+
 class PlaceStore(unittest.TestCase):
     def test_import_links_events(self):
         from sg.store import place_store
@@ -444,6 +594,12 @@ class PlaceStore(unittest.TestCase):
         s.db.execute("insert into event (owner, tag, date, place, extra, origin) values "
                      "('I1','DEAT','1 JAN 1960','Byn (Gatan 1) (Burlöv Kommun) (Skåne Län) Skåne "
                      "Sverige (Kyrkobokförd Burlöv)','[]','import:t')")
+        # a name written with its parish and bare: the bare one goes with it, unless
+        # it names another county
+        for tag, plac in (("CHR", "Vallby, Adelöv, Jönköpings län"), ("BURI", "Vallby, Jönköpings län, Sverige"),
+                          ("EMIG", "Vallby, Kalmar län")):
+            s.db.execute("insert into event (owner, tag, date, place, extra, origin) values "
+                         "('I1', ?, '1900', ?, '[]', 'import:t')", (tag, plac))
         s.db.commit()
         from sg.records import geocode
         from sg.records import parish_names
@@ -454,10 +610,92 @@ class PlaceStore(unittest.TestCase):
         r = place_store.import_places(s, "test", gaz=tiny_gazetteer(), offline=True)
         links = dict(s.db.execute("select tag, place_id from event").fetchall())
         self.assertEqual(links, {"BIRT": "Källeryd/Göhestra", "RESI": "Adelöv/Mjölarp",
-                                 "DEAT": "parish:Burlöv"})
+                                 "DEAT": "parish:Burlöv", "CHR": "parish:Adelöv", "BURI": "parish:Adelöv",
+                                 "EMIG": None})
         self.assertEqual(r["places"], 3)
         mapped = {row[2]: row[8:10] for row in place_store.events_with_coords(s)}
         self.assertEqual(mapped["DEAT"], (55.6, 13.1))     # the list's point, via its own place row
+
+    def test_near_the_peoples_own_places(self):
+        """A village name left at a region is looked up near the other places of
+        the people who wrote it: the same name, two families, two villages."""
+        from sg.records import geocode, geonames
+        from sg.store import place_store, tree_store
+        d = Path(tempfile.mkdtemp())
+        s = tree_store.Store(d / "tree.sqlite")
+        self.addCleanup(s.db.close)
+        saved = dict(geonames._DUMPS)
+        self.addCleanup(lambda: (geonames._DUMPS.clear(), geonames._DUMPS.update(saved)))
+        geo = lambda gid, lat, lon: "\t".join([gid, "Kotikylä", "Kotikylä", "", str(lat), str(lon), "P", "PPL"]
+                                               + [""] * 11)
+        geonames._DUMPS["fi"] = geonames.Dump("fi", lines=[geo("1", 66.2, 28.2), geo("3", 61.0, 23.0)])
+        for pid, kind, lat, lon in (("r", "region", 67.7, 26.7), ("near", "town", 66.0, 28.0),
+                                    ("far", "town", 61.2, 23.1), ("off", "village", 63.1, 21.6)):
+            s.db.execute("insert into place values (?,?,?,null,null,null,null,null,null,?,?,?,'t','[]','{}','t')",
+                         (pid, pid, kind, lat, lon, kind))
+        s.db.execute("insert into family (id, husb, wife, origin) values ('F1', 'I1', 'I2', 't')")
+        for owner, plac, pid in (("I1", "Uusikunta, Finland", "near"), ("F1", "Finland, Lappi, Kotikylä", "r"),
+                                 ("I2", "Finland, Lappi, Kotikylä", "r"), ("I9", "Kaukana, Finland", "far"),
+                                 ("I9", "Finland, Kotikylä", "r"),
+                                 # far from all their places, and one letter off: the village by them
+                                 ("I2", "Finland, Kotinkylä", "off")):
+            s.db.execute("insert into event (owner, tag, date, place, extra, origin, place_id) "
+                         "values (?, 'RESI', '', ?, '[]', 'import:t', ?)", (owner, plac, pid))
+        stats = {}
+        place_store._near_own(s.db, geocode.Cache(d / "c.json"), "t", stats)
+        links = dict(s.db.execute("select place, place_id from event where place like '%kylä'").fetchall())
+        self.assertEqual(links, {"Finland, Lappi, Kotikylä": "geonames:1", "Finland, Kotikylä": "geonames:3",
+                                 "Finland, Kotinkylä": "geonames:1"})
+        self.assertEqual(stats, {"near the people's own places": 4})
+        self.assertIsNone(geonames._DUMPS["fi"].near("Kotinkylä", (66.2, 28.2), 5))   # no slip unasked
+        pair = geonames.Dump("fi", lines=[geo("5", 66.2, 28.2).replace("Kotikylä", "Kalkiainen")])
+        self.assertIsNone(pair.near("Kalliainen", (66.2, 28.2), 5, slip=True))     # one letter for another
+
+    def test_plac_map_to_a_finnish_kunta(self):
+        """A string plac_map.toml sends to a Finnish kunta gets the kunta's point."""
+        from sg.records import parish_names as pn
+        from sg.store import place_store
+        saved = pn._FI
+        self.addCleanup(lambda: setattr(pn, "_FI", saved))
+        pn._FI = pn.FinnishParishes(rows=[dict(qid="Q1", kind="kunta", label="Uusikunta", label_sv="", aliases="",
+                                               lat="63.6", lon="27.0", succ="")])
+        self.assertEqual(place_store._listed_finnish("wikidata:Q1"),
+                         (63.6, 27.0, "parish", "wikidata:Q1", "Uusikunta", "Uusikunta"))
+        self.assertIsNone(place_store._listed_finnish("wikidata:Q9"))
+
+    def test_bare_name_lent_by_a_parish_string_abroad(self):
+        """Abroad, a string placed at its parish lends each part it names to the
+        same name written bare; a Swedish string lends only its finest part."""
+        from sg.records import parish_names
+        from sg.records import parish_names as pn
+        from sg.store import place_store, tree_store
+        from tests.test_parish_names import names
+        saved, parish_names._DEFAULT = parish_names._DEFAULT, names()
+        self.addCleanup(lambda: setattr(parish_names, "_DEFAULT", saved))
+        s = tree_store.Store(Path(tempfile.mkdtemp()) / "tree.sqlite")
+        self.addCleanup(s.db.close)
+        saved_fi = pn._FI
+        self.addCleanup(lambda: setattr(pn, "_FI", saved_fi))
+        pn._FI = pn.FinnishParishes(rows=[dict(qid="Q2", kind="kunta", label="Isokunta", label_sv="", aliases="",
+                                               lat="67.4", lon="26.6", succ="")])
+        towns = {"wikidata:Q1": ("Uusikunta", (66.0, 28.0, "parish", "wikidata:Q1", "Uusikunta", "Uusikunta")),
+                 "osm:fi": ("Suomi", (64.0, 26.0, "country", "osm:fi", "Suomi", "")),
+                 "geonames:7": ("Mäki", (67.1, 28.6, "village", "geonames:7", "Mäki", "Isokunta"))}
+        cache = {"Finland, Kylä, Lapinkylä, Uusikunta": ("wikidata:Q1", "town"),
+                 "Finland, Lapinkylä": ("osm:fi", "town"),
+                 # found at a village in its parish: the other parts go to the parish
+                 "Finland, Mäki, Vanhakylä, Isokunta": ("geonames:7", "town"),
+                 "Finland, Vanhakylä": ("osm:fi", "town"),
+                 "Gården, Byn, Källeryd": ("parish:Källeryd", "parish"), "Byn": (None, "")}
+        for plac, (pid, _) in cache.items():
+            s.db.execute("insert into event (owner, tag, date, place, extra, origin, place_id) "
+                         "values ('I1', 'RESI', '', ?, '[]', 'import:t', ?)", (plac, pid))
+        stats = {}
+        place_store._same_name(s.db, tiny_gazetteer(), cache, towns, stats)
+        links = dict(s.db.execute("select place, place_id from event").fetchall())
+        self.assertEqual(links["Finland, Lapinkylä"], "wikidata:Q1")
+        self.assertEqual(links["Finland, Vanhakylä"], "wikidata:Q2")
+        self.assertIsNone(links["Byn"])
 
 
 if __name__ == "__main__":

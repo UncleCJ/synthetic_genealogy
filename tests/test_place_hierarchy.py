@@ -75,4 +75,9 @@ class Abroad(unittest.TestCase):
         self.assertEqual(h.label("Chicago? Nord Amerika"), "Chicago? Nord Amerika")
         self.assertEqual(h.label("Tjølling"), "Tjølling")
         self.assertFalse(h.votes)                # strings abroad vote for nothing
+        # a country written first goes last; the parish found for it is added
+        self.assertEqual(h.label("Finland, Kuusamo, Alakylä", "Kuusamo"), "Alakylä, Kuusamo, Finland")
+        self.assertEqual(h.label("Finland, Vanhakylä", "Uusikunta"), "Vanhakylä, Uusikunta, Finland")
+        # a region written after its parish stays after it
+        self.assertEqual(h.label("Finland, Uusikylä, Inkeri"), "Uusikylä, Inkeri, Finland")
 

@@ -1,0 +1,629 @@
+qid	kind	label	label_sv	aliases	lat	lon	succ
+Q400342	entinen kunta	Ahlainen	Vittisbofjärd	Ahlainen|Hvittisbofjärd|Ahlaisten kunta|Hvittisbofjärd|Vittisbofjärd	61.674722	21.620555	
+Q11850236	entinen kunta	Aitolahti	Aitolax	Aitolahden kunta	61.548136	23.891363	
+Q11850308	entinen kunta	Akaa	Ackas	Akaa|Akkas|Ackas|Akaan kunta	61.166667	23.868056	
+Q413747	kunta	Akaa	Ackas	Ackas|Akaan kaupunki	61.166667	23.868056	
+Q575090	entinen kunta	Alahärmä	Alahärmä	Alahärmä (kunta)|Alahärmän kunta	63.244444	22.855556	
+Q5980	kunta	Alajärvi	Alajärvi	Alajärven kaupunki|Alajärven kunta	63.000000	23.816667	
+Q206601	entinen kunta	Alastaro	Alastaro		60.954167	22.863889	
+Q830009	entinen kunta	Alatornio	Nedertorneå	Alatornio|Alatornion kunta|Nedertorneå	65.825163	24.177258	
+Q3366117	entinen kunta	Alaveteli	Nedervetil	Alaveteli|Ala-Veteli|Ala-Veteli|Nedervetil	63.700000	23.333333	
+Q996252	kunta	Alavieska	Alavieska	Alavieskan kunta	64.165278	24.306944	
+Q5981	kunta	Alavus	Alavo	Alavo kommun|Alavo stad|Alavus|Alavo|Alavuden kaupunki|Alavuden kunta	62.586111	23.619445	
+Q535405	entinen kunta	Angelniemi	Angelniemi	Båtsholm|Kalmusnäs|Kaxunge|Sapalahti|Angelniemen kunta	60.300000	22.900000	
+Q4765722	entinen kunta	Anjala	Anjala	Anjala (kunta)|Anjalan kunta	60.688889	26.807931	
+Q551368	entinen kunta	Anjalankoski	Anjalankoski	Ahvio|Ahvis|Ingerois|Inkeroinen|Kaipiainen|Kaipiais|Muhniemi|Rabbelugn|Takamaa|Wredeby|Anjalankosken kauppala|Anjalankosken kaupunki	60.750000	26.823611	
+Q15264	entinen kunta	Antrea	S:t Andree	Antrea|Sankt Andree|St. Andrae|St. Andree|Kamennogorsk|Sankt Andree	60.950833	29.130833	
+Q609922	entinen kunta	Anttola	Anttola	Anttolan kunta	61.583333	27.650000	
+Q713559	entinen kunta	Artjärvi	Artsjö	Artjärvi|Artjärven kunta|Artsjö	60.746667	26.053333	
+Q730285	kunta	Asikkala	Asikkala	Asikkalan kunta	61.172222	25.547222	
+Q730954	entinen kunta	Askainen	Villnäs	Askainen|Louhisaari|Villnäs kommun|Askainen (kunta)|Askaisten kunta|Villnäs	60.572222	21.865278	
+Q732159	kunta	Askola	Askola	Askolan kunta|Askula	60.527778	25.600000	
+Q774114	kunta	Aura	Aura	Brunkala|Prunkkala|Auran kunta|Prunkkala	60.650000	22.583333	
+Q672625	entinen kunta	Bergö	Bergö		62.968000	21.200000	
+Q15199541	entinen kunta	Björköby	Björköby		63.350000	21.316667	
+Q926232	entinen kunta	Bromarv	Bromarv	Bromarf|Bromarvi|Bromarf|Bromarvi	59.988056	23.033333	
+Q179706	kunta	Brändö	Brändö	Brändö (Åland)|Brändö, Åland|Brändö (kommun)|Brändö kommun|Brändö (Ahvenanmaa)|Brändö (kunta)|Brändön kunta|Präntiö	60.411667	21.045000	
+Q11855934	entinen kunta	Degerby	Degerby	Degerby (kommun)|Degerby kommun|Degerby (kunta)|Degerbyn kunta	60.084167	24.177500	
+Q1009619	entinen kunta	Dragsfjärd	Dragsfjärd	Dragsfjärd kommun|Dragsfjärdin kunta|Genböle|Kaxkäla|Kaxskäla	60.072222	22.469444	
+Q51909	kunta	Eckerö	Eckerö		60.222940	19.554980	
+Q1000113	entinen kunta	Elimäki	Elimä	Elimäki|Elimä kommun|Elimä|Elimäen kunta	60.720831	26.451389	
+Q1010490	entinen kunta	Eno	Eno	Enon kunta|Enon liikennelaitos	62.799722	30.149722	
+Q952920	kunta	Enonkoski	Enonkoski	Enonkosken kunta	62.088889	28.933333	
+Q984861	kunta	Enontekiö	Enontekis	Enontekiö|Enontekis kommun|Eanodat|Enontekiön kunta|Enontekis|Iänudâh	68.384722	23.638889	
+Q3365631	entinen kunta	Eräjärvi	Eräjärvi	Eräjärvi kommun|Eräjärven kunta|Eräjärvi (kunta)	61.577560	24.562880	
+Q47034	kunta	Espoo	Esbo	Esbo kommun|Esbo stad|Espoon kaupunki	60.205556	24.655555	
+Q999868	kunta	Eura	Eura	Euran kunta	61.133333	22.083333	
+Q1001783	kunta	Eurajoki	Euraåminne	Euraåminne kommun|Eurajoki|Euraåminne|Eurajoen kunta	61.200000	21.733333	
+Q5983	kunta	Evijärvi	Evijärvi	Evijärven kunta	63.366667	23.475000	
+Q51914	kunta	Finström	Finström	Finström (kommun)|Finströms kommun|Finströmin kunta|Finström (kunta)	60.229167	19.988889	
+Q829842	kunta	Forssa	Forssa	Forsa|Forsa|Forssan kauppala|Forssan kaupunki	60.813889	23.622222	
+Q179722	kunta	Föglö	Föglö	Föglö (kommun)|Föglö kommun|Föglö (kunta)|Föglön kunta	60.030555	20.387500	
+Q134675	kunta	Geta	Geta	Geta (kommun)|Geta kommun|Geta (kunta)|Getan kunta	60.374270	19.845770	
+Q11861078	entinen kunta	Haaga	Haga köping	Haga|Haaga (kauppala)|Haagan kauppala|Haga|Haga köping			
+Q316211	kunta	Haapajärvi	Haapajärvi	Haapajärven kauppala|Haapajärven kaupunki|Haapajärven kunta	63.748611	25.318056	
+Q3440711	entinen kunta	Haapasaari	Aspö	Länsipää|Uustinpuoli|Aspö|Länsipää	60.289167	27.192222	
+Q819387	kunta	Haapavesi	Haapavesi	Haapaveden kaupunki	64.137500	25.366667	
+Q1569280	kunta	Hailuoto	Karlö	Hailuoto|Carlö|Hailuodon kunta|Hailuoto (kunta)|Karlö	65.016667	24.716667	
+Q1571103	entinen kunta	Halikko	Halikko	Halikon kunta	60.397222	23.077778	
+Q999236	kunta	Halsua	Halso	Halso kommun|Halso|Halsuan kunta	63.459536	24.172133	
+Q367780	kunta	Hamina	Fredrikshamn	Hamina|Veckelax Nystad|Fredrikshamn|Haminan kaupunki|Vehkalahden Uusikaupunki|Ympyräkaupunki	60.569722	27.198056	
+Q134685	kunta	Hammarland	Hammarland	Hammarland (kommun)|Hammarland kommun|Hammarlands kommun|Hammarlandin kunta|Hammarland (kunta)	60.216667	19.740278	
+Q543717	kunta	Hankasalmi	Hankasalmi	Hankasalmen kunta	62.388889	26.436111	
+Q216790	kunta	Hanko	Hangö	Hangö stad|Hanko|Hangö|Hangon kaupunki	59.823611	22.968056	
+Q986578	kunta	Harjavalta	Harjavalta	Harjavallan kauppala|Harjavallan kaupunki|Harjavallan kunta	61.313889	22.141667	
+Q3433993	entinen kunta	Harlu		Harlun kunta	61.803889	30.937500	
+Q1010494	kunta	Hartola	Gustav Adolfs	Gustav Adolfs kommun|Hartola|Hartola kommun|Gustav Adolfs|Hartolan kunta	61.578405	26.014206	
+Q965172	kunta	Hattula	Hattula	Hattulan kunta	61.055556	24.370833	
+Q1013639	entinen kunta	Hauho	Hauho	Hauhon kunta	61.172222	24.562500	
+Q985443	entinen kunta	Haukipudas	Haukipudas	Haukipudas kyrka|Haukiputaa|Haukiputaan kunta	65.183333	25.350000	
+Q1589322	entinen kunta	Haukivuori	Haukivuori		62.020833	27.208333	
+Q369720	kunta	Hausjärvi	Hausjärvi	Hausjärven kunta	60.787500	25.027778	
+Q27839502	entinen kunta	Heinjoki	Heinjoki				
+Q849934	kunta	Heinola	Heinola	Heinolan kaupunki	61.205236	26.034841	
+Q11861973	entinen kunta	Heinolan maalaiskunta	Heinola landskommun	Heinolan maalaiskunta|Heinolan mlk|Heinola landskommun|Heinolan mlk	61.250000	26.066700	
+Q1009124	kunta	Heinävesi	Heinävesi	Heinäveden kunta	62.426389	28.630556	
+Q1757	kunta	Helsinki	Helsingfors	Helsingfors stad|Helsinki|Hesa|Helsingin kaupunki|Hesa|Hki	60.170833	24.937500	
+Q138816345	entinen kunta	Hiitola	Hiitola				
+Q3434032	entinen kunta	Hiittinen	Hitis		59.891667	22.521667	
+Q1025731	entinen kunta	Himanka	Himango	Himango kommun|Himanka|Rauma|Himangan kunta|Himango|Himanka (kunta)|Kannuskylä|Kokko-treffen|Rauma|Rautila|Roima|Sautinkari|Tomujoki	64.061111	23.654169	
+Q3432796	entinen kunta	Hinnerjoki	Hinnerjoki		60.999583	21.983986	
+Q607778	kunta	Hirvensalmi	Hirvensalmi	Hirvensalmen kunta	61.638889	26.780556	
+Q990578	kunta	Hollola	Hollola	Hollolan kunta	60.988607	25.512814	
+Q579149	entinen kunta	Honkajoki	Honkajoki	Hongonjoen kunta|Hongonjoki|Hongonjoki (kunta)|Honkajoen kunta|Honkajoki (kunta)	61.993056	22.263889	
+Q3366345	entinen kunta	Honkilahti	Honkilax	Honkilahti|Honkilahden kunta|Honkilax	60.966667	22.116667	Q999868
+Q1025722	entinen kunta	Houtskari	Houtskär	Hotskär kommun|Houtskari|Houtskär	60.222219	21.372219	Q1010550
+Q165285	kunta	Huittinen	Vittis	Huittinen|Hvittis|Huittinen (kaupunki)|Huittinen (kunta)|Huittisten kaupunki|Huittisten kunta|Hvittis|Suur-Huittinen|Vittis	61.176389	22.698611	
+Q1005129	kunta	Humppila	Humppila	Humppilan kunta	60.923611	23.368056	
+Q3105912	entinen kunta	Huopalahti	Hoplax	Hoplax kommun|Huopalahden kunta|Huopalahti|Hoplax|Hoplax kommun|Huopalahden kunta	60.210000	24.890000	
+Q984934	kunta	Hyrynsalmi	Hyrynsalmi	Hyrynsalmi kommun|Hyrynsalmen kunta	64.676389	28.494444	
+Q207753	kunta	Hyvinkää	Hyvinge	Hyvinge stad|Hyvinkään kauppala|Hyvinkään kaupunki|Hyvinkään kunta	60.630556	24.859722	
+Q3434015	entinen kunta	Hyvinkään maalaiskunta	Hyvinge landskommun	Hyvinge landskommun|Hyvinkään kunta|Hyvinkään mlk	60.609900	24.646500	
+Q1025738	entinen kunta	Hämeenkoski	Hämeenkoski	Koski Hl|Hämeenkosken kunta|Hämeen läänin Kosken kunta|Hämeen läänin Koski|Hl Kosken kunta|Hl. Kosken kunta|Hl Koski|Hl. Koski|Kosken Hl kunta|Koski, Hämeen lääni|Koski Hl|Koski Hl.	61.025000	25.150000	
+Q996656	kunta	Hämeenkyrö	Tavastkyro	Hämeenkyrö|Tavastkyro kommun|Hämeenkyrön kunta|Tavastkyro	61.633333	23.200000	
+Q202158	kunta	Hämeenlinna	Tavastehus	Hämeenlinna|Tavastehus stad|Hämeenlinnan kaupunki|HML|Tavastehus	60.994444	24.466667	
+Q3433047	entinen kunta	Hämeenlinnan maalaiskunta	Tavastehus landskommun	Hämeenlinnan mlk	61.007600	24.480900	
+Q853584	kunta	Ii	Ijo	Ii (kunta)|Iin kunta|Ijo	65.316667	25.372222	
+Q3432734	entinen kunta	Iisalmen maalaiskunta	Idensalmi landskommun	Iisalmen mlk|Idensalmi landskommun|Iisalmen mlk			
+Q109330582	entinen kunta	Iisalmi	Iisalmi				
+Q748533	kunta	Iisalmi	Idensalmi	Idensalmi|Iisalmen kaupunki	63.556667	27.188333	
+Q853673	kunta	Iitti	Itis	Iitti|Itis kommun|Iitin kunta|Itis	60.883333	26.333333	
+Q735133	kunta	Ikaalinen	Ikalis	Ikaalinen|Ikaalisten kauppala|Ikaalisten kaupunki|Ikalis	61.769444	23.068056	
+Q11864468	entinen kunta	Ikaalisten maalaiskunta		Ikaalisten mlk	61.775833	23.020000	Q735133
+Q5985	kunta	Ilmajoki	Ilmola	Ilmajoki|Ilmola kommun|Ilmajoen kunta|Ilmola	62.731944	22.580556	
+Q283599	kunta	Ilomantsi	Ilomants	Ilomants kommun|Ilomantsin kunta	62.672222	30.930556	
+Q211020	kunta	Imatra	Imatra	Imatran kauppala|Imatran kaupunki	61.193056	28.776389	
+Q18623084	entinen kunta	Impilahti	Impilax	Imbilahti|Impilahti|Imbilahti|Impilax	61.671588	31.157309	
+Q755702	kunta	Inari	Enare	Enare kommun|Aanaar|Aanar|Anar|Anár|Enare|Inari (kunta)|Inarin kunta	68.905470	27.017602	
+Q1025692	entinen kunta	Iniö	Iniö	Iniö (kommun)|Iniö kommun|Iniö (kunta)|Iniön kunta|Radio Iniö	60.397222	21.386111	Q1010550
+Q986331	kunta	Inkoo	Ingå	Ingå kommun|Inkoo|Ingå|Inkoon kunta	60.045833	24.005556	
+Q5986	kunta	Isojoki	Storå	Isojoki|Isojoen kunta|Storå	62.113889	21.958333	
+Q571384	kunta	Isokyrö	Storkyro	Isokyrö|Isokyrö (kunta)|Isokyrön kunta|Isonkyrön kunta|Storkyro	63.000000	22.316667	
+Q2466418	entinen kunta	Jaakkima	Jakimvaara	Jaakimvaara|Jaakkima|Jaakimvaara|Jakimvaara	61.518333	30.127500	
+Q1011082	entinen kunta	Jaala	Jaala	Jaala (kunta)|Jaalan kunta	61.050000	26.481944	
+Q5988	entinen kunta	Jalasjärvi	Jalasjärvi	Jalasjärven kunta	62.491667	22.766667	
+Q374324	kunta	Janakkala	Janakkala	Janakkalan kunta	60.922222	24.647222	
+Q3366120	entinen kunta	Jepua	Jeppo	Jepua|Jeppo	63.400000	22.616667	
+Q186237	kunta	Joensuu	Joensuu	Joensuun kaupunki	62.600000	29.763889	
+Q1190778	entinen kunta	Johannes	S:t Johannes, Karelska näset	Sovjetsk	60.531111	28.668056	
+Q5408248	entinen kunta	Jokijärvi	Jokijärvi	Jokijärvi (kylä)|Jokijärvi (Taivalkoski)	65.510236	28.583968	
+Q997600	kunta	Jokioinen	Jockis	Jockis kommun|Jokioinen|Jockis|Jokioisten kunta	60.804167	23.486111	
+Q176178	kunta	Jomala	Jomala	Jomala (kommun)|Jomala kommun|Jomala (kunta)|Jomalan kunta	60.152778	19.948611	
+Q1641672	kunta	Joroinen	Jorois	Joroinen|Jorois kommun|Jorois|Joroisten kunta	62.179167	27.827778	
+Q993058	kunta	Joutsa	Joutsa	Joutsan kunta	61.741667	26.115278	
+Q829851	entinen kunta	Joutseno	Joutseno	Joutsenon kaupunki|Joutsenon kunta	61.118056	28.509722	Q181854
+Q990548	entinen kunta	Juankoski	Strömsdal	Juankoski|Jukkais|Juankosken kaupunki|Juankosken kunta|Strömsdal	63.063889	28.327778	
+Q1369780	entinen kunta	Jurva	Jurva	Jurvan kunta	62.686111	21.981945	
+Q935867	kunta	Juuka	Juga	Juuka|Juga|Juuan kunta	63.241667	29.252778	
+Q1009127	kunta	Juupajoki	Juupajoki	Juupajoen kunta	61.796667	24.370000	
+Q1000117	kunta	Juva	Juva	Jockas|Jockas kommun|Jukainen|Juva|Jockas|Jukainen|Juvan kunta	61.897222	27.856945	
+Q134620	kunta	Jyväskylä	Jyväskylä	Jkl|Jyväskylän kaupunki	62.240278	25.744444	
+Q999242	entinen kunta	Jyväskylän maalaiskunta	Jyväskylä landskommun	Jyväskylä lk|Jyväskylän maalaiskunta|Jyväskylän mlk|Jkl mlk|Jyväskylä landskommun|Jyväskylän mlk|Jyväskylän mlk.	62.288889	25.741667	
+Q1009634	kunta	Jämijärvi	Jämijärvi	Jämijärven kunta|Jämijärvi (kunta)	61.816667	22.691667	
+Q642696	kunta	Jämsä	Jämsä	Jämsän kauppala|Jämsän kaupunki|Jämsän kunta	61.863889	25.190278	
+Q992990	entinen kunta	Jämsänkoski	Jämsänkoski	Jämsänkosken kaupunki|Jämsänkosken kunta	61.918056	25.170833	
+Q2925272	entinen kunta	Jäppilä	Jäppilä	Jäppilän kunta	62.377778	27.434722	
+Q208293	kunta	Järvenpää	Träskända	Järvenpää|Träskända stad|Järvenpään kauppala|Järvenpään kaupunki|Träskända	60.472222	25.088889	
+Q142362928	entinen kunta	Jääski	Jäskis	Jääskis	61.045040	28.927153	Q211020
+Q735563	kunta	Kaarina	S:t Karins	Kaarina|Sankt Karins|St Karins|S:t Karins kommun|S:t Karins stad|Kaarina (kaupunki)|Kaarina (kunta)|Kaarinan kaupunki|Kaarinan kunta|Sankt Karins|S:t Karins	60.406945	22.372222	
+Q984464	entinen kunta	Kaarlela	Karleby kommun	Gamlakarleby landskommun|Kaarlela|Karleby|Karleby kommun|Karleby socken|Kokkolan maalaiskunta|Kokkolan mlk|Gamlakarleby landskommun|Kaarlelan kunta|Karleby|Karleby kommun|Kokkolan maalaiskunta|Kokkolan mlk|Kokkolan pitäjä	63.827417	23.129333	
+Q1025748	kunta	Kaavi	Kaavi	Kaavin kunta	62.975000	28.483333	
+Q193180	kunta	Kajaani	Kajana	Kajaani|Kajaanin kaupunki|Kajana	64.225000	27.733333	
+Q3433327	entinen kunta	Kajaanin maalaiskunta	Kajana landskommun	Kajaanin maalaiskunta|Kajaanin mlk|Kajaanin mlk|Kajana landskommun			
+Q1639838	entinen kunta	Kakskerta	Kakskerta	Brinkhall|Kulho klint|Kakskerran kunta	60.366667	22.216667	
+Q939758	kunta	Kalajoki	Kalajoki	Kalajoen kaupunki|Kalajoen kunta|Kalajoki (kaupunki)|Kalajoki (kunta)	64.259722	23.948611	
+Q3366114	entinen kunta	Kalanti	Kaland	Kalanti|Nykyrko|Uusikirkko Tl|Kaland|Kalannin kunta|Nykyrko|Tl Uudenkirkon kunta|Turun läänin Uudenkirkon kunta|Turun läänin Uusikirkko|Uudenkirkon Tl kunta|Uusikirkko T.l.|Uusikirkko Tl	60.818600	21.556300	
+Q930181	entinen kunta	Kalvola	Kalvola	Kalvolan kunta	61.091667	24.134722	
+Q986322	kunta	Kangasala	Kangasala	Kangasalan kaupunki|Kangasalan kunta	61.463889	24.065000	
+Q1580024	entinen kunta	Kangaslampi	Kangaslampi	Kangaslammin kunta	62.295833	28.251389	
+Q1025714	kunta	Kangasniemi	Kangasniemi	Kangasniemen kunta	61.990278	26.643056	
+Q990569	kunta	Kankaanpää	Kankaanpää	Kankaanpää (kaupunki)|Kankaanpää (kunta)|Kankaanpään kauppala|Kankaanpään kaupunki|Kankaanpään kunta	61.804167	22.394445	
+Q986722	kunta	Kannonkoski	Kannonkoski	Kannonkosken kunta	62.976389	25.262500	
+Q984927	kunta	Kannus	Kannus	Kannuksen kaupunki|Kannuksen kunta	63.901745	23.915054	
+Q2392663	entinen kunta	Karhula	Karhula	Karhulan kauppala	60.515222	26.933250	
+Q5991	kunta	Karijoki	Bötom	Bötom kommun|Karijoki|Karijoen kunta	62.306944	21.706944	
+Q910021	entinen kunta	Karinainen	Karinais	Karinainen|Karinais kommun|Karinais|Karinaisten kunta	60.702760	22.753372	
+Q990581	entinen kunta	Karjaa	Karis	Karis kommun|Karis köping|Karis stad|Karjaa|Karis|Karjaan kauppala|Karjaan kaupunki|Karjaan kunta	60.070833	23.662500	
+Q1685702	entinen kunta	Karjaan maalaiskunta	Karis landskommun	Karjaan maalaiskunta|Karis landskommun|Karjaan mlk	60.158040	23.839140	
+Q3432496	entinen kunta	Karjala	Karjala	Karjalan kunta	60.785639	22.074583	
+Q990572	entinen kunta	Karjalohja	Karislojo	Karislojo kommun|Karjalohja|Karislojo|Karjalohjan kunta	60.240278	23.718056	
+Q530309	kunta	Karkkila	Högfors	Karkkila|Karkkilan kaupunki	60.534722	24.209722	
+Q3432693	entinen kunta	Karkku	Karkku	Sastamala|Karkun kunta|Saastmala|Sastamala	61.445917	23.045194	
+Q288192	kunta	Karstula	Karstula	Karstulan kunta	62.877778	24.802778	
+Q1734675	entinen kunta	Karttula	Karttula	Karttulan kunta	62.896667	26.966667	
+Q1018408	entinen kunta	Karuna	Karuna		60.270278	22.544444	
+Q831823	entinen kunta	Karunki	Karunki	Karungi|Karungi	66.033333	24.016667	Q214021
+Q1010034	kunta	Karvia	Karvia	Karvian kunta	62.133333	22.558333	
+Q1735037	kunta	Kaskinen	Kaskö	Kaskinen|Kaskö stad|Casköö|Kaskin|Kaskisöö|Kaskisöyen|Kaskisten kaupunki|Kaskö|Kyperäsaari	62.384722	21.222222	
+Q5992	kunta	Kauhajoki	Kauhajoki	Kauhajoen kaupunki|Kauhajoen kunta|Kauhajoki (kaupunki)|Kauhajoki (kunta)	62.423611	22.176389	
+Q6009	kunta	Kauhava	Kauhava	Kauhavan kaupunki|Kauhavan kunta	63.101389	23.063889	
+Q132225699	entinen kunta	Kaukola	Kaukola				
+Q2364047	entinen kunta	Kaukola	Kaukola		61.055278	29.793056	
+Q208287	kunta	Kauniainen	Grankulla	Grani|Grankulla stad|Kauniainen|Grani|Grankulla|Kauniaisten kaupunki	60.209722	24.729167	
+Q1009345	kunta	Kaustinen	Kaustby	Kaustby kommun|Kaustinen|Kaustby|Kaustinen (kunta)|Kaustisen kunta	63.548611	23.690278	
+Q3432699	entinen kunta	Kauvatsa	Kauvatsa	Kauvatsan kunta	61.309692	22.539397	
+Q11870742	entinen kunta	Keikyä	Keikyä	Keikyän kunta	61.271111	22.702222	Q252873
+Q1534714	kunta	Keitele	Keitele	Keiteleen kunta|Keitele (kunta)	63.179167	26.350000	
+Q203619	kunta	Kemi	Kemi	Giepma|Kemi stad|Kemin kaupunki	65.733635	24.563416	
+Q11980488	entinen kunta	Kemijärven maalaiskunta	Kemijärvi landskommun	Kemijärven maalaiskunta|Kemijärven mlk|Kemiträsks landskommun|Giemajávrri dálongielda|Kemijärven mlk|Kemijärvi landskommun|Kemiträsks landskommun	66.716667	27.433333	
+Q744704	kunta	Kemijärvi	Kemijärvi	Giemajávri|Kemiträsk|Giemajávri|Kemijärven kaupunki|Kemiträsk	66.715018	27.430578	
+Q859608	kunta	Keminmaa	Keminmaa	Kemi landskommun|Kemin maalaiskunta|Kemin maalaiskunta|Keminmaan kunta	65.798981	24.542629	
+Q425790	entinen kunta	Kemiö	Kimito	Kemiö|Kimito kommun|Kemiön kunta|Kimito	60.163889	22.727778	
+Q596607	kunta	Kemiönsaari	Kimitoön	Kemiönsaaren kunta|Kemiönsaari|Kimitoöns kommun|Kemiönsaaren kunta|Kimitoön|Kimitoöns kommun	60.163889	22.727778	
+Q985451	kunta	Kempele	Kempele	Kempeleen kunta	64.912500	25.508333	
+Q216900	kunta	Kerava	Kervo	Kerava|Kervo stad|Keravan kauppala|Keravan kaupunki|Kervo	60.402778	25.100000	
+Q1025740	entinen kunta	Kerimäki	Kerimäki	Haapala|Haapala|Haapalan kunta|Kerimäen kunta	61.916667	29.283333	
+Q992303	entinen kunta	Kestilä	Kestilä	Kestilän kunta	64.351389	26.279167	
+Q1002499	entinen kunta	Kesälahti	Kesälahti	Kesälaks|Kesälax|Keselaks|Kesälahden kunta|Kesälax	61.891667	29.833333	
+Q742854	kunta	Keuruu	Keuru	Keuru kommun|Keuru stad|Keuru|Keuruun kaupunki|Keuruun kunta	62.259722	24.706945	
+Q990563	kunta	Kihniö	Kihniö	Kihniön kunta	62.208333	23.179167	
+Q1724211	entinen kunta	Kiihtelysvaara	Kiihtelysvaara	Kiihtelysvaaran kunta	62.493056	30.251389	
+Q1641643	entinen kunta	Kiikala	Kiikala	Kiikalan kunta	60.461111	23.552778	
+Q3432678	entinen kunta	Kiikka	Kiikka	Kiikan kunta	61.320778	22.775389	Q252873
+Q999298	entinen kunta	Kiikoinen	Kikois	Kiikoinen|Kiikoisten kunta|Kikois	61.450000	22.575000	
+Q992275	entinen kunta	Kiiminki	Kiminge	Kiiminki|Kiimingin kunta|Kiminge	65.133333	25.775000	
+Q999255	kunta	Kinnula	Kinnula	Kinnulan kunta	63.366667	24.966667	
+Q748092	kunta	Kirkkonummi	Kyrkslätt	Kirkkonummi|Kyrkslätt kommun|Kyrkslätts kommun|Kirkkonummen kunta|Kyrkslätt|Pilvijärvi	60.123611	24.438889	
+Q3366540	entinen kunta	Kirvu	Kirvus		61.075000	29.298333	
+Q668748	entinen kunta	Kisko	Kisko	Kiskon kunta	60.265278	23.447222	
+Q491603	kunta	Kitee	Kides	Kides kommun|Kides stad|Kitee|Kides|Kiteen kaupunki|Kiteen kunta	62.098611	30.137500	
+Q593942	kunta	Kittilä	Kittilä	Gihttel|Kittâl|Kittilän kunta	67.653128	24.911438	
+Q1743976	entinen kunta	Kiukainen	Kiukais	Kiukainen|Kiukais|Kiukaisten kunta|Rantua	61.206945	22.083333	
+Q124919	kunta	Kiuruvesi	Kiuruvesi	Kiuruveden kaupunki|Kiuruveden kunta	63.652778	26.619444	
+Q132227659	entinen kunta	Kivennapa	Kivinebb				
+Q594558	kunta	Kivijärvi	Kivijärvi	Kivijärven kunta	63.120000	25.075000	
+Q425733	entinen kunta	Kodisjoki	Kodisjoki	Kodisjoen kunta	61.027778	21.687500	
+Q3432716	entinen kunta	Koijärvi	Koijärvi	Koijärven kunta	60.950000	23.650000	
+Q18682037	entinen kunta	Koiviston kauppala	Björkö	Koivisto|Koivisto	60.366667	28.616667	
+Q11961264	entinen kunta	Koiviston maalaiskunta	Björkö landskommun	Koivisto (kunta)|Koiviston mlk			
+Q3366137	entinen kunta	Koivulahti	Kvevlax	Koivulahti|Kvevlax kommun|Koivulahden kunta|Kvevlax	63.160278	21.837500	
+Q986409	kunta	Kokemäki	Kumo	Kokemäki|Kokemäen kauppala|Kokemäen kaupunki|Kokemäen kunta|Kumo	61.255556	22.348611	
+Q207891	kunta	Kokkola	Karleby	Gamla Carleby|Gamlakarleby|Gamlakarleby stad|Karleby stad|Kokkola|Gamla Carleby|Gamlakarleby|Karleby|Kokkolan kaupunki|Vanhakaarlepyy|Vanha Kaarlepyy	63.837583	23.131962	
+Q543882	kunta	Kolari	Kolari	Kolarin kunta	67.331718	23.788974	
+Q403316	entinen kunta	Konginkangas	Konginkangas	Kömi|Konginkankaan kunta	62.779250	25.806333	
+Q687211	kunta	Konnevesi	Konnevesi	Konneveden kunta|Konnevesi (kunta)	62.627778	26.287500	
+Q737534	kunta	Kontiolahti	Kontiolax	Kontiolahti|Kontiolax kommun|Kontiolahden kunta|Kontiolax	62.766667	29.850000	
+Q999821	entinen kunta	Korpilahti	Korpilax	Korpilahti|Korpilaks|Korpilahden kunta|Korpilax	62.016667	25.561111	
+Q3434108	entinen kunta	Korpiselkä	Korpiselkä		62.335000	31.011135	
+Q305440	entinen kunta	Korppoo	Korpo	Korppoo|Korpo	60.162500	21.562500	Q1010550
+Q1498986	kunta	Korsnäs	Korsnäs	Korsnäs kommun|Korsnäs Kommun|Korsnäsin kunta	62.783333	21.183333	
+Q1025741	entinen kunta	Kortesjärvi	Kortesjärvi	Kortesjärven kunta	63.300000	23.156944	
+Q1004854	entinen kunta	Koskenpää	Koskenpää		62.083333	25.133333	
+Q1017142	kunta	Koski Tl	Koskis	Koski|Kosken Tl kunta|Koski|Koskis|Koski Tl:n kunta|Tl Kosken kunta|Tl. Kosken kunta|Tl Koski|Tl. Koski|Turun läänin Kosken kunta|Turun läänin koski	60.654167	23.140278	
+Q192155	kunta	Kotka	Kotka	Kotkan kaupunki	60.466667	26.945833	
+Q204382	kunta	Kouvola	Kouvola	Kouvolan kauppala|Kouvolan kaupunki	60.868056	26.704167	
+Q659642	kunta	Kristiinankaupunki	Kristinestad	Kristiinankaupunki|Kristinestads stad|Kristinestad stad|Staden Kristinestad|Kristiina|Kristiinankaupungin kaupunki|Kristinestad	62.273611	21.377778	
+Q1789963	kunta	Kruunupyy	Kronoby	Kronoby kommun|Kruunupyy|Kronoby|Kruununkylä|Kruunupyy (kunta)|Kruunupyyn kunta|Kruunupyyn pitäjä	63.725000	23.033333	
+Q1025697	entinen kunta	Kuhmalahti	Kuhmalahti	Kuhmalaks|Kuhmalax|Pento|Kuhmalahden kunta|Kuhmalax|Pento	61.505000	24.566667	
+Q939771	kunta	Kuhmo	Kuhmo	Kuhmoniemi|Kuhmoniemen kunta|Kuhmoniemi|Kuhmon kaupunki|Kuhmon kunta	64.127778	29.518055	
+Q585888	kunta	Kuhmoinen	Kuhmois	Kuhmoinen|Kuhmois|Kuhmoisten kunta	61.566667	25.183333	
+Q201835	entinen kunta	Kuivaniemi	Kuivaniemi	Kuivaniemen kunta	65.604167	25.208333	
+Q4131730	entinen kunta	Kullaa	Kulla	Kullaa|Kulla	61.466667	22.166667	
+Q1409059	entinen kunta	Kulosaari	Brändö	Brändö, Helsingfors|Brändö Nl.|Kulis|Kulosaari|Brändö|Brändö Nl.|Kulis	60.189582	25.007474	
+Q179726	kunta	Kumlinge	Kumlinge	Kumlinge (kommun)|Kumlinge kommun|Kumlinge (kunta)|Kumlingen kunta|Kumlingin kunta|Kumlinki	60.258333	20.778333	
+Q2389263	entinen kunta	Kuolemajärvi	Kuolemajärvi	Hatialahti|Kuolemanjärvi|Pionerskoje	60.374445	28.968056	
+Q162279	kunta	Kuopio	Kuopio	Kpo|Kuopion kaupunki	62.892500	27.678333	
+Q673728	entinen kunta	Kuopion maalaiskunta	Kuopio landskommun	Kuopion mlk|Kuopio landskommun|Kuopion mlk|Kuopion pitäjä	62.847700	27.637500	
+Q1004188	entinen kunta	Kuorevesi	Kuorevesi	Kuoreveden kunta	61.850000	24.816667	
+Q6012	kunta	Kuortane	Kuortane	Kuortaneen kunta	62.805556	23.506944	
+Q6016	kunta	Kurikka	Kurikka	Kurikan kaupunki|Kurikan kunta	62.616667	22.400000	
+Q15839066	entinen kunta	Kurkijoki	Kronoborg	Kurkijoki|Kronoborg	61.300000	29.889167	
+Q1025732	entinen kunta	Kuru	Kuru	Kuru kommun|Kurun kunta	61.876944	23.725000	
+Q807900	kunta	Kustavi	Gustavs	Gustafs|Gustavs kommun|Kustavi|Gustavs|Kustavin kunta	60.545833	21.358333	
+Q207999	kunta	Kuusamo	Kuusamo	Kuusamo stad|Guossán|Kuusamon kaupunki|Kuusamon kunta	65.966667	29.183333	
+Q985564	entinen kunta	Kuusankoski	Kuusankoski		60.908333	26.623611	
+Q1794747	entinen kunta	Kuusisto	Kustö	Kuusisto	60.383333	22.400000	
+Q531620	entinen kunta	Kuusjoki	Kuusjoki	Kuusjoen kunta	60.520833	23.220833	
+Q1641581	entinen kunta	Kylmäkoski	Kylmäkoski	Kylmäkosken kunta	61.150000	23.691667	
+Q3353395	entinen kunta	Kymi	Kymmene	Kymi|Kymin kunta|Kymmene	60.507445	26.904326	
+Q1000109	kunta	Kyyjärvi	Kyyjärvi	Kyyjärven kunta	63.043056	24.563889	
+Q83384413	entinen kunta	Kyyrölä					
+Q3433316	entinen kunta	Käkisalmen maalaiskunta	Kexholms landskommun	Käkisalmen mlk	60.983767	30.116272	
+Q7977	entinen kunta	Käkisalmi	Kexholm	Käkisalmi|Priozersk|Kexholm|Korela|Priozersk	61.039280	30.129070	
+Q646502	entinen kunta	Kälviä	Kelviå	Kälviä|Kelviå (ort i Finland)|Kälviän kunta|Kelviå	63.860670	23.452890	
+Q934386	kunta	Kärkölä	Kärkölä	Kärkölän kunta	60.868056	25.277778	
+Q992393	kunta	Kärsämäki	Kärsämäki	Kärsemby|Kärsämä|Kärsämäen kunta|Kärsämäki (kunta)	63.979167	25.758333	
+Q179730	kunta	Kökar	Kökar	Kökar (kommun)|Kökar kommun|Kökarin kunta|Kökar (kunta)	59.920833	20.909722	
+Q1000119	entinen kunta	Köyliö	Kjulo	Kjulo kommun|Köyliö|Kjulo|Köyliö (kunta)|Köyliön kunta	61.118611	22.307500	
+Q157439	entinen kunta	Lahdenpohja	Lahdenpohja		61.516667	30.200000	
+Q28911	kunta	Lahti	Lahtis	Lachtis|Lahtis stad|Lahden kaupunki	60.980381	25.654988	
+Q1580271	kunta	Laihia	Laihela	Laihia|Laihian kunta	62.976389	22.011111	
+Q807901	kunta	Laitila	Letala	Laitila|Laitilan kaupunki|Laitilan kunta|Letala	60.879167	21.693056	
+Q1025715	entinen kunta	Lammi	Lampis	Evo|Lammi|Lammin kunnanvaltuusto|Lammin kunta|Lampis	61.079167	25.011111	
+Q647849	kunta	Lapinjärvi	Lappträsk	Lapinjärvi|Lappträsk kommun|Lapinjärven kunta|Lapinjärvi (kunta)	60.623611	26.197222	
+Q519763	kunta	Lapinlahti	Lapinlax	Lapinlahti|Lapinlax kommun|Lapinlahden kunta|Lapinlax	63.366667	27.391944	
+Q6020	kunta	Lappajärvi	Lappajärvi	Lappajärvi kommun|Lappajärven kunta|Lappajärvi (kunta)	63.218056	23.629167	
+Q3434042	entinen kunta	Lappee	Lappvesi	Lappee|Lapvesi|Lappeen kunta|Lappvesi|Lapvesi	60.866111	28.299722	
+Q181854	kunta	Lappeenranta	Villmanstrand	Lappeenranta|Lappstrand|Lappeenrannan kaupunki|Villmanstrand	61.058333	28.186111	
+Q1544769	entinen kunta	Lappi	Lappi	Lappi kommun|Lappi Tl|Lapin kunta|Lapin pitäjä|Lappi (kunta)|Lappi Tl|Rauman Lappi	61.101389	21.844445	
+Q6023	kunta	Lapua	Lappo	Lapuan kauppala|Lapuan kaupunki|Lapuan kunta	62.970000	23.006944	
+Q3434093	entinen kunta	Lapväärtti	Lappfjärd	Lapväärtti|Lappfjärd|Lapväärtin kunta	62.246806	21.521528	
+Q990553	kunta	Laukaa	Laukas	Laukaa|Laukas kommun|Laukaan kunta|Laukas	62.413889	25.954167	
+Q3440679	entinen kunta	Lauritsala	Lauritsala	Lauritsalan kauppala	61.070833	28.259722	
+Q2329425	entinen kunta	Lavansaari	Lövskär		60.010000	27.848611	
+Q1009604	entinen kunta	Lavia	Lavia	Lavian kunta	61.595833	22.586111	
+Q1641563	entinen kunta	Lehtimäki	Lehtimäki	Lehtimäen kunta	62.817778	23.943333	
+Q1025712	entinen kunta	Leivonmäki	Leivonmäki	Leivonmäen kunta	61.915278	26.123611	
+Q180327	kunta	Lemi	Lemi	Klemis|Klemis|Lemin kunta	61.061111	27.804167	
+Q176186	kunta	Lemland	Lemland	Lemland (kommun)|Lemlands kommun|Lemlandin kunta|Lemland (kunta)|Lemlannin kunta|Lemlanti	60.069444	20.086111	
+Q838821	kunta	Lempäälä	Lembois	Lempäälä|Lembois|Lempäälän kunta	61.313889	23.752778	
+Q1641588	entinen kunta	Lemu	Lemo	Lemo kommun|Lemu|Lemo|Lemu (kunta)|Lemun kunta	60.569444	21.968055	
+Q614088	kunta	Leppävirta	Leppävirta	Leppävirran kunta	62.491667	27.787500	
+Q1009103	kunta	Lestijärvi	Lestijärvi	Lestijärven kunta	63.524802	24.665803	
+Q608752	kunta	Lieksa	Lieksa	Brahea|Lieksan kauppala|Lieksan kaupunki	63.318056	30.025000	
+Q1017108	kunta	Lieto	Lundo	Lieto|Liedon kaupunki|Liedon kunta|Lundo	60.504167	22.458333	
+Q1005071	entinen kunta	Liljendal	Liljendal	Liljendal kommun|Liljendalin kunta|Liljentaali	60.572219	26.052780	
+Q985461	kunta	Liminka	Limingo	Limingo kommun|Liminka|Limingan kunta|Limingo	64.808333	25.416667	
+Q608803	kunta	Liperi	Libelits	Libelits kommun|Liperi|Libelits|Liperin kunta	62.531944	29.384722	
+Q214777	kunta	Lohja	Lojo	Lojo stad|Lohjan kauppala|Lohjan kaupunki	60.250000	24.066667	
+Q1500358	entinen kunta	Lohjan kunta	Lojo kommun	Lohjan maalaiskunta|Lojo landskommun|Lohjan maalaiskunta|Lohjan mlk|Lojo landskommun	60.250000	24.066667	Q214777
+Q1641609	entinen kunta	Lohtaja	Lochteå	Lohtaja|Maringais|Marinkainen|Alaviirre|Lochteå|Lohtajan kunta|Väliviirre	64.023611	23.505556	
+Q915420	kunta	Loimaa	Loimaa	Loimijoki|Loimaan kauppala|Loimaan kaupunki|Loimijoki	60.850000	23.058333	
+Q1500371	entinen kunta	Loimaan kunta	Loimaa kommun	Loimaa|Loimaa landskommun|Loimaan kunta|Loimaan maalaiskunta|Loimaan mlk|Loimaa|Loimaa kommun|Loimaa landskommun|Loimaan maalaiskunta|Loimaan mlk|Loimaan pitäjä	60.866667	22.983333	
+Q3366495	entinen kunta	Lokalahti	Lokalax	Lokalahti|Lokala|Lokalahden kunta|Lokalax	60.685000	21.468306	
+Q636607	kunta	Loppi	Loppi	Lopen kunta	60.718056	24.441667	
+Q748513	kunta	Loviisa	Lovisa	Loviisa|Lovisa stad|Loviisan kaupunki|Lovisa	60.456944	26.225000	
+Q384106	kunta	Luhanka	Luhango	Luhanka|Luhangan kunta	61.800000	25.700000	
+Q992376	kunta	Lumijoki	Lumijoki	Lumijoki (kommun)|Lumijoki kommun|Lumijoen kunta|Lumijoki (kunta)	64.837500	25.187500	
+Q3433686	entinen kunta	Lumivaara	Lumivaara		61.438333	30.155278	
+Q176191	kunta	Lumparland	Lumparland	Lumparland (kommun)|Lumparlands kommun|Lumparlandin kunta|Lumparland (kunta)|Lumparlannin kunta|Lumparlanti	60.116667	20.258333	
+Q2428286	entinen kunta	Luopioinen	Luopioinen	Luopiois|Luopiois|Luopioisten kunta	61.362500	24.656945	
+Q259863	kunta	Luoto	Larsmo	Larsmo kommun|Larsmo Kommun|Larsmoön|Luoto|Larsmo|Larsmon kunta|Luodon kunta|Luoto (kunta)	63.750000	22.750000	
+Q999855	kunta	Luumäki	Luumäki	Luumäen kunta	60.916667	27.566667	
+Q959006	entinen kunta	Luvia	Luvia	Luvian kunta	61.364750	21.603570	
+Q1807534	entinen kunta	Längelmäki	Längelmäki	Längelmä|Längelmäen kunta	61.729167	24.800000	
+Q1886842	kunta	Maalahti	Malax	Maalahti|Malax kommun|Maalahden kunta|Maalahti (kunta)|Malax	62.941667	21.550000	
+Q748064	entinen kunta	Maaninka	Maaninka	Maninga|Maninga kommun|Maaningan kunta|Maninga	63.158333	27.300000	
+Q999062	entinen kunta	Maaria	S:t Marie	Maaria|Räntämäki|S:t Marie socken|Räntämäki|Sankt Marie|Sːt Marie	60.533333	22.333333	
+Q48329	kunta	Maarianhamina	Mariehamn	Maarianhamina|Mariehamns stad|Maarianhaminan kaupunki|Mariehamn	60.098611	19.944444	
+Q1914328	entinen kunta	Maksamaa	Maxmo	Leverlandet|Maksmo|Maxmo kommun|Maksamaan kunta	63.216667	22.066667	
+Q678811	kunta	Marttila	S:t Mårtens	Sankt Mårtens|Sankt Mårtens (kommun)|Sankt Mårtens kommun|S:t Mårtens (kommun)|S:t Mårtens kommun|Marttila (kunta)|Marttilan kunta|S:t Mårtens	60.584722	22.900000	
+Q1017127	kunta	Masku	Masku	Masko|Masko|Masku (kunta)|Maskun kunta	60.570833	22.100000	
+Q1641630	entinen kunta	Mellilä	Mellilä	Mellilän kunta	60.779167	22.925000	
+Q1009118	kunta	Merijärvi	Merijärvi	Merijärven kunta	64.297222	24.447222	
+Q1009215	kunta	Merikarvia	Sastmola	Sastmola kommun|Merikarvian kunta	61.861111	21.508333	
+Q1025703	entinen kunta	Merimasku	Merimasku	Merimaskun kunta	60.481944	21.870833	
+Q1020004	entinen kunta	Messukylä	Messuby	Messukylä|Messuby	61.485278	23.844722	
+Q918218	entinen kunta	Metsämaa	Metsämaa		60.933333	23.166667	
+Q2455024	entinen kunta	Metsäpirtti	Metsäpirtti	Zaparozhskoje|Zaporozhskoye|Zaporozskoje	60.566700	30.516700	
+Q999203	kunta	Miehikkälä	Miehikkälä	Miehikkälän kunta	60.670833	27.700000	
+Q1852283	entinen kunta	Mietoinen	Mietois	Mietoinen|Mietois kommun|Mietois|Mietoisten kunta	60.626389	21.929167	
+Q190583	kunta	Mikkeli	S:t Michel	Mikkelin kaupunki|S:t Michel|Vatila	61.687500	27.273611	
+Q26221	entinen kunta	Mikkelin maalaiskunta	S:t Michels landskommun	Mikkelin maalaiskunta|Otava|Rantakylä|Mikkelin mlk|Sankt Michels landskommun	61.674108	27.199169	
+Q661269	entinen kunta	Mouhijärvi	Mouhijärvi	Mouhijärven kunta	61.512500	23.008333	
+Q986327	kunta	Muhos	Muhos	Muhoksen kunta	64.806944	25.994444	
+Q999230	kunta	Multia	Multia	Muldia|Multian kunta	62.408333	24.794445	
+Q3432469	entinen kunta	Munsala	Munsala		63.453333	22.436944	
+Q18681709	entinen kunta	Muolaa	Mola	Muolaa|Äyräpää|Mola|Pyhä Risti	60.550000	29.566667	
+Q302717	kunta	Muonio	Muonio	Muoná|Muonionniska|Muoná|Muonion kunta|Muonionniska|Muonionniskan kunta	67.959275	23.677223	
+Q1784789	kunta	Mustasaari	Korsholm	Korsholms kommun|Mustasaaren kunta	63.112500	21.677778	
+Q613434	kunta	Muurame	Muurame	Muurame kommun|Muuramen kunta	62.133333	25.675000	
+Q1641664	entinen kunta	Muurla	Muurla	Eriksberg|Muurlan kunta	60.350000	23.280556	
+Q11883616	entinen kunta	Muuruvesi	Muuruvesi		63.015278	28.208333	
+Q1017122	kunta	Mynämäki	Virmo	Mynämäki|Virmo kommun|Mynämäen kunta|Virmo	60.679167	21.988889	
+Q999226	kunta	Myrskylä	Mörskom	Myrskylä|Mörskom|Myrskylän kunta	60.669444	25.852778	
+Q986318	kunta	Mäntsälä	Mäntsälä	Mäntsälän kunta	60.636111	25.319444	
+Q1001762	entinen kunta	Mänttä	Mänttä	Mänttä stad|Mäntän kauppala|Mäntän kaupunki|Mäntän kunta	62.029167	24.623611	
+Q1016922	kunta	Mänttä-Vilppula	Mänttä-Filpula	Mänttä-Vilppula|Mänttä-Filpula|Mänttä-Vilppulan kaupunki	62.033333	24.616667	
+Q1641649	kunta	Mäntyharju	Mäntyharju	Mäntyharjun kunta	61.418055	26.879167	
+Q503862	kunta	Naantali	Nådendal	Naantali|Nådendal stad|Naantalin kaupunki|Nådendal	60.468056	22.026389	
+Q1002732	entinen kunta	Naantalin maalaiskunta	Nådendals landskommun	Naantalin maalaiskunta|Naantalin mlk|Naantalin mlk|Nådendals landskommun	60.468056	22.026389	
+Q1009109	kunta	Nakkila	Nakkila	Nackeby|Matomäenkulma|Nackeby|Nakkilan kunta	61.365278	22.004167	
+Q369576	entinen kunta	Nastola	Nastola	Nastolan kunta	60.947743	25.930078	
+Q203512	entinen kunta	Nauvo	Nagu	Nagu	60.193056	21.906944	
+Q984856	entinen kunta	Nilsiä	Nilsiä	Nilsiän kaupunki|Nilsiän kunta	63.204167	28.083333	
+Q985458	kunta	Nivala	Nivala	Nivalan kaupunki|Nivalan kunta|Pidisjärvi|Suomen Teksas	63.929167	24.977778	
+Q192870	kunta	Nokia	Nokia	Nokia stad|Nokian kauppala|Nokian kaupunki	61.476667	23.505278	
+Q1641623	entinen kunta	Noormarkku	Norrmark	Klåsmark|Noormarkku|Norrmark kommun|Noormarkun kunta|Norrmark	61.591670	21.869439	
+Q1017104	kunta	Nousiainen	Nousis	Nousiainen|Nousiaisten kunta|Nousis	60.598611	22.083333	
+Q2004537	entinen kunta	Nuijamaa	Nuijamaa	Nuijamaan kunta	60.961111	28.540278	
+Q690454	entinen kunta	Nummi	Nummis	Nummi|Nummis kommun|Nummen kunta|Nummi (Lohja)|Nummis	60.391667	23.886111	
+Q990587	entinen kunta	Nummi-Pusula	Nummi-Pusula	Nummis-Pussby|Nummis-Pusula|Nummi-Pusulan kunta	60.391669	23.886111	
+Q11884932	entinen kunta	Nurmeksen maalaiskunta		Nurmeksen mlk	63.555032	29.104630	
+Q656988	kunta	Nurmes	Nurmes	Nurmeksen kauppala|Nurmeksen kaupunki	63.544444	29.133333	
+Q597156	kunta	Nurmijärvi	Nurmijärvi	Nurmijärven kunta	60.462500	24.806944	
+Q205804	entinen kunta	Nurmo	Nurmo	Nurmon kunta	62.827778	22.908333	
+Q781249	kunta	Närpiö	Närpes	Närpes kommun|Närpes stad|Närpiö|Närpes|Närpiön kaupunki|Närpiön kunta	62.473611	21.337500	
+Q2028417	entinen kunta	Oravainen	Oravais	Oravainen|Oravais kommun|Oravais|Oravaisten kunta	63.300000	22.377778	
+Q939701	kunta	Orimattila	Orimattila	Orimattilan kaupunki|Orimattilan kunta	60.804167	25.733333	
+Q582140	kunta	Oripää	Oripää	Oripään kunta	60.855556	22.697222	
+Q953081	kunta	Orivesi	Orivesi	Orihvesi|Orihvesi|Oriveden kaupunki|Oriveden kunta	61.677778	24.356944	
+Q985459	kunta	Oulainen	Oulainen	Oulaisten kaupunki|Oulaisten kunta	64.266667	24.816667	
+Q47048	kunta	Oulu	Uleåborg	Oulu|Oulun kaupunki|Uleaborg|Uleåborg|Uleåbörg|Uloa	65.014167	25.471944	
+Q3107445	entinen kunta	Oulujoki	Uleå kommun	Oulujoki kommun|Oulujoen kunta|Oulunjoen kunta|Oulun maalaiskunta|Uleå	65.007153	25.563642	Q47048
+Q2510635	entinen kunta	Oulunkylä	Åggelby	Ågeli|Oulunkylä|Åggelby|Ogeli	60.233333	24.966667	
+Q992356	entinen kunta	Oulunsalo	Uleåsalo	Oulunsalo|Uleåsalo	64.933333	25.416667	
+Q952374	kunta	Outokumpu	Outokumpu	Kuusjärvi|Kuusjärven kunta|Kuusjärvi|Outokummun kauppala|Outokummun kaupunki	62.725000	29.018055	
+Q3735042	entinen kunta	Paattinen	Patis	Patis	60.602222	22.400000	
+Q3365627	entinen kunta	Paavola	Paavola	Paavolan kunta|Pehkola	64.608333	25.205555	Q2177972
+Q1025720	kunta	Padasjoki	Padasjoki	Padasjoen kunnanvaltuusto|Padasjoen kunta	61.351408	25.277611	
+Q1017129	kunta	Paimio	Pemar	Paimio|Pemar kommun|Pemar stad|Paimion kaupunki|Paimion kunta|Pemar	60.456944	22.686111	
+Q985337	kunta	Paltamo	Paltamo	Paldamo|Paldamo|Paltamon kunta	64.406944	27.837500	
+Q1010550	kunta	Parainen	Pargas	Paraisten|Pargas stad|Väståboland stad|Länsi-Turunmaan kaupunki|Merikruunu|Paraisten kaupunki|Pargas stad	60.300000	22.300000	
+Q13405837	entinen kunta	Parainen	Pargas	Parainen|Pargas köping|Pargas stad|Parainen (entinen kunta)|Paraisten kauppala|Paraisten kaupunki|Pargas	60.300000	22.300000	Q1010550
+Q1401962	entinen kunta	Paraisten maalaiskunta	Pargas landskommun	Parainen|Paraisten maalaiskunta|Paraisten mlk|Pargas|Parainen|Paraisten mlk|Pargas|Pargas landskommun	60.272059	22.233500	
+Q240086	kunta	Parikkala	Parikkala	Parikkalan kunta	61.550000	29.500000	
+Q953070	kunta	Parkano	Parkano	Parkanon kaupunki|Parkanon kunta	62.009722	23.025000	
+Q3444921	entinen kunta	Pattijoki	Pattijoki	Salo Ol.|Ol. Salon kunta|Oulun läänin Salo|Pattijoen kunta|Salon Ol. kunta|Salo Ol.	64.693056	24.575000	
+Q385194	kunta	Pedersören kunta	Pedersöre	Pedersöre kommun|Pietarsaaren maalaiskunta|Pedersöre|Pietarsaaren maalaiskunta	63.600000	22.791667	
+Q935869	kunta	Pelkosenniemi	Pelkosenniemi	Pelkosenniemen kunta	67.109192	27.512879	
+Q31331	kunta	Pello	Pello	Turtola|Pellon kunta|Turtola|Turtolan kunta	66.775583	23.963478	
+Q1009347	kunta	Perho	Perho	Perho (kunta)|Perhon kunta	63.215275	24.423163	
+Q1005082	entinen kunta	Pernaja	Pernå	Pernaja|Pernå kommun|Pernå|Pernajan kunta	60.450000	26.033333	
+Q1641596	entinen kunta	Perniö	Bjärnå	Bjärnå kommun|Perniö|Bjärnå|Perniön kunta	60.204167	23.122222	
+Q121715	entinen kunta	Pertteli	S:t Bertils	Pertteli|Sankt Bertils|Sankt Bertils kommun|S:t Bertils kommun|Perttelin kunta|Sankt Bertils|S:t Bertils	60.447222	23.248611	
+Q979535	entinen kunta	Pertunmaa	Pertunmaa	Pertunmaan kunta	61.502778	26.479167	
+Q2371138	entinen kunta	Peräseinäjoki	Peräseinäjoki	Peräseinäjoen kunta	62.566667	23.066667	
+Q6306123	entinen kunta	Petolahti	Petalax	Petolahti|Petalax	62.838889	21.423056	
+Q6454466	entinen kunta	Petsamo	Petsamo		69.555300	31.221100	
+Q935835	kunta	Petäjävesi	Petäjävesi	Petäjävesi (kommun)|Petäjävesi kommun|Petäjäveden kunta|Petäjävesi (kunta)	62.258333	25.183333	
+Q2311711	entinen kunta	Pieksämäen maalaiskunta	Pieksämäki landskommun	Pieksämäen maalaiskunta|Pieksämäen mlk|Pieksämäen mlk|Pieksämäki landskommun	62.283333	27.066667	
+Q613701	kunta	Pieksämäki	Pieksämäki	Pieksämäen kauppala|Pieksämäen kaupunki|Pieksämän kauppala	62.300278	27.164167	
+Q1502143	entinen kunta	Pieksänmaa	Pieksänmaa	Pieksänmaan kunta	62.287500	27.077778	
+Q930852	kunta	Pielavesi	Pielavesi	Pielaveden kunta|Pielavesi (kunta)	63.231944	26.755555	
+Q11887931	entinen kunta	Pielisensuu	Pielisensuu	Pielisensuun kunta			
+Q2740103	entinen kunta	Pielisjärvi	Pielisjärvi	Pielisjärvi kommun|Pielisjärven kunta	63.311295	30.043316	
+Q1679567	kunta	Pietarsaari	Jakobstad	Jacobstad|Jakobstads stad|Jeppis|Pietarsaari|Staden Jakobstad|Jakobstad|Pietarsaaren kaupunki	63.666667	22.700000	
+Q3045373	entinen kunta	Pihlajavesi	Pihlajavesi	Pihlajaveden kunta|Pihlajavesi (kunta)	62.345278	24.290278	
+Q979846	kunta	Pihtipudas	Pihtipudas	Pihtiputaan kunta	63.366667	25.575000	
+Q783205	entinen kunta	Piikkiö	Pikis	Piikkiö|Pikis kommun|Piikkiön kunta|Pikis	60.425000	22.516667	
+Q1014303	entinen kunta	Piippola	Piippola	Piippolan kunta	64.183333	25.966667	
+Q853628	kunta	Pirkkala	Birkala	Etelä-Pirkkala|Pirkkala|Birkala|Etelä-Pirkkala|Pirkkalan kunta	61.466667	23.650000	
+Q3366128	entinen kunta	Pirttikylä	Pörtom	Pirttikylä|Pörtom	62.700000	21.616667	
+Q1010030	entinen kunta	Pohja	Pojo	Pohja|Pojo kommun|Pohjan kunta|Pojo	60.097222	23.526389	
+Q11888451	entinen kunta	Pohjaslahti	Pohjaslahti		62.153974	24.132206	
+Q18661388	entinen kunta	Pohjois-Pirkkala	Norra Birkala	Pohjois-Pirkkalan kunta			Q192870
+Q1000121	kunta	Polvijärvi	Polvijärvi	Polvijärven kunta	62.854167	29.369445	
+Q747261	kunta	Pomarkku	Påmark	Påmark kommun|Pomarkku|Påmark|Pomarkun kunta	61.691667	22.008333	
+Q11888636	entinen kunta	Porajärvi					
+Q180233	kunta	Pori	Björneborg	Björneborgs stad|Porin kaupunki	61.486667	21.797500	
+Q3434062	entinen kunta	Porin maalaiskunta	Björneborgs landskommun	Porin maalaiskunta|Porin mlk|Björneborgs landskommun|Porin mlk	61.559400	21.611900	
+Q999249	kunta	Pornainen	Borgnäs	Borgnäs kommun|Pornainen|Borgnäs|Jokilääni|Kirveskoski|Pornaisten kunta|Porneesi	60.476389	25.375000	
+Q193367	kunta	Porvoo	Borgå	Borgå stad|Porvoon kaupunki	60.393056	25.663889	
+Q3432834	entinen kunta	Porvoon maalaiskunta	Borgå landskommun	Porvoon mlk|Borgå landskommun|Porvoon mlk|Porvoon pitäjä	60.373418	25.641425	Q193367
+Q530517	kunta	Posio	Posio	Posion kunta	66.109737	28.173906	
+Q912952	kunta	Pudasjärvi	Pudasjärvi	Pudasjärven kaupunki|Pudasjärven kunta	65.359722	26.997222	
+Q599159	kunta	Pukkila	Pukkila	Pukkilan kunta	60.644444	25.581945	
+Q541236	entinen kunta	Pulkkila	Pulkkila	Pulkkilan kunta	60.645800	25.583100	
+Q428113	entinen kunta	Punkaharju	Punkaharju	Punkaharju (kunta)|Punkaharjun kunta	61.750000	29.400000	
+Q1001932	kunta	Punkalaidun	Punkalaidun	Pungalaitio|Pungalaitio|Punkalaitumen kunta	61.111667	23.105000	
+Q860965	kunta	Puolanka	Puolanka	Puolango|Puolango kommun|Puolanka kommun|Puolangan kunta	64.868056	27.670833	
+Q510303	entinen kunta	Purmo	Purmo	Nederpurmo|Nybränn|Överpurmo	63.517035	22.951874	
+Q689522	entinen kunta	Pusula	Pusula	Metsäkansa|Pussby|Metsäkansa|Pussby|Pusula (Lohja)|Pusulan kunta	60.473056	23.985278	
+Q1009610	kunta	Puumala	Puumala	Puumalan kunta	61.525000	28.183333	
+Q990557	kunta	Pyhtää	Pyttis	Pyhtää|Pyttis kommun|Pyhtään kunta|Pyttis	60.500000	26.550000	
+Q672478	kunta	Pyhäjoki	Pyhäjoki	Pyhäjoen kunta|Pyhäjoki (kunta)	64.463889	24.258333	
+Q990573	kunta	Pyhäjärvi	Pyhäjärvi	Ol Pyhäjärven kunta|Ol. Pyhäjärven kunta|Ol Pyhäjärvi|Ol. Pyhäjärvi|Oulun läänin Pyhäjärven kunta|Oulun läänin Pyhäjärvi|Pyhäjärven kaupunki|Pyhäjärven kunta|Pyhäjärven kunta (Oulun lääni)|Pyhäjärven Ol kunta|Pyhäjärvi (kaupunki)|Pyhäjärvi (kunta)|Pyhäjärvi (Oulun lääni)|Pyhäsalmen kaupunki	63.681945	25.977778	
+Q11889250	entinen kunta	Pyhäjärvi Ul	Pyhäjärvi Ul	Pyhäjärvi Nl|Pyhäjärven kunta|Pyhäjärven kunta (Uudenmaan lääni)|Pyhäjärvi Ul.|Pyhäjärvi (Uudenmaan lääni)			
+Q3366550	entinen kunta	Pyhäjärvi Vpl	Pyhäjärvi, Viborgs län	Pyhäjärvi Vpl.	60.826111	30.126389	
+Q3432816	entinen kunta	Pyhämaa	Pyhämaan Luoto	Pyhämaan kunta	60.951722	21.370472	
+Q368448	kunta	Pyhäntä	Pyhäntä	Pyhännän kunta	64.100000	26.333333	
+Q807902	kunta	Pyhäranta	Pyhäranta	Pyhämaan Rohdainen|Pyhärannan kunta|Pyhäranta (kunta)	60.950000	21.444444	
+Q1025725	entinen kunta	Pyhäselkä	Pyhäselkä	Pyhäselän kunta|Pyhäselkä (kunta)	62.433333	29.969444	
+Q200443	entinen kunta	Pylkönmäki	Pylkönmäki		62.668056	24.805556	
+Q11889415	entinen kunta	Pälkjärvi	Pälkjärvi		62.049937	30.687554	
+Q374619	kunta	Pälkäne	Pälkäne	Pälkäneen kunta	61.338889	24.268056	
+Q1017148	kunta	Pöytyä	Pöytyä	Pöytis|Pöytis kommun|Pöytis|Pöytyän kunta	60.719722	22.603611	
+Q622592	kunta	Raahe	Brahestad	Raahe|Brahestad|Raahen kaupunki	64.684722	24.479167	
+Q633371	kunta	Raasepori	Raseborg	Raasepori|Raseborgs stad|Raaseporin kaupunki|Raseborg	59.975000	23.436111	
+Q732856	entinen kunta	Raippaluoto	Replot	Raippaluoto|Replot kommun|Raippaluodon kunta|Replot	63.250000	21.400000	
+Q372075	kunta	Raisio	Reso	Raisio|Raision kauppala|Raision kaupunki|Raision kunta	60.486111	22.169444	
+Q1025745	kunta	Rantasalmi	Rantasalmi	Rantasalmen kunta	62.066667	28.300000	
+Q1014239	entinen kunta	Rantsila	Rantsila	Frantsila|Frantzila|Frantsila|Rantsilan kunta	64.500000	25.650000	
+Q485776	kunta	Ranua	Ranua	Ranuan kunta	65.927506	26.518417	
+Q37013	kunta	Rauma	Raumo	Raumo stad|Rauma (kaupunki)|Rauman kaupunki	61.116667	21.500000	
+Q3366129	entinen kunta	Rauman maalaiskunta	Raumo landskommun	Rauman maalaiskunta|Rauman mlk|Rauman mlk|Raumo landskommun	61.131389	21.579389	
+Q987094	kunta	Rautalampi	Rautalampi	Rautalammin kunta	62.622222	26.833333	
+Q1025729	kunta	Rautavaara	Rautavaara	Rautavaaran kunta	63.494445	28.298611	
+Q3432403	entinen kunta	Rautio	Rautio	Rautio (kunta)|Raution kunta	64.075000	24.205556	
+Q1009607	kunta	Rautjärvi	Rautjärvi	Rautjärven kunta	61.433333	29.350000	
+Q2364502	entinen kunta	Rautu	Rautus	Rautu|Raudun taistelu	60.557778	30.236944	
+Q377049	kunta	Reisjärvi	Reisjärvi	Reisjärven kunta|Reisjärvi (kunta)	63.605556	24.931944	
+Q1791957	entinen kunta	Renko	Rengo	Renko|Rengo|Rengon kunta	60.893055	24.283333	
+Q3433986	entinen kunta	Revonlahti	Revolax	Revonlahti|Revolax|Revonlahden kunta|Revonlahti (kunta)	64.718056	24.963889	Q2177972
+Q429864	kunta	Riihimäki	Riihimäki	Riihimäen kauppala|Riihimäen kaupunki	60.733333	24.766667	
+Q65034	entinen kunta	Riistavesi	Riistavesi	Riistaveden kunta	62.875154	28.122263	
+Q1641615	entinen kunta	Ristiina	Kristina	Ristiina|Kristina|Kristina kommun|Ristiinan kunta	61.506944	27.255555	
+Q985326	kunta	Ristijärvi	Ristijärvi	Ristijärven kunta|Ristijärvi (kunta)	64.505556	28.213889	
+Q970512	entinen kunta	Rovaniemen maalaiskunta	Rovaniemi landskommun	Roavvenjárgga dálongielda|Rovaniemen maalaiskunta|Rovaniemen mlk|Roavvenjárgga dálongielda|Rovaniemen mlk|Rovaniemi landskommun	66.518055	25.758333	
+Q103717	kunta	Rovaniemi	Rovaniemi	Rovaniemi stad|Roavenjárga|Rovaniemen kaupunki|Ruávinjargâ|Ruäʹvnjargg	66.502790	25.728479	
+Q1009622	kunta	Ruokolahti	Ruokolax	Ruokolahti|Ruokolahden kunta|Ruokolax	61.291667	28.816667	
+Q999193	entinen kunta	Ruotsinpyhtää	Strömfors	Abborrfjärden|Björnvik|Boistö|Bullers|Finnby|Finnby, Strömsfors kommun|Gäddbergsö|Keitala|Kungsböle|Marknadsbacken|Ruotsinpyhtää|Suomenkylä|Taasianjoki|Uvberget|Viirilä|Virböle|Virby|Ruotsinpyhtään kunta|Strömfors	60.523611	26.469439	
+Q510636	kunta	Ruovesi	Ruovesi	Ruoveden kunta	61.983333	24.083333	
+Q13107356	entinen kunta	Ruskeala	Ruskeala		61.932400	30.591000	
+Q1017131	kunta	Rusko	Rusko	Rusko (kunta)|Ruskon kunta	60.541667	22.222222	
+Q2177972	entinen kunta	Ruukki	Ruukki	Ruukin kunta	64.663889	25.101389	
+Q1641571	entinen kunta	Rymättylä	Rimito	Rimito kommun|Rymättylä|Rimito|Rymättylän kunta	60.376389	21.941667	
+Q132227435	entinen kunta	Räisälä	Räisälä				
+Q2387988	entinen kunta	Räisälä	Räisälä		60.922500	29.761667	
+Q674583	kunta	Rääkkylä	Rääkkylä	Bräkylä|Rääkkylä|Bräkylä|Rääkkylä (kunta)|Rääkkylän kunta	62.312500	29.623611	
+Q4129009	entinen kunta	Saari	Saari	Saaren kunta|Saari (kunta)	61.695833	29.683333	
+Q984858	kunta	Saarijärvi	Saarijärvi	Saarijärven kaupunki|Saarijärven kunta	62.705556	25.256945	
+Q280118	entinen kunta	Sahalahti	Sahalahti	Sahalax|Sahalahden kunta|Sahalax	61.466667	24.316667	
+Q2626296	entinen kunta	Sakkola	Sakkola		60.696922	30.216793	
+Q936067	kunta	Salla	Salla	Kuolajärven kunta|Kuolajärvi|Sallan kunta	66.830971	28.669933	
+Q2642406	entinen kunta	Salmi	Salmis, Karelska republiken	Salmis|Salmin kaupunki|Salmis	61.369444	31.851667	
+Q210987	kunta	Salo	Salo	Salon kauppala|Salon kaupunki	60.383056	23.133055	
+Q3444970	entinen kunta	Saloinen	Salois	Salo|Saloinen|Salo Ol.|Salo|Salois|Saloisten kunta|Salo Ol.	64.650000	24.456889	
+Q176196	kunta	Saltvik	Saltvik	Saltvik (kommun)|Saltviks kommun|Saltvikin kunta|Saltvik (kunta)	60.275000	20.058333	
+Q1003678	entinen kunta	Sammatti	Sammatti	Sammatti socken|Sammatin kunta	60.320833	23.820833	
+Q1001927	kunta	Sastamala	Sastamala	Sastamalan kaupunki	61.341667	22.908333	
+Q1017136	kunta	Sauvo	Sagu	Sauvo|Sagu|Sauvon kunta	60.343056	22.693056	
+Q1025694	kunta	Savitaipale	Savitaipale	Savitaipaleen kunta	61.200000	27.683333	
+Q683512	kunta	Savonlinna	Nyslott	Nyslott stad|Savonlinnan kaupunki	61.868056	28.886111	
+Q568109	entinen kunta	Savonranta	Savonranta		62.173611	29.206944	
+Q984938	kunta	Savukoski	Savukoski	Suovâkuoškâ|Suovvaguoika|Savukosken kunta|Suovâkuoškâ|Suovvaguoika	67.292005	28.164371	
+Q3663898	entinen kunta	Seinäjoen maalaiskunta	Seinäjoki landskommun	Seinäjoen maalaiskunta|Seinäjoen mlk|Seinäjoki|Seinäjoen mlk|Seinäjoki	62.761667	22.837222	
+Q6157	kunta	Seinäjoki	Seinäjoki	Seinäjoen kauppala|Seinäjoen kaupunki	62.790278	22.840278	
+Q1741831	entinen kunta	Seiskari	Seitskär		60.033333	28.366667	
+Q1001761	kunta	Sievi	Sievi	Sievin kunta	63.906944	24.516667	
+Q999264	kunta	Siikainen	Siikais	Siikais kommun|Siikais|Siikaisten kunta	61.883333	21.816667	
+Q985445	kunta	Siikajoki	Siikajoki	Siikajoen kunta|Siikajoki (kunta)	64.813889	24.762500	
+Q1811630	kunta	Siikalatva	Siikalatva	Siikalatvan kunta	64.266667	25.866667	
+Q999210	kunta	Siilinjärvi	Siilinjärvi	Siilinjärven kunta|Silinjärvi	63.075000	27.660000	
+Q3434073	entinen kunta	Siipyy	Sideby	Siipyy|Sideby|Siipyyn kunta	62.031944	21.323889	
+Q985400	kunta	Simo	Simo	Simo (kunta)|Simon kunta	65.661270	25.062297	
+Q3433979	entinen kunta	Simpele	Simpele		61.433350	29.366970	
+Q986320	kunta	Sipoo	Sibbo	Sibbo kommun|Sipoo|Sibbo|Sipoon kunta	60.376944	25.261945	
+Q999878	entinen kunta	Sippola	Sippola	Sippolan kunta	60.739167	27.001111	
+Q984931	kunta	Siuntio	Sjundeå	Siuntio|Sjundeå kommun|Siuntion kunta|Sjundeå	60.137500	24.227778	
+Q838697	entinen kunta	Snappertuna	Snappertuna	Landbofjärden|Snappertuna kommun|Total, Ekenäs stad|Snappertunan kunta	59.995555	23.652778	
+Q11893936	entinen kunta	Soanlahti	Soanlax		62.033984	31.042550	
+Q502175	kunta	Sodankylä	Sodankylä	Soađegilli|Sodankylän kunta|Sodankylän pappila	67.414920	26.590674	
+Q6164	kunta	Soini	Soini	Soinin kunta	62.873611	24.205556	
+Q3366110	entinen kunta	Somerniemi	Sommarnäs	Somerniemi|Somerniemen kunta|Sommarnäs	60.566667	23.716667	
+Q939727	kunta	Somero	Somero	Someron kaupunki|Someron kunta	60.629167	23.513889	
+Q1010042	kunta	Sonkajärvi	Sonkajärvi	Sonkajärven kunta|Sonkajärvi (kunta)	63.669444	27.522222	
+Q196397	entinen kunta	Sortavala	Sordavala		61.700000	30.666667	
+Q3432764	entinen kunta	Sortavalan maalaiskunta	Sordavala landskommun	Sortavala mlk|Sortavalan mlk			
+Q738472	kunta	Sotkamo	Sotkamo	Sotkamon kunta	64.130556	28.383333	
+Q179739	kunta	Sottunga	Sottunga	Sottunga (kommun)|Sottunga kommun|Sottunka|Sottunga (kunta)|Sottungan kunta	60.133333	20.666667	
+Q2024273	entinen kunta	Suistamo	Suistamo		61.914069	31.148987	
+Q368997	kunta	Sulkava	Sulkava	Sulkavan kunta	61.787500	28.370833	
+Q3434081	entinen kunta	Sulva	Solf	Sulva|Solf	63.011944	21.649444	
+Q246563	entinen kunta	Sumiainen	Sumiais	Sumiainen|Sumiais|Sumiaisten kunta	62.656944	26.047222	
+Q176201	kunta	Sund	Sund	Sund (Åland)|Sund (Finland)|Sund (kommun)|Sunds kommun|Sund (Ahvenanmaa)|Sundin kunta|Sund (kunta)	60.223611	20.169445	
+Q937668	entinen kunta	Suodenniemi	Suodenniemi	Suodenniemen kunta	61.558100	22.785260	
+Q7205819	entinen kunta	Suojärvi					
+Q1641603	entinen kunta	Suolahti	Suolahti	Suolahden kauppala|Suolahden kaupunki	62.563889	25.852778	
+Q204707	entinen kunta	Suomenniemi	Suomenniemi		61.325000	27.450000	
+Q1641656	entinen kunta	Suomusjärvi	Suomusjärvi	Suomusjärven kunta	60.379167	23.590278	
+Q214054	kunta	Suomussalmi	Suomussalmi	Kianta|Suomussalmen kunta	64.884722	28.912500	
+Q259636	kunta	Suonenjoki	Suonenjoki	Suonenjoen kauppala|Suonenjoen kaupunki|Suonenjoen kunta	62.625000	27.122222	
+Q3432479	entinen kunta	Suoniemi	Suoniemi		61.441111	23.215000	
+Q1049578	entinen kunta	Suursaari	Hogland	Suursaari|Gogland|Hochland|Hogland|Högland|Suursaar|Suursaaren kunta	60.066667	27.000000	
+Q988280	kunta	Sysmä	Sysmä	Sysmän kunta|Sysmän pitäjä	61.502778	25.684722	
+Q108152860	entinen kunta	Säkkijärvi	Säkkijärvi				
+Q780914	kunta	Säkylä	Säkylä	Säkylän kunta	61.050000	22.350000	
+Q1852674	entinen kunta	Särkisalo	Finby	Finby kommun|Särkisalo|Finby|Särkisalon kunta	60.113889	22.950000	
+Q12004642	entinen kunta	Säyneinen	Säyneis	Säyneinen|Säyneis|Säyneisen kunta	63.204167	28.480555	
+Q1511769	entinen kunta	Säynätsalo	Säynätsalo	Säynätsalon kunta	62.140278	25.769167	
+Q606021	entinen kunta	Sääksmäki	Sääksmäki		61.200000	24.066667	
+Q988510	entinen kunta	Sääminki	Säminge	Sääminki|Säämingin kunta|Säminge	61.867500	28.878600	
+Q1025700	kunta	Taipalsaari	Taipalsaari	Taipalsaaren kunta	61.159722	28.059722	
+Q985456	kunta	Taivalkoski	Taivalkoski	Taivalkosken kunta	65.576389	28.241667	
+Q807904	kunta	Taivassalo	Tövsala	Taivassalo|Taivassalon kunta	60.562500	21.609722	
+Q1005049	kunta	Tammela	Tammela	Tammela socken|Tammelan kunnanvaltuusto|Tammelan kunta|Tammelan pitäjä	60.808333	23.759722	
+Q373884	entinen kunta	Tammisaaren maalaiskunta	Ekenäs landskommun	Tammisaaren maalaiskunta|Tammisaaren mlk|Ekenäs landskommun|Tammisaaren mlk	59.822778	23.454167	
+Q1004838	entinen kunta	Tammisaari	Ekenäs	Ekenäs stad|Tammisaari|Ekenäs|Tammisaaren kaupunki	59.974444	23.435556	
+Q40840	kunta	Tampere	Tammerfors	Manse|Tammerfors|Tampereen kaupunki|Tre	61.498056	23.760000	
+Q1017111	entinen kunta	Tarvasjoki	Tarvasjoki	Tarvasjoen kunta|Tarvasjoki (kunta)	60.583333	22.733333	
+Q3433766	entinen kunta	Teerijärvi	Terjärv	Teerijärvi|Terjärv (kommun)|Terjärv kommun|Tervajärvi|Teerijärven kunta|Teerijärvi (kunta)|Terjärv|Tervajärvi	63.550000	23.510000	
+Q11896798	entinen kunta	Teisko	Teisko		61.673361	23.847669	
+Q1025709	entinen kunta	Temmes	Temmes	Haapaniemi|Haapaniemi|Temmeksen kunta|Yli-Temmes	64.666667	25.600000	
+Q1001768	entinen kunta	Tenhola	Tenala	Tenala kommun|Tenhola|Tenala|Tenholan kunta	60.058333	23.300000	
+Q83379206	entinen kunta	Terijoki	Terijoki		60.195880	29.706463	
+Q1009142	kunta	Tervo	Tervo	Tervon kunta	62.955556	26.755555	
+Q990585	kunta	Tervola	Tervola	Tervolan kunta	66.087024	24.811064	
+Q6167	kunta	Teuva	Östermark	Östermark kommun|Teuva|Östermark|Teuvan kunta	62.486111	21.747222	
+Q3433745	entinen kunta	Tiukka	Tjöck	Kristiinankaupungin maalaiskunta|Kristinestads landskommun|Tiukka|Kristiinankaupungin maalaiskunta|Kristinestads landskommun|Tjöck	62.301389	21.455556	
+Q993003	kunta	Tohmajärvi	Tohmajärvi	Tohmajärven kunta	62.226389	30.331945	
+Q1025707	kunta	Toholampi	Toholampi	Toholammen kunta|Toholammin kunta|Toholampi (kunta)	63.771688	24.250504	
+Q1850632	entinen kunta	Toijala	Toijala	Toijalan kaupunki|Toijalan kunta	61.166667	23.868056	Q413747
+Q580534	kunta	Toivakka	Toivakka	Toivakan kunta	62.097222	26.081944	
+Q214021	kunta	Tornio	Torneå	Duortnus|Tornio|Duortnus|Torneå|Tornion kaupunki	65.849730	24.144092	
+Q3432686	entinen kunta	Tottijärvi	Tottijärvi		61.397778	23.342778	
+Q38511	kunta	Turku	Åbo	Åbo stad|Turku|Åbo|Turun kaupunki	60.451667	22.266944	
+Q1013612	entinen kunta	Tuulos	Tulois	Tuulos|Tulois|Tuuloksen kunta	61.116667	24.831945	
+Q255065	entinen kunta	Tuupovaara	Tuupovaara	Kovero|Kovero|Koveron kunta|Tuupovaaran kunta	62.486111	30.616667	
+Q736486	kunta	Tuusniemi	Tuusniemi	Tuusniemen kunta	62.811111	28.491667	
+Q214773	kunta	Tuusula	Tusby	Tusby kommun|Tuusula|Tusby|Tuusulan kunta	60.402778	25.029167	
+Q992898	kunta	Tyrnävä	Tyrnävä	Tyrnävän kunta	64.763889	25.652778	
+Q3432786	entinen kunta	Tyrväntö	Tyrväntö		61.153889	24.335556	Q965172
+Q3434037	entinen kunta	Tyrvää	Tyrvis	Ala-Sastamala|Kalliala|Tyrvää|Ala-Sastamala|Kalliala|Tyrvään kunta|Tyrväs|Tyrvis|Tyrwää	61.355600	22.940230	
+Q497267	entinen kunta	Tytärsaari	Tyterskär	Tytärsaari|Tytärskär|Tytterskär|Tytterskären|Pien-Tytärsaari|Tytärsaaret	59.851667	27.199722	
+Q6168	entinen kunta	Töysä	Töysä	Töysän kunta	62.633333	23.816667	
+Q1851589	entinen kunta	Ullava	Ullava	Ullavan kunta	63.706944	23.893055	
+Q247128	kunta	Ulvila	Ulvsby	Ulsvby stad|Ulvila|Ulvsby kommun|Ulvila (kaupunki)|Ulvila (kunta)|Ulvilan kaupunki|Ulvilan kunta|Ulvilan pitäjä|Ulvsby	61.432500	21.882500	
+Q636459	kunta	Urjala	Urjala	Urdiala|Airanne|Urjalan kunta	61.083333	23.550000	
+Q787560	entinen kunta	Uskela	Uskela	Uskelan kunta	60.375278	23.130556	
+Q985447	kunta	Utajärvi	Utajärvi	Utajärven kunta	64.762500	26.419444	
+Q581920	kunta	Utsjoki	Utsjoki	Utsjoki (kommun)|Ohcejohka|Uccjokk|Ucjuuhâ|Utsjoen kunta	69.907829	27.026541	
+Q6306067	entinen kunta	Uudenkaarlepyyn maalaiskunta	Nykarleby landskommun	Uudenkaarlepyyn maalaiskunta|Uudenkaarlepyyn mlk|Nykarleby landskommun|Uudenkaarlepyyn mlk	63.521389	22.691944	
+Q3434047	entinen kunta	Uudenkaupungin maalaiskunta	Nystads landskommun	Uudenkaupungin mlk	60.813000	21.268900	
+Q2680634	entinen kunta	Uukuniemi	Uguniemi	Uukuniemi|Uguniemi|Uukuniemen kunta	61.786111	30.006944	
+Q639867	kunta	Uurainen	Uurainen	Urais|Uuraisten kunta	62.500000	25.437500	
+Q664599	kunta	Uusikaarlepyy	Nykarleby	Lapuanjoensuu|Nykarleby stad|Nyykaabi|Uusikaarlepyy|Lapuanjoensuu|Nykarleby|Uudenkaarlepyyn kaupunki	63.516667	22.533333	
+Q207295	kunta	Uusikaupunki	Nystad	Uusikaupunki|Vasaborg|Nystad|Uudenkaupungin kaupunki|Vaasapori|Vasaborg	60.800000	21.409722	
+Q2387342	entinen kunta	Uusikirkko	Nykyrka	Nykyrka, Karelska näset|Poljany|Uusikirkko|Uusikirkko Vl|Nykyrka|Uusikirkko Vl	60.323056	29.263333	
+Q984936	kunta	Vaala	Vaala	Säräisniemi|Säräisniemen kunta|Säräisniemi|Säräisniemi (kunta)|Vaalan kunta	64.559722	26.840278	
+Q125080	kunta	Vaasa	Vasa	Mussor|Mustasaari|Nikolainkaupunki|Nikolaistad|Vaasa|Wasa|Mussor|Mustasaari|Nikolainkaupunki|Nikolaistad|Vaasan kaupunki|Vasa|Wasa	63.095833	21.615278	
+Q386061	entinen kunta	Vahto	Vahto	Vahdon kunta	60.609722	22.306945	
+Q771044	entinen kunta	Vahviala	Vahviala		60.788100	28.434200	
+Q322126	kunta	Valkeakoski	Valkeakoski	Valkeakosken kaupunki|Valkeakosken kunta	61.266667	24.030555	
+Q999217	entinen kunta	Valkeala	Valkeala	Valkealan kunta	60.938889	26.797222	
+Q15846553	entinen kunta	Valkjärvi	Valkjärvi	Valkjärvi (Viipurin lääni)			
+Q1002162	entinen kunta	Valtimo	Valtimo	Valtimon kunta	63.680000	28.816667	
+Q996067	entinen kunta	Vammala	Vammala	Vammalan kauppala|Vammalan kaupunki	61.340278	22.909722	
+Q1234987	entinen kunta	Vampula	Vambula	Vampula|Vambula|Vampulan kunta	61.026389	22.690278	
+Q3366125	entinen kunta	Vanaja	Vånå	Vanå|Vanaja|Våno|Vanå|Vånå|Vanajan kunta|Våno	60.978910	24.503320	
+Q127623	kunta	Vantaa	Vanda	Helsinge|Helsinge kommun|Helsinge socken|Vanda stad|Vanda Stad|Helsingin maalaiskunta|Helsingin mlk|Helsingin pitäjä|Vantaan kauppala|Vantaan kaupunki	60.294444	25.040278	
+Q683525	kunta	Varkaus	Varkaus	Laivalinna|Varkauden kauppala|Varkauden kaupunki|Varkaus (kaupunki)|Warkauden kauppala|Warkaus	62.313889	27.893055	
+Q1641558	entinen kunta	Varpaisjärvi	Varpaisjärvi	Varpaisjärven kunta	63.358333	27.758333	
+Q3353433	entinen kunta	Vehkalahti	Veckelax	Veckelax kommun|Vehkalahti|Veckelax|Vehkalahden kunta	60.575556	27.143889	
+Q807905	kunta	Vehmaa	Vemo	Vemo kommun|Vehmaa (kunta)|Vehmaan kunta|Vemo|Wehmo	60.686111	21.713889	
+Q2787288	entinen kunta	Vehmersalmi	Vehmersalmi	Vehmersalmen kunta	62.761111	28.029167	
+Q939276	entinen kunta	Velkua	Velkua	Velkuan kunta	60.466667	21.666667	
+Q1025744	kunta	Vesanto	Vesanto	Vesannon kunta	62.931944	26.415278	
+Q1009136	kunta	Vesilahti	Vesilahti	Vesilax|Vesilahden kunta|Vesilax	61.316667	23.616667	
+Q675666	kunta	Veteli	Vetil	Veteli|Vetil kommun|Vetils kommun|Vetelin kunta	63.475287	23.788625	
+Q1001174	kunta	Vieremä	Vieremä	Vieremän kunta	63.743056	27.001389	
+Q992240	entinen kunta	Vihanti	Vihanti	Vihannin kunta	64.483333	25.000000	
+Q935858	kunta	Vihti	Vichtis	Vichtis kommun|Vihti|Wichtis|Vichtis|Vihdin kunta|Wihti	60.416667	24.319444	
+Q654667	entinen kunta	Viiala	Viiala	Viialan kunta	61.211111	23.766667	Q413747
+Q14657	entinen kunta	Viipuri	Viborg	Viipuri|Wiborg|Viborg|Vyborg|Wiipuri|Выборг	60.710555	28.749722	
+Q3433707	entinen kunta	Viipurin maalaiskunta	Viborgs landskommun	Viipurin maalaiskunta|Viipurin mlk|Viborgs landskommun|Viipuri mlk.|Viipurin mlk|Viipurin mlk.	60.811200	28.729800	
+Q935847	kunta	Viitasaari	Viitasaari	Viitasaaren kaupunki|Viitasaaren kunta	63.075000	25.859722	
+Q2307308	entinen kunta	Viljakkala	Viljakkala	Viljakkalan kunta	61.705556	23.266667	
+Q1264422	entinen kunta	Vilppula	Filpula	Filpula|Vilppulan kunta	62.022222	24.509722	
+Q6171	kunta	Vimpeli	Vindala	Vimpeli|Vimpelin kunta|Vindala	63.161111	23.822222	
+Q534072	kunta	Virolahti	Vederlax	Vederlax kommun|Virolahti|Vederlax|Virolahden kunta	60.583333	27.700000	
+Q938820	kunta	Virrat	Virdois	Virrat|Juhannuskunta|Virdois|Virtain kaupunki|Virtain kunta	62.240278	23.770833	
+Q2779906	entinen kunta	Virtasalmi	Virtasalmi	Virtasalmen kunta	62.133333	27.463889	
+Q3434051	entinen kunta	Vuoksela	Vuoksela	Vurksela	60.712500	29.777410	
+Q1981471	entinen kunta	Vuoksenranta	Ozjorskoje		60.864722	29.479167	
+Q610490	entinen kunta	Vuolijoki	Vuolijoki	Vuolijoen kunta	64.183333	26.997222	
+Q1542740	entinen kunta	Vähäkyrö	Lillkyro	Vähäkyrö|Lillkyro	63.055000	22.108333	
+Q1454276	entinen kunta	Värtsilä	Värtsilä	Värtsilä (kunta)|Värtsilän kunta|Wärtsilä|Wärtsilä (kunta)|Wärtsilän kunta	62.201111	30.610278	
+Q1641638	entinen kunta	Västanfjärd	Västanfjärd	Västanfjärd kommun|Vestanfjärd|Vestanfjärd kommun|Västanfjärdin kunta|Vestanfjärd|Vestanfjärdin kunta	60.050000	22.666667	
+Q179749	kunta	Vårdö	Vårdö	Vårdö (kommun)|Vårdö kommun|Vårdö (Ahvenanmaa)|Vårdö (kunta)|Vårdön kunta	60.241667	20.375000	
+Q2156306	kunta	Vöyri	Vörå	Vörå kommun|Vöyri|Vörå|Vöyrin kunta	63.130470	22.249370	
+Q778013	entinen kunta	Vöyri-Maksamaa	Vörå-Maxmo	Vöyri-Maksamaa|Vörå-Maxmo	63.216667	22.066667	
+Q119845	entinen kunta	Yli-Ii	Överijo	Yli-Ii|Överijo|Yli-Iin kunta	65.372222	25.840278	
+Q1562671	entinen kunta	Ylihärmä	Ylihärmä	Ylihärmän kunta	63.144444	22.794444	
+Q1001613	entinen kunta	Ylikiiminki	Överkiminge	Ylikiiminki|Överkiminge|Ylikiimingin kunta	65.083061	26.250000	
+Q10728642	entinen kunta	Ylimarkku	Övermark	Ylimarkku|Övermark			
+Q653167	entinen kunta	Ylistaro	Ylistaro	Ylistaron kunta	62.940278	22.516667	
+Q984930	kunta	Ylitornio	Övertorneå	Badje-Duortnus|Ylitornio|Badje-Duortnus|Övertorneå|Ylitornion kunta	66.323045	23.673012	
+Q735583	kunta	Ylivieska	Ylivieska	Ylivieskan kaupunki|Ylivieskan kunta	64.072222	24.537500	
+Q1025734	entinen kunta	Ylämaa	Ylämaa	Ylämaan kunta	60.798611	28.008333	Q181854
+Q1407166	entinen kunta	Yläne	Yläne	Yläneen kunta	60.879167	22.411111	
+Q543800	kunta	Ylöjärvi	Ylöjärvi	Ylöjärven kaupunki|Ylöjärven kunta	61.550000	23.583333	
+Q602670	kunta	Ypäjä	Ypäjä	Bertula|Perttula|Perttulan kunta|Ypäjän kunta	60.808333	23.283333	
+Q252873	entinen kunta	Äetsä	Äetsä	Äetsän kunta	61.284722	22.697222	
+Q6172	kunta	Ähtäri	Etseri	Etseri kommun|Etseri stad|Ähtärin kaupunki|Ähtärin kunta|Ätsäri|Etseri	62.550000	24.066667	
+Q3352066	entinen kunta	Ähtävä	Esse	Ähtävä|Esse	63.583333	23.050000	
+Q18681712	entinen kunta	Äyräpää	Äyräpää		60.694500	29.593445	
+Q3353399	entinen kunta	Äänekosken maalaiskunta	Äänekoski landskommun	Äänekosken kunta|Äänekosken mlk|Äänekoski landskommun	62.570650	25.653942	
+Q258447	kunta	Äänekoski	Äänekoski	Äänekosken kauppala|Äänekosken kaupunki|Enekoski	62.600000	25.725000	
+Q294786	entinen kunta	Öja	Öja	Bodö gästbrygga	63.816700	22.900000	

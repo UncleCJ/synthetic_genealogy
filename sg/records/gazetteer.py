@@ -363,33 +363,63 @@ def country_code(part):
     return _COUNTRY.get(s) or _COUNTRY.get(s.replace(".", ""), "")
 
 
+# Historical regions now in another country: a string naming one lies
+# there, whatever country it names besides ("Finland, Lempaala, Inkeri":
+# Ingria, Russian since 1721, with Finnish-speaking Lutheran parishes).
+HISTORIC_REGIONS = {"inkeri": "ru", "inkerinmaa": "ru", "ingria": "ru", "ingermanland": "ru"}
+
+
+# Swedish province names that also name a region abroad: Lappland is
+# Finnish Lapland too ("Salla, Lappland, Finland"), so it says Sweden only
+# when nothing else names a country.
+SHARED_REGIONS = {"lappland"}
+
+
 def country(parts):
     """Where a place string lies, from its parts: an ISO code ("se" when it
     says Sweden), "dk,no" for Danish or Norwegian words and letters, or ""
     when it doesn't say (most strings in a Swedish tree). In this order: a
     country in the last part, alone or as its last words ("Chicago? Nord
-    Amerika"); a US state as the last part, not the first ("Omaha, Douglas,
-    NE"); a Norwegian fylke; Dano-Norwegian words (Sogn, Amt, Herred,
+    Amerika"), or in the first ("Finland, Salla"); a US state as the last
+    part, not the first ("Omaha, Douglas, NE"); a Norwegian fylke; Dano-Norwegian words (Sogn, Amt, Herred,
     kirkegård) or letters (æ, ø). A Swedish county or province written
-    anywhere says Sweden ("Lunda, Södermanland, Schweiz"). Unvalidated
+    anywhere says Sweden ("Lunda, Södermanland, Schweiz"), except one shared
+    with a country abroad (SHARED_REGIONS). Unvalidated
     beyond the two families' trees."""
     parts = [re.sub(r"\([^()]*\)", " ", p).strip() for p in parts]
     parts = [p for p in parts if p]
     if not parts:
         return ""
-    if any(region(p) and not country_code(p) for p in parts):
+    code = next((HISTORIC_REGIONS[k] for p in parts if (k := p.strip(" .").lower()) in HISTORIC_REGIONS), "")
+    if code:
+        return code
+    if any(region(p) and not country_code(p) and p.strip(" .").lower() not in SHARED_REGIONS
+           for p in parts):
         return "se"
     words = parts[-1].replace("?", " ").split()
     code = next((c for c in (country_code(" ".join(words[i:])) for i in range(len(words))) if c), "")
     if code:
         return code
+    if len(parts) > 1 and country_code(parts[0]):      # country first: "Finland, Salla"
+        return country_code(parts[0])
     if (len(parts) > 1 and us_state(parts[-1])) or (len(words) > 1 and us_state(words[-1])):
         return "us"
     if any(p.strip(" .").lower() in NORWAY_REGIONS for p in parts):
         return "no"
     if any(DANO_NORWEGIAN.search(p) for p in parts):
         return "dk,no"
-    return ""
+    return "se" if any(p.strip(" .").lower() in SHARED_REGIONS for p in parts) else ""
+
+
+def finest_first(parts):
+    """A country written first runs broad to fine ("Finland, Kuusamo,
+    Alakitka"): reversed, the country last, and a region written after its
+    parish kept after it ("Finland, Lempaala, Inkeri" as Lempaala, Inkeri,
+    Finland). Other strings as they are."""
+    if not (len(parts) > 1 and country_code(parts[0]) and not country_code(parts[-1])):
+        return list(parts)
+    rest = parts[1:][::-1]
+    return [p for p in rest if not region(p)] + [p for p in rest if region(p)] + parts[:1]
 
 
 def abroad(parts):
@@ -638,7 +668,7 @@ def region(part):
     """A county, province or country, not a place within a parish."""
     k = re.sub(r"\s+", " ", (part or "").lower().strip(" .,"))
     k = re.sub(r"\s+län$", "", k)
-    return k in PROVINCES or k in COUNTIES or k in COUNTRIES or bool(region_abbrev(part))
+    return k in PROVINCES or k in COUNTIES or k in COUNTRIES or k in HISTORIC_REGIONS or bool(region_abbrev(part))
 
 
 class Gazetteer:

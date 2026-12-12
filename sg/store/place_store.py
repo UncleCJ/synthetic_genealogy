@@ -18,6 +18,7 @@ How it works: docs/records.md, "The tree store".
 """
 import json
 import os
+import re
 import sys
 from datetime import date
 
@@ -66,6 +67,10 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                 continue
         if text not in cache:
             pid, how = gaz.resolve_plac(text)
+            if pid and pid.startswith("wikidata:") and pid not in towns:     # plac_map to a Finnish kunta
+                hit = _listed_finnish(pid)
+                if hit:
+                    towns[pid] = (hit[4], hit)
             if not pid:
                 _, rule, _, part = gaz.explain_plac(text)      # a town: look up its name alone
                 try:
@@ -76,7 +81,7 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                     geocode.OFFLINE[0] = True
                     hit = geocode.locality(private, text)
                 if hit:
-                    pid, how = f"osm:{hit[3].split(':', 1)[1]}", "town"
+                    pid, how = hit[3], "town"
                     towns[pid] = (hit[4], hit)
             cache[text] = (pid, how)
         pid, how = cache[text]
@@ -86,6 +91,9 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
         stats[key] = stats.get(key, 0) + 1
         if via == "addr":
             stats["from address"] = stats.get("from address", 0) + 1
+    _near_anchors(db, private, cache, towns, stats)
+    _same_name(db, gaz, cache, towns, stats)
+    _municipalities(cache, towns)
     private.save()
     # parishes outside the gazetteer that events link to (explain_plac read
     # them from the full parish list): rows from that list, public like the
@@ -94,8 +102,8 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                    listed_parishes(db, origin))
     # towns and regions outside the gazetteer: private, so only in the store
     db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   [(pid, name, h[2], None, None, None, None, None, None, h[0], h[1], h[2], h[3],
-                     "[]", "{}", origin) for pid, (name, h) in towns.items()])
+                   [_town_row(pid, name, h, origin) for pid, (name, h) in towns.items()])
+    _near_own(db, private, origin, stats)
     db.commit()
     located = db.execute("select count(*) from event e join place p on p.id = e.place_id "
                          "where p.lat is not null and p.kind <> 'parish'").fetchone()[0]
@@ -104,6 +112,259 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                          + ", ".join(f"{k} {v}" for k, v in sorted(stats.items()))
                          + f"; {located} at a farm, village or town of their own (not just the parish)")
     return dict(parishes=len(gaz.parishes), places=len(gaz.places), located=located, **stats)
+
+
+def _near_anchors(db, private, cache, towns, stats, top=3):
+    """Strings placed at their country only ("Finland, Vallovaara"), at a
+    region ("Finland, Lappland, Välitalo"), or by a name searched across
+    Sweden or a country with a GeoNames dump ("Finland, Salmela" found 800
+    km from the family; in Sweden only these, not a kommun's name): looked
+    up again near the tree's most used towns in that country, in Sweden
+    its most used parishes (geocode.near_anchor;
+    abroad the dump alone but for the country, so a US county is not
+    searched again); events linked to what is found there, when they
+    agree on it."""
+    from sg.records import geocode, geonames, parish_names
+    used = {}
+    for text, (pid, _) in cache.items():
+        if pid in towns and towns[pid][1][2] not in ("country", "region"):
+            c = gz.country(text.split(",")) or "se"
+            n = db.execute("select count(*) from event where place = ?", (text,)).fetchone()[0]
+            used.setdefault(c, {})
+            used[c][pid] = used[c].get(pid, 0) + n
+    # in Sweden the family's own parishes, from the gazetteer
+    parishes = [(lat, lon) for lat, lon, _ in db.execute(
+        "select p.lat, p.lon, count(*) c from event e join place p on p.id = e.place_id "
+        "where p.kind = 'parish' and p.lat is not null group by p.id order by c desc limit ?", (top,))]
+    for text, (pid, how) in list(cache.items()):
+        hit = towns[pid][1] if pid in towns else None
+        c = gz.country(text.split(",")) or "se"
+        level = hit[2] if hit else ""
+        search = c == "se" or bool(geonames.dump(c).index)     # a place to look near the family's own
+        lone = (level == "town" and pid.startswith("osm:") and not hit[5] and search
+                and not (c == "se" and parish_names.is_kommun(hit[4])))      # Lund is the town
+        if not lone and (level not in ("country", "region") or c == "se"):
+            continue                           # a Swedish county string may name a parish we misread
+        if c == "se":
+            anchors = parishes
+        else:
+            anchors = [towns[a][1][:2] for a, _ in sorted(used.get(c, {}).items(), key=lambda x: -x[1])[:top]
+                       if a != pid]
+        hit = anchors and geocode.near_anchor(private, text, anchors,
+                                              dump_only=level != "country" and c != "se")
+        if not hit:
+            continue
+        new = hit[3]
+        towns[new] = (hit[4], hit)
+        cache[text] = (new, how)
+        moved = db.execute("update event set place_id=? where place=? and place_id=? and origin not like 'edit:%'",
+                           (new, text, pid)).rowcount
+        stats["near the tree's towns"] = stats.get("near the tree's towns", 0) + moved
+
+
+def _municipalities(cache, towns):
+    """Villages and towns found with no parish take the municipality they lie
+    in (geocode.in_municipality), for their labels: last, as the retries
+    near the family look for exactly these."""
+    from sg.records import geocode
+    for text, (pid, _) in cache.items():
+        if pid in towns:
+            name, hit = towns[pid]
+            towns[pid] = (name, geocode.in_municipality(hit, gz.country(gz.plac_parts(text)) or "se"))
+
+
+def _listed_finnish(pid):
+    """A geocode hit for a Finnish parish id ("wikidata:Q…") from the parish
+    list, for a place string plac_map.toml sends there; None if unlisted."""
+    from sg.records import parish_names
+    fi = parish_names.finnish()
+    qid = pid.removeprefix("wikidata:")
+    c = fi.coords(qid)
+    if not c:
+        return None
+    label = fi.items[qid]["label"]
+    return (*c, "parish", pid, label, label)
+
+
+def _town_row(pid, name, h, origin):
+    """A place row for a geocode hit (lat, lon, level, source, name, parish)."""
+    return (pid, name, h[2], None, h[5] or None, pid.removeprefix("wikidata:") if h[2] == "parish" else None,
+            None, None, None, h[0], h[1], h[2], h[3], "[]", "{}", origin)
+
+
+OWN_KM = 50               # one person's own places are a closer clue than the tree's towns
+
+
+def _near_own(db, private, origin, stats):
+    """Strings abroad still at their country or a region ("Finland, Lappland,
+    Niemelä": a village of that name near each of the tree's towns), or at
+    in Finland at a village farther than OWN_KM from every other place of
+    the people who wrote them (a namesake 500 km off), looked up in the GeoNames dump near
+    those places (a family's events count for husband and wife, and theirs
+    for it), within OWN_KM, a one-letter slip allowed ("Tuohinkylä"), and
+    taken when the places agree (geocode.near_anchor); a Finnish name found
+    nowhere in Finland is looked for across the border in Cyrillic, the
+    ceded parishes (geocode.near_ceded: Sotkajärvi in old Salla)."""
+    from sg.records import geocode, geonames, parish_names
+    left = db.execute("select distinct e.place, e.place_id, p.kind, p.lat, p.lon from event e "
+                      "join place p on p.id = e.place_id where p.kind in ('country', 'region', 'town', "
+                      "'village', 'farm') and e.origin not like 'edit:%'").fetchall()
+    for text, pid, kind, lat, lon in left:
+        c = gz.country(gz.plac_parts(text)) or "se"
+        if c == "se":
+            continue                           # a Swedish county string may name a parish we misread
+        if kind not in ("country", "region") and (c not in geonames.MUNICIPAL or parish_names.finnish().find(
+                gz.finest_first(gz.plac_parts(text))[0])):
+            continue                           # a town far off is still the town (Aalborg, Kemijärvi)
+        anchors = _own_points(db, text)
+        if kind not in ("country", "region") and (lat is None or not anchors or any(
+                geocode.km((lat, lon), a) <= OWN_KM for a in anchors)):
+            continue                           # a place found near where they lived stays
+        hit = anchors and geocode.near_anchor(private, text, anchors, dump_only=True, box_km=OWN_KM, slip=True)
+        if not hit and anchors and c == "fi":          # a village of the ceded parishes, now in Russia
+            name = next((p for p in gz.finest_first(gz.plac_parts(text))
+                         if not gz.country_code(p) and not gz.region(p)), "")
+            hit = name and geocode.near_ceded(private, name, anchors, OWN_KM)
+        if not hit or hit[3] == pid:
+            continue
+        hit = geocode.in_municipality(hit, c)
+        db.execute("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   _town_row(hit[3], hit[4], hit, origin))
+        moved = db.execute("update event set place_id=? where place=? and place_id=? and origin not like 'edit:%'",
+                           (hit[3], text, pid)).rowcount
+        stats["near the people's own places"] = stats.get("near the people's own places", 0) + moved
+
+
+def _own_points(db, text):
+    """(lat, lon) of the other places of the people whose events say text,
+    finer than a region."""
+    owners = {r[0] for r in db.execute("select distinct owner from event where place = ?", (text,))}
+    people = owners | {x for r in db.execute(
+        f"select husb, wife from family where id in ({','.join('?' * len(owners))})", list(owners)) for x in r if x}
+    fams = {r[0] for r in db.execute(
+        f"select id from family where husb in ({','.join('?' * len(people))}) "
+        f"or wife in ({','.join('?' * len(people))})", list(people) * 2)}
+    who = list(people | fams)
+    return [(lat, lon) for lat, lon in db.execute(
+        f"select distinct round(p.lat, 3), round(p.lon, 3) from event e join place p on p.id = e.place_id "
+        f"where e.owner in ({','.join('?' * len(who))}) and e.place <> ? and p.lat is not null "
+        f"and p.kind not in ('country', 'region')", who + [text])]
+
+
+def _name_and_regions(text):
+    """A place string as its finest part, the parts between, and the county,
+    province and country parts as written."""
+    parts = gz.plac_parts(text)
+    if parts and gz.country_code(parts[0]):           # "Finland, Salla, Niemelä"
+        parts = parts[::-1]
+    regions = [p for p in parts[1:] if gz.region(p)]
+    between = [p for p in parts[1:] if not gz.region(p)]
+    return (parts[0] if parts else ""), between, regions
+
+
+def _region_keys(regions):
+    """Region parts folded, "Jönköpings län" and "Jönköping" alike."""
+    return {re.sub(r"s?( län)?$", "", gz.fold(p)) for p in regions} - {"sverige", "sweden"}
+
+
+NEAR_PARISH_KM = 10       # a bare name found this near its parish is the place, finer
+
+
+def _lends(pid, name, between, par, c, towns):
+    """(folded part, place id, lent) for each part of a string found in parish
+    par that the same name written bare may go to. Its finest part goes to
+    the place found. Abroad the other parts are lent too: to the place when
+    it is the parish, else to the parish ("Nousu, Kemikylä, Sodankylä": Nousu
+    the village, Kemikylä Sodankylä). A Swedish string lends nothing: its
+    middle parts are often other units ("Farstorp, Åsaka" is no farm Åsaka)."""
+    at_parish = pid.startswith("parish:") or (pid in towns and towns[pid][1][2] == "parish")
+    own = gz.fold(name) if at_parish or pid not in towns else gz.fold(towns[pid][1][4])
+    lend_to = None if c == "se" else pid if at_parish else _finnish_parish_pid(par, towns) if c == "fi" else None
+    out = []
+    for part in [name, *between]:
+        k = gz.fold(part)
+        if k == gz.fold(par):
+            continue
+        if k == own or (at_parish and part == name):
+            out.append((k, pid, False))
+        elif lend_to:
+            out.append((k, lend_to, True))
+    return out
+
+
+def _finnish_parish_pid(label, towns):
+    """The id of a Finnish parish by its label, its row ready in towns."""
+    from sg.records import parish_names
+    r = parish_names.finnish().find(label)
+    pid = r and f"wikidata:{r['qid']}"
+    if pid and pid not in towns:
+        hit = _listed_finnish(pid)
+        if not hit:
+            return None
+        towns[pid] = (hit[4], hit)
+    return pid
+
+
+def _same_name(db, gaz, cache, towns, stats):
+    """A name written bare ("Linneryd, Jönköpings län") that the tree also
+    writes with its parish ("Linneryd, Hultsjö, Jönköpings län") is the same
+    place: linked where the qualified strings are, when they agree on one
+    parish and name no other county (a string placed at its parish lends
+    each part it names: "Kemikylä" alone goes where "Nousu, Kemikylä,
+    Sodankylä" went), unless what the bare name found lies
+    within NEAR_PARISH_KM of it already (a village in that parish). A
+    parish's or a kommun's own name in that county is left alone (Husby,
+    Lund)."""
+    from sg.records import geocode, parish_names
+    names = parish_names.load()
+    rows = {r[0]: r[1:] for r in db.execute(
+        "select id, coalesce(parish, case when kind = 'parish' then name end), lat, lon from place")}
+
+    def parish_of(pid):
+        if not pid:
+            return None
+        if pid.startswith("parish:"):
+            return pid.removeprefix("parish:")
+        if pid in towns:                       # a parish, or a village found in its parish
+            return (towns[pid][1][5] or towns[pid][0]) if towns[pid][1][2] == "parish" else towns[pid][1][5] or None
+        return rows.get(pid, (None,))[0]
+
+    def point(pid):
+        if pid in towns:
+            return towns[pid][1][:2]
+        if pid in rows and rows[pid][1] is not None:
+            return rows[pid][1:]
+        c = names.coords(parish_of(pid) or "") if pid and pid.startswith("parish:") else None
+        return c[:2] if c else None
+
+    qualified, bare = {}, []
+    for text, (pid, _) in cache.items():
+        name, between, regions = _name_and_regions(text)
+        key = gz.fold(name)
+        if not key or gz.region(name):
+            continue
+        if between and parish_of(pid):
+            par = parish_of(pid)
+            c = gz.country(gz.plac_parts(text)) or "se"
+            for k, target, lent in _lends(pid, name, between, par, c, towns):
+                qualified.setdefault(k, []).append((target, par, _region_keys(regions), c, lent))
+        elif not between and not parish_of(pid) and key not in gaz.parish_index \
+                and not names.candidates(name, counties=regions) and not parish_names.is_kommun(name):
+            bare.append((text, pid, key, _region_keys(regions), gz.country(gz.plac_parts(text)) or "se"))
+    for text, pid, key, regions, c in bare:
+        level = towns[pid][1][2] if pid in towns else None
+        found = [f for f in qualified.get(key, []) if f[3] == c
+                 and not (f[4] and level not in (None, "country", "region"))]   # a lent part lifts only these
+        if len({f[1] for f in found}) != 1 or not regions <= set().union(*(f[2] for f in found)):
+            continue                           # no parish, two, or another county named
+        new = max({f[0] for f in found}, key=[f[0] for f in found].count)
+        here, there = point(pid), point(new)
+        if new == pid or (here and there and geocode.km(here, there) <= NEAR_PARISH_KM):
+            continue
+        cache[text] = (new, "same name with its parish")
+        moved = db.execute("update event set place_id=?, place_how=? where place=? and origin not like 'edit:%'",
+                           (new, "same name with its parish", text)).rowcount
+        stats["same name with its parish"] = stats.get("same name with its parish", 0) + moved
 
 
 def listed_parishes(db, origin):

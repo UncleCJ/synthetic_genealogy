@@ -82,7 +82,7 @@ def stays(rows):
 def _general_key(pid, name=""):
     """A rote, a bare parish, or a place outside the gazetteer (town)."""
     pid = str(pid or "")
-    return (not pid or pid.startswith(("parish:", "osm:", "(")) or pid.lower().endswith(" rote")
+    return (not pid or pid.startswith(("parish:", "osm:", "geonames:", "wikidata:", "(")) or pid.lower().endswith(" rote")
             or str(name).lower().endswith(" rote"))
 
 

@@ -13,6 +13,7 @@ Three places, by what the change is:
 | The change | Goes to | Tool | Page |
 |---|---|---|---|
 | MyHeritage says something wrong (page, volume, parish, birth, death) | `data/notes/errata.toml`, `[[fix]]` | your editor | errata(5) |
+| A place string the rules read wrong (a misspelt parish, a namesake far off) | `data/notes/plac_map.toml`: `["<string as written>"]`, `place = "<id>"` (`parish:…`, a gazetteer place, or a Finnish `wikidata:Q…` from `gazetteer/parish_names_fi.tsv`) | your editor | `gazetteer.py` |
 | A remark to see wherever a record, image, volume, person or place appears | `data/notes/errata.toml`, `[[note]]` | your editor | errata(5) |
 | Something MyHeritage does not hold: a new source (letter, memoir, photo), an event from it, a citation, a DNA match linked to a person | the store, `data/store/tree_edits.json` | `sg tree_store` | tree_store(1) |
 | A parent link you read in a record (baptism, household page naming the parents), or one a record contradicts | `data/notes/assertions.toml`, `[[relation]]` | your editor | `sg/records/relations.py` |

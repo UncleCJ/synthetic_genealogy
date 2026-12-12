@@ -217,6 +217,13 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   "Ö." for Östra, lost å/ä/ö), narrowed by a written county; towns and
   modern kommuner told apart from parishes. `volumes.normalise` reads
   parishes through it when the family's citations don't name them.
+  Finland's parishes are its municipalities, current and former, with
+  their old names (`gazetteer/parish_names_fi.tsv`, `build-fi`;
+  `finnish().find`), read by `geocode.locality` for Finnish strings.
+- `geonames.py`: villages, houses, and the hills and lakes villages are
+  named after, from a GeoNames country dump fetched by hand into
+  `gazetteer/cache/geonames/` (git-ignored; Finland, Sweden, Denmark), searched near
+  a place already found (`geocode.nearby`).
 - `place_hierarchy.py`: a place string shown with its whole hierarchy
   (detail, parish, town or kommun, landskap, län, a country other than
   Sweden), the levels it leaves out filled from what the tree's other

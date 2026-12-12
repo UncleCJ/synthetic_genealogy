@@ -225,7 +225,7 @@ def _add_stays(points, pinfo):
         first = {st["key"]: st["items"][0] for st in agg}
         # what the place is, not how precisely it is located: a farm without
         # its own point still counts as a farm
-        general = lambda k: (not str(k).count("/") or str(k).startswith(("parish:", "osm:"))
+        general = lambda k: (not str(k).count("/") or str(k).startswith(("parish:", "osm:", "geonames:", "wikidata:"))
                              or kind.get(k) == "rote")
         for st in stays_mod.drop_general(agg, lambda k: first[k]["parish"], general):
             points.append(_stay_point(st))

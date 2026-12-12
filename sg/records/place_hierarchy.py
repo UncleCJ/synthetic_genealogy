@@ -100,6 +100,24 @@ def parish_display(part):
     return parish_names.degenitive(q) if q != p else p
 
 
+def _abroad(plac, c, parish, r):
+    """r for a place abroad (country code c): the parts as written, finest
+    first (a country written first goes last), the country named, and the
+    parish found for the place if the parts don't name it."""
+    parts = [x.strip() for x in gazetteer.textfix.fix(plac or "").split(",") if x.strip()]
+    parts = gazetteer.finest_first(parts)       # "Finland, Kuusamo, Alakitka": finest first
+    words = parts[-1].replace("?", " ").split()
+    if gazetteer.country_code(parts[-1]):
+        r["country"] = parts.pop()
+    elif not any(gazetteer.country_code(" ".join(words[i:])) for i in range(len(words))):
+        r["country"] = gazetteer.COUNTRY_NAMES.get(c, ("",))[0]
+    r["detail"] = parts
+    if parish and _key(parish) not in {_key(x) for x in parts}:
+        r["parish"] = parish                     # the parish found for it: "Kuolajärvi, Salla"
+    r["abroad"] = True
+    return r
+
+
 class Hierarchy:
     def __init__(self, places=(), names=None):
         self.names = names if names is not None else parish_names.load()
@@ -144,20 +162,15 @@ class Hierarchy:
     def _parse(self, plac, parish=None):
         """{detail: [parts as written], parish, town, landskap, lan,
         country}, as written; `parish` (a parish already known for the
-        place, e.g. the gazetteer's) fills a parish the string leaves out."""
+        place, e.g. the gazetteer's) fills a parish the string leaves out.
+        Abroad the parts stay as written, finest first (a country written
+        first goes last), with the parish found for the place if they
+        don't name it."""
         parts = gazetteer.plac_parts(plac)
         r = dict(detail=[], parish="", town="", landskap="", lan="", country="", _pi=None)
         c = gazetteer.abroad(parts)
         if c:                            # abroad: as written, no Swedish levels, no votes
-            parts = [x.strip() for x in gazetteer.textfix.fix(plac or "").split(",") if x.strip()]
-            words = parts[-1].replace("?", " ").split()
-            if gazetteer.country_code(parts[-1]):
-                r["country"] = parts.pop()
-            elif not any(gazetteer.country_code(" ".join(words[i:])) for i in range(len(words))):
-                r["country"] = gazetteer.COUNTRY_NAMES.get(c, ("",))[0]
-            r["detail"] = parts
-            r["abroad"] = True
-            return r
+            return _abroad(plac, c, parish, r)
         rest = []
         split = []
         for p in parts:                                  # "Dädesjö Kronobergs län": no comma
