@@ -152,7 +152,9 @@ def page_guess(lab, page, count, near=1):
 def side_page(lab, page):
     """The Riksarkivet page a MyHeritage page past the last label may mean
     in a volume labelled one page an image (each opening numbered once):
-    MyHeritage counts sides there, about twice the number (pairs of
+    MyHeritage counts sides there, about twice the number, as Arkiv Digital
+    does (MyHeritage's Swedish church images come from it), so an Arkiv
+    Digital "Sida" reads the same way (pairs of
     citations agree within some 7 pages). None elsewhere. Unvalidated
     beyond those pairs: the citation check reads the guess."""
     if len(lab) >= 2 and page > max(lab) and folio(lab):

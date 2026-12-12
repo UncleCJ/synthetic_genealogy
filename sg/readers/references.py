@@ -42,13 +42,41 @@ RA_CODE_LED = re.compile(
 
 _WORD = r"(?:S:t|S:ta|St\.|[A-ZÅÄÖÉ][\w\-']*)"
 AD_REF = re.compile(
-    rf"(?<![\w:])(?P<parish>{_WORD}(?:\s+(?:och\s+)?{_WORD}){{0,4}}?)"
+    rf"(?<![\w:])(?P<parish>{_WORD}(?:\s+(?:och\s+)?{_WORD}){{0,4}}?"
+    r"(?:\s+(?:(?:stads|lands|domkyrko|kyrko)?församling|socken))?)"     # "Varbergs stadsförsamling"
     r"(?:\s*\((?P<county>[A-ZÅÄÖ]{1,2})\))?"
     r"\s+(?P<series>[A-HJ-Z](?:IV|I{1,3})?[a-z]{0,2})\s*:\s*(?P<vol>\d+)(?P<vol_letter>[a-z]?)"
     r"\s*\((?P<y1>\d{4})(?:\s*-\s*(?P<y2>\d{4}))?\)"
-    r"(?:,?\s*[Bb]ild\s*(?P<img>\d+))?(?:\s*/\s*sid\s*(?P<page>\d+))?"
+    r"(?:,?\s*[Bb]ild:?\s*(?P<img>\d+))?(?:\s*(?:/\s*[Ss]ida?|[Ss]ida:)\s*(?P<page>\d+))?"   # "Bild 46 / sid 85", "Bild: 46 Sida: 85", "/ Sida 85"
     r"(?:\s*\(AID:\s*(?P<aid>v\w+?)(?:\.b(?P<aid_img>\d+))?(?:\.s(?P<aid_page>\d+))?"
     r"\s*,\s*NAD:\s*(?P<code>SE/[A-Z]+/\d+)\s*\))?")
+
+# Looser forms, tried when AD_REF finds nothing. After "ArkivDigital:" or
+# "Källa:" the archive is any name up to the series: an archive that is not
+# a parish ("Statistiska Centralbyrån (SCB) - 1940 års folkräkning H1AA:326",
+# "Rotemännens arkiv. Rote 9 Narvaroten (A, AB) DIa:12"), several county
+# letters ("Lindome (N, O)"), a district in parentheses ("Helsingborgs
+# stadsförsamling (Maria) (M)"), a page with a letter ("Sida: 12a").
+_LETTERS = r"[A-ZÅÄÖ]{1,2}(?:,\s*[A-ZÅÄÖ]{1,2})*"
+_SERIES = r"[A-HJ-Z](?:IV|I{1,3})?(?:\d?[A-Za-z]{0,3})"
+_BILD_SIDA = (r"(?:,?\s*[Bb]ild:?\s*(?P<img>\d+))?"
+              r"(?:\s*(?:[/_]\s*[Ss]ida?\s*|[Ss]ida:\s*)(?P<page>\d+)[a-z]?)?")
+AD_LOOSE = re.compile(
+    r"(?:ArkivDigital[:_]|Källa:)\s*(?P<parish>[^\n|:]+?)(?:\s*\((?P<county>" + _LETTERS + r")\))?"
+    r"\s+(?P<series>" + _SERIES + r")[:_]\s*(?P<vol>\d+)(?P<vol_letter>[a-z]?)"
+    r"\s*\(?(?P<y1>\d{4})(?:\s*-\s*(?P<y2>\d{4}))?\)?" + _BILD_SIDA)
+# "Solberga C:4 Bild 12. Sid 34": no county, no years ("Al:5" for AI:5).
+AD_SHORT = re.compile(
+    rf"(?<![\w:])(?P<parish>{_WORD}(?:\s+{_WORD}){{0,2}}?)\s+(?P<series>[A-HJ-Z](?:I{{1,3}}|l)?[a-z]{{0,2}})"
+    r":(?P<vol>\d+)(?P<vol_letter>[a-z]?),?\s*Bild\s*(?P<img>\d+)[.,]?\s*Sid\w*\s*(?P<page>\d+)")
+# "Svenska husförhörslängder - Name Hallands - Hunnestad AI2 - Sida 23 - Rad 2"
+HFL = re.compile(
+    r"Svenska husförhörslängder\s*-[^-\n]*-\s*(?P<parish>[^-\n]+?)\s+(?P<series>A(?:IV|I{1,3})[a-z]?)"
+    r"(?P<vol>\d+)(?P<vol_letter>[a-z]?)\s*-\s*Sida\s*(?P<page>\d+)")
+# A file name: "Göteborgs-Christinæ-Tyska-O-AI-14-1885-1890-Bild-65-Sida-60"
+AD_DASHED = re.compile(
+    r"(?P<parish>[A-ZÅÄÖ][\wæ-]*?)-(?P<county>[A-Z]{1,2})-(?P<series>[A-HJ-Z](?:IV|I{1,3})?[a-z]{0,2})"
+    r"-(?P<vol>\d+)(?P<vol_letter>[a-z]?)-(?P<y1>\d{4})-(?P<y2>\d{4})-Bild-(?P<img>\d+)-Sida-(?P<page>\d+)")
 
 # -- MyHeritage --------------------------------------------------------------
 
@@ -161,12 +189,24 @@ def riksarkivet(text):
 
 
 def arkivdigital(text):
+    """Arkiv Digital references in `text`: AD_REF, else the looser forms."""
     out = []
     for m in AD_REF.finditer(text):
         out.append(_ref("arkivdigital", m, parish=m["parish"], county=m["county"],
                         series=series(m["series"]), vol=m["vol"] + (m["vol_letter"] or ""),
                         years=_years(m["y1"], m["y2"]), page=m["page"] or m["aid_page"],
                         ad_image=m["img"] or m["aid_img"], aid=m["aid"], archive_code=m["code"]))
+    for rx in (AD_LOOSE, AD_DASHED, AD_SHORT, HFL):
+        if out:
+            break
+        for m in rx.finditer(text):
+            g = m.groupdict()
+            out.append(_ref("arkivdigital", m, parish=g["parish"].replace("-", " ") if rx is AD_DASHED else g["parish"],
+                            county=(g.get("county") or "").split(",")[0] or None,   # "N, O": the first
+                            series=g["series"] if any(c.isdigit() for c in g["series"])  # SCB's "H1AA" as written
+                            else series(g["series"].replace("l", "I") if rx is AD_SHORT else g["series"]),
+                            vol=g["vol"] + (g["vol_letter"] or ""), years=_years(g.get("y1"), g.get("y2")),
+                            page=g.get("page"), ad_image=g.get("img")))
     return out
 
 

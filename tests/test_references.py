@@ -104,6 +104,22 @@ class Noted(unittest.TestCase):
         self.assertEqual([(r["ref_in"], r["tier"], r["ref_format"]) for r in rows],
                          [("citation", "ra-full", "arkivdigital")])
 
+    def test_arkivdigital_loose_forms(self):
+        def got(s):
+            return [(x["parish"], x.get("county"), x["series"], x["vol"], x.get("ad_image"), x.get("page"))
+                    for x in R.arkivdigital(s)]
+        self.assertEqual(got("ArkivDigital: Socken (N, O) AI:12 (1850-1855) Bild: 40 Sida: 33"),
+                         [("Socken", "N", "A I", "12", "40", "33")])
+        self.assertEqual(got("ArkivDigital: Stad stadsförsamling (Maria) (M) AIIa:2 (1927-1936) Bild: 9 Sida: 7"),
+                         [("Stad stadsförsamling (Maria)", "M", "A II a", "2", "9", "7")])
+        self.assertEqual(got("Källa: Statistiska Centralbyrån (SCB) - 1940 års folkräkning H1AA:3 (1940) Bild 5 / Sida 6"),
+                         [("Statistiska Centralbyrån (SCB) - 1940 års folkräkning", None, "H1AA", "3", "5", "6")])
+        self.assertEqual(got("Socken Al:3 Bild 7. Sid 8"), [("Socken", None, "A I", "3", "7", "8")])
+        self.assertEqual(got("Svenska husförhörslängder - Anna Andersdr. Hallands - Socken AI2 - Sida 23 - Rad 2"),
+                         [("Socken", None, "A I", "2", None, "23")])
+        self.assertEqual(got("Stad-Tyska-O-AI-14-1885-1890-Bild-65-Sida-60"),
+                         [("Stad Tyska", "O", "A I", "14", "65", "60")])
+
     def test_arkivdigital_parish_not_degenitived(self):
         rows = [dict(tier="ra-full", parish="Vårdnäs", ref_format="arkivdigital"),
                 dict(tier="ra-full", parish="Byarps", ref_format="riksarkivet")]

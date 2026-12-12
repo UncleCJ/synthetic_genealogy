@@ -290,7 +290,7 @@ class Store:
                 stats["sources"] += 1
                 if not self._edited("source", rid):
                     cur.execute("insert or replace into source values (?,?,?,?,?,?)",
-                                (rid, _val(r, "TITL"), _val(r, "AUTH"), _val(r, "TEXT"),
+                                (rid, _val(r, "TITL") or _val(r, "ABBR"), _val(r, "AUTH"), _val(r, "TEXT"),   # Genney: ABBR only
                                  json.dumps(_strip(r, {"TITL", "AUTH", "TEXT"}), ensure_ascii=False), origin))
             else:
                 self._replace_verbatim(cur, rid, r["sub"], origin)

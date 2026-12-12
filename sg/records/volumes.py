@@ -110,7 +110,7 @@ def _citation(sour, titles):
     mh = _myheritage_label(text)
     if not mh and re.search("Boo?k", text):     # a label the pattern did not read: kept for tracing
         c["mh_label"] = _unread_label(text)
-    ref = _volume_ref(text, page_field)
+    ref = _volume_ref(text, page_field, title)
     bild = _image_ref(page_field, text)
     if bild:
         c["image_id"], c["image_no"] = bild["img"], str(int(bild["no"]))
@@ -177,12 +177,13 @@ def _unread_label(text):
     return references.HOUSEHOLD.split(sq[re.search("Boo?k", sq).start():][:200])[0].strip()
 
 
-def _volume_ref(text, page_field):
+def _volume_ref(text, page_field, title=""):
     """The first volume reference (not a bare image) in the citation text,
-    else in the PAGE; None if neither has one."""
+    else in the PAGE, else in the source's title (Genney: one source a page,
+    the reference its ABBR); None if none has one."""
     # searched apart: joined, the URL would run into the archive name
     ref = None
-    for part in (text, page_field):
+    for part in (text, page_field, title):
         ref = ref or next((r for r in references.find(part, mh=False)
                            if r["format"] != "image"), None)
     return ref
@@ -321,7 +322,8 @@ def extract(records):
     references written in notes, addresses and event values become rows
     too (`ref_in` "note:<tag>"), unless a source citation of the same
     person already points at that volume and page."""
-    titles = {r["xref"]: _val(r, "TITL") for r in records if r["tag"] == "SOUR"}
+    titles = {r["xref"]: _val(r, "TITL") or _val(r, "ABBR")     # Genney writes ABBR only
+              for r in records if r["tag"] == "SOUR"}
     notes = {r["xref"]: r["value"] for r in records if r["tag"] == "NOTE" and r["xref"]}
     rows = []
 
