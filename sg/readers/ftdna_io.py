@@ -93,8 +93,18 @@ def entries(m):
     return out[[c for c in keep + list(ENTRY_COLS.values()) if c in out]]
 
 
+def _table(path):
+    """An export as strings: the CSV, or the same columns saved as an xlsx
+    (first sheet)."""
+    if Path(path).suffix.lower() == ".xlsx":
+        from sg.readers.myheritage_io import xlsx_rows
+        rows = xlsx_rows(path)
+        return pd.DataFrame(rows[1:], columns=rows[0], dtype=str)
+    return pd.read_csv(path, encoding="utf-8-sig", dtype=str)
+
+
 def read_segments(path, subject):
-    s = _web_columns(textfix.fix_frame(pd.read_csv(path, encoding="utf-8-sig", dtype=str)))
+    s = _web_columns(textfix.fix_frame(_table(path)))
     name = s["Match Name"].map(lambda x: _TITLE.sub("", _WS.sub(" ", str(x)).strip()))
     out = pd.DataFrame(dict(
         subject=subject,
