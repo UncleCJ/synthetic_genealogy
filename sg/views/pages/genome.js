@@ -250,7 +250,9 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
  const op=(p,code)=>((0.15+0.85*Math.max(0,Math.min(1,(p-prior)/(1-prior))))*(held(code)?1:0.2)).toFixed(2);
  const side=g=>g.par||(/^[FM]{2}$/.test(g.gp)?g.gp[0]:'')||'?';
  const DRAW=SEGS.view.slice(0,6000),lanes={};for(const g of DRAW)(lanes[g.chrom+side(g)]??=[]).push(g);
- const scol=g=>/^[FM]{2}$/.test(g.gp)?col(g.gp):g.par?col(g.par):'var(--mut)';
+ // no side from placement: the tree's path, when the match has one (its first two letters, or the parent)
+ const TP=new Map(MT_.rows.map(r=>[r.mi,(r.path||'').match(/^[FM]{1,2}/)?.[0]||'']));
+ const scol=g=>/^[FM]{2}$/.test(g.gp)?col(g.gp):g.par?col(g.par):TP.get(g.mi)?col(TP.get(g.mi)):'var(--mut)';
  // folded (the default): each side's segments on one thin line; unfolded: stacked, one row per overlap
  const unf=s.u==='all'?new Set(chroms):new Set(s.u.split(',').filter(Boolean));
  const lane=(ch,sd,len,w)=>{const gs=(lanes[ch+sd]||[]).slice().sort((a,b)=>a.a-b.a),ends=[];let h='';
@@ -265,7 +267,7 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
   const w=100*D.lengths[ch]/mx,len=D.lengths[ch];
   const track=sd=>`<div class="tr" style="width:${w}%">`+(bl||[]).map((b,i)=>b[0]===ch&&b[1]===sd?`<i data-i="${i}" style="left:${100*b[2]/len}%;width:${Math.max(0.3,100*(b[3]-b[2])/len)}%;background:${col(b[6])};opacity:${op(b[7],b[6])}"></i>`:'').join('')+'</div>'+lane(ch,sd,len,w);
   return `<div class="cr"><span><button class="fold" data-fold-ch="${ch}" title="${unf.has(ch)?'Fold: one line per side':'Unfold: stack the segments, one row per overlap'}">${unf.has(ch)?'▾':'▸'}</button>${ch}</span><div>${track('F')}${track('M')}${lane(ch,'?',len,w)}</div></div>`}).join('')+
-  `<p class="legend"><span>A segment takes its grandparent's colour where placement has one, its parent's where it has only the side; grey: no side. Red outline: an assertion the model dissents from.</span>${P?'<span>A block fades from its prior (unsure) to sure.</span>':''}<span>Click a segment to select its match.</span></p>`;
+  `<p class="legend"><span>A segment takes its grandparent's colour where placement has one, its parent's where it has only the side; with no side, the colour of its match's tree path (in the no-side lane: the tree says so, not placement); grey: neither. Red outline: an assertion the model dissents from.</span>${P?'<span>A block fades from its prior (unsure) to sure.</span>':''}<span>Click a segment to select its match.</span></p>`;
  // the painting's key: counts per code
  const C=document.getElementById('counts');
  if(!P){C.innerHTML=`<h2>Painting</h2><p class="meta">None for ${esc(dn(s.d))}: ${esc(why||'no copy-model blocks')}.</p>`}
