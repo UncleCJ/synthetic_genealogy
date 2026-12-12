@@ -397,6 +397,8 @@ def _span(ev):
             y = int(w[i])
             m = _MON.get(w[i - 1]) if i >= 1 else None
             d = int(w[i - 2]) if m and i >= 2 and w[i - 2].isdigit() else None
+            if d and m and not 1 <= d <= calendar.monthrange(y, m)[1]:
+                d = None                    # an impossible day ("185 DEC 1837"): the month only
             lo = dt.date(y, m or 1, d or 1)
             hi = dt.date(y, m or 12, d or calendar.monthrange(y, m or 12)[1])
             nums.append((lo.toordinal(), hi.toordinal()))
