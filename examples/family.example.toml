@@ -7,6 +7,10 @@ owner = "A. Researcher"
 name = "Anna"
 sex = "F"
 role = "child"           # three full siblings for visual phasing
+# mh = "I1"              # this person in the GEDCOM: an xref or a MyHeritage id
+# display = "Anna /Ek/"  # the name she goes by, GEDCOM-style, where the tree or a
+#                        # platform has another (a double surname, a married name);
+#                        # put first, the tree's own kept as a second name
 
 [people.bertil]
 name = "Bertil"

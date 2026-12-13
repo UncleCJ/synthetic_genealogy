@@ -263,10 +263,11 @@ class Store:
         row = self.db.execute(f"select origin from {table} where {keycol}=?", (key,)).fetchone()
         return row and row[0].startswith("edit:")
 
-    def import_gedcom(self, path, label, keep_unlinked=False, root=None):
+    def import_gedcom(self, path, label, keep_unlinked=False, root=None, names=None):
         """Unlinked people are left out by default (gedcom_io.linked); ones
-        an earlier import wrote stay until a rebuild."""
-        recs = gedcom_io.parse(path, keep_unlinked=True)
+        an earlier import wrote stay until a rebuild. names: the donors'
+        display names (gedcom_io.display_names), the tree's own kept after."""
+        recs = gedcom_io.parse(path, keep_unlinked=True, names=names)
         unlinked = []
         if not keep_unlinked:
             recs, unlinked = gedcom_io.linked(recs, root)

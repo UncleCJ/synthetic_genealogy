@@ -80,7 +80,7 @@ class Unlinked(unittest.TestCase):
 
     def test_options(self):
         self.assertEqual(gedcom_io.options({"gedcom": {"proband": "MH:I1"}}),
-                         dict(keep_unlinked=False, root="MH:I1"))
+                         dict(keep_unlinked=False, root="MH:I1", names={}))
         self.assertTrue(gedcom_io.options({"gedcom": {"keep_unlinked": True}})["keep_unlinked"])
 
 
@@ -98,3 +98,22 @@ class DonorDates(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DisplayNames(unittest.TestCase):
+    def setUp(self):
+        self.path = Path(tempfile.mkdtemp()) / "tree.ged"
+        self.path.write_text(TREE, encoding="utf-8")
+
+    def test_display_name_first_tree_name_kept(self):
+        cfg = {"people": {"anna": {"mh": "I1", "display": "Anna /Ek/"},
+                          "bo": {"mh": "@I2@"}}}
+        names = gedcom_io.display_names(cfg)
+        self.assertEqual(names, {"I1": "Anna /Ek/"})
+        tree = gedcom_io.Tree(self.path, root="MH:I1", names=names)
+        p = tree.people[tree.id("MH:I1")]
+        self.assertEqual((p["given"], p["surname"]), ("Anna", "Ek"))
+        recs = gedcom_io.parse(self.path, keep_unlinked=True, names=names)
+        anna = next(r for r in recs if r["xref"] == "@I1@")
+        self.assertEqual([s["value"] for s in anna["sub"] if s["tag"] == "NAME"],
+                         ["Anna /Ek/", "Anna /Test/"])

@@ -36,9 +36,41 @@ BIOLOGICAL = {None, "", "birth"}
 
 
 def options(cfg):
-    """parse/Tree keyword arguments from family.toml's [gedcom] table."""
+    """parse/Tree keyword arguments from family.toml's [gedcom] table, and
+    the donors' display names (display_names)."""
     g = (cfg or {}).get("gedcom") or {}
-    return dict(keep_unlinked=bool(g.get("keep_unlinked", False)), root=g.get("proband"))
+    return dict(keep_unlinked=bool(g.get("keep_unlinked", False)), root=g.get("proband"),
+                names=display_names(cfg))
+
+
+def display_names(cfg):
+    """{tree key: GEDCOM name} from family.toml people with `display`
+    ("Anna Example"): the name a donor goes by, where the tree has
+    another (a double surname, all given names). Keyed by `mh`, an xref or
+    a MyHeritage id, as the person's other keys are."""
+    return {p["mh"]: p["display"] for p in (cfg or {}).get("people", {}).values()
+            if p.get("display") and p.get("mh")}
+
+
+def _xref(indi, key):
+    """The INDI xref a key names: an xref with or without @, or a FACT/RIN
+    value ("MH:I1"), or a bare MyHeritage id ("I1" as "MH:I1")."""
+    return next((x for x in (key, f"@{key}@") if x in indi), None) or next(
+        (x for x, r in indi.items() for s in r["sub"]
+         if s["tag"] in ("FACT", "RIN") and s["value"] in (key, f"MH:{key}")), None)
+
+
+def _rename(records, names):
+    """Put each display name first among the person's NAMEs, the tree's own
+    kept after it (as a GEDCOM program shows a second name)."""
+    indi = {r["xref"]: r for r in records if r["tag"] == "INDI" and r["xref"]}
+    for key, name in (names or {}).items():
+        r = indi.get(_xref(indi, key))
+        if r is None:
+            print(f"gedcom_io: display name for {key}: no such person", file=sys.stderr)
+            continue
+        r["sub"].insert(0, {"tag": "NAME", "xref": None, "value": name, "sub": []})
+    return records
 
 
 def linked(records, root=None):
@@ -70,9 +102,7 @@ def linked(records, root=None):
         return records, []
     keep = None
     if root:
-        xref = next((x for x in (root, f"@{root}@") if x in indi), None) or next(
-            (x for x, r in indi.items() for s in r["sub"]
-             if s["tag"] in ("FACT", "RIN") and s["value"] == root), None)
+        xref = _xref(indi, root)
         if xref:
             keep = next(p for p in parts if xref in p)
         else:
@@ -89,11 +119,12 @@ def linked(records, root=None):
     return [r for r in records if kept(r)], sorted(set(indi) - keep)
 
 
-def parse(path, keep_unlinked=False, root=None):
+def parse(path, keep_unlinked=False, root=None, names=None):
     """GEDCOM lines -> list of top-level records, each a nested dict
     {tag, xref, value, sub}. CONT/CONC are folded into the value. People
-    not linked to `root` are left out unless keep_unlinked (see `linked`)."""
-    records = _parse(path)
+    not linked to `root` are left out unless keep_unlinked (see `linked`);
+    names: display names (display_names) put before the tree's own."""
+    records = _rename(_parse(path), names)
     return records if keep_unlinked else linked(records, root)[0]
 
 
@@ -169,10 +200,10 @@ def _name(node):
 
 
 class Tree:
-    def __init__(self, path, keep_unlinked=False, root=None):
+    def __init__(self, path, keep_unlinked=False, root=None, names=None):
         self.people, self.families, self.alias = {}, {}, {}
         famc_pedi = {}
-        records = _parse(path)
+        records = _rename(_parse(path), names)
         self.unlinked = []           # xrefs of the people left out
         if not keep_unlinked:
             records, self.unlinked = linked(records, root)

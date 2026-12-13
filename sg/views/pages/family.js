@@ -52,7 +52,7 @@ const dd=id=>P[id]?.d?dk(P[id].dr||String(P[id].d)):99999999;
 const heldTo=(G,w)=>!(G.dv&&dk(String(G.dv))<=w)&&!(sk(G)<99999999&&[G.h,G.w].some(x=>x&&fams(x).some(H=>H!==G&&sk(H)>lk(G)&&sk(H)<w)));
 // what a person was called (viewkit.NAME_JS callName);
 // a person whose given name is unknown is "an unknown man/woman"
-const given=id=>{const p=P[id];if(!p)return '';if(p.unk.includes('g'))return kin(id,'an unknown man','an unknown woman','someone unknown');return callName(p.nm)};
+const given=id=>{const p=P[id];if(!p)return '';if(p.unk.includes('g'))return kin(id,'an unknown man','an unknown woman','someone unknown');return callName(p.nm,p.gl)};
 const other=(G,x)=>G.h===x?G.w:G.h;
 const exact=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 // age at a date: exact from two full dates, else ~ from the years

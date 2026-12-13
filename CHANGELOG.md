@@ -7,6 +7,11 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-13
 
+- **A donor's preferred name:** `display` in a `[people]` entry of
+  family.toml ("Anna /Ek/") is the name the donor goes by everywhere,
+  put before the tree's own (which is kept), whatever each tree or
+  platform calls her. The family page's call names respect a double
+  surname.
 - **Shelf fetch, breadth first with totals:** phase 3 runs as three passes
   over every volume (cited images, then guesses for unlabelled pages,
   then the next image), each counting what is missing and printing k/N
