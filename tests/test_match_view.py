@@ -53,8 +53,15 @@ class Riksarkivet(unittest.TestCase):
         self.assertEqual(ra.page_span("I. 1 - 275. Södra delen."), (1, 275, "page"))
         self.assertEqual(ra.page_span("Volym 1. Uppslag 1-350. Höganäs"), (1, 350, "uppslag"))
         self.assertEqual(ra.page_span("I. Fol. 1-200."), (1, 200, "folio"))
+        self.assertEqual(ra.page_span("Sid 6351 - 6600. 15:e roten"), (6351, 6600, "page"))
+        self.assertEqual(ra.page_span("6351-6600."), (6351, 6600, "page"))
         for note in ("1918-1938", "Rote 14-19.", "B 1 - B 200.", ""):
             self.assertIsNone(ra.page_span(note))
+
+    def test_double_archive_name(self):
+        from sg.records import riksarkivet as ra
+        self.assertIn("stad domkyrkoförsamlings kyrkoarkiv",
+                      ra._either("stad gustavi eller domkyrkoförsamlings kyrkoarkiv"))
 
     def test_compact_and_link(self):
         from sg.records import riksarkivet as ra

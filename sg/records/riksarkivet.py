@@ -74,12 +74,13 @@ SPAN = re.compile(r"^(?:(?:Volym|Bok)\s+\w+\.\s*)?(?:[IVX]+\.\s*)?"
 def page_span(note):
     """(first, last, unit) from the start of a volume's note, or None.
     unit is "uppslag" (numbered openings), "folio" or "page". Year spans
-    (1918-1938) are not page spans."""
+    (1918-1938) are not page spans; a span named as pages ("Sid 6351 -
+    6600", a town numbering its books on) or past 2030 is."""
     m = SPAN.match((note or "").strip())
     if not m:
         return None
     a, b = int(m.group(2)), int(m.group(3))
-    if b <= a or (a >= 1500 and b >= 1500 and b - a < 300):
+    if b <= a or (not m.group(1) and 1500 <= a and b <= 2030 and b - a < 300):
         return None
     w = (m.group(1) or "").lower()
     unit = "uppslag" if w.startswith("uppslag") else "folio" if w.startswith("fol") else "page"
@@ -190,6 +191,17 @@ def shelf_pages(root):
     written = written_pages(root)
     return {vid: {**written.get(vid, {}), **page_images(_label(c["label"]) for c in items)}
             for vid, items in _manifests(root)}
+
+
+def _either(caption):
+    """A caption and its readings with one "X eller Y" alternative resolved:
+    "göteborgs gustavi eller domkyrkoförsamlings kyrkoarkiv" also reads as
+    "göteborgs domkyrkoförsamlings ..." and "göteborgs gustavi kyrkoarkiv"."""
+    out = {caption}
+    m = re.search(r"(\S+) eller (\S+)", caption)
+    if m:
+        out |= {caption[:m.start()] + m[2] + caption[m.end():], caption[:m.start()] + m[1] + caption[m.end():]}
+    return out
 
 
 def shelf_image_counts(root):
@@ -415,15 +427,16 @@ class Riksarkivet:
     def archive_codes(self, parish, offline=False):
         """Parish name -> reference codes of archives captioned "<parish>
         kyrkoarkiv" or "<parish>s kyrkoarkiv" (one, normally; several if
-        parishes share a name). Uses the open search API's PartOfArchive
-        facet, so no Wikidata is needed."""
+        parishes share a name; a double name counts by either half, "Göteborgs
+        Gustavi eller Domkyrkoförsamlings kyrkoarkiv"). Uses the open search
+        API's PartOfArchive facet, so no Wikidata is needed."""
         key = f"archive:{parish}"
         if key in self.cache or offline:
             return self.cache.get(key, [])
         want = {f"{parish} kyrkoarkiv".lower(), f"{parish}s kyrkoarkiv".lower()}
         hits = self._api(text=parish, max=1)
         captions = [v["value"] for f in hits.get("facets", []) if f["name"] == "PartOfArchive"
-                    for v in f["values"] if v["value"].lower() in want]
+                    for v in f["values"] if _either(v["value"].lower()) & want]
         codes = set()
         for cap in captions:
             r = self._api(text=parish, max=10, facet=f"PartOfArchive:{cap}")
@@ -492,10 +505,15 @@ def _parse_unit(el, own=True):
         if e.tag.endswith("extref") and "Post i NAD" in "".join(e.itertext()):
             out["nad"] = e.get(XLINK + "href", "")
             break
-    span = page_span(note)
-    if span:
-        out["pages"] = f"{span[0]}-{span[1]}" + ("" if span[2] == "page" else f" {span[2]}")
+    out["pages"] = span_text(note)
     return out
+
+
+def span_text(note):
+    """A note's page span as volume_refs writes it ("1-300", "401-750
+    uppslag"), or ""."""
+    span = page_span(note)
+    return f"{span[0]}-{span[1]}" + ("" if span[2] == "page" else f" {span[2]}") if span else ""
 
 
 if __name__ == "__main__":

@@ -1013,7 +1013,7 @@ def attach_volumes(ra, rows, parishes):
             r["ra_status"] = "no such volume at Riksarkivet"
             continue
         r.update(ra_years=v["years"], ra_note=v["note"], ra_viewer=v["viewer"],
-                 ra_images=v["images"], ra_nad=v.get("nad", ""), ra_pages=v.get("pages", ""),
+                 ra_images=v["images"], ra_nad=v.get("nad", ""), ra_pages=riksarkivet.span_text(v["note"]),
                  ra_image_count=n_img or "", ra_status="found")
         if r.get("image_id") and v["images"] and r["image_id"] != v["images"]:
             r["conflict"] = ((r.get("conflict") or "") +
