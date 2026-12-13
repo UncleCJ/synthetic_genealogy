@@ -15,7 +15,7 @@ sg serve — browse the pipeline's results in a browser, without Claude
 Writes `index.html` into the output folder (every output grouped as Views,
 Reports, Tables, Images, Other, with a line on what each is, and the
 research notes after the views), then serves that folder over HTTP and
-opens the browser. Stop with Ctrl-C.
+opens the browser. Stop with Ctrl-C, or by closing its window.
 
 Markdown files open as formatted pages that can follow changes (on by
 default for logs, so `pipeline_log.md` updates during a run; a "running"
@@ -58,7 +58,13 @@ serve.py).
 
 ## OPTIONS
 
-`--port` *N* — default 8000.
+`--port` *N* — default 8000. If the port answers already: when it is
+this same folder's server (another start, a second double-click on
+`view.cmd`), the browser opens on it and nothing new starts; else (another
+program, another snapshot) the next free port is taken, and said. Each
+response carries `X-Served-Folder`, a short hash of the folder, for that
+check. On Windows the port is bound without `SO_REUSEADDR`, which there
+would let two servers share a port silently.
 
 `--no-browser` — do not open a browser tab.
 

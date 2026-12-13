@@ -17,10 +17,13 @@ so use it on a home network only. Any static server works too, e.g.
 """
 import os
 import argparse
+import hashlib
 import html
 import http.server
 import re
 import threading
+import urllib.error
+import urllib.request
 import webbrowser
 from datetime import datetime
 from functools import partial
@@ -221,8 +224,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    served = ""             # folder_id of what is served, sent on every response
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")    # outputs change under us
+        self.send_header("X-Served-Folder", self.served)
         super().end_headers()
 
     def _send(self, code, page, ctype="text/html; charset=utf-8"):
@@ -430,9 +436,15 @@ def main():
         print(f"wrote {out / 'index.html'}")
         return
     host = "0.0.0.0" if a.lan else "127.0.0.1"
-    srv = http.server.ThreadingHTTPServer((host, a.port), partial(Handler, directory=str(out)))
-    url = f"http://127.0.0.1:{a.port}/"
-    print(f"serving {out} at {url} (Ctrl-C to stop)")
+    Handler.served = folder_id(out)
+    port, srv = open_port(host, a.port, out)
+    url = f"http://127.0.0.1:{port}/"
+    if srv is None:                     # this folder is served already
+        print(f"{out} is served already at {url}: opening the browser there")
+        if not a.no_browser:
+            webbrowser.open(url)
+        return
+    print(f"serving {out} at {url}\n  to stop: Ctrl-C, or close this window")
     if a.lan:
         for lan in _lan_urls(a.port):
             print(f"  on the local network: {lan}")
@@ -442,7 +454,52 @@ def main():
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        pass
+        print("stopped")
+
+
+class Server(http.server.ThreadingHTTPServer):
+    # Windows lets SO_REUSEADDR bind a port another server listens on, both
+    # then answering at random; elsewhere it only skips TIME_WAIT
+    allow_reuse_address = os.name != "nt"
+
+
+def folder_id(out):
+    """A short id of the folder served, so a second start can tell its own
+    server from another one on the port (not the path: --lan shows it)."""
+    return hashlib.sha256(str(out).encode()).hexdigest()[:12]
+
+
+def who_listens(port):
+    """None if nothing answers on the port, else the X-Served-Folder header
+    ('' when it is another program)."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2) as r:
+            return r.headers.get("X-Served-Folder", "")
+    except urllib.error.HTTPError as e:
+        return e.headers.get("X-Served-Folder", "")
+    except OSError:
+        return None
+
+
+def open_port(host, port, out, tries=20):
+    """(port, server): the port asked for, else the next free one, said so;
+    (port, None) when this folder is served there already."""
+    want = folder_id(out)
+    for p in range(port, port + tries):
+        held = who_listens(p)
+        if held == want:
+            return p, None
+        if held is None:
+            try:
+                srv = Server((host, p), partial(Handler, directory=str(out)))
+            except OSError:     # taken between the look and the bind
+                continue
+            else:
+                if p != port:
+                    print(f"port {port} is busy (another program, or another snapshot's "
+                          f"server); using {p}")
+                return p, srv
+    raise SystemExit(f"ports {port}-{port + tries - 1} are all busy; try --port with another number")
 
 
 if __name__ == "__main__":

@@ -45,6 +45,7 @@ ignore_names = [
     # called by a framework, not by us
     "do_POST", "log_message", "with_segments", "row_factory", "MAX_IMAGE_PIXELS",
     "compress_type", "external_attr",          # zipfile.ZipInfo fields, read by writestr
+    "allow_reuse_address",                     # socketserver.TCPServer, read by server_bind
     # kept on purpose: API, a vendor format, a documented setter, a sketch
     "difference", "read_triangulated", "set_person", "one_per_group",
     # used only by tests: review whether the pipeline should use or drop them
