@@ -5,6 +5,25 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-13
+
+- **Shelf fetch, breadth first with totals:** phase 3 runs as three passes
+  over every volume (cited images, then guesses for unlabelled pages,
+  then the next image), each counting what is missing and printing k/N
+  with an estimated end.
+- **A tree without MyHeritage ids:** `volume_refs`' person key falls back
+  to the GEDCOM xref, so such a tree's family pages list their references
+  and Archives filters by person; a chosen person's citations fill the
+  main panel.
+- **Tree review for any vendor's tree:** `gedcom_audit audit` scores and
+  ranks possible duplicate people (Swedish and Finnish name forms as one,
+  patronymics by the father's name, maiden and married names, dates, birth
+  parish, relatives the same or named alike; namesake siblings left out),
+  flags dates that cannot all be right (death before birth, events after
+  death, impossible days, marriages before 15), stays quiet about
+  MyHeritage ids in a tree that has none, and with `--report` writes the
+  lot as a Markdown checklist for the tree's owner.
+
 ## 2026-12-12
 
 - **A contributor's data, run as a third family:** a tree exported from
@@ -43,6 +62,29 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
     A name written bare goes with the same name written with its parish
     (a farm's namesake 30 km away moved to its parish); GeoNames dumps for
     Sweden and Denmark beside Finland's.
+    A village name left at a region abroad is looked up near the other
+    places of the people who wrote it ("Niemelä", one near each of the
+    tree's towns, is the one by the family's own village).
+    Ingria written as a region ("Finland, Lempaala, Inkeri") is Russia:
+    Lempaala found there, not Lempäälä 400 km west in Finland.
+    A Finnish village found without its parish is labelled with the kunta
+    it lies in ("Salmivaara, Salla, Finland", not "Salmivaara, Finland").
+    A Finnish village found far from everywhere its people lived is looked
+    up again near their places, one letter off allowed ("Tuohinkylä" is
+    Tuohikylä in Salla); a name the tree writes inside a parish string
+    abroad goes to that parish when written alone ("Kemikylä", Sodankylä).
+    plac_map.toml may send a string to a Finnish kunta (`wikidata:Q…`).
+    A map place named in another script is shown in Latin letters
+    (Лемболово as Lempaala, Россия as Russia).
+    A Russian name written transliterated is searched in Cyrillic when the
+    Latin finds nothing ("Kuoloyarvi" is Куолоярви, old Salla).
+    A Finnish village found nowhere in Finland near its people is looked
+    for across the border in Cyrillic, the ceded parishes (Sotkajärvi, a
+    lake in old Salla, not its namesake 114 km off in Rovaniemi).
+    A village in a large Finnish parish is found up to 120 km from the
+    parish's point when it is the only one of its name ("Nousu, Kemikylä,
+    Sodankylä": Nousu, now in Savukoski), whichever end the parish is
+    written at.
   - 12-13: errata and the citation check key people by xref too (the
     check had read none of the contributor's citations); Arkiv Digital
     parishes ending in "stadsförsamling" or "socken" are read; the
