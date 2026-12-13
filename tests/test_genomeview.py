@@ -52,7 +52,7 @@ class GenomeLens(unittest.TestCase):
         segs = pd.DataFrame([
             ["FTDNA", "a", "k1", "Anna Ek", "1", 1e6, 2e7, 19.0, "F", "", "FF"],
             ["FTDNA", "a", "k1", "Anna Ek", "2", 5e6, 9e6, 4.0, None, "below 10 cM", None],
-            ["FTDNA", "b", "k1", "Anna Ek", "1", 1e6, 2e7, 19.0, None, "no mother export", None],
+            ["FTDNA", "b", "k1", "Anna Ek", "1", 1e6, 2e7, 19.0, None, "no donor parent; siblings or relatives give no side here", None],
             ["MyHeritage", "a", "D-1", "Bo Berg", "3", 1e6, 3e6, 2.0, None, "", None],
             # a selection repeats a match the full export has: folded away
             ["MyHeritage (selection)", "a", "name:bo berg", "Bo Berg", "3", 1e6, 3e6, 2.0, None, "", None],

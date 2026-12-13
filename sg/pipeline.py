@@ -35,7 +35,7 @@ STEPS = [
     ("painter", ["-m", "sg.readers.dnapainter_io"], "DNA Painter backups -> lineage assertions (a check, not an input, unless [phasing] anchors lists them)"),
     ("anchors", ["-m", "sg.genetics.documented_anchors"], "documented relatives and tree links -> weighted anchor assertions"),
     ("phasing", ["-m", "sg.genetics.phasing_labels"], "raw kits + mother -> inheritance HMM -> grandparent painting"),
-    ("placement", ["-m", "sg.genetics.revelations"], "segment exports -> parent and grandparent per segment and match"),
+    ("placement", ["-m", "sg.genetics.revelations"], "segment lists -> parent and grandparent per segment and match"),
     ("consistency", ["-m", "sg.genetics.sibling_consistency"], "segments siblings share vs the painting; short-block corrections"),
     ("placement2", ["-m", "sg.genetics.revelations"], "placement again, on the corrected painting"),
     ("copymodel", ["-m", "sg.genetics.copy_model"], "copy model from lineage assertions and copy labels; placement through it, compared with the painting's"),

@@ -163,7 +163,8 @@ def _place(platforms):
     labels = _read_if("phasing_copy_labels.csv", None, dtype={"chrom": str})
     relatives = mp.relative_paths(CFG, platforms)
     for p in platforms.values():
-        mp.run_platform(p["children"], p["mother"], paint, models, labels, relatives)
+        mp.run_platform(p["children"], p["mother"], paint, models, labels, relatives,
+                        donor_parent=bool(CFG.get("mother")))
     return paint, models
 
 

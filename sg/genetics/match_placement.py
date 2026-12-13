@@ -594,7 +594,7 @@ def sides_from_relatives(child, rels):
     child["segs"] = segs.assign(parent=par, parent_reason=why,
                                 relative_gp=[g if g != "conflict" else "" for g in gp])
 
-def run_platform(children, mother, paint, models=None, labels=None, relatives=None):
+def run_platform(children, mother, paint, models=None, labels=None, relatives=None, donor_parent=True):
     """children: list of kit dicts; mother: kit dict. Kit dict keys:
     subject, sex, date (Timestamp), segs, keys (set), meta (per-match).
     models: {subject: copy model}; a child with one is placed through it
@@ -605,13 +605,17 @@ def run_platform(children, mother, paint, models=None, labels=None, relatives=No
     relatives: relative_paths(); segments a relative at a known path
     shares get that side, and grandparent if the path names one
     (sides_from_relatives).
+    donor_parent: whether the family has a donor parent at all (config's
+    mother); without one, no segment list of hers is missing on any platform.
     The mother's segments are voted by her children with the same choice."""
     models = models or {}
     seen = first_seen(children + [mother]) if mother is not None else None
     for c in children:
         c["look"] = painting_lookup(paint, c["subject"])
         if mother is None:
-            c["segs"] = c["segs"].assign(parent="", parent_reason="no mother export on this platform")
+            c["segs"] = c["segs"].assign(parent="", parent_reason=(
+                "no segment list of the mother's on this platform" if donor_parent
+                else "no donor parent; siblings or relatives give no side here"))
         else:
             c["segs"] = phase_child(c, mother, seen)
     if labels is not None:
