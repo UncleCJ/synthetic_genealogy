@@ -8,7 +8,7 @@ sg backup — which hand-kept private files changed since the last backup, and z
 
     sg backup [status]
     sg backup mark [FILE ...]
-    sg backup snapshot [--input] [--to DIR]
+    sg backup snapshot [--input] [--archive [--cited]] [--to DIR]
 
 ## DESCRIPTION
 
@@ -25,7 +25,22 @@ by path). Run it after the upload, not before.
 **snapshot** writes one dated zip of `output/` (at the top) and `notes/`
 (as `notes/`), plus `serve.py`, its launchers `view.cmd` (Windows) and
 `view.sh` (macOS, Linux), and a README. `--input` adds the downloads in
-`input/`. It goes to `--to`, else `[backup] snapshot_dir` in
+`input/`. `--archive` adds the family's shelf as `archive/` (shelf(1)),
+so the views' ⌂ links and the volume viewer work in the snapshot: only
+the volumes the family cites (a shelf shared between families holds
+others' too), with their images, OCR and notes, and the shelf's
+structure; never the cookie or the logs. The pages of a volume whose
+years end within 110 years are held back, since Riksarkivet's login
+guards them, whoever fetched them; its catalogue entry goes, and
+`archive/held-back.tsv` names it, so the views mark it 🔒 ("within 110
+years: kept out of this copy") and still link it at Riksarkivet. What
+was read from such a volume's pages stays out too, in every snapshot
+(with or without `--archive`): its rows of the reading tables
+(`households_read.tsv`, `moves_read.tsv`, `remarks_read.tsv`,
+`review/citations.tsv`) go, its rows of `citations_read.tsv` keep the
+verdict and score without the text, and the family page is built again
+for the snapshot without it. The data folder keeps all of it. Images are about 1.75 MB each (a shelf of 1,400
+cited images makes a zip of about 2.4 GB). It goes to `--to`, else `[backup] snapshot_dir` in
 `family.toml`, else `snapshots/` in the data folder. On another computer,
 unzip and double-click `view.cmd` (or run `./view.sh`): it serves the
 folder (formatted reports, the index page, the maps over http) and opens
@@ -45,6 +60,13 @@ Drive connector, then `mark`. What is tracked and where it goes:
 ## OPTIONS
 
 `--input` — snapshot also the downloads.
+
+`--archive` — snapshot also the family's cited volumes from the shelf.
+
+`--cited` — with `--archive`, only the images the citations point at (a
+citation's own image, the shelf's image for its page, the image the
+citation check read; rows(1)), with their text: no neighbouring pages,
+guesses, thumbnails or covers. On a shelf of 1,400 images, about a third.
 
 `--to` *DIR* — snapshot destination (`~` is expanded; created if missing).
 

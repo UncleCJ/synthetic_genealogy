@@ -13,6 +13,8 @@ CHANGELOG.md).
 
     sg backup snapshot          # output/ + notes/ as one dated zip
     sg backup snapshot --input  # ... and the downloads in input/ too
+    sg backup snapshot --archive  # ... and the family's cited shelf volumes
+    sg backup snapshot --archive --cited  # ... only their cited images
     sg backup snapshot --to DIR
 
 A snapshot is for reading the results elsewhere, not the backup of record. It is
@@ -138,26 +140,169 @@ def _add_script(z, name, text, executable=False):
     z.writestr(info, text)
 
 
-def snapshot(cfg, with_input=False, to=None):
+OPEN_AFTER = 110      # Riksarkivet: records this old are open; younger ones need a login
+
+
+def cited_images(D):
+    """{(image series, image)} the family's citations point at: a citation's
+    own image in the volume's series, the shelf's image for its page, and
+    the image the citation check read (output/citations_read.tsv)."""
+    import csv
+    out = set()
+    with open(D / "output" / "volume_refs.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            v = r.get("ra_images") or ""
+            n = r["image_no"] if r.get("image_no") and r.get("image_id") == v else r.get("shelf_image") or ""
+            if v and n.isdigit():
+                out.add((v, int(n)))
+    checks = D / "output" / "citations_read.tsv"
+    if checks.exists():
+        with open(checks, encoding="utf-8") as f:
+            out |= {(r["vid"], int(r["image"])) for r in csv.DictReader(f, delimiter="\t") if r["image"].isdigit()}
+    return out
+
+
+def shelf_parts(D, cited_only=False):
+    """([(file, name in archive/)], ids of the volumes held back): the shelf's volumes
+    this family cites (output/volume_refs.csv's ra_images; a shelf shared
+    between families holds others' too), with their images, OCR and notes,
+    and the shelf's public structure. Held back: the pages and their text
+    of a volume whose years end within OPEN_AFTER years, which are behind
+    Riksarkivet's login and stay private, whoever fetched them; its
+    catalogue (volume.md, manifest) goes. Never the cookie or the logs.
+    With cited_only, of the images (and their text) only those a citation
+    points at (cited_images); no thumbnails or scouted covers."""
+    root, refs = D / "archive", D / "output" / "volume_refs.csv"
+    if not root.is_dir() or not refs.exists():
+        return [], []
+    import csv
+    import re
+    with open(refs, encoding="utf-8") as f:
+        cited = {r["ra_images"] for r in csv.DictReader(f) if r.get("ra_images")}
+    last_open = datetime.now().year - OPEN_AFTER
+    want = cited_images(D) if cited_only else set()
+    files, held_back = [], []
+    for vol in sorted(root.glob("*/*/")):
+        if vol.name.rsplit(" ", 1)[-1] not in cited:
+            continue
+        years = re.findall(r"\((\d{4})(?:-(\d{4}))?\)", vol.name)
+        recent = not years or int(years[-1][1] or years[-1][0]) > last_open
+        vid = vol.name.rsplit(" ", 1)[-1]
+        if recent:                    # its catalogue only; held-back.tsv lets the views mark it 🔒
+            held_back.append(vid)
+        for p in sorted(vol.rglob("*")):
+            if not p.is_file() or p.name == ".DS_Store":
+                continue
+            page = p.name.startswith("Bild ") and p.name[5:9].isdigit()
+            if recent and p.name not in ("volume.md", "manifest.json.gz"):
+                continue
+            if cited_only and page and (p.parent.name in ("thumbs", "scout") or (vid, int(p.name[5:9])) not in want):
+                continue
+            files.append((p, p.relative_to(root).as_posix()))
+    for name in ("structure.tsv", "pending-login.tsv"):
+        if (root / name).exists():
+            files.append((root / name, name))
+    return files, held_back
+
+
+def _family_page(cfg, private):
+    """family.html built again without the read text of private volumes."""
+    import tempfile
+    from sg.views import familyview
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "family.html"
+        familyview.build(cfg, path, private)
+        return path.read_bytes()
+
+
+def recent_volumes(D):
+    """Names and image-series ids of the cited volumes whose years end within
+    OPEN_AFTER years (volume_refs.csv): behind Riksarkivet's login, their
+    pages and what was read from them stay out of a snapshot."""
+    import csv
+    import re
+    refs = D / "output" / "volume_refs.csv"
+    if not refs.exists():
+        return set()
+    last_open = datetime.now().year - OPEN_AFTER
+    out = set()
+    with open(refs, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            years = re.findall(r"\d{4}", r.get("years") or "")
+            if r.get("volume") and years and int(years[-1]) > last_open:
+                out |= {r["volume"], r.get("ra_images") or r["volume"]}
+    return out
+
+
+# output tables holding text read from the pages (rows.py): a row of a
+# recent volume is dropped, or for the citation check keeps its verdict
+READ_TABLES = {"citations_read.tsv": ("name_read", "farm_read"), "households_read.tsv": None,
+               "moves_read.tsv": None, "remarks_read.tsv": None, "review/citations.tsv": None}
+
+
+def _without_private(p, rel, private):
+    """The bytes of an output file for a snapshot: a READ_TABLES table
+    without the read text of private volumes; None for any other file."""
+    if rel not in READ_TABLES:
+        return None
+    import csv
+    import io
+    blank = READ_TABLES[rel]
+    with open(p, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+    if not rows:
+        return None
+    out = io.StringIO()
+    w = csv.DictWriter(out, rows[0].keys(), delimiter="\t", quoting=csv.QUOTE_NONE,
+                       escapechar="\\", lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        vol = r.get("volume") or (r.get("key", "").split(" ") + ["", ""])[1]
+        if vol in private:
+            if not blank:
+                continue
+            r = {**r, **{k: "" for k in blank}}
+        w.writerow(r)
+    return out.getvalue().encode("utf-8")
+
+
+def snapshot(cfg, with_input=False, to=None, with_archive=False, cited_only=False):
     """Zip output/ (at the top), notes/ (as notes/), serve.py and its
     launchers (view.cmd, view.sh); with with_input also input/ (as
-    input/). Returns the zip's path."""
+    input/), with with_archive the family's shelf (as archive/,
+    shelf_parts; with cited_only its cited images only). Returns the zip's path and the number of files."""
     D = Path(cfg["data_dir"])
     dest = Path(to or cfg.get("backup", {}).get("snapshot_dir") or D / "snapshots").expanduser()
     dest.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y-%m-%d_%H%M")
-    zp = dest / f"synthetic_genealogy_{'output+input' if with_input else 'output'}_{stamp}.zip"
+    kind = "output" + ("+input" if with_input else "") + ("+cited" if with_archive and cited_only else "+archive" if with_archive else "")
+    zp = dest / f"synthetic_genealogy_{kind}_{stamp}.zip"
     parts = [(D / "output", ""), (D / "notes", "notes/")] + ([(D / "input", "input/")] if with_input else [])
     tmp = zp.with_suffix(".zip.part")           # a synced folder never sees half a zip
     n = 0
+    private = recent_volumes(D)
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for src, prefix in parts:
             if not src.is_dir():
                 continue
             for p in sorted(src.rglob("*")):
                 if p.is_file() and p.name != ".DS_Store":
-                    z.write(p, prefix + p.relative_to(src).as_posix())
+                    rel = p.relative_to(src).as_posix()
+                    kept = _without_private(p, rel, private) if prefix == "" and private else None
+                    if kept is not None:
+                        z.writestr(prefix + rel, kept)
+                    elif prefix == "" and rel == "family.html" and private:
+                        z.writestr("family.html", _family_page(cfg, private))
+                    else:
+                        z.write(p, prefix + rel)
                     n += 1
+        if with_archive:
+            files, held_back = shelf_parts(D, cited_only)
+            for p, name in files:
+                z.write(p, "archive/" + name, zipfile.ZIP_STORED if p.suffix == ".jpg" else zipfile.ZIP_DEFLATED)
+            z.writestr("archive/held-back.tsv", "".join(v + "\n" for v in held_back))
+            n += len(files) + 1
+            print(f"archive: {len(files)} files; {len(held_back)} volume(s) within {OPEN_AFTER} years held back")
         z.write(Path(__file__).with_name("serve.py"), "serve.py")
         _add_script(z, "view.cmd", VIEW_CMD)
         _add_script(z, "view.sh", VIEW_SH, executable=True)
@@ -172,7 +317,9 @@ def snapshot(cfg, with_input=False, to=None):
                    "         https://docs.astral.sh/uv/   (other systems)\n"
                    "The maps need the internet and the page served this way, not opened as a file.\n"
                    "The pipeline's outputs are at the top, the hand-kept notes in notes/"
-                   + (", the downloads as received in input/" if with_input else "") + ".\n")
+                   + (", the downloads as received in input/" if with_input else "")
+                   + (", the cited archive volumes in archive/ (Riksarkivet's images, open"
+                      f" records older than {OPEN_AFTER} years)" if with_archive else "") + ".\n")
     tmp.replace(zp)
     return zp, n
 
@@ -190,7 +337,7 @@ def _main(argv):
         to = argv[argv.index("--to") + 1] if "--to" in argv[:-1] else None
         if argv[-1:] == ["--to"]:
             raise SystemExit("snapshot --to needs a folder")
-        zp, n = snapshot(cfg, "--input" in argv, to)
+        zp, n = snapshot(cfg, "--input" in argv, to, "--archive" in argv, "--cited" in argv)
         print(f"wrote {zp} ({n} files, {zp.stat().st_size / 1e6:.0f} MB)")
     elif cmd == "mark":
         print(f"recorded {mark(cfg, set(argv[1:]) or None)} files as backed up")

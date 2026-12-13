@@ -498,7 +498,14 @@ ordered by what they give for the effort.
   snapshot already serves itself (`view.cmd`, `view.sh`; only uv or
   Python needed, backup(1)). Open: the export made tidy (one family's
   data without the maintainer's own files, what goes in, a README
-  written for the recipient); `view.cmd` not yet run on Windows.
+  written for the recipient); `view.cmd` not yet run on Windows. Also
+  the review page in a snapshot (asked 2026-12-13), so a contributor
+  can confirm or reject the reads of her cited lines: today it needs the
+  repository (`sg/views/review.py`) and the page images on the shelf,
+  neither in the zip. It would take the crops of the cited lines into
+  the snapshot (small, unlike the 1.2 GB shelf), a review that runs on
+  `serve.py` alone, and judgements saved into the snapshot's
+  `notes/reviews.tsv`, to be sent back and merged.
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.

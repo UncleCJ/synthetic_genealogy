@@ -121,7 +121,7 @@ def references(rows, pages=None, checks=None):
     return res, dict(trees)
 
 
-def shelf_hints(archive, data_dir):
+def shelf_hints(archive, data_dir, private=()):
     """Hints read from the archive shelf (shelf(1)), shown, never stored:
     ({(image series, image): (label, written page, verdict)} from
     archive/pages.tsv, {store id: [[in|out, year, place, text, volume, page,
@@ -130,27 +130,34 @@ def shelf_hints(archive, data_dir):
     servants, lodgers, [[elder role, text]], volume, years, page]]} from
     data_dir/households_read.tsv, {(store id, volume, page): (verdict,
     image, name read, farm read)} from data_dir/citations_read.tsv; all written by
-    register_ocr/rows.py). Empty when the files are absent."""
+    register_ocr/rows.py). Empty when the files are absent. private: volume
+    names whose read text is left out (a snapshot's volumes within 110
+    years, backup(1)): their moves, remarks, households and written labels
+    go, their checks keep the verdict without the text."""
     import csv
     pages, moves = {}, defaultdict(list)
     p = Path(archive) / "pages.tsv"
     if p.exists():
         for r in csv.DictReader(open(p, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
-            if r["written"] and r["verdict"].startswith("label differs"):
+            if r["written"] and r["verdict"].startswith("label differs") and r["volume"] not in private:
                 pages[(r["volume"], int(r["image"]))] = (r["ra_label"], r["written"], r["verdict"])
     m = Path(data_dir) / "moves_read.tsv"
     if m.exists():
         for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
-            moves[r["mh_id"]].append([r["dir"], r["year"], r["place"], r["text"], r["volume"], r["page"], r["verdict"]])
+            if r["volume"] not in private:
+                moves[r["mh_id"]].append([r["dir"], r["year"], r["place"], r["text"], r["volume"], r["page"], r["verdict"]])
     remarks = defaultdict(list)
     m = Path(data_dir) / "remarks_read.tsv"
     if m.exists():
         for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
-            remarks[r["mh_id"]].append([r["column"], r["flag"], r["text"], r["volume"], r["page"]])
+            if r["volume"] not in private:
+                remarks[r["mh_id"]].append([r["column"], r["flag"], r["text"], r["volume"], r["page"]])
     house = defaultdict(list)
     m = Path(data_dir) / "households_read.tsv"
     if m.exists():
         for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
+            if r["volume"] in private:
+                continue
             house[r["mh_id"]].append([r["role"], int(r["size"]), int(r["servants"]), int(r["lodgers"]),
                                       [e.split(": ", 1) for e in r["elders"].split(" | ") if ": " in e],
                                       r["volume"], r["years"], r["page"]])
@@ -158,7 +165,8 @@ def shelf_hints(archive, data_dir):
     m = Path(data_dir) / "citations_read.tsv"
     if m.exists():
         for r in csv.DictReader(open(m, encoding="utf-8"), delimiter="\t", quoting=csv.QUOTE_NONE):
-            checks[(r["mh_id"], r["volume"], r["page"])] = (r["verdict"], r["image"], r["name_read"], r["farm_read"])
+            text = ("", "") if r["volume"] in private else (r["name_read"], r["farm_read"])
+            checks[(r["mh_id"], r["volume"], r["page"])] = (r["verdict"], r["image"], *text)
     return pages, dict(moves), dict(remarks), dict(house), checks
 
 
@@ -392,10 +400,12 @@ HTML = viewkit.template("family")
 HTML = HTML.replace("__LINEAGE_DARK__", lineage.css_vars(dark=True)).replace("__LINEAGE__", lineage.css_vars())
 
 
-def _main(argv):
+def build(cfg, path, private=()):
+    """family.html at path from the store and the outputs beside
+    family.html's usual place; private: volume names whose read text is
+    left out (shelf_hints), for a snapshot. Returns the page's data."""
     from sg.common import config
     from sg.store import tree_store
-    cfg = config.load()
     store = tree_store.default_store()
     import csv
     vr = config.path(cfg, "volume_refs.csv")
@@ -403,14 +413,21 @@ def _main(argv):
     from sg.records import errata
     er = errata.load(config.path(cfg, "errata.toml"))
     out = config.path(cfg, "family.html").parent        # the output folder; the shelf beside it, as serve.py
-    hints = shelf_hints(out.parent / "archive", out)
+    hints = shelf_hints(out.parent / "archive", out, private)
     ls = out / "life_steps.json"        # Geography's steps, labelled by the family (geoview.life_steps)
     steps = json.loads(ls.read_text(encoding="utf-8")) if ls.exists() else {}
     from sg.records import relations
     _, rel = relations.from_store(store.db, cfg, out)
     data = collect(store.db, proband_id(cfg), rows, er["fix"], er["note"], hints, steps, out, rel)
-    path = config.path(cfg, "family.html")
     write(path, data)
+    return data
+
+
+def _main(argv):
+    from sg.common import config
+    cfg = config.load()
+    path = config.path(cfg, "family.html")
+    data = build(cfg, path)
     print(f"{len(data['people'])} people, {len(data['fams'])} families -> {path}")
 
 
