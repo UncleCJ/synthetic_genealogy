@@ -23,11 +23,20 @@ tracked files; otherwise only those named (by the key shown in `status`, or
 by path). Run it after the upload, not before.
 
 **snapshot** writes one dated zip of `output/` (at the top) and `notes/`
-(as `notes/`), plus `serve.py` and a README. `--input` adds the downloads
-in `input/`. It goes to `--to`, else `[backup] snapshot_dir` in
+(as `notes/`), plus `serve.py`, its launchers `view.cmd` (Windows) and
+`view.sh` (macOS, Linux), and a README. `--input` adds the downloads in
+`input/`. It goes to `--to`, else `[backup] snapshot_dir` in
 `family.toml`, else `snapshots/` in the data folder. On another computer,
-unzip and run `python3 serve.py --dir .` in the folder. A snapshot is for reading,
-not the backup of record.
+unzip and double-click `view.cmd` (or run `./view.sh`): it serves the
+folder (formatted reports, the index page, the maps over http) and opens
+the browser. `serve.py` needs only Python's standard library; the
+launchers take uv's Python (`uv run --no-project`; uv installs per user,
+no admin: `winget install --id=astral-sh.uv -e`), else one already
+there (`py -3`, `python3`). winget asks once to agree to its sources'
+terms and may add the Visual C++ runtime; uv is on the Path only in a new
+window, which `view.cmd` and `README.txt` say. By hand: `python3 serve.py --dir .`. The
+review page needs the repository. A snapshot is for reading, not the
+backup of record.
 
 The program never uploads. The upload is done by hand or through the
 Drive connector, then `mark`. What is tracked and where it goes:

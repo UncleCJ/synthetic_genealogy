@@ -494,6 +494,11 @@ ordered by what they give for the effort.
   ([#1](https://github.com/UncleCJ/synthetic_genealogy/issues/1)); citations
   that lose their event on a re-import are only logged
   ([#3](https://github.com/UncleCJ/synthetic_genealogy/issues/3)).
+- **A family's export for its contributor** (asked 2026-12-12): a
+  snapshot already serves itself (`view.cmd`, `view.sh`; only uv or
+  Python needed, backup(1)). Open: the export made tidy (one family's
+  data without the maintainer's own files, what goes in, a README
+  written for the recipient); `view.cmd` not yet run on Windows.
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.

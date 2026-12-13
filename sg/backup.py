@@ -107,9 +107,41 @@ def mark(cfg, only=None):
     return len(st)
 
 
+# Double-click launchers in a snapshot: serve.py on the folder, browser
+# opened. serve.py needs only Python; uv brings one (installed per user,
+# no admin), else a Python already there. CRLF for cmd.exe.
+VIEW_CMD = "\r\n".join([
+    "@echo off",
+    "rem Browse this snapshot: serve.py on this folder, then the browser opens.",
+    "cd /d \"%~dp0\"",
+    "where uv >nul 2>nul && (uv run --no-project python serve.py --dir . & goto :end)",
+    "where py >nul 2>nul && (py -3 serve.py --dir . & goto :end)",
+    "echo Python is needed. Install uv once (no admin needed), then run this again:",
+    "echo     winget install --id=astral-sh.uv -e",
+    "echo winget asks you to agree to its sources' terms (the Microsoft Store's):",
+    "echo answer Y. It may add Microsoft's Visual C++ runtime. When it says the",
+    "echo Path changed, close the window and double-click view.cmd again.",
+    ":end",
+    "pause", ""])
+VIEW_SH = "\n".join([
+    "#!/bin/sh",
+    "# Browse this snapshot: serve.py on this folder, then the browser opens.",
+    "cd \"$(dirname \"$0\")\" || exit 1",
+    "if command -v uv >/dev/null 2>&1; then exec uv run --no-project python serve.py --dir .; fi",
+    "exec python3 serve.py --dir .", ""])
+
+
+def _add_script(z, name, text, executable=False):
+    info = zipfile.ZipInfo(name, date_time=datetime.now().timetuple()[:6])
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = (0o100755 if executable else 0o100644) << 16
+    z.writestr(info, text)
+
+
 def snapshot(cfg, with_input=False, to=None):
-    """Zip output/ (at the top), notes/ (as notes/) and serve.py; with
-    with_input also input/ (as input/). Returns the zip's path."""
+    """Zip output/ (at the top), notes/ (as notes/), serve.py and its
+    launchers (view.cmd, view.sh); with with_input also input/ (as
+    input/). Returns the zip's path."""
     D = Path(cfg["data_dir"])
     dest = Path(to or cfg.get("backup", {}).get("snapshot_dir") or D / "snapshots").expanduser()
     dest.mkdir(parents=True, exist_ok=True)
@@ -127,8 +159,18 @@ def snapshot(cfg, with_input=False, to=None):
                     z.write(p, prefix + p.relative_to(src).as_posix())
                     n += 1
         z.write(Path(__file__).with_name("serve.py"), "serve.py")
+        _add_script(z, "view.cmd", VIEW_CMD)
+        _add_script(z, "view.sh", VIEW_SH, executable=True)
         z.writestr("README.txt", f"synthetic_genealogy snapshot, {stamp}. Private: names and DNA results.\n\n"
-                   "Browse:  python3 serve.py --dir .   (then http://127.0.0.1:8000)\n"
+                   "Browse:  double-click view.cmd (Windows), or run ./view.sh (macOS, Linux);\n"
+                   "         by hand: python3 serve.py --dir .   (then http://127.0.0.1:8000)\n"
+                   "Needs Python, or uv, which brings its own (per user, no admin):\n"
+                   "         winget install --id=astral-sh.uv -e   (Windows; in PowerShell or a\n"
+                   "         command prompt. winget asks you to agree to its sources' terms: answer\n"
+                   "         Y. It may add Microsoft's Visual C++ runtime. Then close that window\n"
+                   "         and double-click view.cmd again, as uv is found from a new one.)\n"
+                   "         https://docs.astral.sh/uv/   (other systems)\n"
+                   "The maps need the internet and the page served this way, not opened as a file.\n"
                    "The pipeline's outputs are at the top, the hand-kept notes in notes/"
                    + (", the downloads as received in input/" if with_input else "") + ".\n")
     tmp.replace(zp)
