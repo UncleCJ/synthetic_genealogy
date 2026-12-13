@@ -33,7 +33,7 @@ Something that survives a re-export:
 | `mh:<itemId>` | a MyHeritage record (household examination etc.) | Archives view, the record link |
 | `bild:<imageid>_<NNNNN>` | a Riksarkivet image, e.g. `bild:C0012345_00042` | the citation's bildid |
 | `volume:<refcode>` | a volume, e.g. `volume:SE/XXXA/00000/A I/20` | Archives view |
-| `person:<MH:I123>` | a person | `sg store_query find` |
+| `person:<MH:I123>` | a person (a tree without MyHeritage ids: the xref, `person:@I12@`) | `sg store_query find` |
 | `place:<Parish/Name>` | a gazetteer place | Geography view |
 | `plac:<raw string>` | one place string as written in the tree | `sg store_query sql` on `event.place` |
 

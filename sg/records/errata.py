@@ -13,7 +13,7 @@ Keys (one row can carry several):
     mh:<itemId>          a MyHeritage record (household examination etc.)
     bild:<imageid_no>    a Riksarkivet image, e.g. bild:C0022433_00223
     volume:<refcode>     a volume, e.g. volume:SE/VALA/00221/A I/20
-    person:<MH:I123>     a person (MyHeritage id from the GEDCOM FACT)
+    person:<MH:I123>     a person (MyHeritage id from the GEDCOM FACT; else the xref, @I12@)
     place:<Parish/Name>  a gazetteer place
     plac:<raw string>    one place string as written in the tree
 
@@ -67,6 +67,8 @@ def keys(r):
         out.append(f"volume:{r['ra_code']}")
     if r.get("mh_id"):
         out.append(f"person:{r['mh_id']}")
+    elif r.get("person"):                   # a tree without MyHeritage ids: the xref, as the store keys it
+        out.append(f"person:{r['person']}")
     if r.get("place_id"):
         out.append(f"place:{r['place_id']}")
     if r.get("event_place"):

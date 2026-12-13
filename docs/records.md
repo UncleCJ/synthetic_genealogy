@@ -382,7 +382,7 @@ set in stages, so a field is empty until its stage runs.
 | same_as | on a copy of a citation (same person on the same image: a page mapped to its image by Riksarkivet's labels on the shelf, else the same volume and page), the lead it copies: the strongest form, ra-full before ra-link before mh-record ("ra-full Gränna A II a/11 p. 855 bild 431 (person)"); empty on the lead. MyHeritage's Swedish and English copies of one record, or a raw Riksarkivet citation added beside the MyHeritage record. Nothing is merged | `mark_same_citations` |
 | place_id, place, village, place_from | the gazetteer place, its label, the village it lies in, how it was found | `run` |
 | notes, errata | erratum notes and the fixes applied to the row | `errata.apply` |
-| mh_id | the person's MyHeritage id | `run` |
+| mh_id | the person's store id: the MyHeritage id, else the GEDCOM xref (`@I12@`, a tree from another program); the name is older than the rule | `run` |
 | ra_code, code_from | the volume's code at Riksarkivet, and how it was found | `attach_volumes` |
 | series_name | the series in words (household examinations) | `attach_volumes` |
 | ra_years, ra_note, ra_viewer, ra_images, ra_nad, ra_pages, ra_image_count, ra_status | Riksarkivet's facts on the volume (above); ra_status found, unreachable or no such volume | `attach_volumes` |

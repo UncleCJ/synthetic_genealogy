@@ -136,9 +136,8 @@ def _kinship_by_mh(cfg, tree):
     kin = lineage.kinship(tree, (cfg.get("gedcom") or {}).get("proband"))
     by_mh = {}
     for i, p in tree.people.items():
-        mh = identity.mh_id(p["facts"])
-        if mh:
-            by_mh[mh] = kin.get(i, ("unlinked", "", ""))
+        # the store's person id: the MyHeritage id, else the xref (tree_store._id)
+        by_mh[identity.mh_id(p["facts"]) or i] = kin.get(i, ("unlinked", "", ""))
     return by_mh
 
 

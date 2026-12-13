@@ -378,7 +378,7 @@ def proband_id(cfg):
     from sg.readers import gedcom_io
     tree, proband = gedcom_io.load(cfg)
     x = tree.id(proband)
-    return identity.mh_id(tree.people[x]["facts"]) or "MH:" + x.strip("@")
+    return identity.mh_id(tree.people[x]["facts"]) or x    # else the xref, as the store keys it
 
 
 def write(path, data):

@@ -1076,7 +1076,7 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
             r["farm"] = farm_at.get((r["person"], r["volume"], r["page"])) \
                 or farm_at.get((None, r["volume"], r["page"]), "")
     for r in rows:
-        r["mh_id"] = mh.get(r["person"], "")
+        r["mh_id"] = mh.get(r["person"]) or r["person"]   # the store id: MyHeritage's, else the xref
         canon = gaz.parish(r.get("parish") or "")
         if canon:
             r["parish"] = canon

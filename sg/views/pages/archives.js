@@ -15,7 +15,8 @@ const SNAME={'A I':'Household examinations','A II a':'Parish books','A II':'Pari
 let cur=null;
 const $=id=>document.getElementById(id);
 let PERSON=null;   // person=<store id>: one person's citations (names are not identities)
-function chip(){const r=PERSON&&D.rows.find(x=>x.mh_id===PERSON);$('pchip').innerHTML=PERSON?` <span class="tag" style="cursor:pointer" title="Show everyone again">${(r?r.label:PERSON).replace(/[&<>]/g,'')} ×</span>`:''}
+function chip(){const r=PERSON&&D.rows.find(x=>x.mh_id===PERSON);   // mh_id: the store id, the xref without a MyHeritage id
+$('pchip').innerHTML=PERSON?` <span class="tag" style="cursor:pointer" title="Show everyone again">${(r?r.label:PERSON).replace(/[&<>]/g,'')} ×</span>`:''}
 // the search folds accents and spelling variants (viewkit.name_fold): Qvarnby = Kvarnby, Oscar = Oskar
 __FOLDJS__
 function filtered(){const q=fold($('q').value),k=$('kin').value,np=$('noplac').checked;
@@ -99,7 +100,7 @@ function volume(v,rs){const pages={};rs.forEach(r=>{const k=r.page||'';(pages[k]
  return `<div class="vol${v===VOL?' on':''}">${volhead(v,rs,yrs)}<div class="meta">${rs.length} citation${rs.length===1?'':'s'} of ${people} ${people===1?'person':'people'}, ${fam} of the family</div>${strip(rs)}
  <details ${open?'open':''}><summary>${keys.length} page${keys.length===1?'':'s'}</summary>${table}</details></div>`}
 function render(){const rows=filtered(),by=byParish(rows);plist(by);drawMap(by);const M=$('main');
- if(!cur&&!$('q').value){M.innerHTML=overview(rows,by);return}
+ if(!cur&&!$('q').value&&!PERSON){M.innerHTML=overview(rows,by);return}
  const sel=rows.filter(r=>!cur||r.parish===cur);
  const vols={};sel.forEach(r=>{const v=r.volume||(r.tier==='plac-only'?'— places without a citation':'— records without a volume');(vols[v]=vols[v]||[]).push(r)});
  const yr=v=>+((vols[v].find(r=>r.years)||{}).years||'9999').slice(0,4);
@@ -107,7 +108,7 @@ function render(){const rows=filtered(),by=byParish(rows);plist(by);drawMap(by);
  const order=Object.keys(vols).sort((a,b)=>ser(a)-ser(b)||coll.compare(vols[a][0].parish||'',vols[b][0].parish||'')||yr(a)-yr(b)||coll.compare(a,b));
  const p=D.parishes[cur]||{};let h='',last=null;
  if(cur)h+=`<h2>${esc(cur)}<a class="btn" href="geography.html#parish=${enc(cur)}&kin=all" target="geography">geography</a> <small class="meta" style="font-weight:400">${esc(p.code||'')} ${p.qid?`<a href="https://www.wikidata.org/wiki/${p.qid}" target="_blank" rel="noopener">${p.qid}</a> ${esc(p.label)}`:''} ${esc(p.harad||'')} ${p.status?'· '+esc(p.status):''}</small></h2>`;
- else h+=`<h2>Filtered: “${esc($('q').value)}”</h2>`;
+ else h+=`<h2>${PERSON?esc((rows[0]||{}).label||PERSON)+($('q').value?' · ':''):'Filtered: '}${$('q').value?'“'+esc($('q').value)+'”':''}</h2>`;
  h+=`<p class="meta">${Object.keys(vols).filter(v=>!v.startsWith('—')).length} volumes, ${sel.length} citations.</p>`;
  order.forEach(v=>{const rs=vols[v];const s=v.startsWith('—')?'—':(rs[0].series||'');const g=cur?s:s+'|'+rs[0].parish;
   if(g!==last){last=g;h+=v.startsWith('—')?'<h4>Without a volume</h4>':`<h4>${cur?'':esc(rs[0].parish)+' · '}${esc(s)} · ${esc(rs[0].series_name||SNAME[s]||'')}</h4>`}
