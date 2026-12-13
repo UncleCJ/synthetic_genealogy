@@ -17,7 +17,10 @@ and index pages first; then ocr, frontmatter, fetch --phases 8):
   2 images 1, 2 and the last one, full size: not in the default run
     (filming cards and inside covers; the outside and spine are in scout)
   3 cited images (image_no in volume_refs, or a cited page through
-    Riksarkivet's page label) and the one after
+    Riksarkivet's page label) and the one after, breadth first in three
+    passes over every volume: 3a the cited images, 3b the guesses for a
+    cited page no label names and the second looks, 3c the image after
+    each; each pass counts what is missing and prints k/N with an end
   4 index pages: canvases in structure ranges named register/index/...
   6 scout, 1000 px wide into scout/: the last three images before the
     first page number (cover, index), and spines (wide images, kept small
@@ -290,6 +293,15 @@ def free_gb(root):
     return shutil.disk_usage(root).free / 1e9
 
 
+def held(v, n, sub=""):
+    """Whether image n is on the shelf (full size, or in sub/); one out of
+    range or in a login-only volume counts as done (get_image skips it)."""
+    if v.login or n < 1 or n > len(v.canvases()):
+        return True
+    name = v.label(n) + ".jpg"
+    return (v.dir / name).exists() or bool(sub) and (v.dir / sub / name).exists()
+
+
 def get_image(v, n, floor, size="full", sub=""):
     if v.login or n < 1 or n > len(v.canvases()):
         return "skip"
@@ -377,16 +389,26 @@ def fetch(root, phases, floor):
     vols = [v for v in vols if v.m or v.load()]
 
     def run(ph, pick, **kw):
-        for v in vols:
-            for n in pick(v):
-                r = get_image(v, n, floor, **kw)
-                tally[r] += 1
-                if r != "have" and r != "skip":
-                    print(time.strftime("%F %T"), f"phase {ph}", r, v.dir.relative_to(root),
-                          f"bild {n}", kw.get("sub", ""), flush=True)
-                if r == "full":
-                    report(ph)
-                    raise SystemExit(f"disk floor {floor} GB reached")
+        """One pass: every volume's picks, counted first (what is not yet
+        held), then fetched with k/N and an estimated end."""
+        jobs = [(v, n) for v in vols for n in pick(v)]
+        todo = [(v, n) for v, n in jobs if not held(v, n, kw.get("sub", ""))]
+        print(time.strftime("%F %T"), f"phase {ph}: {len(todo)} to fetch of {len(jobs)} wanted "
+              f"in {len({v.id for v, _ in todo})} volumes", flush=True)
+        tally["have"] += len(jobs) - len(todo)
+        t0 = time.time()
+        for k, (v, n) in enumerate(todo, 1):
+            r = get_image(v, n, floor, **kw)
+            tally[r] += 1
+            if r != "have" and r != "skip":
+                rate = (time.time() - t0) / k
+                print(time.strftime("%F %T"), f"phase {ph} {k}/{len(todo)}", r, v.dir.relative_to(root),
+                      f"bild {n}", kw.get("sub", ""),
+                      time.strftime("(done ~%H:%M)", time.localtime(time.time() + rate * (len(todo) - k))),
+                      flush=True)
+            if r == "full":
+                report(ph)
+                raise SystemExit(f"disk floor {floor} GB reached")
         report(ph)
 
     def scout(v):
@@ -408,8 +430,10 @@ def fetch(root, phases, floor):
     for ph in phases:   # in the order given
         if ph == 2:
             run(2, lambda v: [1, 2, len(v.canvases())])
-        elif ph == 3:
-            run(3, lambda v: sorted({m for n in v.cited() for m in (n, n + 1)}))
+        elif ph == 3:     # breadth first: every volume's sure images, then the looking around
+            run("3a", lambda v: sorted(set(v.cites) | {n for n in v.paged().values() if n}))
+            run("3b", lambda v: sorted(v.cited() - set(v.cites) - set(v.paged().values())))
+            run("3c", lambda v: sorted({n + 1 for n in v.cited()} - v.cited()))
         elif ph == 4:
             run(4, index_pages)
         elif ph == 5:

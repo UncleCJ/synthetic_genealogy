@@ -36,7 +36,14 @@ and every tool is run with its `FAMILY_CONFIG`:
 `fetch` works breadth first: each phase covers every volume before the
 next begins, phases in the order given (default 1, 3, 4, 6: cited and
 index pages first), with older volumes first and the most cited
-first among them. Each image fetched or failed is one line on stdout.
+first among them. Each pass first prints how many images it will fetch
+(those not yet on the shelf, of those wanted, in how many volumes), then
+one line per image fetched or failed with its count (`k/N`) and an
+estimated end; a volume that turns out to be login-only drops out of the
+count. Phase 3 runs as three passes: 3a the cited images (by number, or
+by a page Riksarkivet labels), 3b the guesses and second looks for cited
+pages no label names, 3c the image after each; so every volume's sure
+pages come before the looking around them.
 
 1. The IIIF manifest: page labels ("Bild N / Sida M") and Riksarkivet's
    structure (parish / record type / years → image ranges).
