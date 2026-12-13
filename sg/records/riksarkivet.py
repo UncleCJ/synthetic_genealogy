@@ -187,15 +187,25 @@ def shelf_pages(root):
     """{image series: {page: image}} for every volume on the archive shelf
     (shelf(1)), from its manifest; a page no label names comes from the
     number written on the page (written_pages). {} without a shelf."""
-    out, written = {}, written_pages(root)
+    written = written_pages(root)
+    return {vid: {**written.get(vid, {}), **page_images(_label(c["label"]) for c in items)}
+            for vid, items in _manifests(root)}
+
+
+def shelf_image_counts(root):
+    """{image series: number of images} for every volume on the shelf, from
+    its manifest. {} without a shelf."""
+    return {vid: len(items) for vid, items in _manifests(root)}
+
+
+def _manifests(root):
+    """(image series, manifest items) for each volume on the shelf."""
     for m in Path(root).glob("*/*/manifest.json.gz"):
         try:
             items = json.loads(gzip.decompress(m.read_bytes()))["items"]
         except (OSError, ValueError, KeyError):
             continue
-        vid = m.parent.name.rsplit(" ", 1)[-1]
-        out[vid] = {**written.get(vid, {}), **page_images(_label(c["label"]) for c in items)}
-    return out
+        yield m.parent.name.rsplit(" ", 1)[-1], items
 
 
 def written_pages(root):

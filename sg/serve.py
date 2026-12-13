@@ -302,11 +302,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 def held(root):
-    """{volume id: {d: folder, n: images, f: {n: file}, t: {n: thumbnail}}}
-    for the shelf in data/archive (shelf(1)), as JSON."""
+    """{volume id: {d: folder, n: images, f: {n: file}, t: {n: thumbnail},
+    l: behind Riksarkivet's login}} for the shelf in data/archive (shelf(1)),
+    as JSON."""
     import json
     import re
     out = {}
+    login = {line.split("\t")[0] for line in (root / "pending-login.tsv").read_text(encoding="utf-8").splitlines()} \
+        if (root / "pending-login.tsv").exists() else set()
     for vol in root.glob("*/*/volume.md"):
         d = vol.parent
         m = re.search(r"^- Bilder: (\d+)", vol.read_text(encoding="utf-8"), re.M)
@@ -315,7 +318,8 @@ def held(root):
             "d": str(d.relative_to(root)), "n": int(m.group(1)) if m else 0,
             "f": {num(f): f.name for f in d.glob("Bild *.jpg")},
             "t": {num(f): f"{f.parent.name}/{f.name}"     # stand-ins: thumbnail, or 1000 px scout
-                  for sub in ("thumbs", "scout") for f in (d / sub).glob("Bild *.jpg")}}
+                  for sub in ("thumbs", "scout") for f in (d / sub).glob("Bild *.jpg")},
+            "l": d.name.rsplit(" ", 1)[-1] in login}
     return json.dumps(out, ensure_ascii=False)
 
 

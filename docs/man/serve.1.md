@@ -28,11 +28,15 @@ The hand-kept notes folder is served read-only under `/notes/`.
 The archive shelf (`data/archive`, shelf(1)) is served read-only under
 `/archive/`: volume folders, `README.md` and `structure.tsv` only, never
 its cookie, login files or logs. `/archive/held.json` lists the images held
-per volume, and `/archive/view.html#v=<volume>&n=<image>` pages through a
+per volume, and which volumes are behind Riksarkivet's login, and `/archive/view.html#v=<volume>&n=<image>` pages through a
 volume: the full image when kept, a blurred thumbnail as stand-in, else a
 link to Riksarkivet, with the shelf's raw OCR text (TrOCR, else Vision) as
 boxes over the image and as a list. The Archives and Family views show a ⌂ link beside an
-image or volume once held.json says it is on the shelf. The dated map layers
+image or volume once held.json says it is on the shelf; Archives marks the
+others instead: 🔒 (behind the login), "not fetched" (the volume is on the
+shelf, the image is not) or "not on shelf", and a citation with no image
+link says why (no volume found at Riksarkivet, not digitised, no page
+cited, a page outside the volume's known pages). The dated map layers
 (`data/cache/maps`, maplayers(1)) are served read-only under `/maps/`, the
 folder's own files only. Pages hold
 names and DNA results, so it listens on 127.0.0.1 only.

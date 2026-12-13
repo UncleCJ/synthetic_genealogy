@@ -241,7 +241,9 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   image a page is likely on when only the page is known.
 - `volumes.py`: the research as it sits in the record volumes: parish
   books, pages, farms. Page strips run over the volume's own page span
-  where Riksarkivet gives it, else to the highest cited page.
+  where Riksarkivet gives it; else over its images (the count from the
+  shelf's manifest) when a citation's image is known, so a cited page
+  sits at its image; else to the highest cited page.
 - `other_trees.py`: other people's trees that hold ours, as pointers to
   genealogists: MyHeritage sites by the cited URL's site token, WikiTree
   profiles (walked from the proband's, then searched) and their managers.

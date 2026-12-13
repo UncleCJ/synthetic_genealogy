@@ -772,10 +772,15 @@ def mark_same_citations(rows, pages):
 
 def mark_shelf(rows, archive):
     """Copies of one citation and the shelf images of cited pages, by the
-    archive shelf's page map (riksarkivet.shelf_pages)."""
+    archive shelf's page map (riksarkivet.shelf_pages); a volume's image
+    count from its manifest where Riksarkivet's note gave none."""
     pages = riksarkivet.shelf_pages(archive)
     mark_same_citations(rows, pages)
     mark_shelf_images(rows, pages)
+    counts = riksarkivet.shelf_image_counts(archive)
+    for r in rows:
+        if not r.get("ra_image_count") and counts.get(r.get("ra_images") or ""):
+            r["ra_image_count"] = counts[r["ra_images"]]
 
 
 def mark_shelf_images(rows, pages):

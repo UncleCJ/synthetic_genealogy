@@ -60,27 +60,45 @@ function drawMap(by){dots.clearLayers();const pts=[];const acc=css('--acc')||'#2
  $('mapnote').innerHTML=note;const nv=$('novol');if(nv)nv.onclick=e=>{e.preventDefault();VOL=null;go()};
  const key=cur+'|'+VOL+'|'+pts.map(String).join(';');
  if(key!==FITKEY&&pts.length){FITKEY=key;map.invalidateSize();map.fitBounds(pts,{padding:[18,18],maxZoom:cur?13:10})}}
-function who(r){return `<span class="who k-${r.kin.replace(/ /g,'-')}" title="${esc(r.kin)} ${esc(r.lineage||r.branch)} · ${esc(r.event)} ${esc(r.event_date)} · ${esc(r.tier)}${r.resourced?' (re-sourced)':''}"><span class="dot" style="background:${color(r)}"></span>${r.mh_id?`<a class="fam" href="family.html#p=${esc(r.mh_id)}" title="family">${esc(r.label)}</a>`:esc(r.label)}${r.row?` <span class="tag">rad ${esc(r.row)}</span>`:''}${imglink(r)}${r.url?` <a class="${/riksarkivet\.se/.test(r.url)?'':'pay'}" href="${esc(r.url)}" target="_blank" rel="noopener" title="${/riksarkivet\.se/.test(r.url)?'Riksarkivet':/myheritage/i.test(r.url)?'MyHeritage (subscription)':/arkivdigital/i.test(r.url)?'Arkiv Digital (subscription)':'the citation\'s link'}">↗</a>`:''}${r.notes?` <span class="tag note" title="${esc(r.notes)}">note</span>`:''}${r.errata?` <span class="tag note" title="${esc(r.errata)}">corrected</span>`:''}</span>`}
+function who(r){return `<span class="who k-${r.kin.replace(/ /g,'-')}" title="${esc(r.kin)} ${esc(r.lineage||r.branch)} · ${esc(r.event)} ${esc(r.event_date)} · ${esc(r.tier)}${r.resourced?' (re-sourced)':''}"><span class="dot" style="background:${color(r)}"></span>${r.mh_id||r.person?`<a class="fam" href="family.html#p=${enc(r.mh_id||r.person)}" title="family">${esc(r.label)}</a>`:esc(r.label)}${r.row?` <span class="tag">rad ${esc(r.row)}</span>`:''}${imglink(r)}${r.url?` <a class="${/riksarkivet\.se/.test(r.url)?'':'pay'}" href="${esc(r.url)}" target="_blank" rel="noopener" title="${/riksarkivet\.se/.test(r.url)?'Riksarkivet':/myheritage/i.test(r.url)?'MyHeritage (subscription)':/arkivdigital/i.test(r.url)?'Arkiv Digital (subscription)':'the citation\'s link'}">↗</a>`:''}${r.notes?` <span class="tag note" title="${esc(r.notes)}">note</span>`:''}${r.errata?` <span class="tag note" title="${esc(r.errata)}">corrected</span>`:''}</span>`}
 const BILD=(id,n)=>`https://sok.riksarkivet.se/bildvisning/${id}_${String(n).padStart(5,'0')}`;
 function span(r){const m=/^(\d+)-(\d+)(?: (\w+))?/.exec(r.ra_pages||'');return m?{a:+m[1],b:+m[2],unit:m[3]||'page'}:null}
 // the image a page is likely on, from its place in the page span: a guess, shown with ≈
 function guess(r){const s=span(r),n=+r.ra_image_count,p=+r.page;if(!s||!n||!r.ra_images||!(p>=s.a&&p<=s.b))return 0;
  return Math.min(n,Math.max(1,Math.round(1+(n-1)*(p-s.a)/Math.max(1,s.b-s.a))))}
+const SHELF_MARKS=true;   // offline.js: say why an image has no offline copy
 function imglink(r){if(r.image_id&&r.image_no)return ` <a class="tag" href="${BILD(esc(r.image_id),r.image_no)}" target="_blank" rel="noopener">bild ${esc(r.image_no)}</a>`+OFF(esc(r.image_id),r.image_no);
  if(r.shelf_image&&r.ra_images)return ` <a class="tag" href="${BILD(esc(r.ra_images),r.shelf_image)}" target="_blank" rel="noopener" title="the page found on the archive shelf, by Riksarkivet's page label or the number written on the page">bild ${esc(r.shelf_image)}</a>`+OFF(esc(r.ra_images),r.shelf_image);
- const g=guess(r);return g?` <a class="tag" href="${BILD(esc(r.ra_images),g)}" target="_blank" rel="noopener" title="estimated from the page's place in the volume (${esc(r.ra_pages)}, ${esc(r.ra_image_count)} images): look a few images either side">≈ bild ${g}</a>`+OFF(esc(r.ra_images),g):''}
-// the page strip runs over the volume's page span where Riksarkivet's note gives
-// it, else to the highest cited page (or the image count, when larger): an estimate
-function strip(rows){const pg=rows.map(r=>+r.page).filter(x=>x>0);if(!pg.length)return '';const hi=Math.max(...pg),W=900,H=46;
- const ra=rows.find(r=>r.ra_status==='found')||{},s=span(ra),n=+ra.ra_image_count||0;
- const lo=s&&s.a<=Math.min(...pg)?s.a:1,mx=s&&s.b>=hi?s.b:Math.max(hi,n);
- const end=s&&s.b>=hi?`${mx}${s.unit==='page'?'':' ('+s.unit+')'}`:n>hi?`~${n} images`:`≥ ${hi} (highest cited)`;
- const farms={};rows.forEach(r=>{const fn=r.place||r.farm;if(+r.page>0&&fn){const f=farms[fn]=farms[fn]||[1e9,0];f[0]=Math.min(f[0],+r.page);f[1]=Math.max(f[1],+r.page)}});
+ const g=guess(r);return g?` <a class="tag" href="${BILD(esc(r.ra_images),g)}" target="_blank" rel="noopener" title="estimated from the page's place in the volume (${esc(r.ra_pages)}, ${esc(r.ra_image_count)} images): look a few images either side">≈ bild ${g}</a>`+OFF(esc(r.ra_images),g):nolink(r)}
+// why a citation has no image link: said, not left blank
+function nolink(r){const why=r.ra_status&&r.ra_status!=='found'?r.ra_status
+ :!r.ra_code?(r.series?'no volume found at Riksarkivet':'')
+ :!r.ra_images?'not digitised at Riksarkivet'
+ :!r.page&&!r.image_no?'no page or image cited'
+ :'page outside the volume\'s known pages';
+ return why?` <span class="tag nolink" title="no image link: ${esc(why)}">${esc(why)}</span>`:''}
+// the image a citation is known to be on: its own bildid in this series, or the
+// shelf's image for its page (Riksarkivet's label or the number on the page)
+const known=r=>r.image_no&&r.image_id===r.ra_images?+r.image_no:+r.shelf_image||0;
+// the strip runs over the volume's page span where Riksarkivet's note gives it;
+// else over its images where the image count and an image of a citation are
+// known (placed by image, so a book that numbers sides or pages its own way
+// still lines up); else to the highest cited page (or the image count, when
+// larger): an estimate
+function strip(rows){const ra=rows.find(r=>r.ra_status==='found')||{},s=span(ra),n=+ra.ra_image_count||0;
+ const byImg=!s&&n>0&&rows.some(r=>known(r)>0&&known(r)<=n);
+ const at=byImg?r=>known(r)<=n?known(r):0:r=>+r.page||0;
+ const pg=rows.map(at).filter(x=>x>0);if(!pg.length)return '';const hi=Math.max(...pg),W=900,H=46;
+ const lo=byImg?1:s&&s.a<=Math.min(...pg)?s.a:1,mx=byImg?n:s&&s.b>=hi?s.b:Math.max(hi,n);
+ const end=byImg?`${n} images`:s&&s.b>=hi?`${mx}${s.unit==='page'?'':' ('+s.unit+')'}`:n>hi?`~${n} images`:`≥ ${hi} (highest cited)`;
+ const left=byImg?rows.filter(r=>+r.page>0&&!at(r)).length:0;
+ const unit=v=>byImg?'bild '+v:'p. '+v;
+ const farms={};rows.forEach(r=>{const fn=r.place||r.farm,v=at(r);if(v>0&&fn){const f=farms[fn]=farms[fn]||[1e9,0];f[0]=Math.min(f[0],v);f[1]=Math.max(f[1],v)}});
  const x=p=>8+(W-16)*(p-lo)/Math.max(1,mx-lo);
  return `<svg viewBox="0 0 ${W} ${H+14*Object.keys(farms).length}" width="100%"><line x1="8" x2="${W-8}" y1="20" y2="20" stroke="var(--line)" stroke-width="6"/>
- ${rows.filter(r=>+r.page>0).map(r=>`<line x1="${x(+r.page)}" x2="${x(+r.page)}" y1="10" y2="30" stroke="${color(r)}" stroke-width="2"><title>p. ${esc(r.page)}: ${esc(r.label)} (${esc(r.place||r.farm)})</title></line>`).join('')}
- <text x="8" y="44">${lo}</text><text x="${W-8}" y="44" text-anchor="end">${esc(end)}</text>
- ${Object.entries(farms).sort((a,b)=>a[1][0]-b[1][0]).map(([f,[a,b]],i)=>`<rect x="${x(a)-2}" y="${50+14*i}" width="${Math.max(4,x(b)-x(a)+4)}" height="9" rx="2" fill="#7a8fa8" fill-opacity=".45"/><text x="${x(b)+6}" y="${58+14*i}">${esc(f)} ${a===b?'p. '+a:'pp. '+a+'–'+b}</text>`).join('')}</svg>`}
+ ${rows.filter(r=>at(r)>0).map(r=>`<line x1="${x(at(r))}" x2="${x(at(r))}" y1="10" y2="30" stroke="${color(r)}" stroke-width="2"><title>${r.page?'p. '+esc(r.page)+' · ':''}${known(r)?'bild '+known(r)+': ':''}${esc(r.label)}${r.place||r.farm?' ('+esc(r.place||r.farm)+')':''}</title></line>`).join('')}
+ <text x="8" y="44">${byImg?'bild 1':lo}</text><text x="${W/2}" y="44" text-anchor="middle" class="meta">${left?`${left} cited page${left===1?'':'s'} not yet matched to an image`:''}</text><text x="${W-8}" y="44" text-anchor="end">${esc(end)}</text>
+ ${Object.entries(farms).sort((a,b)=>a[1][0]-b[1][0]).map(([f,[a,b]],i)=>`<rect x="${x(a)-2}" y="${50+14*i}" width="${Math.max(4,x(b)-x(a)+4)}" height="9" rx="2" fill="#7a8fa8" fill-opacity=".45"/><text x="${x(b)+6}" y="${58+14*i}">${esc(f)} ${a===b?unit(a):(byImg?'bild ':'pp. ')+a+'–'+b}</text>`).join('')}</svg>`}
 function volhead(v,rs,yrs){const r=rs.find(x=>x.ra_code)||rs[0];
  if(!r.series||v.startsWith('—'))return `<h3>${esc(v)}</h3>`;
  const ra=rs.find(x=>x.ra_status==='found');const ry=ra?ra.ra_years:'';
