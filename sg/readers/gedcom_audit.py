@@ -3,7 +3,7 @@ Compare two exports of one family tree, and look for redundancy in one.
 
     sg gedcom_audit diff OLD.ged NEW.ged
     sg gedcom_audit successors [--keep]
-    sg gedcom_audit audit FILE.ged
+    sg gedcom_audit audit FILE.ged [--report OUT.md]
 
 `diff` matches people by their MyHeritage ID (FACT or RIN "MH:I<n>"), so a
 Gramps-cleaned export and a raw MyHeritage export of the same tree line up.
@@ -35,8 +35,16 @@ name pattern. Candidates only: a name match is no identity
 - source records with the same title (e.g. one per Smart Match),
 - citations repeated on one event (same source and page),
 - events repeated on one person (same tag, date and place),
-- people with the same name and birth year (possible duplicates),
-- people without a MyHeritage ID,
+- possible duplicate people (`duplicates`), scored and ranked: a shared
+  given name (Swedish, Finnish and Latin forms as one, _FORMS), the same
+  sex, births and deaths within five years; points for the surname
+  (patronymics by the father's name, Johansson ~ Juhonpoika; maiden and
+  married names, a woman's husband's surname among them), exact dates,
+  the birth parish, and the same relatives or ones named alike; points
+  off for other patronymics or other parents. Siblings sharing a parent
+  are left out (a namesake born after an elder one died). Estimated
+  dates count half. Unvalidated beyond one tree,
+- people without a MyHeritage ID (only for a tree that has some),
 - families with the same couple, and children listed twice,
 - children perhaps under the wrong union (`misplaced`): born after the
   mother's death, or more than ten months after the father's; born before
@@ -47,6 +55,14 @@ name pattern. Candidates only: a name match is no identity
   counts when its whole range is on the wrong side. Candidates for a
   look, not errors: a premarital child of the new couple trips the
   second rule too.
+- dates that cannot all be right (`incoherent`): a date with no year or
+  an impossible day, death before birth, an age over 105, events before
+  the birth or after the death, christening before birth, burial before
+  death, a marriage before 15 or after a partner's death.
+
+People are named by label and GEDCOM xref (@I12@), the id a tree from
+any vendor has. --report writes every line, unabridged, as a Markdown
+checklist (into the family's git-ignored output/).
 """
 import difflib
 import re
@@ -468,13 +484,339 @@ def misplaced(t):
     return out
 
 
+# Forms of one given name, one name a line: Swedish, Finnish, Latin and
+# short forms. Spelling noise (Gustaf~Gustav, doubled letters) is folded
+# anyway (_gkey). Add forms as reviews find them.
+_FORMS = """
+johan johannes juho juhana jussi hans hannu jon jöns
+mats mattias matias matti mathias mattis
+anders antti antero
+erik erkki eerik
+henrik heikki hindrik
+per pehr petter peter pekka pietari petrus
+olof olov ola olle olli oluf
+mikael michel mikko mickel
+jakob jaakko
+gustav kustaa kustavi
+karl kaarle kalle
+lars lauri lasse
+nils niilo niklas
+isak iisakki
+abraham aapo
+simon simo
+tomas tuomas
+josef jooseppi
+mårten martti
+jonas joonas
+elias eelis
+kristian risto
+elisabet liisa lisa lisbet
+maria maija maja mari marie
+katarina kaisa karin kajsa katri kaarina
+helena leena lena
+brita birgitta riitta
+margareta marketta greta maret
+kristina stiina kerstin kirsti stina
+eva eeva
+sofia sohvi
+"""
+_FORM_OF = {}
+
+
+def _canon(word):
+    """A given name's comparison key, its forms (_FORMS) as one."""
+    if not _FORM_OF:
+        for line in _FORMS.split("\n"):
+            ws = [_gkey(w) for w in line.split()]
+            _FORM_OF.update((w, ws[0]) for w in ws)
+    k = _gkey(word)
+    return _FORM_OF.get(k, k)
+
+
+_PLACEHOLDER = {"barn", "son", "doter", "poika", "tytär", "lapsi", "nn", "okänd", "okänt", "unknown", "n"}
+_PATRO = re.compile(r"(son|sen|doter|dater|dotir|dtr|poika|tytär|tytar)$")
+
+
+def _skey(surname):
+    """A surname's comparison key: a patronymic as "pat:" and its father's
+    given name (Johansson, Juhonpoika and Johansdotter meet), any other
+    name folded."""
+    k = _nkey(surname).replace(" ", "")
+    m = _PATRO.search(k)
+    if m and m.start() >= 2:
+        root = k[:m.start()]
+        _canon("")                                     # fills _FORM_OF
+        for r in (root, root[:-1], root + "s"):        # the genitive: Juhon-, Anders-, Mat(t)s-
+            if r in _FORM_OF:
+                return "pat:" + _FORM_OF[r]
+        return "pat:" + root
+    return k
+
+
+def _relkeys(t, i, partners):
+    """Parents, partners and children of person i: as xrefs, and as
+    (kind, first given name key) for relatives entered twice."""
+    rel = [("parent", x) for x in t.parents(i)] + [("partner", x) for x in partners.get(i, ())] \
+        + [("child", x) for x in t.children(i)]
+    names = {(k, _canon(t.people[x]["given"].split()[0])) for k, x in rel if t.people[x]["given"]}
+    return set(rel), names
+
+
+def _given(p):
+    """A person's given names as keys (_canon), and the patronymics a
+    Finnish tree often writes among them ("Liisa Ollintytär", "Matti-
+    Ollintytär") as surname keys (_skey); the surname itself, nicknames
+    and numbers left out."""
+    names, pats = [], set()
+    sur = _nkey(p["surname"] or "")
+    for word in (p["given"] or "").split():
+        if _PATRO.search(_nkey(word)) and len(word) > 6:   # "Matti-Ollintytär": one patronymic
+            pats.add(_skey(word.split("-")[-1]))
+            continue
+        for w in word.split("-"):
+            k = _nkey(w)
+            if re.search(r"[a-zåäö]", k) and k != sur and not w.startswith('"') and k not in _PLACEHOLDER:
+                names.append(_canon(w))
+    return [n for n in names if n], pats
+
+
+def _year_gap(x, y):
+    """Years between two events with years, and whether both dates are
+    exact enough to compare (no EST/ABT/BEF/AFT)."""
+    if not (x and y and x.get("year") and y.get("year")):
+        return None, False
+    vague = any(re.match(r"\s*(EST|ABT|CAL|BEF|AFT|BET|FROM)", e["date"].upper()) for e in (x, y))
+    return abs(x["year"] - y["year"]), not vague
+
+
+def _surname_score(p, q, sp, sq, pat_p, pat_q):
+    """Points and reasons from surnames: sp, sq their keys (_skey, with
+    maiden and married names), pat_p, pat_q patronymics among the given
+    names."""
+    score, why = 0.0, []
+    main_p, main_q = _skey(p["surname"]), _skey(q["surname"])
+    if pat_p and pat_q:                        # a patronymic among the given names (Finnish trees)
+        if pat_p & pat_q:
+            score += 0.5
+            why.append("patronymic alike")
+        else:
+            score -= 1.0
+            why.append("other patronymic")
+    if main_p and main_p == main_q:
+        score += 0.5 if main_p.startswith("pat:") else 1.0
+        why.append("patronymic alike" if main_p.startswith("pat:") else "surname same")
+    elif sp & sq:
+        score += 0.75
+        why.append("maiden/married name")
+    elif main_p.startswith("pat:") and main_q.startswith("pat:"):
+        score -= 1.0
+        why.append("other patronymic")
+    elif main_p and main_q and p["sex"] == "M":
+        score -= 0.5
+        why.append("other surname")
+    return score, why
+
+
+def _dup_score(t, i, j, ctx):
+    """How alike two people of one tree are, and why; None when they cannot
+    be one person (other sex, a direct relation, births or deaths more
+    than five years apart, a namesake sibling)."""
+    p, q = t.people[i], t.people[j]
+    if {p["sex"], q["sex"]} <= {"M", "F"} and p["sex"] != q["sex"]:
+        return None
+    (rp, np_), (rq, nq) = ctx["rel"][i], ctx["rel"][j]
+    if j in {x for _, x in rp}:
+        return None
+    score, why = 0.0, []
+    (gp, pat_p), (gq, pat_q) = ctx["given"][i], ctx["given"][j]
+    common = set(gp) & set(gq)
+    if not common:
+        return None
+    first = gp[0] in common or gq[0] in common        # a call name may be the second one
+    score += (1.0 if first else 0.5) + (1.0 if gp == gq else 0.5 * len(common) / max(len(gp), len(gq)))
+    why.append("given name same" if p["given"] == q["given"] else "given names alike" if gp == gq
+               else "given names share " + "/".join(sorted(common)) + ("" if first else ", not the first"))
+    for ev, cap in (("birth", 5), ("death", 5)):
+        gap, exact = _year_gap(p[ev], q[ev])
+        if gap is None:
+            continue
+        if gap > cap:
+            return None
+        if exact and gap == 0 and p[ev]["date"] == q[ev]["date"] and len(p[ev]["date"]) > 4:
+            score += 1.5
+            why.append(f"{ev} date same")
+        else:
+            score += {0: 0.75, 1: 0.5, 2: 0.25}.get(gap, 0) * (1 if exact else 0.5)
+            why.append(f"{ev} ±{gap}" + ("" if exact else " (estimated)"))
+            if exact and len(p[ev]["date"]) > 4 and len(q[ev]["date"]) > 4 and gap > 0:
+                score -= 0.5
+    sc, w = _surname_score(p, q, ctx["skeys"][i], ctx["skeys"][j], pat_p, pat_q)
+    score += sc
+    why += w
+    pp, pq = ((p["birth"] or {}).get("place"), (q["birth"] or {}).get("place"))
+    if pp and pq and _nkey(pp.split(",")[-1]) == _nkey(pq.split(",")[-1]):
+        score += 0.5
+        why.append("birth place alike")
+    shared = rp & rq
+    if shared:
+        kinds = Counter(k for k, _ in shared)
+        if kinds["parent"]:
+            gap, _ = _year_gap(p["birth"], q["birth"])
+            if not first or (gap and gap >= 2):     # siblings: other names, or an elder namesake
+                return None                    # a namesake sibling: an elder one died young
+            for a, b in ((p, q), (q, p)):
+                if _span(a["death"]) and _span(b["birth"]) and _wholly_after(_span(b["birth"]), _span(a["death"])):
+                    return None
+        score += min(len(shared), 3)
+        why.append("same " + ", ".join(sorted(kinds)))
+    named = (np_ & nq) - {(k, _canon(t.people[x]["given"].split()[0])) for k, x in shared if t.people[x]["given"]}
+    if named:
+        score += min(0.5 * len(named), 1.5)
+        why.append(", ".join(sorted({k for k, _ in named})) + " named alike")
+    pa, qa = ({x for k, x in r if k == "parent"} for r in (rp, rq))
+    pn, qn = ({n for k, n in r if k == "parent"} for r in (np_, nq))
+    if pa and qa and not pa & qa and pn and qn and not pn & qn:
+        score -= 1.0
+        why.append("other parents")
+    return round(score, 2), why
+
+
+def _wholly_after(a, b):
+    """Span a wholly after span b."""
+    return a and b and a[0] is not None and b[1] is not None and a[0] > b[1]
+
+
+def duplicates(t, other_surnames=None, floor=3.0):
+    """Possible duplicate people in one tree: [(score, i, j, why)], best
+    first. A pair shares a given name (its forms folded, _FORMS) and sex,
+    has births and deaths within five years where both are known, and is
+    scored by names (patronymics, maiden and married names), dates, birth
+    place and relatives, the same ones or ones named alike. other_surnames:
+    {xref: [surname]} from a person's other NAME records. Candidates only."""
+    partners = defaultdict(set)
+    for f in t.families.values():
+        if f["husb"] and f["wife"]:
+            partners[f["husb"]].add(f["wife"])
+            partners[f["wife"]].add(f["husb"])
+    other_surnames = other_surnames or {}
+    ctx = dict(rel={i: _relkeys(t, i, partners) for i in t.people}, skeys={},
+               given={i: _given(p) for i, p in t.people.items()})
+    for i, p in t.people.items():
+        names = [p["surname"], *p.get("married", []), *other_surnames.get(i, [])]
+        if p["sex"] == "F":                    # her husband's name, written or not
+            names += [t.people[x]["surname"] for x in partners.get(i, ())]
+        ctx["skeys"][i] = {k for k in map(_skey, names) if k}
+    block = defaultdict(list)
+    for i, p in t.people.items():
+        for w in set(ctx["given"][i][0]):
+            block[w].append(i)
+    seen, out = set(), []
+    for ids in block.values():
+        for a in range(len(ids)):
+            for b in range(a + 1, len(ids)):
+                i, j = sorted((ids[a], ids[b]))
+                if (i, j) in seen:
+                    continue
+                seen.add((i, j))
+                s = _dup_score(t, i, j, ctx)
+                if s and s[0] >= floor:
+                    out.append((s[0], i, j, s[1]))
+    return sorted(out, key=lambda r: (-r[0], r[1]))
+
+
+_SKIP = {"CHAN", "_UPD"}
+_AFTER_DEATH = {"BURI", "CREM", "PROB", "WILL", "OBIT", "EVEN", "NOTE", "SOUR", "OBJE"}
+_DAY = re.compile(r"\b(\d{1,3}) (JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC) (\d{4})\b")
+
+
+def incoherent(recs, t):
+    """Dates that cannot all be right: [(xref, label, why)]. A date with no
+    year or an impossible day; death before birth; an age over 105; an
+    event before the birth or after the death (burial, probate and other
+    events, EVEN, may come after); christening before birth, burial before
+    death; a marriage before 15 or after a partner's death. A vague date
+    only counts when its whole range is on the wrong side (_span). A parent
+    born after the child is `misplaced`'s (under 14)."""
+    import calendar
+    out = []
+    year = 365.25
+    for r in recs:
+        if r["tag"] not in ("INDI", "FAM"):
+            continue
+        x = r["xref"]
+        evs = [(e["tag"], d["value"]) for e in r["sub"] if e["tag"] not in _SKIP
+               for d in e["sub"] if d["tag"] == "DATE" and d["value"].strip()]
+        for tag, date in evs:
+            m = _DAY.search(date.upper())
+            if not re.search(r"\d{3,4}", date):
+                out.append((x, f"{tag} date has no year: {date!r}"))
+            elif m and not 1 <= int(m[1]) <= calendar.monthrange(int(m[3]), _MON[m[2]])[1]:
+                out.append((x, f"{tag} date has no such day: {date!r}"))
+        if r["tag"] == "FAM":
+            f = t.families.get(x)
+            m = _span(f and f.get("marriage"))
+            for par in (f["husb"], f["wife"]) if f and m else ():
+                if not par:
+                    continue
+                b, d = _span(t.people[par]["birth"]), _span(t.people[par]["death"])
+                if d and _wholly_after(m, d):
+                    out.append((x, f"married after {t.label(par)}'s death"))
+                elif b and None not in b and m[1] is not None and m[1] < b[0] + 15 * year:
+                    out.append((x, f"{t.label(par)} married before 15"))
+            continue
+        p = t.people.get(x)
+        if not p:
+            continue
+        b, d = _span(p["birth"]), _span(p["death"])
+        if b and d and _wholly_after(b, d):
+            out.append((x, f"death ({p['death']['date']}) before birth ({p['birth']['date']})"))
+            continue
+        if b and d and None not in b and None not in d and d[0] - b[1] > 105 * year:
+            out.append((x, f"{int((d[0] - b[1]) / year)} years old at death"))
+        for e in r["sub"]:
+            dt = next((s["value"] for s in e["sub"] if s["tag"] == "DATE"), "")
+            if e["tag"] in ("BIRT", "DEAT", *_SKIP) or not dt:
+                continue
+            s = _span({"date": dt})
+            if not s:
+                continue
+            if b and _wholly_after(b, s):
+                order = e["tag"] in ("CHR", "BAPM")
+                out.append((x, f"{e['tag']} {dt} before the birth ({p['birth']['date']})"
+                            + (" (dates out of order)" if order else "")))
+            elif d and e["tag"] in ("BURI", "CREM") and _wholly_after(d, s):
+                out.append((x, f"{e['tag']} {dt} before the death ({p['death']['date']})"))
+            elif d and e["tag"] not in _AFTER_DEATH and _wholly_after(s, d):
+                out.append((x, f"{e['tag']} {dt} after the death ({p['death']['date']})"))
+            elif b and None not in b and s[0] is not None and s[0] - b[1] > 110 * year:
+                out.append((x, f"{e['tag']} {dt}, {int((s[0] - b[1]) / year)} years after the birth"))
+    return [(x, t.label(x) if x in t.people else x, why) for x, why in out]
+
+
+def _other_surnames(recs):
+    """{xref: surnames of a person's second and later NAME records}."""
+    out = {}
+    for r in recs:
+        if r["tag"] == "INDI":
+            names = [re.search(r"/([^/]*)/", s["value"]) for s in r["sub"] if s["tag"] == "NAME"][1:]
+            out[r["xref"]] = [m[1].strip() for m in names if m and m[1].strip()]
+    return out
+
+
+def _who(t, i):
+    """A person's label, with the xref when the label shows another id."""
+    s = t.label(i)
+    return s if s.endswith(i) else f"{s} {i}"
+
+
 def audit(path):
     recs = g.parse(path, keep_unlinked=True)
     out = {}
-    titles = Counter(next((s["value"] for s in r["sub"] if s["tag"] == "TITL"), "")
+    titles = Counter(next((s["value"] for s in r["sub"] if s["tag"] in ("TITL", "ABBR")), "")
                      for r in recs if r["tag"] == "SOUR")
+    titles.pop("", None)                       # untitled: nothing to compare
     out["source titles used by more than one source record"] = {t: n for t, n in titles.items() if n > 1}
-    rep_cit, rep_ev, no_id, same = Counter(), Counter(), 0, defaultdict(list)
+    rep_cit, rep_ev, no_id, people = Counter(), Counter(), 0, 0
 
     def flat(n):            # a node and everything under it, as one comparable value
         return (n["tag"], n["value"], tuple(flat(s) for s in n["sub"] if s["tag"] not in ("_UPD", "CHAN")))
@@ -496,15 +838,15 @@ def audit(path):
         rep_ev["total"] += sum(evs.values())
         if not any(s["tag"] in ("RIN", "FACT") and s["value"].startswith("MH:") for s in r["sub"]):
             no_id += 1
+        people += 1
     out["citations repeated on one person or event (same source and page)"] = f"{rep_cit['repeated']} of {rep_cit['total']}"
     out["events repeated on one person (identical including all details)"] = f"{rep_ev['repeated']} of {rep_ev['total']}"
-    out["people without a MyHeritage ID"] = no_id
+    if no_id < people:                         # a tree from elsewhere has none: no news
+        out["people without a MyHeritage ID"] = no_id
     t = g.Tree(path, keep_unlinked=True)
-    for i, p in t.people.items():
-        y = (p["birth"] or {}).get("year")
-        if p["given"] and p["surname"] and y:
-            same[(p["given"].lower(), p["surname"].lower(), y)].append(t.label(i))
-    out["possible duplicate people (same name and birth year)"] = [v for v in same.values() if len(v) > 1]
+    out["possible duplicate people (scored, best first)"] = [
+        f"{sc:.2f}  {_who(t, i)}  =  {_who(t, j)}: {'; '.join(why)}"
+        for sc, i, j, why in duplicates(t, _other_surnames(recs))]
     couples = Counter((f["husb"], f["wife"]) for f in t.families.values() if f["husb"] and f["wife"])
     out["families with the same couple"] = sum(n - 1 for n in couples.values() if n > 1)
     out["children listed twice in one family"] = sum(len(f["children"]) - len({c for c, _ in f["children"]})
@@ -512,7 +854,25 @@ def audit(path):
     out["children perhaps under the wrong union"] = [
         f"{m['child']} in {m['union']}: {m['why']}" + (f"; perhaps {', '.join(m['candidates'])}" if m["candidates"] else "")
         for m in misplaced(t)]
+    out["dates that cannot all be right"] = [f"{who}: {why}" for _, who, why in incoherent(recs, t)]
     return out
+
+
+def write_report(out, src, dest):
+    """The audit in full as Markdown, for the tree's owner to work through."""
+    from pathlib import Path
+    lines = [f"# Tree review: {Path(src).name}", "",
+             "Candidates for a look, not errors: each line names the people by",
+             "GEDCOM xref (@I12@; the tree's own id) and says why it was flagged.", ""]
+    for k, v in out.items():
+        n = len(v) if isinstance(v, (list, dict)) else v
+        lines += [f"## {k[0].upper()}{k[1:]}: {n}", ""]
+        if isinstance(v, dict):
+            lines += [f"- {c} × {t}" for t, c in sorted(v.items(), key=lambda x: -x[1])]
+        elif isinstance(v, list):
+            lines += [f"- [ ] {x if isinstance(x, str) else ' | '.join(x)}" for x in v]
+        lines.append("")
+    Path(dest).write_text("\n".join(lines), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -554,7 +914,12 @@ if __name__ == "__main__":
             for k, x, y in rows[:40]:
                 print(f"  {k}: ours {x} | theirs {y}")
     elif cmd == "audit":
-        for k, v in audit(args[0]).items():
+        out = audit(args[0])
+        if "--report" in args:
+            dest = args[args.index("--report") + 1]
+            write_report(out, args[0], dest)
+            print(f"report: {dest}")
+        for k, v in out.items():
             if isinstance(v, dict):
                 print(f"{k}: {len(v)}")
                 for t, n in sorted(v.items(), key=lambda x: -x[1])[:10]:

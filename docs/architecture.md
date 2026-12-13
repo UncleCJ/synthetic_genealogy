@@ -105,7 +105,9 @@ a check says so.
   (hypothesis islands) are left out unless `[gedcom] keep_unlinked`.
 - `gedcom_audit.py`: diff two tree exports, and find people deleted and
   entered again under a new id (`successors`); look for redundancy in one,
-  and children perhaps under the wrong union (by dates and ages);
+  children perhaps under the wrong union (by dates and ages), possible
+  duplicate people, scored (`duplicates`), and dates that cannot all be
+  right (`incoherent`); `audit --report` writes them as a checklist;
   `cross`, a match's tree against ours (the same ancestor in both, the
   closest per line, with the relationship it implies; parishes and
   surnames both hold).
