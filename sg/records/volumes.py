@@ -35,8 +35,6 @@ import re
 import sys
 import unicodedata
 from collections import Counter, defaultdict
-from pathlib import Path
-
 from sg.records import gazetteer
 from sg.views import archivesview
 from sg.readers import gedcom_io
@@ -1122,7 +1120,7 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
         for k in ("notes", "errata"):
             if isinstance(r.get(k), list):
                 r[k] = " | ".join(r[k])
-    mark_shelf(rows, Path(cfg["data_dir"]) / "archive")
+    mark_shelf(rows, config.shelf(cfg))
     display = {}
     for name, p in gaz.parishes.items():
         display[name] = dict(code=p.get("archive", ""), qid=p.get("wikidata", ""),

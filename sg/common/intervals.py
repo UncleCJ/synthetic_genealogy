@@ -36,7 +36,6 @@ from __future__ import annotations  # drop with 3.11: from 3.14 annotations are 
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any, Literal, Self, TypeAlias, TypeVar
 
 import numpy as np
@@ -185,7 +184,7 @@ class GeneticMap(_CoreMap):
         """The map named in family.toml:
 
             [genetic_map]
-            dir = "maps/bherer2017/sexavg"      # under data/, or absolute
+            dir = "genetic_map/bherer2017/sexavg"   # shared reference/, data input/, or absolute
             sex = "average"
             # female = "maps/bherer2017/female"   (optional, sex-specific)
             # male = "maps/bherer2017/male"
@@ -195,8 +194,8 @@ class GeneticMap(_CoreMap):
         key = sex or "dir"
         rel = g.get(key)
         if rel:
-            p = Path(rel)
-            p = p if p.is_absolute() else cfg["data_dir"].layer("input") / rel
+            from sg.common import config
+            p = config.reference(cfg, rel)
             if p.exists():
                 return cls.read(p, sex=sex or g.get("sex", "average"))
             if not quiet:

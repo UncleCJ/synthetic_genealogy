@@ -14,12 +14,17 @@ The data folder (`data_dir`, default `data/`) is split by what a file is
 knowledge of this: `cfg["data_dir"] / "name"` (and config.path) finds an
 existing file in whichever folder holds it, and sends a new file to output/
 unless it is a known notes, store or cache file; `.glob()` searches all folders.
+
+The shared store (`[shared] dir`, docs/data.md) is the folder outside any
+family for reference and licensed data: the archive shelf (`shelf(cfg)`)
+and reference files such as the genetic map (`reference(cfg, rel)`).
+Without it both fall back to the data folder, as before.
 """
 from __future__ import annotations
 
 import os
 import tomllib
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any, TypeAlias
 
@@ -79,11 +84,15 @@ class DataDir(type(Path())):  # ty: ignore[unsupported-base]
 def load(path: str | Path | None = None) -> Config:
     p = Path(path or os.environ.get("FAMILY_CONFIG", ROOT / "family.toml"))
     if not p.exists():
-        raise SystemExit(f"{p} not found: copy examples/family.example.toml to family.toml "
-                         "and describe your own kits there.")
+        raise SystemExit(f"{p} not found: copy examples/family.example.toml to a family's data "
+                         "folder, describe your own kits there, and link it here as family.toml "
+                         "(or set FAMILY_CONFIG); docs/data.md.")
+    p = p.resolve()          # a link in the repository: paths are read from the family's own folder
     cfg = tomllib.loads(p.read_text(encoding="utf-8"))
-    cfg["config_file"] = p.resolve()
+    cfg["config_file"] = p
     cfg["data_dir"] = DataDir((p.parent / cfg.get("data_dir", "data")).resolve())
+    shared = (cfg.get("shared") or {}).get("dir")
+    cfg["shared_dir"] = (p.parent / Path(shared).expanduser()).resolve() if shared else None
     hand = cfg["data_dir"].layer("notes") / "assertions.toml"
     cfg["assertions_file"] = hand if hand.exists() else None
     if hand.exists():
@@ -105,6 +114,24 @@ HAND_KEPT = ("anchors", "identity", "mz_twins", "relation")
 
 def path(cfg: Config, name: str) -> Path:
     return cfg["data_dir"] / name
+
+
+def shelf(cfg: Mapping[str, Any]) -> Path:
+    """The archive shelf: the shared store's archive/, else <data_dir>/archive."""
+    return (cfg.get("shared_dir") or Path(cfg["data_dir"])) / "archive"
+
+
+def reference(cfg: Mapping[str, Any], rel: str | Path) -> Path:
+    """A reference file named in family.toml: absolute as given; relative,
+    under the shared store's reference/ if it is there, else under the
+    data folder's input/ (where reference files were kept before)."""
+    p = Path(rel).expanduser()
+    if p.is_absolute():
+        return p
+    shared = cfg.get("shared_dir")
+    if shared and (shared / "reference" / p).exists():
+        return shared / "reference" / p
+    return cfg["data_dir"].layer("input") / p
 
 
 def display_name(cfg: Config, subject: str) -> str:

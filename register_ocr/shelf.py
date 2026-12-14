@@ -34,8 +34,9 @@ and index pages first; then ocr, frontmatter, fetch --phases 8):
     first and last pertinent page (cited or index), a blurry stand-in
     for pages not kept at full size: not in the default run, and
     thumbs/ may be deleted to save space (about 6 kB an image)
-Layout under ROOT (default <data_dir>/archive, git-ignored; a second
-family links its archive to the first's, families.txt lists both):
+Layout under ROOT (the shared store's archive/, `[shared] dir` in
+family.toml; without one <data_dir>/archive; families.txt lists the
+families using it):
   <Arkiv>/<ref> <serie> (<dates>) <id>/
       manifest.json.gz  volume.md  Bild 0060 - Sida 106.jpg ...
   structure.tsv (public structure only), pending-login.tsv, log.tsv
@@ -87,9 +88,10 @@ def need_family():
 
 # Importing never exits: a bare checkout (CI, tests) has no family.toml, so the
 # repository's default data folder stands in until a tool runs (need_family).
-DATA = Path(config.load(CONFIG)["data_dir"] if CONFIG.exists() else config.ROOT / "data")
+_CFG = config.load(CONFIG) if CONFIG.exists() else None
+DATA = Path(_CFG["data_dir"] if _CFG else config.ROOT / "data")
 REFS = DATA / "output/volume_refs.csv"   # the family's citations
-ROOT = DATA / "archive"   # the shelf; a second family links it to the first's
+ROOT = config.shelf(_CFG) if _CFG else DATA / "archive"   # the shelf: [shared] dir's archive/, families.txt lists who uses it
 HDR = {"Referer": "https://sok.riksarkivet.se/",
        "User-Agent": "synthetic-genealogy/0.1 (personal archive copy)"}
 INDEX_RE = re.compile(r"regist|index|innehåll|förteckn|alfabet", re.I)

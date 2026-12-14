@@ -412,8 +412,8 @@ def build(cfg, path, private=()):
     rows = list(csv.DictReader(open(vr, encoding="utf-8"))) if vr.exists() else []
     from sg.records import errata
     er = errata.load(config.path(cfg, "errata.toml"))
-    out = config.path(cfg, "family.html").parent        # the output folder; the shelf beside it, as serve.py
-    hints = shelf_hints(out.parent / "archive", out, private)
+    out = config.path(cfg, "family.html").parent        # the output folder
+    hints = shelf_hints(config.shelf(cfg), out, private)
     ls = out / "life_steps.json"        # Geography's steps, labelled by the family (geoview.life_steps)
     steps = json.loads(ls.read_text(encoding="utf-8")) if ls.exists() else {}
     from sg.records import relations

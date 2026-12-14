@@ -12,7 +12,7 @@ sg table — printed register pages on the shelf as tables, row by row (sketch)
 
 A sketch, unvalidated. For every volume of the series (default `A II a`,
 the printed församlingsböcker) on the shelf (ROOT, default
-`<data_dir>/archive`; shelf(1)), it turns each page's line files into a
+the shared store's `archive/`; shelf(1)), it turns each page's line files into a
 table: every person a row, every column a cell. Text only, like rows(1):
 TrOCR's text where it read a box, Vision's otherwise; no image, no model.
 

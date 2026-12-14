@@ -21,10 +21,11 @@ volumes the tree cites: not a cache, but a store to browse and to build
 presentations from. The volumes are those in the family's
 `output/volume_refs.csv` (`ra_images`) and `cache/iiif/volumes.tsv`.
 
-Two families share one shelf: the volumes, images and OCR are public
-records, fetched and read once. The second family's `<data_dir>/archive`
-is a link to the first's (`ln -s ../data/archive data-example/archive`),
-and every tool is run with its `FAMILY_CONFIG`:
+Families share one shelf: the volumes, images and OCR are public
+records, fetched and read once. It lives in the shared store, outside any
+family's folder (`[shared] dir` in each `family.toml`; data.md), and
+`families.txt` lists the families using it. Every tool is run with the
+family's `FAMILY_CONFIG`:
 
     FAMILY_CONFIG=data-example/family.toml sg shelf fetch --phases 1,3
 
@@ -156,8 +157,8 @@ run; unread. Unvalidated.
 
 ## FILES
 
-ROOT is `<data_dir>/archive` of the family in `FAMILY_CONFIG` (default
-`family.toml`, so `data/archive`; git-ignored) unless `--root` is given.
+ROOT is the shared store's `archive/` (`[shared] dir` in the family's
+`family.toml`), without one `<data_dir>/archive`, unless `--root` is given.
 
 - `<Arkiv>/<ref> <serie> (<dates>) <id>/`: `manifest.json.gz`,
   `volume.md` (catalogue fields, viewer link, cited images, structure),
