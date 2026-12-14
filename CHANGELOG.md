@@ -5,6 +5,14 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-14
+
+- **Work list by generation:** a second order groups every task under
+  the ancestor it belongs to, generation by generation (F before M), the
+  ancestor first, then siblings and other relatives, newest first, with a
+  heading per ancestor. The research log's entries join the list as
+  `research` tasks, on the ancestor of their lineage.
+
 ## 2026-12-13
 
 - **A donor's preferred name:** `display` in a `[people]` entry of

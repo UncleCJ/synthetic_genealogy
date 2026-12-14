@@ -19,6 +19,7 @@ th{text-align:left;color:var(--mut);font-weight:600;cursor:pointer;white-space:n
 td{border-top:1px solid var(--line);padding:3px 6px;vertical-align:top}
 td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.on td{background:var(--sel)}
+tr.grp th{cursor:default;color:var(--fg);padding:12px 6px 3px;border-bottom:1px solid var(--line)}
 a{color:var(--acc)}.meta{color:var(--mut)}i.unk{color:var(--mut);font-weight:400}
 .k{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid var(--c)}
 @media(max-width:700px){main{padding:8px}td:nth-child(4),th:nth-child(4){display:none}}
@@ -26,6 +27,7 @@ a{color:var(--acc)}.meta{color:var(--mut)}i.unk{color:var(--mut);font-weight:400
 <header>__NAV__<h1>Work list</h1>
 <input id="q" placeholder="Search person, place, volume…" size="28">
 <select id="kin" title="Relationship to the proband"></select>
+<select id="order" title="Order of the tasks"><option value="">by what to do</option><option value="gen">by generation</option></select>
 <span id="count" class="meta"></span></header>
 <main><div class="kinds" id="kinds"></div><p class="why" id="why"></p><table id="tbl"></table></main>
 <script type="text/plain" id="view-js">

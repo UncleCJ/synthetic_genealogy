@@ -313,7 +313,7 @@ def _work_list(cfg, store, tree, report, rows, people, fam, kids, gaz):
     read against the store; the family page applies those), age checks on
     the tree (gedcom_audit.misplaced, lives past 105), duplicate citations
     to merge upstream, empty parent slots, parent links not read,
-    unresolved places, and gaps in the residences."""
+    unresolved places, gaps in the residences, and the research log."""
     from sg.views import worklistview
     db = store.db
     tags = {"BIRT": "birth", "DEAT": "death", "BURI": "burial"}
@@ -333,6 +333,8 @@ def _work_list(cfg, store, tree, report, rows, people, fam, kids, gaz):
     work += worklistview.link_tasks(people, parents, levels)
     work += worklistview.gap_tasks(config.path(cfg, "residences.csv"), people)
     work += worklistview.place_tasks(people, *_unresolved(store, rows, fam, gaz))
+    from sg import research_log
+    work += worklistview.research_tasks(research_log.entries()[0], people)
     return work
 
 

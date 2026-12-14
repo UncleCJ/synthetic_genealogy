@@ -634,7 +634,11 @@ bookmarked or opened from another (the scheme is in `geoview.py`):
   to open, and the loose ends
   (place or date a citation the person already has in a later household
   volume, open the page their household is on, search the next volume,
-  look where they went).
+  look where they went), and the research log's entries (on the ancestor
+  of their shortest lineage code). A second order, by generation, groups
+  the tasks under each ancestor (F before M, nearest generation first):
+  the ancestor, then their siblings and other relatives by birth, each
+  person's tasks newest first; spouses and unlinked people last.
 
 `places_rules.py` shows every normalisation with live examples, so the page
 cannot drift from the code, then the family's hand rules and which rule

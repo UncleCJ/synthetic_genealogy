@@ -316,7 +316,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   `archivesview.py` from `volumes.py`'s rows) one pair of linked views whose state lives in the address
   bar. The geography step also writes the work list (`worklistview.py`,
   `worklist.html`): the errata, age checks, unresolved places, empty
-  parent slots, stay gaps and loose ends as tasks by what to do next.
+  parent slots, stay gaps, loose ends and research-log entries as tasks,
+  by what to do next or by generation.
 - `review.py`: review queues (`output/review/*.tsv`, a tool's claims
   worth checking by eye) and the judgements kept on them
   (`notes/reviews.tsv`); serve.py's `/review/` page.

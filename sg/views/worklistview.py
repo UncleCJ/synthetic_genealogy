@@ -35,6 +35,7 @@ KINDS = [("conflict", "errata: the export says neither what the fix calls was no
          ("gap", "a gap between record stays: open the household volumes in between"),
          ("search", "loose end: search the next household volume of the parish"),
          ("note", "errata: an open note or question"),
+         ("research", "a research-log entry (question, hypothesis, segment, finding, note), on the nearest ancestor of its lineage; closed ones too, as background"),
          ("left", "loose end: emigrated or moved out, look where they went"),
          ("none", "loose end: no later household volume in the inventory"),
          ("unknown", "loose end: the parish archive is not in the inventory cache")]
@@ -203,6 +204,22 @@ def link_tasks(people, parents, levels):
     return out
 
 
+def research_tasks(entries, people):
+    """One task per research-log entry (research_log.entries()), on the
+    ancestor of its shortest lineage code (MF before MFMM), else the first
+    tree person of its evidence, else no one: what is "kind (status)", the
+    key its id, the text its title."""
+    by_code = {p.get("lineage"): pid for pid, p in people.items() if p.get("kin") in ("self", "ancestor")}
+    out = []
+    for rid, h in sorted(entries.items()):
+        codes = sorted(h.get("lineage") or [], key=len)
+        tree = [e[5:] for e in h.get("evidence") or [] if e.startswith("tree:") and e[5:] in people]
+        pid = next((by_code[c] for c in codes if c in by_code), tree[0] if tree else "")
+        out.append(_row(pid, people, "research", str(h.get("updated") or h.get("created") or ""),
+                        f"{h.get('kind')} ({h.get('status')})", rid, h.get("title", "")))
+    return out
+
+
 def gap_tasks(path, people):
     """The gaps between record stays in residences.csv (residences.py),
     with the volumes it names to open."""
@@ -215,8 +232,15 @@ def gap_tasks(path, people):
                 for r in csv.DictReader(f) if r["kind"] == "gap"]
 
 
+def anchors(data):
+    """{lineage code: name} of the proband and every ancestor, for the
+    headings of the page's by-generation order."""
+    return {p[5] or "": p[1] for p in data["people"] if p[3] in ("self", "ancestor")}
+
+
 def write(path, data, work=()):
     page = viewkit.template("worklist").replace("__NAV__", viewkit.nav("worklist.html"))
     path.write_text(viewkit.embed(page.replace("__NAMEJS__", viewkit.NAME_JS + "\n" + viewkit.FOLD_JS),
-                                  dict(tasks=tasks(data) + list(work), kinds=KINDS)), encoding="utf-8")
+                                  dict(tasks=tasks(data) + list(work), kinds=KINDS, anchors=anchors(data))),
+                    encoding="utf-8")
     return len(data["ends"]) + len(work)

@@ -86,6 +86,26 @@ class TestWorklist(unittest.TestCase):
         t = worklistview.errata_tasks(report[:1], rows, people, {("MH:I1", "death"): "29 OCT 1838"})
         self.assertEqual(t[0][5], "retire")
 
+    def test_research_tasks(self):
+        """A research entry hangs on the ancestor of its shortest lineage code,
+        else its first tree evidence, else no one (synthetic data)."""
+        from sg.views import worklistview
+        people = {"a": dict(name="Per*", kin="ancestor", lineage="MF", born=1800),
+                  "b": dict(name="Anna", kin="relative", lineage="MFF MFM", born=1830)}
+        entries = {"q-x": dict(kind="question", status="open", title="Who?", created="2026-01-02",
+                               lineage=["MFMM", "MF"]),
+                   "f-y": dict(kind="finding", status="settled", title="So.", updated="2026-02-03",
+                               evidence=["tree:b", "tree:gone"]),
+                   "n-z": dict(kind="note", status="done", title="Aside", created="2026-03-04")}
+        t = {r[9]: r for r in worklistview.research_tasks(entries, people)}
+        self.assertEqual(t["q-x"][0], "a")
+        self.assertEqual(t["q-x"][5:9], ["research", "2026-01-02", None, "question (open)"])
+        self.assertEqual((t["f-y"][0], t["f-y"][6]), ("b", "2026-02-03"))
+        self.assertEqual(t["n-z"][0], "")
+        self.assertEqual(worklistview.anchors(dict(people=[["a", "Per*", "", "ancestor", "M", "MF"],
+                                                           ["b", "Anna", "", "relative", "F", "MFF MFM"]])),
+                         {"MF": "Per*"})
+
     def test_age_tasks(self):
         from sg.views import worklistview
         people = {"a": dict(name="A", born=1700, died=1810), "b": dict(name="B", born=1750, died=1800),
