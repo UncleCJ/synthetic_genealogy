@@ -341,7 +341,9 @@ class Riksarkivet:
 
     def save(self):
         if self.cache_path:
-            self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False, indent=0),
+            # sorted, so parallel sessions' new entries land apart and merge
+            self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False, indent=0,
+                                                  sort_keys=True),
                                        encoding="utf-8")
             self.inv_path.write_text(json.dumps(self.inv, ensure_ascii=False, separators=(",", ":")),
                                      encoding="utf-8")

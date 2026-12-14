@@ -74,6 +74,18 @@ class ImagedSeries(unittest.TestCase):
         self.assertEqual(fake.series_titles("SE/XLA/00001", offline=True)["A I a"], "Domböcker")
 
 
+class CacheOrder(unittest.TestCase):
+    def test_saved_sorted(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "riksarkivet.json"
+            r = ra.Riksarkivet(path)
+            r.cache.update({"codes:B": [], "SE/XLA/00002": None, "archive:A": []})
+            r.save()
+            self.assertEqual(list(json.loads(path.read_text(encoding="utf-8"))),
+                             ["SE/XLA/00002", "archive:A", "codes:B"])
+
+
 class Creators(unittest.TestCase):
     def test_stem(self):
         self.assertEqual(ra.harad_stem("Västbo härad"), "Västbo")
