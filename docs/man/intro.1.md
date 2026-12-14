@@ -18,6 +18,7 @@ layer in `docs/architecture.md`.
 | pipeline(1) | `sg pipeline` | the genetic chain, step by step, with a log |
 | serve(1) | `sg serve` | browse `data/output` and the notes in a browser |
 | backup(1) | `sg backup` | hand-kept private files: status and snapshots |
+| site(1) | `sg site` | a build of the views for an audience, as a folder |
 | **Research and views** |||
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |
 | match_view(1) | `sg match_view` | one match or a group, with kept reports |

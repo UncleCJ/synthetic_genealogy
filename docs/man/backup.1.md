@@ -22,7 +22,7 @@ counts files to back up and unchanged ones.
 tracked files; otherwise only those named (by the key shown in `status`, or
 by path). Run it after the upload, not before.
 
-**snapshot** writes one dated zip of `output/` (at the top) and `notes/`
+**snapshot** zips the contributor's build (site(1)): one dated zip of `output/` (at the top) and `notes/`
 (as `notes/`), plus `serve.py`, its launchers `view.cmd` (Windows) and
 `view.sh` (macOS, Linux), and a README. `--input` adds the downloads in
 `input/`. `--archive` adds the family's shelf as `archive/` (shelf(1)),

@@ -21,6 +21,7 @@ TOOLS = {
     "pipeline": "sg.pipeline",
     "serve": "sg.serve",
     "backup": "sg.backup",
+    "site": "sg.site",
     "baseline": "sg.baseline",
     # research and views
     "research_log": "sg.research_log",
@@ -29,6 +30,7 @@ TOOLS = {
     "edges": "sg.views.edges",
     "revelations": "sg.genetics.revelations",
     "familyview": "sg.views.familyview",
+    "home": "sg.views.homeview",
     "genomeview": "sg.views.genomeview",
     "geoview": "sg.views.geoview",
     "places_rules": "sg.views.places_rules",
