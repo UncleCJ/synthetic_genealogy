@@ -20,6 +20,11 @@ term.
 - **Donor:** a person whose DNA data we hold (a raw kit, a match list), as
   in data donor. Matches are the people a donor's data is compared with.
 - **Kit:** one person's test at one vendor; a donor can have several.
+- **Taint** (2026-12-14): a word that marks private data: a family's
+  names and kit ids (family.toml's match_filter, `display`, `ftdna`, and
+  `notes/taint.txt`). A line that carries one must not be committed
+  (`sg taint`). Not the sense of tainted input in security analysis,
+  though close to it.
 - **Custodian** (2026-12-14): the person who holds a donor's data and its
   consent and administers the kit (a vendor's "kit manager"), often not
   the donor; a family's researcher may be custodian of a cousin's kit.

@@ -97,6 +97,10 @@ it, and before going against an earlier choice.
   ([privacy-workflow.md](privacy-workflow.md)). Why: data and code in one
   history needed a guard on every rebase and push, and the shared store
   had no clean place beside either.
+- Taint (2026-12-14): names and kit ids from a family's data are
+  tainted, kept out of everything committed by a check (`sg taint`) rather
+  than by care alone; examples are generic. The words come from the data
+  folders, so the check itself names no one and runs on any family.
 - Open by default for the public audience (2026-12-14): whatever the
   rules let through is meant to be public, people included, not only
   places, maps and demos. A person is public once dead more than 100

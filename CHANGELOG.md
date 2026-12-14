@@ -55,6 +55,11 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `notes/accessions.toml`, which `config.load` merges like
   `assertions.toml`; family.toml keeps the settings
   (`examples/accessions.example.toml`).
+- **Taint check** (`sg taint`, taint(1)): the families' names and kits
+  (family.toml, `notes/taint.txt`) are tainted words; lines not yet
+  pushed that carry one stop the commit checks and the pre-push hook. A
+  donor's name in a docstring example, pushed the day before, was found
+  and replaced.
 - **Backup without doc copies:** `sg backup` no longer copies the public
   docs to the mailbox folder for chats; they are read on GitHub.
 - **Work list by generation:** a second order groups every task under

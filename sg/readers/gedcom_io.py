@@ -45,7 +45,7 @@ def options(cfg):
 
 def display_names(cfg):
     """{tree key: GEDCOM name} from family.toml people with `display`
-    ("Anna Example"): the name a donor goes by, where the tree has
+    ("Anna /Example/"): the name a donor goes by, where the tree has
     another (a double surname, all given names). Keyed by `mh`, an xref or
     a MyHeritage id, as the person's other keys are."""
     return {p["mh"]: p["display"] for p in (cfg or {}).get("people", {}).values()

@@ -22,6 +22,7 @@ TOOLS = {
     "serve": "sg.serve",
     "backup": "sg.backup",
     "site": "sg.site",
+    "taint": "sg.taint",
     "baseline": "sg.baseline",
     # research and views
     "research_log": "sg.research_log",

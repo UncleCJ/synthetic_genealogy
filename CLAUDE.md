@@ -29,14 +29,17 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - README.md: the public face (for people, not for working on the code).
 
 ## Rules
-- This repo is public. Committed files use generic examples only: no names of
-  living people, kit IDs, segment data or credentials.
+- This repo is public. Committed files use generic examples only (Anna
+  Example, kit X12345): no names of living people, kit IDs, segment data or
+  credentials, not even in a docstring's example. A name met in the
+  family's data is tainted: never copy it into code, docs or a commit
+  message. `uv run sg taint` checks what is not yet pushed (taint(1)).
 - Family data lives outside the repository, in the family's data folder
   (`../Data/<family>/`, found through `family.toml`, a git-ignored link;
   docs/privacy-workflow.md). Nothing private is committed.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
   `kits.py` and `family.toml`); keep vendor quirks there.
-- Before committing: `uv run ruff check .`, `uv run vulture`,
+- Before committing: `uv run sg taint`, `uv run ruff check .`, `uv run vulture`,
   `uv run ty check sg/common` and `uv run ty check sg/vphase
   --extra-search-path sg`. Types are spelled for Python 3.11 while CI tests
   it; the other packages get hints when next touched. `homes.homes` is the

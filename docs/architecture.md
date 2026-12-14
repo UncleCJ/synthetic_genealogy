@@ -362,6 +362,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   ([data.md](data.md)).
 - `backup.py`: `status` / `mark` for the hand-kept files, `snapshot` for a
   data export, a dated zip of the contributor's build ([privacy-workflow.md](privacy-workflow.md)).
+- `taint.py`: tainted words (the families' names and kits) in lines added
+  to the repository; run before committing and by the pre-push hook.
 - `site.py`: a build of the views for an audience (me, contributor,
   public) as a folder, and the rules that decide what each may see
   (licence, living, DNA) declared together; `backup snapshot` zips its

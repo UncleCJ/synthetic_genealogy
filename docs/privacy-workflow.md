@@ -24,6 +24,13 @@ Synthetic genealogy/
   folders. `.gitignore` also keeps the old private paths (`data/`,
   `data-*/`), so a copy kept in the checkout the old way cannot be
   committed by accident.
+- **Taint:** a private name or kit id must not be copied from the data
+  into code, docs, tests or a commit message, even as an example; use
+  generic ones (Anna Example, kit X12345). `sg taint` (taint(1)) finds the
+  family's names and kits in lines not yet pushed, from every family's
+  family.toml and `notes/taint.txt` (add living relatives there). Run it
+  before committing; the pre-push hook runs it too. It flagged a donor's
+  name in a docstring on 2026-12-14, a day after it was pushed.
 - The guard against pushing a private commit stays set up, cheap
   insurance: git `git config core.hooksPath hooks` (`hooks/pre-push`); jj
   `jj config set --repo git.private-commits 'description(glob:"PRIVATE:*")'`.
