@@ -86,9 +86,11 @@ consent as an assertion, so withdrawal is clean, is an intention.
 
 One line each; the full entry in [glossary.md](glossary.md).
 
-- **Proband:** the person lineage codes and Ahnentafel numbers start from.
+- **Proband:** a family's default frame, where lineage codes and Ahnentafel numbers start.
+- **Frame:** a root person from which codes are read; each donor has one.
 - **Donor:** a person whose DNA data we hold; **matches** are who it is compared with.
 - **Kit:** one person's test at one vendor.
+- **Custodian:** who holds a donor's data and consent, often not the donor.
 - **Accession:** a received file, with its date, source and scope.
 - **Segment list, match list:** a vendor export, named by its content.
 - **Match entry:** what match lists say about one match, newest list winning per field.
@@ -130,4 +132,7 @@ One line each; the full entry in [glossary.md](glossary.md).
 - **Focus, lens, page, overlay:** what views show and how ([lenses.md](lenses.md)).
 - **Selection, mark:** a focus picked by rule; the same rule drawn as a highlight.
 - **Context link, plain link:** a link carrying the focus along, or dropping it.
+- **Commons:** the public layer of signed assertions shared between families; never DNA.
+- **Shared store:** the folder outside any family for reference and licensed data.
+- **Audience:** who a build of the views is for (me, contributor, public), each with its rules.
 - **Erratum:** a correction beside the master data, keyed to survive accessions.

@@ -9,10 +9,21 @@ term.
 ## Terms
 
 - **Proband:** the person the lineage codes and Ahnentafel numbers start
-  from (`proband` in `family.toml`).
+  from (`proband` in `family.toml`): since 2026-12-14 a family's default
+  **frame**, not a constant of the system. Latin *probandus*, the one to
+  be examined; in medical genetics the index case, in German genealogy
+  the Ahnentafel's number 1 (Kekulé von Stradonitz, 1898).
+- **Frame** (2026-12-14): a root person in the one graph, from which
+  lineage codes and Ahnentafel numbers are read. Every donor has one; a
+  code passes to another frame only through shared ancestors
+  (decisions.md). Not code yet: codes are computed from the proband.
 - **Donor:** a person whose DNA data we hold (a raw kit, a match list), as
   in data donor. Matches are the people a donor's data is compared with.
 - **Kit:** one person's test at one vendor; a donor can have several.
+- **Custodian** (2026-12-14): the person who holds a donor's data and its
+  consent and administers the kit (a vendor's "kit manager"), often not
+  the donor; a family's researcher may be custodian of a cousin's kit.
+  Consent is given to, and withdrawn through, the custodian. Not code yet.
 - **Accession:** a received file, recorded with its accession date,
   source and scope; to accession is to receive one. Segment lists and
   match lists are accessioned per donor, vendor and date, and compared
@@ -187,6 +198,18 @@ term.
   carries the current focus along (one person's stays in a parish) or
   drops it (the parish). The context link comes first; the plain one sits
   beside it, shown on demand (2026-11-13).
+- **Commons** (2026-12-14): the public layer of assertions shared
+  between families: signed by their authors, weighed by each reader,
+  scoped by each reader's rule; no editor, no walls. Never DNA or who
+  matches whom. A direction, not code yet (decisions.md).
+- **Shared store** (2026-12-14): the folder outside any family that holds
+  reference data (gazetteer caches, genetic map, historic maps, archive
+  pages) and licensed pages, set by `[shared] dir`; families point to it.
+  Today's seed of the commons, on one machine.
+- **Audience** (2026-12-14): who a build of the views is for: `me` (the
+  maintainer, everything), `contributor` (a snapshot: no licensed pages
+  or their text), `public` (also no living people and no DNA). The rules
+  are licence, living and DNA (decisions.md).
 - **Erratum:** a correction kept beside the master data, with was/now, a
   source and a key that survives new accessions.
 

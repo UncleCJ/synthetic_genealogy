@@ -76,6 +76,80 @@ it, and before going against an earlier choice.
   [data.md](data.md#viewing-the-results-without-claude); changing them (a
   shared data file, a backend, views melded into one page) is a decision
   of its own, not a refactor (roadmap, section 1).
+- Data by kind, each kind with one home (2026-12-14; in code step by
+  step, data.md says how far). **Reference** (the gazetteer, the genetic
+  map, historic maps, archive pages older than 110 years) and
+  **licensed** data (pages behind Riksarkivet's login, fetched with one
+  person's cookie) live in the **shared store**, outside any family's
+  folder: families point to it, never copy it. A family's folder holds
+  only its own: accessions, hand-kept notes, store edits (all private,
+  DNA the strictest) and what is rebuilt from them. Why: the shelf was
+  copied between families (5 GB, a quarter of it twice) and the genetic
+  map sat among one family's downloads, next to its scanned maps.
+- The repository holds nothing private (2026-12-14): beside it, each
+  family's data folder (`Data/<family>/`, with its `family.toml`) and the
+  shared store (`Data/Shared/`), under one project folder; the repository
+  finds a family through `FAMILY_CONFIG` or a git-ignored `family.toml`
+  link, and reads the paths in it from the file's own folder. The
+  `PRIVATE:` commit that carried the data on top of `main` is retired.
+  The data folder is not versioned; its hand-kept files go to a private
+  cloud folder as plain text, at most daily
+  ([privacy-workflow.md](privacy-workflow.md)). Why: data and code in one
+  history needed a guard on every rebase and push, and the shared store
+  had no clean place beside either.
+- Open by default for the public audience (2026-12-14): whatever the
+  rules let through is meant to be public, people included, not only
+  places, maps and demos. A person is public once dead more than 100
+  years; a later rule may widen it.
+- Views stay static, with no backend: one build of the same pages for
+  each **audience** (the maintainer, a contributor with a snapshot, the
+  public), which differ by what the build lets in and by where the
+  folder is served (serve.py, a zip, GitHub Pages) (2026-12-14). Three
+  rules decide what an audience may see, declared together in one
+  place, each row tagged where it is made and filtered by the build
+  rather than scrubbed afterwards: **licence** (a page within 110 years
+  of its volume's last year, and the text read from it, stays with its
+  fetcher: Riksarkivet's terms), **living** (born within 100 years and
+  no death recorded: not public) and **DNA** (never public). The first
+  two are dated and move with the clock; a build says its date.
+- The **commons** (2026-12-14, a direction, not code): a public layer of
+  assertions shared between families, after the Underlay. Each
+  assertion is signed by its author and nobody edits another's; trust is
+  each reader's own (the evaluation layer), and so is scope: a family's
+  tree is a view, a rule over the graph and its own private assertions
+  (the maintainer's: descendants of a couple, their spouses, the spouses' ancestors
+  on request, never those ancestors' other descendants), not a site
+  with walls and an editor. Persons in different trees are joined by
+  `same_as` assertions that can be retracted, never merged; nothing
+  assumes one tree holds everyone. Shared first is what is already
+  neutral between families: archive pages and their readings, places,
+  then people long dead. Pulling another's commons is an accession, so
+  it can be retracted or re-weighted whole. Why: a vendor's family site
+  bundles storage, authority and scope, and so needs an owner who pays,
+  an editor who polices and walls that relatives in-law cannot see;
+  Geni's one merged profile per person makes edit wars.
+- Lineage codes belong to a **frame**, a root person in the one graph,
+  never to the system (2026-12-14, adopted; code later, roadmap). Each
+  donor's segments are placed in the donor's own frame (the donor's own F
+  and M copies); a code moves between frames only through shared
+  ancestors: up to an ancestor's frame it gains a prefix (a mother's F is
+  her child's MF), down to a descendant's it loses one, and between
+  cousins only what lies above their common couple translates, the rest
+  being outside the other frame. The **proband** is a family's default
+  frame, the one a view opens on and may change, not a constant the
+  code assumes. Lineage colours are keyed to ancestors, taken from the
+  family's default frame, so one ancestor keeps one colour in every frame
+  and ancestors outside it are neutral; a view that colours by side
+  ("the father's side") says it is relative to its frame. Why: one
+  proband worked for full siblings, who share a frame, and broke with
+  their mother as a donor; a kit held for a second cousin shares a
+  frame only above one couple.
+- DNA stays out of the commons, and so does who matches whom, even
+  between people whose trees are public (2026-12-14). Transparency (Brin's
+  transparent society) is the stance for the records of the dead and for
+  our methods, not for genomes. Open: an ancestral genome reconstructed
+  from descendants' kits (Borland's kind) is derived from living people's
+  DNA and stays private until decided otherwise.
 - Visual vocabulary, the same in every view (2026-11-13): time runs to
   the right (within a life or a family) or down (a list); a span (a life,
   a marriage, a stay) is a bar whose length means something, an instant a
