@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Genealogy</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1c1a;--mut:#6b6760;--line:#e2ded6;--card:#fff;--sel:#fff1bf;--acc:#2f6db5}
+@media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#ece9e2;--mut:#9b968c;--line:#34312c;--card:#201f1c;--sel:#4a4220;--acc:#6ea4e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:16px;margin:0 8px 0 0}h2{font-size:14px;margin:22px 0 6px;color:var(--mut);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:12px 16px 40px}
+input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:100%;max-width:520px;font-size:15px}
+table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);padding:4px 8px;vertical-align:top}
+td.n,.meta{color:var(--mut)}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--acc)}td.go a{margin-right:10px;white-space:nowrap}
+.start{margin:10px 0 0}.start a{margin-left:10px}
+</style></head><body>
+<header>__NAV__<h1>Genealogy</h1><span class="meta">Private: names and DNA results.</span></header>
+<main>
+<input id="q" placeholder="Search people and parishes…" autofocus>
+<p class="start meta" id="start"></p>
+<table id="hits"></table>
+<h2>Views</h2><table id="views"></table>
+<h2>Files</h2>
+<p><a href="outputs.html">Every output</a> (reports, tables, images, logs) · <a href="outputs.html#notes">Research notes</a> · <a href="review/">Review</a> (check claims by eye)</p>
+<p class="meta" id="asfile" hidden>Opened as a file: the views work, but the Geography map, the file list, formatted reports and the notes need the server (<code>sg serve</code>, or <code>python3 serve.py --dir .</code> in a snapshot).</p>
+</main>
+<script type="text/plain" id="view-js">
+__JS__</script>__DATA__</body></html>

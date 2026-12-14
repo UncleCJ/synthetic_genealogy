@@ -57,7 +57,8 @@ STEPS = [
     ("placerules", ["-m", "sg.views.places_rules"], "place-recognition rules, and which rule resolved each place string -> places_rules.html"),
     ("gedmatch", ["-m", "sg.readers.gedmatch_io"], "model vs GEDmatch one-to-one FIR/HIR (validation)"),
     ("research", ["-m", "sg.research_log"], "check research entries, write notes/research/INDEX.md"),
-    ("index", ["-m", "sg.serve", "--index"], "index page of all outputs (browse with: sg serve)"),
+    ("home", ["-m", "sg.views.homeview"], "the home page: search people and parishes into the views -> index.html"),
+    ("index", ["-m", "sg.serve", "--index"], "the list of all outputs -> outputs.html (browse with: sg serve)"),
 ]
 # A fixed hash seed makes runs reproducible: several steps iterate sets of
 # names (shared-match graphs), and ties then break the same way every run.

@@ -12,9 +12,10 @@ sg serve — browse the pipeline's results in a browser, without Claude
 
 ## DESCRIPTION
 
-Writes `index.html` into the output folder (every output grouped as Views,
+Writes `outputs.html` into the output folder (every output grouped as Views,
 Reports, Tables, Images, Other, with a line on what each is, and the
-research notes after the views), then serves that folder over HTTP and
+research notes after the views), and `index.html` too where there is no
+home page (the pipeline's `home` step, homeview.py), then serves that folder over HTTP and
 opens the browser. Stop with Ctrl-C, or by closing its window.
 
 Markdown files open as formatted pages that can follow changes (on by
@@ -25,7 +26,7 @@ file itself. Rendering Markdown loads `marked` from a CDN, so it needs
 internet; without it the page falls back to plain text.
 
 The hand-kept notes folder is served read-only under `/notes/`.
-The archive shelf (`data/archive`, shelf(1)) is served read-only under
+The archive shelf (the shared store's `archive/`, shelf(1)) is served read-only under
 `/archive/`: volume folders, `README.md` and `structure.tsv` only, never
 its cookie, login files or logs. `/archive/held.json` lists the images held
 per volume, and which volumes are behind Riksarkivet's login, and `/archive/view.html#v=<volume>&n=<image>` pages through a
@@ -71,8 +72,8 @@ would let two servers share a port silently.
 `--lan` — listen on all interfaces and print the machine's local-network
 addresses. There is no password: a home network only.
 
-`--index` — write `index.html` and exit; no server. The pipeline's last
-step does this.
+`--index` — write `outputs.html` (and `index.html` without a home page)
+and exit; no server. The pipeline's last step does this.
 
 `--dir` *FOLDER* — serve an unzipped snapshot from backup(1) instead of the
 configured data folder; needs no `family.toml`. Notes are read from the
@@ -81,7 +82,8 @@ folder's `notes/`.
 ## FILES
 
 Reads the family's `output/` and `notes/` layers (`--dir`: the folder and
-its `notes/`). Writes `index.html` in the folder served, and appends the
+its `notes/`). Writes `outputs.html` in the folder served (and `index.html`
+where no home page is), and appends the
 review page's judgements to `notes/reviews.tsv`. The output
 folder is created if missing.
 

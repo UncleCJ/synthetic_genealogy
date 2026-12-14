@@ -81,7 +81,7 @@ def nav(current):
     """The row of links between the views, the same on each page."""
     links = "".join(f'<a href="{f}"' + (' class="on"' if f == current else "") + f">{t}</a>"
                     for f, t in VIEWS)
-    return (f'<style>{NAV_CSS}</style><nav class="views"><a class="home" href="index.html" title="All outputs">⌂</a>{links}</nav>'
+    return (f'<style>{NAV_CSS}</style><nav class="views"><a class="home" href="index.html" title="Home: search, views, files">⌂</a>{links}</nav>'
             f"<script>{LINKS_JS}</script>")
 
 
