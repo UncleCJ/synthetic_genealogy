@@ -8,7 +8,11 @@ these places is not.
   archive (e.g. `SE/VALA/00204`), how that code was found, Wikidata item,
   coordinates and alias spellings.
 - `places.toml`: villages, farms and crofts, keyed `"Parish/Name"`, with
-  `variants`, `within` (the village a farm belongs to), `kind`, `checked`.
+  `variants`, `within` (the village a farm belongs to), `kind`, `checked`,
+  and from `sg geocode` a point and, for TORA's points, the old `maps` it
+  was read from (geocode(1)).
+- `oldmaps.toml`: matched points (scan pixel → latitude, longitude) that
+  place an old map from `maps` on today's map, by hand (maplayers(1)).
 - `parish_names.tsv`: every Swedish socken and församling on Wikidata
   (label, aliases, archive code, county, coordinates, the items each
   replaced or was replaced by), and `kommuner.txt`, the modern kommun

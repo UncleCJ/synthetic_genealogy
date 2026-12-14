@@ -32,6 +32,7 @@ lat = 58.0758
 lon = 14.6296
 geo_level = "farm"
 geo_source = "tora:6109"
+maps = ["1640 E3:97-98 R0000170_00056"]
 
 ["Adelöv/Bollkälla"]
 name = "Bollkälla"
@@ -45,6 +46,7 @@ lat = 58.0297
 lon = 14.6374
 geo_level = "village"
 geo_source = "tora:6132"
+maps = ["1640 E3:121-122 R0000170_00070"]
 
 ["Adelöv/Brumesmålen"]
 name = "Brumesmålen"
@@ -70,6 +72,7 @@ lat = 58.0416
 lon = 14.7139
 geo_level = "farm"
 geo_source = "tora:6138"
+maps = ["1640 E3:127 R0000170_00073"]
 
 ["Adelöv/Fotsjö"]
 name = "Fotsjö"
@@ -164,6 +167,7 @@ lat = 57.993
 lon = 14.7117
 geo_level = "farm"
 geo_source = "tora:12384"
+maps = ["LMS E1-38:1"]
 
 ["Adelöv/Näs Herrgård"]
 name = "Näs Herrgård"
@@ -172,6 +176,7 @@ lat = 57.993
 lon = 14.7117
 geo_level = "village"
 geo_source = "tora:12384"
+maps = ["LMS E1-38:1"]
 
 ["Adelöv/Ryd"]
 name = "Ryd"
@@ -180,6 +185,7 @@ lat = 57.9593
 lon = 14.8071
 geo_level = "farm"
 geo_source = "tora:6139"
+maps = ["1640 E3:60 R0000170_00035"]
 
 ["Adelöv/Salla"]
 name = "Salla"
@@ -193,6 +199,7 @@ lat = 58.1265
 lon = 14.6909
 geo_level = "farm"
 geo_source = "tora:3181"
+maps = ["1639 D10a:210-235-238 R0000166_00090", "1639 D10b:210 R0000167_00115"]
 
 ["Adelöv/Slötarp"]
 name = "Slötarp"
@@ -237,6 +244,7 @@ lat = 57.982
 lon = 14.6415
 geo_level = "farm"
 geo_source = "tora:6131"
+maps = ["1640 E3:120 R0000170_00069"]
 
 ["Adelöv/Svenstorp"]
 name = "Svenstorp"
@@ -269,6 +277,7 @@ lat = 57.9616
 lon = 14.6953
 geo_level = "village"
 geo_source = "tora:6114"
+maps = ["1640 E3:104 R0000170_00060"]
 
 ["Adelöv/Tranås"]
 name = "Tranås"
@@ -306,6 +315,7 @@ lat = 58.0617
 lon = 14.6451
 geo_level = "farm"
 geo_source = "tora:6107"
+maps = ["1640 E3:96 R0000170_00055"]
 
 ["Adelöv/Åplehult"]
 name = "Åplehult"
@@ -318,6 +328,7 @@ lat = 57.9878
 lon = 14.6776
 geo_level = "farm"
 geo_source = "tora:6127"
+maps = ["1640 E3:117-118 R0000170_00068"]
 
 ["Adelöv/Åsen Sgl"]
 name = "Åsen Sgl"
@@ -326,6 +337,7 @@ lat = 57.9878
 lon = 14.6776
 geo_level = "village"
 geo_source = "tora:6127"
+maps = ["1640 E3:117-118 R0000170_00068"]
 
 ["Adelöv/Åsin"]
 name = "Åsin"
@@ -344,6 +356,7 @@ lat = 57.9562
 lon = 14.6832
 geo_level = "village"
 geo_source = "tora:6113"
+maps = ["1640 E3:103 R0000170_00059"]
 
 ["Adolf Fredrik/Jägaren"]
 name = "Jägaren"
@@ -461,6 +474,7 @@ lat = 58.3298
 lon = 14.9661
 geo_level = "village"
 geo_source = "tora:5141"
+maps = ["1638 D7:186 R0000164_00108"]
 
 ["Arby/Skällby"]
 name = "Skällby"
@@ -477,6 +491,7 @@ lat = 57.9438
 lon = 15.24
 geo_level = "farm"
 geo_source = "tora:17833"
+maps = ["HK J112-36-6"]
 
 ["Asby/Fall"]
 name = "Fall"
@@ -485,6 +500,7 @@ lat = 57.9194
 lon = 15.2451
 geo_level = "farm"
 geo_source = "tora:17836"
+maps = ["HK J112-36-6"]
 
 ["Asby/Ruda"]
 name = "Ruda"
@@ -513,6 +529,7 @@ lat = 57.9541
 lon = 15.2457
 geo_level = "farm"
 geo_source = "tora:17902"
+maps = ["HK J112-36-6"]
 
 ["Ask/Elmtomta"]
 name = "Elmtomta"
@@ -552,6 +569,7 @@ lat = 57.8301
 lon = 14.1114
 geo_level = "farm"
 geo_source = "tora:5411"
+maps = ["1646 E2:8 R0000169_00010"]
 
 ["Bergshammar/Ekeby"]
 name = "Ekeby"
@@ -560,6 +578,7 @@ lat = 58.7957
 lon = 17.0083
 geo_level = "farm"
 geo_source = "tora:14642"
+maps = ["LMS C29-7:1"]
 
 ["Bergshammar/Ekebyberg"]
 name = "Ekebyberg"
@@ -589,6 +608,7 @@ lat = 58.7603
 lon = 16.9115
 geo_level = "farm"
 geo_source = "tora:19318"
+maps = ["1694 C14:174 90003002_00174", "1694 C14:176 90003002_00176"]
 
 ["Bergshammar/Ålderdomshemmet"]
 name = "Ålderdomshemmet"
@@ -601,6 +621,7 @@ lat = 58.9338
 lon = 16.6401
 geo_level = "farm"
 geo_source = "tora:2463"
+maps = ["1634 C2:434-435 R0000152_00222", "1689 C11:47-48 90002998_00045"]
 
 ["Bjälbo/Bjelbo Trädgård"]
 name = "Bjelbo Trädgård"
@@ -613,6 +634,7 @@ lat = 58.373
 lon = 15.0068
 geo_level = "village"
 geo_source = "tora:5090"
+maps = ["1638 D7:188-189 R0000164_00109", "1643 D7:205-206 R0000164_00119", "1643 D7:209-210 R0000164_00121"]
 
 ["Bjälbo/Frälsegården"]
 name = "Frälsegården"
@@ -716,6 +738,7 @@ lat = 59.3445
 lon = 17.9435
 geo_level = "farm"
 geo_source = "tora:21300"
+maps = ["HK J112-75-14"]
 
 ["Bräkne-Hoby/Evaryd"]
 name = "Evaryd"
@@ -923,6 +946,7 @@ lat = 58.2139
 lon = 15.0205
 geo_level = "farm"
 geo_source = "tora:19419"
+maps = ["1684 D13:26-27 90003007_00025", "1684 D13:26-27 90003007_00026"]
 
 ["Ekeby/Fjetmunna Norrgård"]
 name = "Fjetmunna Norrgård"
@@ -941,6 +965,7 @@ lat = 58.2479
 lon = 15.0782
 geo_level = "village"
 geo_source = "tora:3519"
+maps = ["1638 D7:20-21 R0000164_00019"]
 
 ["Ekebyborna/Kronolänsm"]
 name = "Kronolänsm"
@@ -995,6 +1020,7 @@ lat = 58.4316
 lon = 15.0464
 geo_level = "farm"
 geo_source = "tora:4966"
+maps = ["1635 D5:59 R0000162_00040"]
 
 ["Fivelstad/Fivelstad"]
 name = "Fivelstad"
@@ -1004,6 +1030,7 @@ lat = 58.4431
 lon = 15.0028
 geo_level = "farm"
 geo_source = "tora:4960"
+maps = ["1635 D5:53-54 R0000162_00036"]
 
 ["Fivelstad/Fråstad Östergård"]
 name = "Fråstad Östergård"
@@ -1020,6 +1047,7 @@ lat = 58.4556
 lon = 15.0417
 geo_level = "farm"
 geo_source = "tora:4956"
+maps = ["1635 D5:49-50 R0000162_00034"]
 
 ["Fivelstad/Tjärtorp"]
 name = "Tjärtorp"
@@ -1028,6 +1056,7 @@ lat = 58.4299
 lon = 14.989
 geo_level = "farm"
 geo_source = "tora:4959"
+maps = ["1635 D5:52 R0000162_00035", "1689 D24:32 90003018_00079"]
 
 ["Fivelstad/Tjörtorp"]
 name = "Tjörtorp"
@@ -1040,6 +1069,7 @@ lat = 58.4359
 lon = 15.0021
 geo_level = "farm"
 geo_source = "tora:4965"
+maps = ["1635 D5:57-58 R0000162_00039"]
 
 ["Folkärna/Stora Dicka"]
 name = "Stora Dicka"
@@ -1125,6 +1155,7 @@ lat = 59.8383
 lon = 17.8639
 geo_level = "farm"
 geo_source = "tora:13591"
+maps = ["LMS B21-28:1"]
 
 ["Fuxerna/Fuxerna Frälsegård"]
 name = "Fuxerna Frälsegård"
@@ -1815,6 +1846,7 @@ lat = 59.1236
 lon = 17.1957
 geo_level = "farm"
 geo_source = "tora:14955"
+maps = ["LMS C24-89:1"]
 
 ["Göteborgs Karl Johan/Åren"]
 name = "Åren"
@@ -1828,6 +1860,7 @@ lat = 57.8998
 lon = 14.0795
 geo_level = "village"
 geo_source = "tora:24044"
+maps = ["HK J112-35-11"]
 
 ["Habo/Brännings Östergården"]
 name = "Brännings Östergården"
@@ -1881,6 +1914,7 @@ lat = 58.7648
 lon = 14.8012
 geo_level = "farm"
 geo_source = "tora:25178"
+maps = ["LMS S27-52:1"]
 
 ["Hammar/Tomtevik"]
 name = "Tomtevik"
@@ -1914,6 +1948,7 @@ lat = 58.3185
 lon = 14.899
 geo_level = "village"
 geo_source = "tora:5171"
+maps = ["1639 D10a:5-6 R0000166_00030", "1639 D10b:5-6 R0000167_00007"]
 
 ["Harstad/Skeby S. Dränggården"]
 name = "Skeby S. Dränggården"
@@ -1922,6 +1957,7 @@ lat = 58.3185
 lon = 14.899
 geo_level = "village"
 geo_source = "tora:5171"
+maps = ["1639 D10a:5-6 R0000166_00030", "1639 D10b:5-6 R0000167_00007"]
 
 ["Harstad/Vallsbergs Skattegård"]
 name = "Vallsbergs Skattegård"
@@ -1959,6 +1995,7 @@ lat = 57.9256
 lon = 14.4924
 geo_level = "farm"
 geo_source = "tora:5270"
+maps = ["1640 E3:161-162 R0000170_00091"]
 
 ["Haurida/Gåremålen"]
 name = "Gåremålen"
@@ -1968,6 +2005,7 @@ lat = 57.8778
 lon = 14.5824
 geo_level = "farm"
 geo_source = "tora:5279"
+maps = ["1640 E3:171 R0000170_00096"]
 
 ["Haurida/Norra"]
 name = "Norra"
@@ -2000,6 +2038,7 @@ lat = 58.2845
 lon = 14.7212
 geo_level = "farm"
 geo_source = "tora:3364"
+maps = ["1639 D10a:66 R0000166_00037", "1639 D10b:66 R0000167_00040"]
 
 ["Heda/Jättingstad"]
 name = "Jättingstad"
@@ -2009,6 +2048,7 @@ lat = 58.2678
 lon = 14.6931
 geo_level = "farm"
 geo_source = "tora:3370"
+maps = ["1639 D10a:73 R0000166_00042", "1639 D10b:73 R0000167_00045"]
 
 ["Heda/Jättingstad Mellangård"]
 name = "Jättingstad Mellangård"
@@ -2018,6 +2058,7 @@ lat = 58.2678
 lon = 14.6931
 geo_level = "village"
 geo_source = "tora:3370"
+maps = ["1639 D10a:73 R0000166_00042", "1639 D10b:73 R0000167_00045"]
 
 ["Heda/Mellangård"]
 name = "Mellangård"
@@ -2039,6 +2080,7 @@ lat = 58.265
 lon = 14.7278
 geo_level = "farm"
 geo_source = "tora:3361"
+maps = ["1639 D10a:62-63 R0000166_00033", "1639 D10b:63-64 R0000167_00039"]
 
 ["Heda/Tjugby"]
 name = "Tjugby"
@@ -2047,6 +2089,7 @@ lat = 58.2906
 lon = 14.7325
 geo_level = "farm"
 geo_source = "tora:3358"
+maps = ["1639 D10a:59-60 R0000166_00032", "1639 D10b:59-60 R0000167_00037"]
 
 ["Heda/Vallby"]
 name = "Vallby"
@@ -2056,6 +2099,7 @@ lat = 58.2677
 lon = 14.7123
 geo_level = "farm"
 geo_source = "tora:3365"
+maps = ["1639 D10a:67-68 R0000166_00038", "1639 D10b:67-68 R0000167_00041"]
 
 ["Heda/Vallby Byagård"]
 name = "Vallby Byagård"
@@ -2065,6 +2109,7 @@ lat = 58.2677
 lon = 14.7123
 geo_level = "village"
 geo_source = "tora:3365"
+maps = ["1639 D10a:67-68 R0000166_00038", "1639 D10b:67-68 R0000167_00041"]
 
 ["Helgesta/Fattighuset"]
 name = "Fattighuset"
@@ -2126,6 +2171,7 @@ lat = 58.3336
 lon = 15.0226
 geo_level = "village"
 geo_source = "tora:5142"
+maps = ["1638 D7:128-129 R0000164_00078", "1638 D7:130 R0000164_00079"]
 
 ["Hogstad/Hogstad skattegård"]
 name = "Hogstad skattegård"
@@ -2134,6 +2180,7 @@ lat = 58.3336
 lon = 15.0226
 geo_level = "village"
 geo_source = "tora:5142"
+maps = ["1638 D7:128-129 R0000164_00078", "1638 D7:130 R0000164_00079"]
 
 ["Hogstad/Kolstorp"]
 name = "Kolstorp"
@@ -2142,6 +2189,7 @@ lat = 58.3252
 lon = 15.0479
 geo_level = "farm"
 geo_source = "tora:5159"
+maps = ["1638 D7:139 R0000164_00083"]
 
 ["Hogstad/Mörby"]
 name = "Mörby"
@@ -2150,6 +2198,7 @@ lat = 58.3133
 lon = 15.002
 geo_level = "farm"
 geo_source = "tora:5154"
+maps = ["1638 D7:144-145 R0000164_00086"]
 
 ["Hogstad/Mörby Skattegård"]
 name = "Mörby Skattegård"
@@ -2158,6 +2207,7 @@ lat = 58.3133
 lon = 15.002
 geo_level = "village"
 geo_source = "tora:5154"
+maps = ["1638 D7:144-145 R0000164_00086"]
 
 ["Hogstad/Mörby St Allegård"]
 name = "Mörby St Allegård"
@@ -2166,6 +2216,7 @@ lat = 58.3133
 lon = 15.002
 geo_level = "village"
 geo_source = "tora:5154"
+maps = ["1638 D7:144-145 R0000164_00086"]
 
 ["Hogstad/Mörby Tyskegård"]
 name = "Mörby Tyskegård"
@@ -2174,6 +2225,7 @@ lat = 58.3133
 lon = 15.002
 geo_level = "village"
 geo_source = "tora:5154"
+maps = ["1638 D7:144-145 R0000164_00086"]
 
 ["Huddinge/Fullersta"]
 name = "Fullersta"
@@ -2182,6 +2234,7 @@ lat = 59.2407
 lon = 17.9681
 geo_level = "farm"
 geo_source = "tora:324"
+maps = ["1636 C7:95-96 R0000157_00054"]
 
 ["Huddinge/Tunalund"]
 name = "Tunalund"
@@ -2221,6 +2274,7 @@ lat = 57.7749
 lon = 14.2802
 geo_level = "farm"
 geo_source = "tora:5367"
+maps = ["1646 E2:69 R0000169_00040"]
 
 ["Hyllie Limhamn/Ankan"]
 name = "Ankan"
@@ -2237,6 +2291,7 @@ lat = 58.6942
 lon = 15.6473
 geo_level = "farm"
 geo_source = "tora:3620"
+maps = ["1638 D3:78 R0000160_00060"]
 
 ["Hällestad/Torp"]
 name = "Torp"
@@ -2245,6 +2300,7 @@ lat = 58.7969
 lon = 15.4615
 geo_level = "farm"
 geo_source = "tora:3725"
+maps = ["1638 D3:110 R0000160_00081"]
 
 ["Härad/Kyrkoby"]
 name = "Kyrkoby"
@@ -2314,6 +2370,7 @@ lat = 59.123
 lon = 15.9724
 geo_level = "farm"
 geo_source = "tora:2161"
+maps = ["1634 C3:182 R0000153_00095"]
 
 ["Julita/Berga rote"]
 name = "Berga rote"
@@ -2324,6 +2381,7 @@ lat = 59.123
 lon = 15.9724
 geo_level = "village"
 geo_source = "tora:2161"
+maps = ["1634 C3:182 R0000153_00095"]
 
 ["Julita/Bottens rote"]
 name = "Bottens rote"
@@ -2395,6 +2453,7 @@ lat = 56.5649
 lon = 15.9246
 geo_level = "farm"
 geo_source = "tora:6551"
+maps = ["1655 Södermöre:46 R0000980_00029"]
 
 ["Kinnared/Kinnared"]
 name = "Kinnared"
@@ -2411,6 +2470,7 @@ lat = 57.6422
 lon = 12.9654
 geo_level = "farm"
 geo_source = "tora:7385"
+maps = ["1652 Bogesund:74-75 R0000975_00043"]
 
 ["Kisa/Gölingstorp"]
 name = "Gölingstorp"
@@ -2469,6 +2529,7 @@ lat = 58.6241
 lon = 15.2118
 geo_level = "farm"
 geo_source = "tora:4721"
+maps = ["1642 D8:74-75 R0000165_00049", "1644 Norrby:75 R0000509_00039"]
 
 ["Kristianstads stadsförsamling/Stormen"]
 name = "Stormen"
@@ -2505,6 +2566,7 @@ lat = 58.5298
 lon = 16.4271
 geo_level = "farm"
 geo_source = "tora:19518"
+maps = ["1694 D15:131-132 90003009_00090"]
 
 ["Kullerstad/Fridenslund"]
 name = "Fridenslund"
@@ -2517,6 +2579,7 @@ lat = 58.5763
 lon = 15.9044
 geo_level = "farm"
 geo_source = "tora:19503"
+maps = ["1693 D15:24-25 90003009_00025"]
 
 ["Kullerstad/Ljusfors"]
 name = "Ljusfors"
@@ -2525,6 +2588,7 @@ lat = 58.5857
 lon = 15.8864
 geo_level = "farm"
 geo_source = "tora:19500"
+maps = ["1693 D15:20-21 90003009_00022"]
 
 ["Kullerstad/Ljusfors Pappersbruk"]
 name = "Ljusfors Pappersbruk"
@@ -2533,6 +2597,7 @@ lat = 58.5857
 lon = 15.8864
 geo_level = "village"
 geo_source = "tora:19500"
+maps = ["1693 D15:20-21 90003009_00022"]
 
 ["Kullerstad/Skärblacka Ab. Pappersbruk"]
 name = "Skärblacka Ab. Pappersbruk"
@@ -2565,6 +2630,7 @@ lat = 58.6418
 lon = 16.2496
 geo_level = "farm"
 geo_source = "tora:25242"
+maps = ["HK J112-56-11"]
 
 ["Kvillinge/Skogshyddan"]
 name = "Skogshyddan"
@@ -3009,6 +3075,7 @@ lat = 57.9863
 lon = 14.8393
 geo_level = "village"
 geo_source = "tora:6143"
+maps = ["1640 E3:65-66 R0000170_00038"]
 
 ["Linderås/Fålarp"]
 name = "Fålarp/Fätorp"
@@ -3026,6 +3093,7 @@ lat = 57.9868
 lon = 14.8085
 geo_level = "farm"
 geo_source = "tora:6145"
+maps = ["1640 E3:68 R0000170_00040"]
 
 ["Linderås/Norrg"]
 name = "Norrg"
@@ -3056,6 +3124,7 @@ lat = 61.866
 lon = 16.0024
 geo_level = "farm"
 geo_source = "tora:11426"
+maps = ["1640 V2:34-35 R0000200_00022"]
 
 ["Ljusdal/Hedsta"]
 name = "Hedsta"
@@ -3072,6 +3141,7 @@ lat = 61.8412
 lon = 16.0769
 geo_level = "farm"
 geo_source = "tora:11412"
+maps = ["1640 V2:24-25 R0000200_00017"]
 
 ["Ljusdal/Hovsberg"]
 name = "Hovsberg"
@@ -3081,6 +3151,7 @@ lat = 61.8316
 lon = 16.0723
 geo_level = "farm"
 geo_source = "tora:11404"
+maps = ["1640 V2:21 R0000200_00015"]
 
 ["Ljusdal/Korsberg"]
 name = "Korsberg"
@@ -3101,6 +3172,7 @@ lat = 61.8386
 lon = 15.9887
 geo_level = "farm"
 geo_source = "tora:11461"
+maps = ["1640 V2:52-53 R0000200_00031"]
 
 ["Ljusdal/Råggärde"]
 name = "Råggärde"
@@ -3109,6 +3181,7 @@ lat = 61.8578
 lon = 16.0295
 geo_level = "farm"
 geo_source = "tora:11425"
+maps = ["1640 V2:32-33 R0000200_00021"]
 
 ["Ljusdal/Sandvik"]
 name = "Sandvik"
@@ -3185,6 +3258,7 @@ lat = 58.9849
 lon = 17.1198
 geo_level = "village"
 geo_source = "tora:25797"
+maps = ["1685 C5b:44 R0002568_00059"]
 
 ["Ludgo/St. Torpesta"]
 name = "St. Torpesta"
@@ -3278,6 +3352,7 @@ lat = 58.0093
 lon = 15.2978
 geo_level = "village"
 geo_source = "tora:17925"
+maps = ["HK J112-36-2"]
 
 ["Malexander/Ekstugan"]
 name = "Ekstugan"
@@ -3290,6 +3365,7 @@ lat = 57.9764
 lon = 15.3287
 geo_level = "village"
 geo_source = "tora:19698"
+maps = ["1694 D20:8 90003014_00023"]
 
 ["Malexander/Landsnäs Uddesbo"]
 name = "Landsnäs Uddesbo"
@@ -3298,6 +3374,7 @@ lat = 58.0074
 lon = 15.3183
 geo_level = "village"
 geo_source = "tora:17934"
+maps = ["HK J112-36-29"]
 
 ["Malexander/Månhult"]
 name = "Månhult"
@@ -3314,6 +3391,7 @@ lat = 58.061
 lon = 15.2276
 geo_level = "farm"
 geo_source = "tora:3597"
+maps = ["1638 D7:96-97 R0000164_00061"]
 
 ["Malexander/Svärdsvik"]
 name = "Svärdsvik"
@@ -3456,6 +3534,7 @@ lat = 58.5493
 lon = 15.0219
 geo_level = "farm"
 geo_source = "tora:4532"
+maps = ["1635 D5:224-225 R0000162_00123"]
 
 ["Motala/Djurkälla"]
 name = "Djurkälla"
@@ -3464,6 +3543,7 @@ lat = 58.576
 lon = 14.955
 geo_level = "farm"
 geo_source = "tora:4546"
+maps = ["1635 D5:236-237 R0000162_00129"]
 
 ["Motala/Fridhem"]
 name = "Fridhem"
@@ -3529,6 +3609,7 @@ lat = 58.5872
 lon = 14.9111
 geo_level = "farm"
 geo_source = "tora:19418"
+maps = ["1684 D13:22-23 90003007_00023"]
 
 ["Motala/Samuelsborg"]
 name = "Samuelsborg"
@@ -3626,6 +3707,7 @@ lat = 56.1976
 lon = 13.9244
 geo_level = "farm"
 geo_source = "tora:23756"
+maps = ["HK J112-3-39"]
 
 ["Norra Vi/Ekstugan"]
 name = "Ekstugan"
@@ -3724,6 +3806,7 @@ lat = 58.612
 lon = 16.1706
 geo_level = "village"
 geo_source = "tora:3948"
+maps = ["1650 D1:394-395 R0000158_00203"]
 
 ["Norrköpings Östra Eneby/Marielund"]
 name = "Marielund"
@@ -3749,6 +3832,7 @@ lat = 58.634
 lon = 16.0326
 geo_level = "farm"
 geo_source = "tora:19363"
+maps = ["1691 D11:34-35 90003005_00032", "1691 D11:34-35 90003005_00033", "1691 D11:34-35 90003005_00034", "1691 D11:34-35 90003005_00035"]
 
 ["Nyed/Edet"]
 name = "Edet"
@@ -3785,6 +3869,7 @@ lat = 58.8497
 lon = 16.7406
 geo_level = "farm"
 geo_source = "tora:18057"
+maps = ["HK J112-66-23", "LMS C56-19:1"]
 
 ["Nyköpings Sankt Nicolai/Biografen"]
 name = "Biografen"
@@ -3830,6 +3915,7 @@ lat = 58.2139
 lon = 15.0205
 geo_level = "farm"
 geo_source = "tora:19419"
+maps = ["1684 D13:26-27 90003007_00025", "1684 D13:26-27 90003007_00026"]
 
 ["Rinna/Catehumene"]
 name = "Catehumene"
@@ -3842,6 +3928,7 @@ lat = 58.272
 lon = 14.9216
 geo_level = "farm"
 geo_source = "tora:3557"
+maps = ["1638 D7:60 R0000164_00040"]
 
 ["Rinna/Gärdslätts Västergård"]
 name = "Gärdslätts Västergård"
@@ -3877,6 +3964,7 @@ lat = 58.2808
 lon = 14.9259
 geo_level = "farm"
 geo_source = "tora:3564"
+maps = ["1638 D7:70-71 R0000164_00047"]
 
 ["Rinna/Ljungstorp Rusthåll"]
 name = "Ljungstorp Rusthåll"
@@ -3885,6 +3973,7 @@ lat = 58.2808
 lon = 14.9259
 geo_level = "village"
 geo_source = "tora:3564"
+maps = ["1638 D7:70-71 R0000164_00047"]
 
 ["Rinna/Rannebo"]
 name = "Rannebo"
@@ -3897,6 +3986,7 @@ lat = 58.2862
 lon = 14.9594
 geo_level = "village"
 geo_source = "tora:3553"
+maps = ["1638 D7:52-53 R0000164_00036"]
 
 ["Rinna/Sandkulla"]
 name = "Sandkulla"
@@ -3917,6 +4007,7 @@ lat = 58.2665
 lon = 14.8713
 geo_level = "farm"
 geo_source = "tora:5179"
+maps = ["1639 D10a:8-11 R0000166_00005", "1639 D10b:11 R0000167_00010"]
 
 ["Rinna/Stora Ljuna"]
 name = "Stora Ljuna"
@@ -3925,6 +4016,7 @@ lat = 58.3066
 lon = 15.0177
 geo_level = "farm"
 geo_source = "tora:5147"
+maps = ["1638 D7:136-137 R0000164_00082"]
 
 ["Rinna/Västergården"]
 name = "Västergården"
@@ -3990,6 +4082,7 @@ lat = 57.7749
 lon = 14.2802
 geo_level = "farm"
 geo_source = "tora:5367"
+maps = ["1646 E2:69 R0000169_00040"]
 
 ["Rogberga/Tormenås Källängen"]
 name = "Tormenås Källängen"
@@ -3998,6 +4091,7 @@ lat = 57.7749
 lon = 14.2802
 geo_level = "village"
 geo_source = "tora:5367"
+maps = ["1646 E2:69 R0000169_00040"]
 
 ["Rogslösa/Rusthåll"]
 name = "Rusthåll"
@@ -4010,6 +4104,7 @@ lat = 56.2361
 lon = 15.1055
 geo_level = "farm"
 geo_source = "tora:20029"
+maps = ["1688 I1:32 90003024_00087"]
 
 ["Ronneby/Tonneryd"]
 name = "Tonneryd"
@@ -4059,6 +4154,7 @@ lat = 58.2866
 lon = 14.7618
 geo_level = "farm"
 geo_source = "tora:3390"
+maps = ["1639 D10a:53-54 R0000166_00028", "1639 D10b:53-54 R0000167_00033"]
 
 ["Rönö/Rönö-Kungsgård"]
 name = "Rönö-Kungsgård"
@@ -4091,6 +4187,7 @@ lat = 57.5647
 lon = 13.1042
 geo_level = "farm"
 geo_source = "tora:6931"
+maps = ["1648 O1:9-10 R0000174_00010"]
 
 ["Sexdrega/Starred Storeg"]
 name = "Starred Storeg"
@@ -4099,6 +4196,7 @@ lat = 57.5647
 lon = 13.1042
 geo_level = "village"
 geo_source = "tora:6931"
+maps = ["1648 O1:9-10 R0000174_00010"]
 
 ["Sjötofta/Stägelhult"]
 name = "Stägelhult"
@@ -4119,6 +4217,7 @@ lat = 58.8809
 lon = 16.0058
 geo_level = "village"
 geo_source = "tora:25263"
+maps = ["HK J112-65-25"]
 
 ["Skedevi/Tisenhult"]
 name = "Tisenhult"
@@ -4127,6 +4226,7 @@ lat = 58.923
 lon = 15.9817
 geo_level = "farm"
 geo_source = "tora:25283"
+maps = ["HK J112-65-20"]
 
 ["Skepparslöv/Kommanalgården"]
 name = "Kommanalgården"
@@ -4183,6 +4283,7 @@ lat = 58.5051
 lon = 15.9412
 geo_level = "farm"
 geo_source = "tora:19538"
+maps = ["1691 D16:26 90003010_00064"]
 
 ["Skärstad/Kaxholmen"]
 name = "Kaxholmen"
@@ -4208,6 +4309,7 @@ lat = 59.3457
 lon = 17.9935
 geo_level = "farm"
 geo_source = "tora:18544"
+maps = ["1690 A19:35 90002991_00052"]
 
 ["Spånga/Bromsten Vernberga"]
 name = "Bromsten Vernberga"
@@ -4348,6 +4450,7 @@ lat = 60.4144
 lon = 15.7648
 geo_level = "village"
 geo_source = "tora:11232"
+maps = ["1643 U1:176-177 R0000988_00099", "1643 U1:178-179 R0000988_00101", "1643 U1:180 R0000988_00101"]
 
 ["Stora Åby/Aleryd Storg"]
 name = "Aleryd Storg"
@@ -4360,6 +4463,7 @@ lat = 58.1536
 lon = 14.7135
 geo_level = "farm"
 geo_source = "tora:3184"
+maps = ["1639 D10a:202-211-213 R0000166_00087", "1639 D10b:213 R0000167_00116"]
 
 ["Stora Åby/Bostålle Åby Prästgård"]
 name = "Bostålle Åby Prästgård"
@@ -4373,6 +4477,7 @@ lat = 58.145
 lon = 14.7216
 geo_level = "farm"
 geo_source = "tora:3225"
+maps = ["1639 D10a:251-253 R0000166_00100", "1639 D10b:251 R0000167_00135"]
 
 ["Stora Åby/Järnstad Brickegård"]
 name = "Järnstad Brickegård"
@@ -4381,6 +4486,7 @@ lat = 58.2463
 lon = 14.7322
 geo_level = "village"
 geo_source = "tora:3142"
+maps = ["1639 D10a:168-169 R0000166_00080", "1639 D10b:168-169 R0000167_00094"]
 
 ["Stora Åby/Klövedahla"]
 name = "Klövedahla"
@@ -4409,6 +4515,7 @@ lat = 58.1086
 lon = 14.6994
 geo_level = "farm"
 geo_source = "tora:3204"
+maps = ["1639 D10a:231-234 R0000166_00095", "1639 D10b:231 R0000167_00125"]
 
 ["Stora Åby/Topshult"]
 name = "Topshult"
@@ -4425,6 +4532,7 @@ lat = 58.1556
 lon = 14.7349
 geo_level = "farm"
 geo_source = "tora:3226"
+maps = ["1639 D10a:251-253 R0000166_00100", "1639 D10b:252 R0000167_00136"]
 
 ["Stora Åby/Toretrop"]
 name = "Toretrop"
@@ -4441,6 +4549,7 @@ lat = 58.2368
 lon = 14.6938
 geo_level = "farm"
 geo_source = "tora:3312"
+maps = ["1639 D10a:158-159 R0000166_00076", "1639 D10b:158-159 R0000167_00089"]
 
 ["Stora Åby/Öna"]
 name = "Öna"
@@ -4449,6 +4558,7 @@ lat = 58.1186
 lon = 14.7362
 geo_level = "farm"
 geo_source = "tora:3207"
+maps = ["1639 D10a:231-234 R0000166_00095", "1639 D10b:234 R0000167_00127"]
 
 ["Strå/Mjölna"]
 name = "Mjölna"
@@ -4457,6 +4567,7 @@ lat = 58.4268
 lon = 14.8619
 geo_level = "farm"
 geo_source = "tora:4979"
+maps = ["1633 D6:135-136 R0000163_00073", "1691 D24:44 90003018_00101"]
 
 ["Sundbyberg/Elieberg"]
 name = "Elieberg"
@@ -4473,6 +4584,7 @@ lat = 58.313
 lon = 14.7584
 geo_level = "farm"
 geo_source = "tora:3320"
+maps = ["1639 D10a:19-20 R0000166_00012", "1639 D10b:19-20 R0000167_00015", "1683 D13:146-147 90003007_00098"]
 
 ["Svanshals/Stora Kullen"]
 name = "Stora Kullen"
@@ -4490,6 +4602,7 @@ lat = 58.321
 lon = 14.8164
 geo_level = "farm"
 geo_source = "tora:3318"
+maps = ["1639 D10a:16-17 R0000166_00010", "1639 D10b:17 R0000167_00014"]
 
 ["Svanshals/Överby Rusthåll"]
 name = "Överby Rusthåll"
@@ -4499,6 +4612,7 @@ lat = 58.321
 lon = 14.8164
 geo_level = "village"
 geo_source = "tora:3318"
+maps = ["1639 D10a:16-17 R0000166_00010", "1639 D10b:17 R0000167_00014"]
 
 ["Svea livgardes församling/Underofficerare"]
 name = "Underofficerare"
@@ -4515,6 +4629,7 @@ lat = 57.9734
 lon = 14.9789
 geo_level = "farm"
 geo_source = "tora:6083"
+maps = ["1640 E3:37 R0000170_00024"]
 
 ["Säby/Kvart. Plogen"]
 name = "Kvart. Plogen"
@@ -4544,6 +4659,7 @@ lat = 58.0828
 lon = 14.9368
 geo_level = "farm"
 geo_source = "tora:6096"
+maps = ["1640 E3:51-52 R0000170_00031"]
 
 ["Sånga/Eknäs"]
 name = "Eknäs"
@@ -4676,6 +4792,7 @@ lat = 58.5346
 lon = 16.2778
 geo_level = "village"
 geo_source = "tora:7037"
+maps = ["1636 D4:150-151 R0000161_00081"]
 
 ["Tingstad/Åselstad"]
 name = "Åselstad"
@@ -4684,6 +4801,7 @@ lat = 58.55
 lon = 16.2333
 geo_level = "farm"
 geo_source = "tora:7035"
+maps = ["1636 D4:150-151 R0000161_00081"]
 
 ["Tjällmo/Johannisberg"]
 name = "Johannisberg"
@@ -4700,6 +4818,7 @@ lat = 58.7725
 lon = 15.4168
 geo_level = "farm"
 geo_source = "tora:4886"
+maps = ["1638 D3:189 R0000160_00134"]
 
 ["Tofteryd/Boarp"]
 name = "Boarp"
@@ -4760,6 +4879,7 @@ lat = 59.2847
 lon = 17.058
 geo_level = "farm"
 geo_source = "tora:2965"
+maps = ["1641 C3:108 R0000153_00058"]
 
 ["Toresund/Nysåtertugen"]
 name = "Nysåtertugen"
@@ -4839,6 +4959,7 @@ lat = 59.4282
 lon = 18.0839
 geo_level = "farm"
 geo_source = "tora:488"
+maps = ["1637 A9:10-11 R0000149_00010", "1690 A19:25 90002991_00039"]
 
 ["Uddevalla/(Kampenhofs Arbetare)"]
 name = "(Kampenhofs Arbetare)"
@@ -4994,6 +5115,7 @@ lat = 58.4976
 lon = 15.1145
 geo_level = "village"
 geo_source = "tora:4916"
+maps = ["1635 D5:140-141 R0000162_00081"]
 
 ["Varv och Styra/Styra"]
 name = "Styra"
@@ -5043,6 +5165,7 @@ lat = 58.469
 lon = 15.0736
 geo_level = "farm"
 geo_source = "tora:4907"
+maps = ["1635 D5:127-128 R0000162_00074"]
 
 ["Varv och Styra/Veisberga"]
 name = "Veisberga"
@@ -5112,6 +5235,7 @@ lat = 59.6784
 lon = 18.0419
 geo_level = "farm"
 geo_source = "tora:1132"
+maps = ["1637 A9:89 R0000149_00051", "1694 A19:145 90002991_00178"]
 
 ["Vidbo/Prestgården"]
 name = "Prestgården"
@@ -5144,6 +5268,7 @@ lat = 57.9424
 lon = 14.6722
 geo_level = "farm"
 geo_source = "tora:5294"
+maps = ["1640 E3:144 R0000170_00082"]
 
 ["Vireda/Djupedal"]
 name = "Djupedal"
@@ -5152,6 +5277,7 @@ lat = 57.9095
 lon = 14.6048
 geo_level = "farm"
 geo_source = "tora:5283"
+maps = ["1640 E3:129-130 R0000170_00075"]
 
 ["Vireda/Grankärr"]
 name = "Grankärr"
@@ -5160,6 +5286,7 @@ lat = 57.9922
 lon = 14.6079
 geo_level = "farm"
 geo_source = "tora:5288"
+maps = ["1640 E3:137-138 R0000170_00079"]
 
 ["Vireda/Grankärr Storgl"]
 name = "Grankärr Storgl"
@@ -5168,6 +5295,7 @@ lat = 57.9922
 lon = 14.6079
 geo_level = "village"
 geo_source = "tora:5288"
+maps = ["1640 E3:137-138 R0000170_00079"]
 
 ["Vireda/Grankärr Storgård"]
 name = "Grankärr Storgård"
@@ -5176,6 +5304,7 @@ lat = 57.9922
 lon = 14.6079
 geo_level = "village"
 geo_source = "tora:5288"
+maps = ["1640 E3:137-138 R0000170_00079"]
 
 ["Vireda/Lilla Kieryd"]
 name = "Lilla Kieryd"
@@ -5192,6 +5321,7 @@ lat = 57.9451
 lon = 14.612
 geo_level = "village"
 geo_source = "tora:5297"
+maps = ["1640 E3:148 R0000170_00084"]
 
 ["Vireda/Storgl"]
 name = "Storgl"
@@ -5205,6 +5335,7 @@ lat = 57.9793
 lon = 14.6133
 geo_level = "farm"
 geo_source = "tora:5298"
+maps = ["1640 E3:149-150 R0000170_00085"]
 
 ["Vireda/Ålmeberg"]
 name = "Ålmeberg"
@@ -5249,6 +5380,7 @@ lat = 58.3213
 lon = 14.9775
 geo_level = "farm"
 geo_source = "tora:5163"
+maps = ["1638 D7:156-157 R0000164_00092"]
 
 ["Väderstad/Blackstads Söderg"]
 name = "Blackstads Söderg"
@@ -5852,6 +5984,7 @@ lat = 58.5154
 lon = 11.9495
 geo_level = "farm"
 geo_source = "tora:20250"
+maps = ["1687 O5:38 90003030_00082"]
 
 ["Ödeshög/Aeryd"]
 name = "Aeryd"
@@ -5868,6 +6001,7 @@ lat = 58.1347
 lon = 14.6046
 geo_level = "farm"
 geo_source = "tora:3291"
+maps = ["1639 D10a:126-141-144 R0000166_00070", "1639 D10b:142 R0000167_00081"]
 
 ["Ödeshög/Eriktorp"]
 name = "Eriktorp"
@@ -5881,6 +6015,7 @@ lat = 58.1267
 lon = 14.6415
 geo_level = "farm"
 geo_source = "tora:3290"
+maps = ["1639 D10a:126-141-144 R0000166_00069", "1639 D10b:141 R0000167_00080"]
 
 ["Ödeshög/Från Kopparp"]
 name = "Från Kopparp"
@@ -5893,6 +6028,7 @@ lat = 58.1082
 lon = 14.5904
 geo_level = "farm"
 geo_source = "tora:3304"
+maps = ["1639 D10a:153-156 R0000166_00074", "1639 D10b:153 R0000167_00086"]
 
 ["Ödeshög/Gyllinge Mellangård"]
 name = "Gyllinge Mellangård"
@@ -5901,6 +6037,7 @@ lat = 58.1082
 lon = 14.5904
 geo_level = "village"
 geo_source = "tora:3304"
+maps = ["1639 D10a:153-156 R0000166_00074", "1639 D10b:153 R0000167_00086"]
 
 ["Ödeshög/Holkaberg"]
 name = "Holkaberg"
@@ -5909,6 +6046,7 @@ lat = 58.1237
 lon = 14.5607
 geo_level = "farm"
 geo_source = "tora:3261"
+maps = ["1639 D10a:114-115 R0000166_00065", "1639 D10b:114-115 R0000167_00067"]
 
 ["Ödeshög/Hos dottern Anna"]
 name = "Hos dottern Anna"
@@ -5930,6 +6068,7 @@ lat = 58.1366
 lon = 14.5776
 geo_level = "farm"
 geo_source = "tora:3266"
+maps = ["1639 D10a:118-120 R0000166_00066", "1639 D10b:118-119 R0000167_00069"]
 
 ["Ödeshög/Marbäck"]
 name = "Marbäck"
@@ -5958,6 +6097,7 @@ lat = 58.1255
 lon = 14.5835
 geo_level = "farm"
 geo_source = "tora:3264"
+maps = ["1639 D10a:113-116 R0000166_00063", "1639 D10b:116 R0000167_00068"]
 
 ["Ödeshög/Munkeryd Skolhuset"]
 name = "Munkeryd Skolhuset"
@@ -5966,6 +6106,7 @@ lat = 58.1255
 lon = 14.5835
 geo_level = "village"
 geo_source = "tora:3264"
+maps = ["1639 D10a:113-116 R0000166_00063", "1639 D10b:116 R0000167_00068"]
 
 ["Ödeshög/Narbä"]
 name = "Narbä"
@@ -5979,6 +6120,7 @@ lat = 58.1127
 lon = 14.5494
 geo_level = "farm"
 geo_source = "tora:3262"
+maps = ["1639 D10a:114-115 R0000166_00065", "1639 D10b:114-115 R0000167_00067"]
 
 ["Ödeshög/Parstorp"]
 name = "Parstorp"
@@ -6004,6 +6146,7 @@ lat = 58.1091
 lon = 14.5542
 geo_level = "farm"
 geo_source = "tora:3263"
+maps = ["1639 D10a:114-115 R0000166_00065", "1639 D10b:114-115 R0000167_00067", "1688 D24:16 90003018_00040"]
 jordnatur = ["skatte"]
 note = "Possarp, Posarp, Porssarp are all Porsarp (CJ)"
 checked = true
@@ -6022,6 +6165,7 @@ lat = 58.2593
 lon = 14.6687
 geo_level = "village"
 geo_source = "tora:3243"
+maps = ["1639 D10a:94-95 R0000166_00054", "1639 D10b:94-95 R0000167_00057"]
 
 ["Ödeshög/Skolhuset"]
 name = "Skolhuset"
@@ -6039,6 +6183,7 @@ lat = 58.1335
 lon = 14.5632
 geo_level = "farm"
 geo_source = "tora:3260"
+maps = ["1639 D10a:113-116 R0000166_00063", "1639 D10b:113 R0000167_00066"]
 
 ["Ödeshög/Staveberg"]
 name = "Staveberg"
@@ -6052,6 +6197,7 @@ lat = 58.2046
 lon = 14.6185
 geo_level = "farm"
 geo_source = "tora:3250"
+maps = ["1639 D10a:104-106 R0000166_00060", "1639 D10b:104 R0000167_00062"]
 
 ["Ödeshög/Undantagshjon"]
 name = "Undantagshjon"
@@ -6065,6 +6211,7 @@ lat = 58.2368
 lon = 14.6938
 geo_level = "farm"
 geo_source = "tora:3312"
+maps = ["1639 D10a:158-159 R0000166_00076", "1639 D10b:158-159 R0000167_00089"]
 
 ["Ödeshög/Åby Fyrbondegård"]
 name = "Åby Fyrbondegård"
@@ -6073,6 +6220,7 @@ lat = 58.2368
 lon = 14.6938
 geo_level = "village"
 geo_source = "tora:3312"
+maps = ["1639 D10a:158-159 R0000166_00076", "1639 D10b:158-159 R0000167_00089"]
 
 ["Ödeshög/Åryd"]
 name = "Åryd"
@@ -6081,6 +6229,7 @@ lat = 58.1925
 lon = 14.6405
 geo_level = "farm"
 geo_source = "tora:3245"
+maps = ["1639 D10a:97-138-139 R0000166_00056", "1639 D10b:97 R0000167_00058"]
 
 ["Ödeshög/Ödeshög Gästgevareg"]
 name = "Ödeshögs Gästgivargård"
@@ -6090,6 +6239,7 @@ lat = 58.2298
 lon = 14.6521
 geo_level = "village"
 geo_source = "tora:3246"
+maps = ["1639 D10a:98 R0000166_00055", "1639 D10b:98-99 R0000167_00059"]
 note = "the inn of Ödeshög (Gastegård, Gästgård, Gästgevareg.); kept apart from the Riddaregård and Skattegård"
 checked = true
 
@@ -6100,6 +6250,7 @@ lat = 58.2298
 lon = 14.6521
 geo_level = "village"
 geo_source = "tora:3246"
+maps = ["1639 D10a:98 R0000166_00055", "1639 D10b:98-99 R0000167_00059"]
 
 ["Ödeshög/Ödeshögs Riddaregård"]
 name = "Ödeshögs Riddaregård"
@@ -6171,6 +6322,7 @@ lat = 58.4412
 lon = 14.8332
 geo_level = "farm"
 geo_source = "tora:4996"
+maps = ["1633 D6:55-56 R0000163_00033", "1688 D24:42 90003018_00097"]
 
 ["Öreryd/Ahlabo"]
 name = "Ahlabo"
@@ -6349,6 +6501,7 @@ lat = 58.6281
 lon = 16.5747
 geo_level = "farm"
 geo_source = "tora:12422"
+maps = ["1694 D16:12 90003010_00032"]
 
 ["Östra Husby/Utan Gerstads Gerstad Ägor"]
 name = "Utan Gerstads Gerstad Ägor"
@@ -6362,6 +6515,7 @@ lat = 58.5422
 lon = 16.47
 geo_level = "farm"
 geo_source = "tora:4184"
+maps = ["1650 D1:44 R0000158_00027"]
 
 ["Östra Husby/Veckelstad"]
 name = "Veckelstad"
@@ -6370,6 +6524,7 @@ lat = 58.577
 lon = 16.6389
 geo_level = "farm"
 geo_source = "tora:4254"
+maps = ["1650 D1:268-269 R0000158_00140"]
 
 ["Östra Sönnarslöv/Gökalund"]
 name = "Gökalund"
@@ -6382,6 +6537,7 @@ lat = 58.9347
 lon = 16.1896
 geo_level = "farm"
 geo_source = "tora:2563"
+maps = ["1634 C2:232-233 R0000152_00121", "1634 C2:260-261 R0000152_00135"]
 
 ["Östra Vingåker/Claestorp"]
 name = "Claestorp"
@@ -6406,6 +6562,7 @@ lat = 58.9413
 lon = 16.1506
 geo_level = "farm"
 geo_source = "tora:2121"
+maps = ["1640 Claestorp:17 R0000504_00018", "1684 C5b:2 R0002568_00005", "1684 C5b:2 R0002568_00006"]
 
 ["Östra Vingåker/Starhult"]
 name = "Starhult"

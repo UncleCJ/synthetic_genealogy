@@ -1,0 +1,20 @@
+# Old maps placed by matched points, read by `sg maplayers` (maplayers(1)).
+#
+# One table per Riksarkivet image id, as in a place's `maps` (geocode(1)).
+# `points` match a spot on the scan (x, y in pixels of the full-size image,
+# from its top-left corner) to the same spot today (latitude, longitude):
+# a church, a road crossing, a stream mouth, a field corner that survives.
+# Three or more, spread over the map; with more than three, maplayers prints
+# how far each one misses, and a point that misses far was matched wrong or
+# the map is drawn unevenly there. `crop` (x0, y0, x1, y1) keeps the map
+# and drops the book around it. `place` labels the layer.
+#
+# ["R0000000_00000"]
+# place = "Parish/Farm"
+# crop = [6800, 200, 12200, 4300]
+# points = [
+#   [7200, 900, 58.1101, 14.5498],
+#   [11500, 1200, 58.1112, 14.5601],
+#   [9800, 3900, 58.1062, 14.5577],
+# ]
+# note = "who matched the points, against what"

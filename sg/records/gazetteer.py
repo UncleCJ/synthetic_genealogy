@@ -200,7 +200,7 @@ def _load(path):
 PARISH_FIELDS = ["archive", "archive_from", "wikidata", "label", "lat", "lon",
                  "harad", "aliases", "note", "checked"]
 PLACE_FIELDS = ["name", "parish", "kind", "within", "variants", "lat", "lon",
-                "geo_level", "geo_source", "tora", "jordnatur", "note", "checked"]
+                "geo_level", "geo_source", "maps", "tora", "jordnatur", "note", "checked"]
 
 PARISH_HEADER = """\
 # Parishes in the research: archive code (Riksarkivet reference code of the

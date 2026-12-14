@@ -40,6 +40,26 @@ Unvalidated: sheets other than 1:10 000 (northern Sweden's 1:20 000), and
 the 1950s sheets' RT 38 grid, taken as RT 90. Generalstabskartan and
 häradsekonomiska kartan scans need control points and are skipped.
 
+**Old maps on the shelf.** The gazetteer's `maps` (geocode(1)) name the
+Riksarkivet images TORA read each farm's point from: the geometric maps
+of the 1630s–1650s and 1680s–1690s. Each one held on the archive shelf
+(`data/archive`, shelf(1); fetch one with `sg shelf rush <viewer URL>`)
+gets a thumbnail, 480 px wide, and `oldmaps.json` lists them per
+gazetteer place: year, shelf mark, image id, thumbnail, the scan's path on
+the shelf, and its layer if it has one. The view shows them in a point's
+popup, each linked to the full scan (served under `/archive/`) and to
+Riksarkivet's viewer; maps not on the shelf get the link only.
+
+A map becomes a layer once `gazetteer/oldmaps.toml` gives it three or more
+matched points: a spot on the scan (pixels of the full-size image) and the
+same spot today (latitude, longitude), and optionally a crop box that drops
+the book around the map. The map is cut to the box (at most 4000 px
+across) and placed by the affine transform that fits the points best by
+least squares. With more than three points the run prints how many metres
+each one misses: a drawn map is no survey, and a large miss means a wrong
+match or a map drawn unevenly there. A fair copy with a compass rose and a
+scale bar (D10b rather than the D10a draft, or the 1680s maps) fits best.
+
 ## OPTIONS
 
 `--list` — print what each input file would become (kind, label, year);
@@ -47,8 +67,11 @@ write nothing.
 
 ## FILES
 
-Reads `data/input/maps/`. Writes `data/cache/maps/` (images and
-`maps.json`). The maps show family property: they stay in `data/`.
+Reads `data/input/maps/`, `gazetteer/places.toml` (`maps`),
+`gazetteer/oldmaps.toml` (matched points) and the shelf in
+`data/archive/`. Writes `data/cache/maps/` (images, `maps.json`, the
+`old-thumb-*.jpg` thumbnails and `oldmaps.json`). Either input may be
+missing. The maps show family property: they stay in `data/`.
 Needs `pdftotext`, `pdfimages` and `pdfinfo` (poppler), Pillow and numpy.
 
 ## ENVIRONMENT
@@ -62,4 +85,4 @@ Needs `pdftotext`, `pdfimages` and `pdfinfo` (poppler), Pillow and numpy.
 
 ## SEE ALSO
 
-serve(1), `geoview.py`, `docs/data.md`
+serve(1), geocode(1), shelf(1), `geoview.py`, `docs/data.md`

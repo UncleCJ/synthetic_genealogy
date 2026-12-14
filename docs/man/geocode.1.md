@@ -30,10 +30,19 @@ abbreviated prefixes ("St." for Stora) are tried; a name that is only a
 part of the written one gives village level at best. Generic names
 ("Sörgården") get no point of their own; the parish's is used at display
 time. A place marked `checked`, or with `geo_source = "manual"`, is never
-overwritten. Prints how many places have coordinates and the sources used.
+overwritten. Prints how many places have coordinates and old maps, and
+the sources used.
 
-**show** *regex* prints id, coordinates, level and source of the places
-whose id matches.
+A place whose point is TORA's also gets `maps`, checked places too: the
+maps TORA read the point from (its coordinate sources), one line per
+image, oldest first. "1639 D10a:114-115 R0000166_00065" is year, shelf
+mark and Riksarkivet image id: the image opens at
+`https://sok.riksarkivet.se/bildvisning/R0000166_00065`. The geometric
+maps of the 1630s–1650s and 1680s–1690s carry all three; later
+Lantmäteriet maps (`HK …`, `LMS …`, `LMM …`) only a shelf mark.
+
+**show** *regex* prints id, coordinates, level, source and maps of the
+places whose id matches.
 
 The module also holds `locality()`, used by the life-path views for place
 strings outside the gazetteer: town level at best, parts with digits or

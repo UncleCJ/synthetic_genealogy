@@ -81,6 +81,21 @@ class Names(unittest.TestCase):
         self.assertFalse(geocode._name_fits("Deir Jarir", "W. Ryr"))
         self.assertFalse(geocode._name_fits("Aleutians West Census Area", "Mbo"))
 
+    def test_old_maps_follow_the_tora_point(self):
+        from types import SimpleNamespace
+        from sg.records import geocode
+        self.assertEqual(geocode.map_ref("1639", "D10a:5-6", "R0000166_00030"), "1639 D10a:5-6 R0000166_00030")
+        self.assertEqual(geocode.map_ref("", "HK J112-3-39", ""), "HK J112-3-39")
+        cache = SimpleNamespace(d={"tora-maps:7": ["1639 D10a:5-6 R0000166_00030"], "tora-maps:8": []})
+        g = SimpleNamespace(places={
+            "A/By": dict(geo_source="tora:7", checked=True),
+            "A/Gård": dict(geo_source="tora:8", maps=["stale"]),
+            "A/Torp": dict(geo_source="osm:node/1", maps=["stale"])})
+        self.assertEqual(geocode.fill_maps(g, cache, network=False), 1)
+        self.assertEqual(g.places["A/By"]["maps"], ["1639 D10a:5-6 R0000166_00030"])
+        self.assertNotIn("maps", g.places["A/Gård"])
+        self.assertNotIn("maps", g.places["A/Torp"])
+
     def test_jordnatur(self):
         self.assertEqual(gz.jordnatur("Possarp Skatte"), ("Possarp", "skatte"))
         self.assertEqual(gz.jordnatur("Skatte Porssarp"), ("Porssarp", "skatte"))

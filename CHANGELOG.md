@@ -7,6 +7,18 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-14
 
+- **Old maps of a farm:** `sg geocode` now keeps the maps TORA read
+  each of its points from: the geometric survey maps of the 1630s–1690s
+  as year, shelf mark and Riksarkivet image id ("1639 D10a:114-115
+  R0000166_00065"), later Lantmäteriet maps by shelf mark. 157
+  gazetteer places have them, in `maps` in places.toml.
+- **Old maps in the geography view:** the 160 map scans TORA names for our
+  farms are on the archive shelf (`sg shelf rush`), and `sg maplayers`
+  turns them into thumbnails in each place's popup, linked to the scan and
+  to Riksarkivet. A map with three or more matched points in
+  `gazetteer/oldmaps.toml` becomes a layer under the events, placed by a
+  least-squares affine fit that reports how far each point misses. No map
+  has matched points yet.
 - **Work list by generation:** a second order groups every task under
   the ancestor it belongs to, generation by generation (F before M), the
   ancestor first, then siblings and other relatives, newest first, with a

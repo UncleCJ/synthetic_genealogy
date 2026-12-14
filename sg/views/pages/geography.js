@@ -162,11 +162,22 @@ const Hist=L.Layer.extend({initialize(m){this.m=m},
  _hide(){this._i.style.visibility='hidden'},
  _put(){const i=this._i,w=i.naturalWidth,h=i.naturalHeight;if(!w)return;const p=k=>this._map.latLngToLayerPoint(this.m[k]),a=p('nw'),b=p('ne'),c=p('sw');
   i.style.transform=`matrix(${(b.x-a.x)/w},${(b.y-a.y)/w},${(c.x-a.x)/h},${(c.y-a.y)/h},${a.x},${a.y})`;i.style.visibility=''}});
+const LAYERS={};
 fetch('maps/maps.json').then(r=>r.ok?r.json():null).then(ms=>{if(!ms||!ms.length)return;const o={},on=[];
- ms.forEach(m=>{const l=new Hist(m);o[`${esc(m.label)} <span class="meta">${m.year??''}</span>`]=l;on.push(l)});
+ ms.forEach(m=>{const l=new Hist(m);LAYERS[m.id]=l;o[`${esc(m.label)} <span class="meta">${m.year??''}</span>`]=l;on.push(l)});
  const c=L.control.layers(null,o,{position:'topright'}).addTo(map),d=L.DomUtil.create('label','',c.getContainer().querySelector('.leaflet-control-layers-list'));
  d.innerHTML='Opacity <input type="range" min="0" max="1" step="0.05">';const r=d.querySelector('input');r.value=HOP;
  r.addEventListener('input',()=>{HOP=+r.value;on.forEach(l=>l._i&&(l._i.style.opacity=HOP))})}).catch(()=>{});
+// old maps of a place (maplayers.py: oldmaps.json, from the gazetteer's `maps`): a thumbnail
+// per scan held on the shelf, linked to the scan; a map placed by matched points can be shown
+let OLD={};fetch('maps/oldmaps.json').then(r=>r.ok?r.json():null).then(o=>{OLD=o||{}}).catch(()=>{});
+const RAV=i=>`https://sok.riksarkivet.se/bildvisning/${encodeURIComponent(i)}`;
+function oldMaps(k){const es=OLD[k];if(!es||!es.length)return '';
+ return '<div class="oldmaps">'+es.map(e=>{const cap=`${e.year??''} ${esc(e.mark)}`,ra=e.image?` · <a href="${RAV(e.image)}" target="_blank" rel="noopener">RA ↗</a>`:' <span class="meta">(Lantmäteriet)</span>';
+  return `<figure>${e.thumb?`<a href="archive/${e.full.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener" title="the scan, full size"><img src="maps/${encodeURIComponent(e.thumb)}" alt="${cap}" loading="lazy"></a>`:''}`+
+   `<figcaption>${cap}${ra}${e.layer&&LAYERS[e.layer]?` · <a href="#" data-oldlayer="${esc(e.layer)}">on the map</a>`:''}</figcaption></figure>`}).join('')+'</div>'}
+document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-oldlayer]');if(!a)return;ev.preventDefault();
+ const l=LAYERS[a.dataset.oldlayer];if(l)map.hasLayer(l)?map.removeLayer(l):map.addLayer(l)});
 // a cluster shows the colour mix of its points as a ring, the count inside
 // a place's own name: its first part ("Hagelstorp, Källeryd, Småland, ..." -> Hagelstorp)
 const short=r=>String(T.name[r[RNAME]]||'').split(',')[0].trim();
@@ -228,10 +239,10 @@ function popup(r){const p=P[r[RP]];const sp=new URLSearchParams({person:p[0],lin
  p[8].map(i=>` · <a href="#${new URLSearchParams({person:[p[0],P[i][0]].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">with ${p[8].length===1?'spouse':esc(given(P[i]))}</a>`).join('')+
  (T.parish[r[RPAR]]?` · <a href="#parish=${encodeURIComponent(T.parish[r[RPAR]])}">all in ${esc(T.parish[r[RPAR]])}</a>`+
   ` · <a href="archives.html#${new URLSearchParams(Object.assign({parish:T.parish[r[RPAR]]},T.l[r[RL]]==='record'?{q:r[RDET].split(' p. ')[0]}:{},{kin:'all'})).toString()}" target="archives">${T.l[r[RL]]==='record'?'this volume':'archives'}</a>`:'')+
- (r[RURL]?` · <a href="${esc(r[RURL])}" target="_blank" rel="noopener">record ↗</a>`:'')+`<br>${peopleHere(placeKey(r)).slice(3)}`}
+ (r[RURL]?` · <a href="${esc(r[RURL])}" target="_blank" rel="noopener">record ↗</a>`:'')+`<br>${peopleHere(placeKey(r)).slice(3)}`+oldMaps(placeKey(r))}
 let FILT=[],ALL=[];const FADED='#c9c5bd';
 function drawMap(fit){cluster.clearLayers();paths.clearLayers();
- const ms=ALL.map(r=>{const on=marked(r);const m=L.circleMarker([r[RLAT],r[RLON]],{radius:on&&MARK?7:6,weight:1,color:'#fff',fillColor:on?rowColor(r):FADED,fillOpacity:on?.9:.5});m.bindPopup(()=>popup(r));m._r=r;if(ALL.length<=4000)m.bindTooltip(short(r),{permanent:true,direction:'right',offset:[5,0],className:'plab'});return m});
+ const ms=ALL.map(r=>{const on=marked(r);const m=L.circleMarker([r[RLAT],r[RLON]],{radius:on&&MARK?7:6,weight:1,color:'#fff',fillColor:on?rowColor(r):FADED,fillOpacity:on?.9:.5});m.bindPopup(()=>popup(r),{maxWidth:440});m._r=r;if(ALL.length<=4000)m.bindTooltip(short(r),{permanent:true,direction:'right',offset:[5,0],className:'plab'});return m});
  cluster.addLayers(ms);
  const sel=S.person||[];
  if(S.lines==='1'&&sel.length&&sel.length<=2){sel.forEach((pid,k)=>{const i=PIX[pid];const st=STEPS_OF[i]||[];if(!st.length)return;

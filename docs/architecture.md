@@ -331,7 +331,10 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   writer.
 - `maplayers.py`: old maps and aerial photos from `data/input/maps`, cut to
   their frames and placed (`data/cache/maps`), drawn under the geography
-  view's events with a layer switcher.
+  view's events with a layer switcher; and the 17th-century maps of the
+  gazetteer's farms from the archive shelf: thumbnails per place for the
+  popups, and a layer for each map with matched points
+  (`gazetteer/oldmaps.toml`, an affine fit).
 - `places_rules.py`: the place-recognition rules as a page
   (`places_rules.html`): every normalisation with live examples, then the
   family's hand rules and which rule resolved each place string in the tree.

@@ -15,7 +15,8 @@ named farms are common). TORA is queried by SPARQL; Nominatim at one
 request a second, identified, cached, and searched inside a box around the
 parish. Coordinates go into gazetteer/places.toml (lat, lon, geo_level,
 geo_source); a place marked `checked`, or geo_source = "manual", is never
-overwritten. Lookups outside the gazetteer are cached privately in
+overwritten. A TORA point also brings `maps`: the 17th-century survey maps
+(and later Lantmäteriet maps) TORA read it from, see map_ref. Lookups outside the gazetteer are cached privately in
 data/geocode_private.json (place_store.py passes that cache to locality);
 street names and numbers are never sent. Sketch status: run on one tree.
 
@@ -113,6 +114,53 @@ def tora(cache, names):
             cache.d[f"tora:{n}"] = list(found[n].values())
         time.sleep(1)
     return {n: cache.d.get(f"tora:{n}", []) for n in names}
+
+
+def map_ref(year, title, image):
+    """One map a TORA point was read from: "1639 D10a:114-115 R0000166_00065"
+    (year, shelf mark, Riksarkivet image id), or "HK J112-36-6" when TORA
+    gives no year or image. Year first, so a sorted list runs oldest first."""
+    return " ".join(x for x in (year, title, image) if x)
+
+
+def tora_maps(cache, ids):
+    """TORA id -> its map references (map_ref), from TORA's coordinate
+    sources, one SPARQL query per 40 ids."""
+    todo = sorted({i for i in ids if f"tora-maps:{i}" not in cache.d})
+    for k in range(0, len(todo), 40):
+        batch = todo[k:k + 40]
+        values = " ".join(f"<https://data.riksarkivet.se/tora/{i}>" for i in batch)
+        q = ("PREFIX dct: <http://purl.org/dc/terms/> "
+             "SELECT ?f ?t ?d ?img WHERE { VALUES ?f { " + values + " } "
+             "?cs a <https://data.riksarkivet.se/tora/schema/CoordinateSource> ; "
+             "dct:references ?f ; dct:title ?t . OPTIONAL { ?cs dct:date ?d } "
+             "OPTIONAL { ?cs dct:source ?img FILTER(!STRSTARTS(STR(?img), 'http')) } }")
+        res = json.loads(_get(TORA, dict(query=q), accept="application/sparql-results+json"))
+        found = {i: set() for i in batch}
+        for b in res["results"]["bindings"]:
+            i = b["f"]["value"].rsplit("/", 1)[-1]
+            found[i].add(map_ref(*(b.get(v, {}).get("value", "") for v in ("d", "t", "img"))))
+        for i in batch:
+            cache.d[f"tora-maps:{i}"] = sorted(found[i])
+        time.sleep(1)
+    return {i: cache.d.get(f"tora-maps:{i}", []) for i in ids}
+
+
+def fill_maps(g, cache, network=True):
+    """`maps` for every place whose point is TORA's, checked ones too (it adds
+    references, never moves a point); dropped where the point is not TORA's.
+    Returns how many places have maps."""
+    ids = {pid: p["geo_source"].split(":", 1)[1] for pid, p in g.places.items()
+           if str(p.get("geo_source", "")).startswith("tora:")}
+    if network:
+        tora_maps(cache, set(ids.values()))
+    for pid, p in g.places.items():
+        refs = cache.d.get(f"tora-maps:{ids[pid]}", []) if pid in ids else []
+        if refs:
+            p["maps"] = refs
+        else:
+            p.pop("maps", None)
+    return sum(1 for p in g.places.values() if p.get("maps"))
 
 
 # -- Nominatim --------------------------------------------------------------------------
@@ -582,14 +630,17 @@ def _main(argv):
     try:
         if cmd == "places":
             stats = fill_places(g, cache, network="--offline" not in argv)
+            mapped = fill_maps(g, cache, network="--offline" not in argv)
             g.save()
             have = sum(1 for p in g.places.values() if p.get("lat"))
-            print(f"{have} of {len(g.places)} places have coordinates; this run: {stats}")
+            print(f"{have} of {len(g.places)} places have coordinates, {mapped} old maps; this run: {stats}")
         elif cmd == "show":
             rx = re.compile(" ".join(argv[1:]), re.I)
             for pid, p in sorted(g.places.items()):
                 if rx.search(pid):
                     print(pid, p.get("lat"), p.get("lon"), p.get("geo_level"), p.get("geo_source"))
+                    for m in p.get("maps", []):
+                        print("   ", m)
         else:
             print(__doc__)
     finally:

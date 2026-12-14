@@ -26,6 +26,16 @@ Two kinds of input are recognised (anything else is listed and skipped):
 Labels and years come from the file name (a four-digit year), else the
 sheet's edition (yy), else the PDF's creation year (a print-out of today's
 map). Generalstaben and häradskartan scans need control points: not yet.
+
+Old maps on the archive shelf (the shared store's archive/, shelf(1)): the gazetteer's
+`maps` (geocode(1)) name the Riksarkivet images TORA read a farm's point
+from. Each one held on the shelf gets a thumbnail, listed per place in
+oldmaps.json for the view's popups. A map with three or more matched points
+in gazetteer/oldmaps.toml (image pixel -> latitude, longitude) also becomes
+a layer: cut to its crop box, placed by the affine transform that fits the
+points best (least squares), with each point's miss in metres printed when
+there are more than three. A drawn map is no survey: the fit shows how far
+it can be trusted.
 """
 
 import argparse
@@ -35,6 +45,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 GRS80 = (6378137.0, 1 / 298.257222101)
@@ -264,9 +275,132 @@ def build(folder, dest):
         layers.append({"id": lid, "label": label, "year": year, "img": img, "src": p.name,
                        "grid": grid, "frame": [nmin, nmax, emin, emax], **corners(nmin, nmax, emin, emax, grid)})
         print(f"  {label} ({year}): {p.name} -> {img}")
+    return layers
+
+
+# --- old maps from the shelf -------------------------------------------------
+
+THUMB_WIDTH = 480
+OLD_MAX = 4000          # longest side of a cut old map, in pixels
+EARTH = 6371008.8
+_REF = re.compile(r"^(?:(1[5-9]\d\d) )?(.*?)(?: ([A-Z0-9]+_\d{5}))?$")
+
+
+def parse_ref(ref):
+    """A gazetteer map reference ("1639 D10a:114-115 R0000166_00065", or a
+    bare Lantmäteriet shelf mark) -> (year or None, shelf mark, image id or None)."""
+    year, mark, image = _REF.match(ref).groups()
+    return (int(year) if year else None), mark, image
+
+
+def shelf_image(root, image):
+    """The shelf's full-size file for a Riksarkivet image id, or None."""
+    vol, n = image.rsplit("_", 1)
+    for pat in (f"*/* {vol}/Bild {int(n):04d}.jpg", f"*/* {vol}/Bild {int(n):04d} - *.jpg"):
+        hit = sorted(root.glob(pat))
+        if hit:
+            return hit[0]
+    return None
+
+
+def _plane(lat0, lon0):
+    """Metres east and north of (lat0, lon0), and back: flat enough for a farm."""
+    k = math.pi / 180 * EARTH
+    c = math.cos(math.radians(lat0))
+    return (lambda lat, lon: ((lon - lon0) * k * c, (lat - lat0) * k),
+            lambda x, y: (lat0 + y / k, lon0 + x / (k * c)))
+
+
+def fit_points(points):
+    """Matched points [(x, y, lat, lon), ...], three or more -> (pixel ->
+    (lat, lon), each point's miss in metres). Affine, by least squares."""
+    import numpy as np
+    if len(points) < 3:
+        raise ValueError(f"{len(points)} matched points; three or more are needed")
+    lat0 = sum(p[2] for p in points) / len(points)
+    lon0 = sum(p[3] for p in points) / len(points)
+    to_m, to_ll = _plane(lat0, lon0)
+    a = np.array([[x, y, 1.0] for x, y, _, _ in points])
+    g = np.array([to_m(lat, lon) for _, _, lat, lon in points])
+    coef, _, rank, _ = np.linalg.lstsq(a, g, rcond=None)
+    if rank < 3:
+        raise ValueError("the matched points lie on one line")
+    miss = [round(float(d), 1) for d in np.hypot(*(a @ coef - g).T)]
+    return (lambda x, y: to_ll(*(np.array([x, y, 1.0]) @ coef))), miss
+
+
+def _corner(ll):
+    return [round(float(ll[0]), 6), round(float(ll[1]), 6)]
+
+
+def old_layer(src, entry, dest, lid):
+    """Cut an old map to its crop box and place it by its matched points:
+    the layer dict for maps.json, and the points' misses in metres."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    to_ll, miss = fit_points([tuple(p) for p in entry["points"]])
+    with Image.open(src) as im:
+        x0, y0, x1, y1 = entry.get("crop") or (0, 0, im.width, im.height)
+        cut = im.crop((x0, y0, x1, y1))
+    cut.thumbnail((OLD_MAX, OLD_MAX))
+    cut.convert("RGB").save(dest / f"{lid}.jpg", quality=85)
+    return {"id": lid, "img": f"{lid}.jpg", "src": src.name, "grid": "matched points",
+            "nw": _corner(to_ll(x0, y0)), "ne": _corner(to_ll(x1, y0)), "sw": _corner(to_ll(x0, y1)),
+            "miss_m": miss}, miss
+
+
+def _thumb(src, crop, out):
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    if not crop and out.exists() and out.stat().st_mtime > src.stat().st_mtime:
+        return                                   # a cropped one is remade: its box may have changed
+    with Image.open(src) as im:
+        if crop:
+            im = im.crop(tuple(crop))
+        else:
+            im.draft("RGB", (THUMB_WIDTH * 2, THUMB_WIDTH * 2))
+        im.thumbnail((THUMB_WIDTH, THUMB_WIDTH * 4))
+        im.convert("RGB").save(out, quality=80)
+
+
+def old_maps(places, matched, shelf, dest):
+    """Gazetteer places' `maps` -> (layers for the maps with matched points,
+    {place id: [map entry]} for oldmaps.json). Images not on the shelf are
+    listed without a thumbnail; the view links them to Riksarkivet."""
+    layers, by_place, done = [], {}, {}
+    for pid, p in sorted(places.items()):
+        for ref in p.get("maps", []):
+            year, mark, image = parse_ref(ref)
+            e = {"year": year, "mark": mark, "image": image}
+            src = shelf_image(shelf, image) if image and shelf else None
+            m = matched.get(image or "")
+            if src:
+                e["full"] = src.relative_to(shelf).as_posix()
+                e["thumb"] = f"old-thumb-{image}.jpg"
+                _thumb(src, m.get("crop") if m else None, dest / e["thumb"])
+            if src and m and m.get("points"):
+                if image not in done:
+                    lid = _slug(f"old {image}")
+                    try:
+                        layer, miss = old_layer(src, m, dest, lid)
+                    except ValueError as err:
+                        print(f"  skipped {image}: {err}", file=sys.stderr)
+                        done[image] = None
+                    else:
+                        name = (m.get("place") or pid).split("/")[-1]
+                        layers.append(dict(layer, label=f"{name} ({mark})", year=year))
+                        done[image] = lid
+                        far = f", misses {', '.join(f'{d:g}' for d in miss)} m" if len(miss) > 3 else ""
+                        print(f"  {name} {year} ({image}): {len(miss)} points{far}")
+                if done.get(image):
+                    e["layer"] = done[image]
+            by_place.setdefault(pid, []).append(e)
+    return layers, by_place
+
+
+def _write_maps(dest, layers):
     layers.sort(key=lambda d: (d["year"] or 9999, d["label"]))
     (dest / "maps.json").write_text(json.dumps(layers, ensure_ascii=False, indent=1), encoding="utf-8")
-    return layers
 
 
 def main(argv=None):
@@ -274,16 +408,25 @@ def main(argv=None):
     ap.add_argument("--list", action="store_true", help="show what each input file would become; write nothing")
     a = ap.parse_args(argv)
     from sg.common import config
-    data = config.load()["data_dir"]
+    cfg = config.load()
+    data = cfg["data_dir"]
     folder, dest = data.layer("input") / "maps", data.layer("cache") / "maps"
-    if not folder.is_dir():
-        sys.exit(f"no {folder}: put the downloaded maps there")
     if a.list:
-        for p, kind, label, year in plan(folder):
+        for p, kind, label, year in plan(folder) if folder.is_dir() else []:
             print(f"{p.name}: {kind or 'skip'} {label}{f' ({year})' if year else ''}")
         return
-    layers = build(folder, dest)
-    print(f"maplayers: {len(layers)} layers -> {dest / 'maps.json'}")
+    dest.mkdir(parents=True, exist_ok=True)
+    layers = build(folder, dest) if folder.is_dir() else []
+    from sg.records import gazetteer as gz
+    shelf = config.shelf(cfg)
+    matched_file = gz.ROOT / "oldmaps.toml"
+    matched = tomllib.loads(matched_file.read_text(encoding="utf-8")) if matched_file.exists() else {}
+    old, by_place = old_maps(gz.Gazetteer().places, matched, shelf if shelf.is_dir() else None, dest)
+    (dest / "oldmaps.json").write_text(json.dumps(by_place, ensure_ascii=False, indent=0), encoding="utf-8")
+    _write_maps(dest, layers + old)
+    thumbs = sum(1 for es in by_place.values() for e in es if e.get("thumb"))
+    print(f"maplayers: {len(layers)} map layers and {len(old)} old maps -> {dest / 'maps.json'}; "
+          f"{thumbs} old-map thumbnails for {len(by_place)} places -> oldmaps.json")
 
 
 if __name__ == "__main__":

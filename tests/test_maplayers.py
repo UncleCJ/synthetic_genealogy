@@ -2,6 +2,9 @@
 import math
 import os
 import sys
+import tempfile
+import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -59,3 +62,72 @@ def test_frame_corners_on_a_tilted_sheet():
         want.append((x, y))
     for (gx, gy), (wx, wy) in zip(got, want):
         assert abs(gx - wx) < 2 and abs(gy - wy) < 2, (got, want)
+
+
+
+class OldMaps(unittest.TestCase):
+    """Old maps from the shelf, placed by matched points (synthetic)."""
+
+    @staticmethod
+    def drawn(x, y):
+        """A made-up map: 1 px = 2 m, turned 30 degrees, north-west corner at (58.1, 14.5)."""
+        _, to_ll = ml._plane(58.1, 14.5)
+        c, s = math.cos(math.radians(30)), math.sin(math.radians(30))
+        return to_ll(2 * (c * x + s * y), -2 * (-s * x + c * y))
+
+    def points(self, xys):
+        return [(x, y, *self.drawn(x, y)) for x, y in xys]
+
+    def test_parse_ref(self):
+        self.assertEqual(ml.parse_ref("1639 D10a:114-115 R0000166_00065"), (1639, "D10a:114-115", "R0000166_00065"))
+        self.assertEqual(ml.parse_ref("HK J112-36-6"), (None, "HK J112-36-6", None))
+
+    def test_fit_recovers_an_affine_map(self):
+        to_ll, miss = ml.fit_points(self.points([(0, 0), (900, 50), (100, 700), (800, 800)]))
+        self.assertLess(max(miss), 0.5)
+        lat, lon = to_ll(450, 400)
+        want = self.drawn(450, 400)
+        self.assertAlmostEqual(lat, want[0], places=6)
+        self.assertAlmostEqual(lon, want[1], places=6)
+
+    def test_fit_shows_a_bad_point(self):
+        pts = self.points([(0, 0), (900, 50), (100, 700)]) + [(800, 800, *self.drawn(800, 700))]  # 200 m off
+        self.assertGreater(max(ml.fit_points(pts)[1]), 40)
+
+    def test_fit_needs_three_spread_points(self):
+        with self.assertRaises(ValueError):
+            ml.fit_points(self.points([(0, 0), (10, 10)]))
+        with self.assertRaises(ValueError):
+            ml.fit_points(self.points([(0, 0), (10, 10), (20, 20)]))
+
+    def test_old_maps_from_a_shelf(self):
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            vol = tmp / "shelf" / "Projekt Äldre geometriska kartor" / "1 D1 Lantmäteriet (1600-tal) R0000001"
+            vol.mkdir(parents=True)
+            Image.new("RGB", (1000, 800), (230, 220, 190)).save(vol / "Bild 0005.jpg")
+            dest = tmp / "maps"
+            dest.mkdir()
+            places = {"A/By": {"maps": ["1639 D1:5 R0000001_00005", "1688 D2:9 R0000002_00009", "HK J1-2-3"]},
+                      "A/Torp": {}}
+            pts = [[x, y, *self.drawn(x - 100, y - 50)] for x, y in [(100, 50), (900, 100), (200, 750)]]
+            matched = {"R0000001_00005": {"crop": [100, 50, 1000, 800], "points": pts}}
+            layers, by_place = ml.old_maps(places, matched, tmp / "shelf", dest)
+            self.assertEqual(list(by_place), ["A/By"])
+            held, missing, lm = by_place["A/By"]
+            self.assertEqual(held["thumb"], "old-thumb-R0000001_00005.jpg")
+            self.assertTrue((dest / held["thumb"]).exists())
+            self.assertTrue(held["full"].endswith("R0000001/Bild 0005.jpg"))
+            self.assertEqual(held["layer"], layers[0]["id"])
+            self.assertNotIn("thumb", missing)
+            self.assertEqual(lm, {"year": None, "mark": "HK J1-2-3", "image": None})
+            (layer,) = layers
+            self.assertEqual((layer["year"], layer["label"]), (1639, "By (D1:5)"))
+            self.assertAlmostEqual(layer["nw"][0], 58.1, places=5)
+            self.assertAlmostEqual(layer["nw"][1], 14.5, places=5)
+            ne = self.drawn(900, 0)
+            self.assertAlmostEqual(layer["ne"][0], ne[0], places=5)
+            self.assertAlmostEqual(layer["ne"][1], ne[1], places=5)
+            with Image.open(dest / layer["img"]) as im:
+                self.assertEqual(im.size, (900, 750))
