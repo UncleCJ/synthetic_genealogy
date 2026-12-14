@@ -1,0 +1,23 @@
+# Trait SNPs read by sg/genetics/traits.py. Visible traits only: no medical
+# variants. Alleles on the GRCh37 forward strand, as FTDNA and 23andMe report
+# them. `checked` (2026-12-14, Ensembl GRCh37 REST, which carries dbSNP,
+# ClinVar and GWAS Catalog): "yes" = alleles and the effect allele's
+# direction confirmed there; "alleles" = alleles confirmed, direction only
+# consistent with GWAS associations whose direction Ensembl does not give.
+# The readings by copy count (if_0, if_1, if_2) are plain-language
+# summaries of the usual literature, not checked row by row.
+rsid	gene	trait	effect_allele	other_allele	effect	if_0	if_1	if_2	checked	source
+rs12913832	HERC2	eye colour	G	A	the main switch between brown and blue eyes	brown eyes most likely	brown, green or hazel eyes most likely	blue or other light eyes most likely	yes	https://www.snpedia.com/index.php/Rs12913832
+rs1800407	OCA2	eye colour	T	C	shifts eyes from brown towards green or hazel	no shift from this variant	shifts towards green or hazel	shifts more towards green or hazel	alleles	https://www.snpedia.com/index.php/Rs1800407
+rs12896399	SLC24A4	hair and eye colour	T	G	slightly lighter hair and bluer eyes	no shift from this variant	shifts slightly towards lighter hair and blue eyes	shifts more towards lighter hair and blue eyes	alleles	https://www.snpedia.com/index.php/Rs12896399
+rs12821256	KITLG	hair colour	C	T	blond rather than brown hair	no shift from this variant	shifts towards blond hair	shifts more towards blond hair	yes	https://www.snpedia.com/index.php/Rs12821256
+rs16891982	SLC45A2	skin and hair colour	G	C	lighter skin and hair; the light version is the usual one in Northern Europe	darker skin and hair tendency	in between	the usual light version on both copies	alleles	https://www.snpedia.com/index.php/Rs16891982
+rs1426654	SLC24A5	skin colour	A	G	lighter skin; the light version is nearly universal in Europe	no light version	one light version	the usual light version on both copies	alleles	https://www.snpedia.com/index.php/Rs1426654
+rs1805007	MC1R	red hair	T	C	red hair, freckles and sunburn (variant R151C); red hair usually takes two MC1R variants, of this or the other two	no red-hair variant here	one red-hair variant: more freckles and sunburn, red hair only with a second MC1R variant	red hair likely	yes	https://www.snpedia.com/index.php/Rs1805007
+rs1805008	MC1R	red hair	T	C	red hair, freckles and sunburn (variant R160W); red hair usually takes two MC1R variants, of this or the other two	no red-hair variant here	one red-hair variant: more freckles and sunburn, red hair only with a second MC1R variant	red hair likely	alleles	https://www.snpedia.com/index.php/Rs1805008
+rs1805009	MC1R	red hair	C	G	red hair, freckles and sunburn (variant D294H); red hair usually takes two MC1R variants, of this or the other two	no red-hair variant here	one red-hair variant: more freckles and sunburn, red hair only with a second MC1R variant	red hair likely	yes	https://www.snpedia.com/index.php/Rs1805009
+rs4988235	MCM6	lactase persistence	A	G	digests milk as an adult	milk sugar hard to digest as an adult	digests milk as an adult (one copy is enough)	digests milk as an adult	yes	https://www.snpedia.com/index.php/Rs4988235
+rs17822931	ABCC11	earwax	T	C	dry earwax and little underarm odour, with two copies	wet earwax (the usual in Europe)	wet earwax (one copy is not enough)	dry earwax, little underarm odour	yes	https://www.snpedia.com/index.php/Rs17822931
+rs671	ALDH2	alcohol flush	A	G	red face and discomfort after alcohol; common in East Asia, rare elsewhere	no flush variant	flushes after alcohol	strong flush, very low alcohol tolerance	alleles	https://www.snpedia.com/index.php/Rs671
+rs713598	TAS2R38	bitter taste	G	C	tastes the bitterness in PTC and some greens (one of three markers of the taster gene)	likely finds PTC not bitter	tastes bitterness	tastes bitterness strongly	yes	https://www.snpedia.com/index.php/Rs713598
+rs1815739	ACTN3	muscle fibre	T	C	lack of a fast-muscle protein, with two copies; common and harmless, a slight lean towards endurance over sprint	has the fast-muscle protein	has the fast-muscle protein	lacks the fast-muscle protein: a slight lean towards endurance	alleles	https://www.snpedia.com/index.php/Rs1815739

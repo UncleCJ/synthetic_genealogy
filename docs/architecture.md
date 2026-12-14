@@ -145,6 +145,9 @@ a check says so.
   tests (`--real <code> [--use-p] [--joint]`), and `--others`, whom to ask
   next ([genetics.md](genetics.md#recursive-deduction)). Checked on the
   simulator; real data too thin so far.
+- `traits.py`: trait painting: at the SNPs in `traits.tsv`, the allele on
+  each grandparent's copy, from the raw kits and the phasing's grandparent
+  segments (traits(1)). Depends on `sg/vphase`, kept outside it.
 - `prospects.py`: close matches the tree doesn't explain yet.
 - `relationship_check.py`: expected versus observed cM for confirmed
   relatives (identities may sit `down` generations below a tree person),

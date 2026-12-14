@@ -43,6 +43,14 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   Lantmäteriet, Finnish and Nordic archives), split into image and index
   providers, with each address checked by curl and a wiring order. Finna's
   API answers scripts with a Cloudflare challenge.
+- **Trait painting:** `sg traits` reads the siblings' and the mother's
+  raw kits at 14 trait SNPs (eye, hair and skin colour, red hair, lactase,
+  earwax, alcohol flush, bitter taste, ACTN3; `sg/genetics/traits.tsv`,
+  visible traits only; alleles checked in Ensembl's GRCh37 data, the
+  direction for seven) and, with the phasing's grandparent segments, the
+  letter each grandparent passed down. Output in plain words for the
+  family: `traits.csv` and `traits.md`. Three of the SNPs are missing from
+  the FTDNA chip. HIrisPlex-S is not in: its coefficients are unpublished.
 - **Old maps of a farm:** `sg geocode` now keeps the maps TORA read
   each of its points from: the geometric survey maps of the 1630s–1690s
   as year, shelf mark and Riksarkivet image id ("1639 D10a:114-115

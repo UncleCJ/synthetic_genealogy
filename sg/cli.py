@@ -30,6 +30,7 @@ TOOLS = {
     "locus_view": "sg.views.locus_view",
     "edges": "sg.views.edges",
     "revelations": "sg.genetics.revelations",
+    "traits": "sg.genetics.traits",
     "familyview": "sg.views.familyview",
     "home": "sg.views.homeview",
     "genomeview": "sg.views.genomeview",

@@ -31,6 +31,7 @@ layer in `docs/architecture.md`.
 | **Three-sibling phasing** (`sg/vphase`) |||
 | vphase(1) | `sg vphase` | demo, check kits' relationships, phase and name grandparents, standalone |
 | vphase-files(5) | `sg/vphase/docs/man/vphase-files.5.md` | the tables the phasing reads and returns: raw kits, segments, relatives, claims |
+| traits(1) | `sg traits` | which grandparent passed each trait allele down (sketch) |
 | **Records and places** |||
 | places(1) | `sg places` | archive codes to Wikidata parishes |
 | riksarkivet(1) | `sg riksarkivet` | one archive volume: years, pages, links |
