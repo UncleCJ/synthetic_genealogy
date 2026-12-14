@@ -23,7 +23,7 @@ A text dump of the three lives in `data/cache/riksarkivet-guides/` for grep
 
 ## By question
 
-| Question | Record | Producer | Period | Kept |
+| Question | Record | Creator | Period | Kept |
 | --- | --- | --- | --- | --- |
 | Who lived and paid tax on which farm? | Mantalslängder | Mantalskommissarie, then häradsskrivare per fögderi | 1640s–1966 | Landsarkiv; the copy sent in to Kammarkollegiet at RA (HRS 5) |
 | Who held the farm, at what mantal? | Jordeböcker, taxeringslängder (jordregistret from 1909) | Landskontor, fögderi | 1600s–1917 | Landsarkiv; jordebokssocken can differ from church parish (HRS 5, 8; FF) |
@@ -113,18 +113,48 @@ loads, not that a lookup works. Which records are kept at RA is from
 memory and still unchecked (start at RA's page on demographic databases,
 `sok.riksarkivet.se/en/amnesomrade/demografiska-databaser`).
 
-**Not parish archives, but still at RA.** Unchecked: SCB's archive (the
-parish extracts on births, marriages, deaths and moves from c. 1860, the
-censuses 1860–1930, searchable at `sok.riksarkivet.se/folkrakningar`,
-200), Tabellverket 1749–1859, and Finland's tax rolls and provincial
-accounts before 1809 (Kammararkivet). The court, tax-district, county
+**Not parish archives, but still at RA.** SCB's archive is
+`SE/RA/420401`, with the census returns below. Unchecked: SCB's parish
+extracts on births, marriages, deaths and moves, Tabellverket 1749–1859,
+and Finland's tax rolls and provincial accounts before 1809
+(Kammararkivet). The census name search (`sok.riksarkivet.se/folkrakningar`)
+answers scripts with a captcha: for people, not lookups. The court, tax-district, county
 and regimental archives in the tables above are RA too.
 `riksarkivet.py` reads any reference code, but `series_name` knows only
 the parish series scheme; other archives use the general archive scheme,
 whose letters mean other things (A minutes, D registers, E letters
-received, G accounts). Nothing yet maps a parish to its court district,
-tax district and regiment (sources: NAD's place register, Almquist,
-Grill).
+received, G accounts). `sg gazetteer creators` gives each parish its
+härad (Wikidata) and the archives of its court and fögderi found by name
+(`court`, `tax` in `gazetteer/parishes.toml`; gazetteer(1)); regiments
+(Grill) and town courts are not mapped yet.
+
+**Census returns (SCB).** The extracts from the household exams and
+parish books that each parish sent to SCB, imaged and filed by county;
+a volume's note gives only its first and last parish by SCB's number
+("Jönköpings län. 91-132. Tofteryd-Gränna"). Checked 2026-12-14 for one
+county:
+
+| Census | Series in `SE/RA/420401` | Imaged |
+| --- | --- | --- |
+| 1860 | `03/H 1 A` | yes |
+| 1870 | `05/H 1 A` | yes |
+| 1880 | `06/H 1 A` | yes |
+| 1890 | `07/H 1 AA` | yes |
+| 1900 | `08/H 1 AA` | yes |
+| 1910 | `09/H 1 AA` | yes |
+| 1920 | `10/H 1 AA` | yes (10–15 parishes a volume) |
+| 1930 | `11/H 1 AAA` | yes |
+| 1935–36 | `12/H 1 AA` | no |
+| 1940 | `13/H 1 AA` | yes |
+| 1945 | `14/H 1 AAA` | no (parishes named in the note) |
+
+To find a parish in a volume: the first images hold SCB's printed table
+of the county's parishes in census order, but the volume need not follow
+it; each page's printed heading carries the parish in hand ("Utdrag ur
+Husförhörslängden för … församl. i … prosteri"), so tiled header crops
+(the strip under the top edge, fetched as an IIIF region in pixels; the
+server refuses `pct:`) find a parish in a few looks. Apple's OCR cannot
+read the hand. Returns from 1920 on are inside the 110-year line.
 
 Two kinds of provider: **images** (volumes and pages, like RA; the
 shelf takes them through IIIF manifests) and **indexes** (transcribed
@@ -159,8 +189,8 @@ it).
 | Rigsarkivet | images | Denmark: Arkivalieronline | `rigsarkivet.dk/arkivalieronline/` | 200 |
 | Rahvusarhiiv | images | Estonia: Saaga viewer | `ra.ee/dgs/explorer.php` | 200 |
 
-Wiring, cheapest first: the parish→archive table (in the shared
-`reference/`); the general archive scheme in `riksarkivet.py`; then a
+Wiring, cheapest first: the parish→archive table (begun: `court`, `tax`
+in the gazetteer); the general archive scheme in `riksarkivet.py`; then a
 second image provider shaped like `riksarkivet.py` (provider-tagged
 reference in, volume facts and IIIF manifest out, cached), Astia rather
 than Finna while Finna blocks scripts; HisKi as the first index reader if

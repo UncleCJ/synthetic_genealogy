@@ -190,6 +190,10 @@ term.
 - **Congregation (församling):** the unit the church books were kept by,
   dated; distinct from the socken (territory), the archive (kyrkoarkiv) and
   the town (stad).
+- **Record creator (arkivbildare)** (2026-12-14): the office whose archive
+  holds a record: the parish (kyrkoarkiv), and beside it a parish's court
+  (häradsrätt) and fögderi (häradsskrivare, kronofogde), reached through
+  its **härad** ([archive-sources.md](archive-sources.md)).
 - **Jordnatur:** a farm's tenure (krono, skatte, frälse): a dated attribute
   of the farm, not part of its name.
 - **Focus, lens, page, overlay** (2026-11-14, [lenses.md](lenses.md)): a

@@ -699,9 +699,19 @@ What exists is in [records.md](records.md). Open:
   but not always in the image service, and recent ones are behind the
   login); the vendor's image number as the pointer meanwhile.
   archive-sources.md maps the series, and (2026-12-14) the providers
-  beyond RA. Next, cheapest first: a parish→archive table (court
-  district, tax district, regiment; from NAD's place register, Almquist,
-  Grill) in the shared `reference/`; the general archive scheme in
+  beyond RA. The parish→archive table is begun (2026-12-14, `sg
+  gazetteer creators`): of 310 parishes, 208 have a härad, 195 court
+  and 125 tax archives, by name. Open there: town parishes (no härad;
+  the rådhusrätt and magistrat instead), parishes whose Wikidata item
+  names no härad, courts named by domsaga only, regiments (Grill), and
+  "Västra och Östra Hisings" still counting for Västra härad.
+  `--volumes` lists the imaged series; none is fetched to the shelf yet
+  (estate inventories first). Census returns (SCB, archive-sources.md):
+  a list per county, parish → volume → image range for each census,
+  filled from tiled header crops; one parish found by hand so far
+  (volumes.tsv). SCB's reference codes run deeper than three parts,
+  which `archive_of` and `_caption_codes` assume. Next: the
+  general archive scheme in
   `riksarkivet.py`'s `series_name` (A minutes, D registers, E letters
   received, G accounts), which opens RA's court, tax and SCB volumes.
 - Riksarkivet: check the guessed image for a page (uppslag versus pages);

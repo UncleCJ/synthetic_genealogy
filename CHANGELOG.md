@@ -23,6 +23,21 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   and shifted by one point; today's roads follow their drawn field lines.
   Berga 1634 (Julita) at its scale bar, north up, one point; its drawn
   water matches nothing mapped today.
+- **Imaged series of the creators:** `sg gazetteer creators --volumes`
+  lists, per härad, the court and tax archives' series that have images
+  (series title, imaged of all volumes, years), with series titles now
+  cached from the inventories. Over 100 härader, 95 of 119 court
+  archives have imaged series (estate inventories in about 86, court
+  books in about 55); 1 of 122 tax archives has any.
+- **Census returns at RA:** SCB's imaged returns, 1860–1940, mapped by
+  series in docs/archive-sources.md, with how to find a parish in a
+  county volume from its page headings.
+- **A parish's record creators:** `sg gazetteer creators` fills each
+  parish's `harad` from Wikidata (its own or its socken's) and, from
+  Riksarkivet's search by archive name, `court` and `tax`: reference codes
+  of the häradsrätt and fögderi archives (häradsskrivare, kronofogde)
+  named after that härad. 208 of 310 parishes have a härad, 195 a court,
+  125 tax archives; towns and parishes without a härad on Wikidata wait.
 - **Archives beyond Riksarkivet:** docs/archive-sources.md lists the
   providers outside the parish books and outside RA (city archives, KB,
   Lantmäteriet, Finnish and Nordic archives), split into image and index

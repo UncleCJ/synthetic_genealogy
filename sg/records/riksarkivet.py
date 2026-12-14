@@ -292,6 +292,38 @@ def _read(resp, limit=180):
     return b"".join(parts)
 
 
+# Record creators of a härad's parishes, by kind -> the word their archive's
+# caption carries (docs/archive-sources.md, "By question").
+CREATOR_KINDS = {"court": "häradsrätt", "tax": "fögderi"}
+
+
+def harad_stem(harad):
+    """"Västbo härad" -> "Västbo", "Frösåkers skeppslag" -> "Frösåkers": the
+    name as archive captions use it ("Västbo häradsrätts arkiv")."""
+    return re.sub(r"\s+(härad|skeppslag|tingslag)$", "", (harad or "").strip())
+
+
+# A body beside the court, not the court itself: "Ägodelningsrättens vid
+# X häradsrätt", "Expropriationsdomstolens för …", "Inskrivningsdomarens i …".
+SIDE_BODY = re.compile(r"^\w+s (vid|för|i) ")
+
+
+def names_harad(caption, stem):
+    """Whether an archive caption names the härad by its own name: the
+    stem, a genitive s allowed ("Marks häradsrätt" for Mark), and no other
+    name glued to it ("Västra Hisings" is not Västra härad, "Södra Möre"
+    not Möre)."""
+    for m in re.finditer(rf"(?<!\w){re.escape(stem)}s?(?!\w)", caption):
+        before = caption[:m.start()].split()
+        after = caption[m.end():].split()
+        if before and before[-1][:1].isupper() and not before[-1].endswith(","):
+            continue
+        if after and after[0][:1].isupper():
+            continue
+        return True
+    return False
+
+
 def archive_of(code):
     return "/".join(code.split("/")[:3])
 
@@ -347,7 +379,35 @@ class Riksarkivet:
                     v = _parse_unit(c)
                     if v:
                         out[v["code"]] = v
+            self.cache[f"series:{archive}"] = _series_titles(root)
         self.inv[archive] = out
+        return out
+
+    def series_titles(self, archive, offline=False):
+        """Archive reference code -> {series ("F II"): title ("Bouppteckningar
+        och arvskiften")}. Cached apart from the inventory, so an inventory
+        read before titles were kept is fetched once more."""
+        key = f"series:{archive}"
+        if key not in self.cache and not offline:
+            raw = self._get(archive)
+            self.cache[key] = _series_titles(ET.fromstring(raw)) if raw is not None else {}
+        return self.cache.get(key, {})
+
+    def imaged_series(self, archive, offline=False):
+        """Archive reference code -> one dict per series that has images:
+        series, title, volumes (all), imaged, years (first–last imaged)."""
+        groups = {}
+        for code, v in (self.inventory(archive, offline=offline) or {}).items():
+            groups.setdefault(code[len(archive) + 1:].rsplit("/", 1)[0], []).append(v or {})
+        titles = self.series_titles(archive, offline=offline)
+        out = []
+        for series, vols in groups.items():
+            imaged = [v for v in vols if v.get("images")]
+            if imaged:
+                years = [int(y) for v in imaged for y in re.findall(r"\b1\d{3}\b", v.get("years", ""))]
+                out.append(dict(series=series, title=titles.get(series, ""), volumes=len(vols),
+                                imaged=len(imaged),
+                                years=f"{min(years)}–{max(years)}" if years else ""))
         return out
 
     def resolve(self, code, offline=False):
@@ -447,6 +507,46 @@ class Riksarkivet:
         self.cache[key] = sorted(codes)
         return self.cache[key]
 
+    def archives_captioned(self, text, keep, offline=False):
+        """Search text -> {caption: [archive reference codes]} for the
+        archives (the search's PartOfArchive facet) whose caption `keep`
+        accepts. Facets and codes are cached by text and caption."""
+        key = f"captions:{text}"
+        if key not in self.cache and not offline:
+            hits = self._api(text=text, max=1)
+            self.cache[key] = [v["value"] for f in hits.get("facets", [])
+                               if f["name"] == "PartOfArchive" for v in f["values"]]
+        return {cap: self._caption_codes(text, cap, offline)
+                for cap in self.cache.get(key, []) if keep(cap)}
+
+    def _caption_codes(self, text, caption, offline=False):
+        key = f"codes:{caption}"
+        if key in self.cache or offline:
+            return self.cache.get(key, [])
+        r = self._api(text=text, max=10, facet=f"PartOfArchive:{caption}")
+        rcs = (item.get("metadata", {}).get("referenceCode", "") for item in r.get("items") or [])
+        self.cache[key] = sorted({"/".join(rc.split("/")[:3]) for rc in rcs if rc.count("/") >= 2})
+        return self.cache[key]
+
+    def creator_archives(self, harad, offline=False):
+        """Härad name ("Västbo härad") -> {kind: {caption: [codes]}} for the
+        record creators of its parishes found by name: "court" (captions
+        naming the härad and a häradsrätt, joint courts included), "tax"
+        (naming it and a fögderi: häradsskrivare, kronofogde). Courts named
+        only by domsaga, and fögderier named after another härad or a town,
+        are missed: the result is candidates, not the full list."""
+        stem = harad_stem(harad)
+        if not stem:
+            return {}
+        out = {}
+        for kind, word in CREATOR_KINDS.items():
+            found = self.archives_captioned(
+                f"{stem} {word}", lambda c, k=kind, w=word: w in c.lower() and names_harad(c, stem)
+                and not (k == "court" and SIDE_BODY.match(c)), offline=offline)
+            if found:
+                out[kind] = found
+        return out
+
     def _api(self, **params):
         url = API + "?" + urllib.parse.urlencode(params)
         for attempt in range(4):
@@ -506,6 +606,22 @@ def _parse_unit(el, own=True):
             out["nad"] = e.get(XLINK + "href", "")
             break
     out["pages"] = span_text(note)
+    return out
+
+
+def _series_titles(root):
+    """An inventory's series: {"F II": "Bouppteckningar och arvskiften"}."""
+    out = {}
+    for c in root.iter():
+        if c.tag.endswith("}c") and c.get("level") == "series":
+            did = next((k for k in c if k.tag.endswith("did")), None)
+            if did is None:
+                continue
+            uid = next(("".join(e.itertext()).strip() for e in did if e.tag.endswith("unitid")), "")
+            title = next((" ".join("".join(e.itertext()).split()) for e in did
+                          if e.tag.endswith("unittitle")), "")
+            if uid.count("/") >= 3:
+                out[uid.split("/", 3)[3]] = title
     return out
 
 

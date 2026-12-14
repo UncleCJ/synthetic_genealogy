@@ -6,7 +6,9 @@ these places is not.
 
 - `parishes.toml`: parishes with the Riksarkivet reference code of their
   archive (e.g. `SE/VALA/00204`), how that code was found, Wikidata item,
-  coordinates and alias spellings.
+  coordinates and alias spellings; from `sg gazetteer creators` its
+  `harad` and the archives of its court and fögderi (`court`, `tax`:
+  reference codes found by name, candidates rather than a full list).
 - `places.toml`: villages, farms and crofts, keyed `"Parish/Name"`, with
   `variants`, `within` (the village a farm belongs to), `kind`, `checked`,
   and from `sg geocode` a point and, for TORA's points, the old `maps` it
