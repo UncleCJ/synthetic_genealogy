@@ -12,7 +12,11 @@
 __LINEAGE__;--none:#8f8a80}
 @media (prefers-color-scheme:dark){:root{--bg:#171614;--fg:#ece9e2;--mut:#9b968c;--line:#34312c;--card:#201f1c;--sel:#4a4220;--acc:#6ea4e6;
 __LINEAGE_DARK__;--none:#777}}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-apple-system,sans-serif;display:grid;grid-template-columns:290px 1fr;grid-template-rows:auto 1fr}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.4 system-ui,-apple-system,sans-serif;display:grid;grid-template-columns:360px 1fr;grid-template-rows:auto 1fr}
+body.noside,body.maponly{grid-template-columns:1fr}body.noside #side,body.maponly #side,body.maponly header,body.maponly #tbar,body.maponly #tablebox,body.notable #tablebox{display:none}
+body.maponly{grid-template-rows:1fr}body.maponly #mainp,body.notable #mainp{grid-template-rows:1fr auto}
+.leaflet-control-layers label.away{opacity:.45}.leaflet-control-layers .inview{font-size:11px;margin-bottom:3px}
+.panes button{padding:2px 7px;min-width:28px}.panes button.on{background:var(--sel)}
 header{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 h1{font-size:16px;margin:0 8px 0 0}
 input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px}
@@ -30,7 +34,7 @@ button svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 #tablebox{overflow:auto}
 details{border-bottom:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:3px 0;list-style:none;display:flex;justify-content:space-between}
 summary::-webkit-details-marker{display:none}summary .act{font-weight:400;color:var(--acc);font-size:12px}
-.f{display:flex;justify-content:space-between;gap:6px;padding:1px 4px;border-radius:4px;cursor:pointer;user-select:none}
+.f{display:flex;justify-content:space-between;gap:6px;}.f>span:first-child{min-width:0}.f .n{flex-shrink:0}.f{padding:1px 4px;border-radius:4px;cursor:pointer;user-select:none}
 .rules .rl{display:flex;gap:6px;align-items:center;margin:3px 0}.rules input{width:100%;box-sizing:border-box}.rules label{flex:1;display:flex;gap:4px;align-items:center}.rules .err{color:#b3261e}.rules .meta a{white-space:nowrap}tr.dim{opacity:.45}
 .f:hover{background:var(--line)}.f.on{background:var(--sel);font-weight:600}.f.zero{opacity:.4}
 .f .n{color:var(--mut);font-variant-numeric:tabular-nums}

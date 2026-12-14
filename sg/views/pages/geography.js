@@ -165,7 +165,17 @@ const Hist=L.Layer.extend({initialize(m){this.m=m},
 const LAYERS={};
 fetch('maps/maps.json').then(r=>r.ok?r.json():null).then(ms=>{if(!ms||!ms.length)return;const o={},on=[];
  ms.forEach(m=>{const l=new Hist(m);LAYERS[m.id]=l;o[`${esc(m.label)} <span class="meta">${m.year??''}</span>`]=l;on.push(l)});
- const c=L.control.layers(null,o,{position:'topright'}).addTo(map),d=L.DomUtil.create('label','',c.getContainer().querySelector('.leaflet-control-layers-list'));
+ const c=L.control.layers(null,o,{position:'topright'}).addTo(map);
+ // the menu knows the map view: layers outside it are dimmed and listed last, with a count
+ const box=m=>L.latLngBounds([m.nw,m.ne,m.sw,[m.ne[0]+m.sw[0]-m.nw[0],m.ne[1]+m.sw[1]-m.nw[1]]]);
+ const inView=()=>{const v=map.getBounds(),list=c.getContainer().querySelector('.leaflet-control-layers-overlays');if(!list)return;let n=0;
+  const rows=[...list.querySelectorAll('label')].map(lb=>{const x=lb.querySelector('input'),l=x&&c._getLayer(x.layerId);const here=!!(l&&v.intersects(box(l.layer.m)));n+=here;
+   lb.classList.toggle('away',!here);lb.title=here?'':'outside the map view';return [here,lb]});
+  rows.filter(r=>!r[0]).forEach(r=>list.appendChild(r[1]));
+  const t=c.getContainer().querySelector('.leaflet-control-layers-list');let hd=t.querySelector('.inview');if(!hd){hd=L.DomUtil.create('div','inview meta');t.prepend(hd)}
+  hd.textContent=`${n} of ${rows.length} in view`};
+ const up=c._update;c._update=function(){const r=up.apply(this,arguments);inView();return r};map.on('moveend',inView);inView();
+ const d=L.DomUtil.create('label','',c.getContainer().querySelector('.leaflet-control-layers-list'));
  d.innerHTML='Opacity <input type="range" min="0" max="1" step="0.05">';const r=d.querySelector('input');r.value=HOP;
  r.addEventListener('input',()=>{HOP=+r.value;on.forEach(l=>l._i&&(l._i.style.opacity=HOP))})}).catch(()=>{});
 // old maps of a place (maplayers.py: oldmaps.json, from the gazetteer's `maps`): a thumbnail
@@ -215,6 +225,23 @@ const Ctl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','ctl');
  <button id="lines" title="Draw each selected person's life path: the places moved between, in order, numbered (one or two people)"><svg viewBox="0 0 16 16"><polyline points="2,13 6,6 10,10 14,3" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="2" cy="13" r="1.6" fill="currentColor"/><circle cx="14" cy="3" r="1.6" fill="currentColor"/></svg>paths</button>`;
  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
 new Ctl({position:'topright'}).addTo(map);
+// how much of the window the map takes (bottom right, above the attribution): side panel and table (kept between visits), map only, fullscreen
+const PANES=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','ctl panes');
+ d.innerHTML=`<button data-p="noside" title="Show or hide the side panel (filters)">◧</button><button data-p="notable" title="Show or hide the table of events">▤</button><button data-p="maponly" title="The map takes the whole window (Esc to come back)">⤢</button><button data-p="fs" title="Fullscreen: the map alone on the whole screen">⛶</button>`;
+ L.DomEvent.disableClickPropagation(d);
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p==='fs'){if(document.fullscreenElement)document.exitFullscreen();else{document.body.classList.add('maponly');document.documentElement.requestFullscreen().catch(()=>{})}panes()}
+  else{document.body.classList.toggle(b.dataset.p);panes()}});
+ return d}});
+new PANES({position:'bottomright'}).addTo(map);
+function panes(){const b=document.body.classList;
+ document.querySelectorAll('.panes button').forEach(x=>x.classList.toggle('on',x.dataset.p==='fs'?!!document.fullscreenElement:x.dataset.p==='maponly'?b.contains('maponly'):!b.contains(x.dataset.p)));
+ try{localStorage.setItem('geo.panes',['noside','notable'].filter(c=>b.contains(c)).join(' '))}catch(e){}
+ setTimeout(()=>{map.invalidateSize();fitLast()},0)}
+try{(localStorage.getItem('geo.panes')||'').split(' ').filter(Boolean).forEach(c=>document.body.classList.add(c))}catch(e){}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('maponly');panes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('maponly')&&!document.fullscreenElement){document.body.classList.remove('maponly');panes()}});
+panes();
 // the colour key, following the colouring
 const Lgd=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','ctl lgd');d.id='lgd';L.DomEvent.disableClickPropagation(d);return d}});
 new Lgd({position:'bottomleft'}).addTo(map);

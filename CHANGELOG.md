@@ -7,6 +7,12 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-14
 
+- **Geography view, room for the map:** buttons under the zoom hide the
+  side panel and the table (remembered), give the map the whole window
+  (Esc returns) or the whole screen. The side panel is wider (360 px), so
+  a person's name and count stay on one line. The layer menu follows the
+  view: layers outside it are dimmed and listed last, with "n of m in
+  view".
 - **Matching old maps** (`sg maplayers --candidates`, `--check`;
   `mapmatch.py`): a matched point's spot today can be named (`tora:`,
   `osm:node/`, `osm:way/`, `cross:way/…,way/…`) and resolves from
