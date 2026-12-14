@@ -103,8 +103,31 @@ it, and before going against an earlier choice.
   folders, so the check itself names no one and runs on any family.
 - Open by default for the public audience (2026-12-14): whatever the
   rules let through is meant to be public, people included, not only
-  places, maps and demos. A person is public once dead more than 100
-  years; a later rule may widen it.
+  places, maps and demos.
+- The public build's rule (2026-12-14, replacing "dead more than 100
+  years"): nothing dated within the last 110 years is published, the
+  archive licence's span, so one cutoff serves both. A person is **open**
+  when born before the cutoff (undated people get a birth estimated from
+  relatives, about 25 years a generation; still unknown is never open).
+  Two kinds of people stay in as **placeholders**, without name, dates,
+  events or tree id: the siblings of an open person (a family keeps its
+  size), and the chain from the proband up to the open ancestors (the
+  lineage code still says "grandfather"). Everyone else is left out. An
+  open person's data younger than the cutoff goes ("died after 1916").
+  The DNA columns, other people's trees and free text that cannot be
+  checked mechanically stay out. The rule is a filter in site.py over the
+  data the views already build, and a verifier refuses a build with a
+  late date, a late-born name or a tainted word. Anonymising the chain
+  keeps the living's names and dates off the page, not the relationship:
+  the site is the maintainer's. Living people are never opened by hand.
+- Research notes and tree notes are public material too (2026-12-14):
+  the maintainer opened them under the same rule. Free text cannot be
+  filtered mechanically, so each note is judged before it goes in (by
+  whoever builds, the agent included): one about open people only, with
+  nothing younger than the cutoff and no DNA, goes in; one that names a
+  living person or carries match data stays out or is cut to what may
+  show. The archive's shelf is not copied to the public build: images
+  link to Riksarkivet, which serves them openly.
 - Views stay static, with no backend: one build of the same pages for
   each **audience** (the maintainer, a contributor with a snapshot, the
   public), which differ by what the build lets in and by where the

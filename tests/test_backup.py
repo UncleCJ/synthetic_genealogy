@@ -88,11 +88,9 @@ class SiteBuild(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 site.write(cfg, cfg["data_dir"] / "output")  # never into the data folder
 
-    def test_public_and_undeclared_read_text_stop(self):
+    def test_undeclared_read_text_stops(self):
         with tempfile.TemporaryDirectory() as d:
             cfg = self._cfg(d)
-            with self.assertRaises(SystemExit):
-                list(site.entries(cfg, "public"))
             (cfg["data_dir"] / "output" / "baptisms_read.tsv").write_text("volume\tname_read\n", encoding="utf-8")
             with self.assertRaises(SystemExit):
                 list(site.entries(cfg, "contributor"))

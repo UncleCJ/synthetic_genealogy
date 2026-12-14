@@ -27,8 +27,19 @@ The audiences and their rules are declared in `sg/site.py` (decisions.md,
   of its last year keeps only its catalogue, and the text read from its
   pages is left out of the reading tables and the family page (backup(1)
   has the detail).
-- **public**: not built yet. The living and DNA rules are not tagged in
-  the views, so `--for public` says so and stops.
+- **public**: the home, family, geography and archives pages with the
+  public rule applied to their data (decisions.md, "The public build's
+  rule"; `sg/public.py`): nothing dated within 110 years, people born
+  before it open, their siblings and the proband's chain as placeholders,
+  no DNA, no other trees, edit notes or work list. Geography keeps the
+  open people's points; Archives their citations dated by the event and
+  the volume's span up to the cutoff, each field as its public kind says
+  (`archivesview.FIELDS`: a later year in a source's name blanks it, a
+  later death reads "† after"), without notes or errata. `maps/` holds the map layers and old-map thumbnails
+  dated by the cutoff, each scan linked at Riksarkivet. The build is
+  refused when the data still mentions a later year or a tainted word
+  (taint(1)). No `serve.py`: the folder is meant for GitHub Pages (the map
+  needs http, which Pages gives).
 
 An output table of read text (`*_read.tsv`) not declared in
 `site.READ_TABLES` stops a contributor build: the licence rule could not

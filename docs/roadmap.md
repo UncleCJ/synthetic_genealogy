@@ -516,9 +516,16 @@ ordered by what they give for the effort.
   snapshots and runs them with uv; as the shelf grows, a snapshot could
   carry only what changed since the last one sent (a manifest of
   checksums in each, `--since` an earlier one), unpacked over it.
-- **A public build on GitHub Pages:** the living and DNA rules tagged in
-  the views (site(1)), people dead more than 100 years let through, then
-  `sg site --for public` published.
+- **A public build on GitHub Pages** (designed 2026-12-14, decisions.md:
+  the 110-year cutoff, open people and placeholders). Built 2026-12-14:
+  the home and family pages (`sg/public.py`, `sg site --for public`),
+  verified and taint-checked; the same day Geography, Archives and the
+  old maps. Left: a page for the notes judged one by one, an about page
+  (what this is, sources, licence); the build pushed to a `gh-pages`
+  branch or a site repository (the data is not in the repository, so
+  GitHub cannot build it). OSM tiles work from a static page (attribution
+  and a Referer, which github.io sends). The maintainer reviews the first
+  build before it is published.
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.

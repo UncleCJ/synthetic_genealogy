@@ -12,18 +12,21 @@ The three rules, declared here together:
 | Rule | Keeps out | me | contributor | public |
 |---|---|---|---|---|
 | licence | pages of a volume whose years end within OPEN_AFTER years (Riksarkivet's login), and the text read from them (READ_TABLES, the family page's hints) | kept | out | out |
-| living | people born within 100 years with no death recorded | kept | kept | out |
+| living | anything dated within OPEN_AFTER years; people born then become placeholders (siblings, the proband's chain) or go (decisions.md) | kept | kept | out |
 | DNA | segments, matches, who matches whom, paintings | kept | kept | out |
 
 Rows are kept out by the tables that carry them (READ_TABLES names each
 table of read text and the columns to blank); an output table of read
 text (`*_read.tsv`) not declared there stops the build, so a new one
-cannot slip through. The living and DNA rules are not tagged in the views
-yet, so there is no public build: `--for public` says so and stops.
+cannot slip through. The living and DNA rules apply to the public build's home, family,
+geography and archives pages (sg/public.py, decisions.md "The public
+build's rule"); the DNA views, reports and work list are never in it.
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 import shutil
 import sys
 from collections.abc import Iterator
@@ -221,8 +224,8 @@ def entries(cfg, audience: str = "contributor", with_input: bool = False, with_a
     if audience not in AUDIENCES:
         raise SystemExit(f"audience {audience!r}: one of {', '.join(AUDIENCES)}")
     if audience == "public":
-        raise SystemExit("no public build yet: the living and DNA rules are not tagged in the views "
-                         "(docs/decisions.md, audience)")
+        yield from public_entries(cfg)
+        return
     D = Path(cfg["data_dir"])
     stray = undeclared_read_tables(D / "output")
     if stray and audience != "me":
@@ -255,6 +258,75 @@ def entries(cfg, audience: str = "contributor", with_input: bool = False, with_a
     yield "view.sh", VIEW_SH.encode(), True
     stamp = stamp or datetime.now().strftime("%Y-%m-%d_%H%M")
     yield "README.txt", readme(stamp, with_input, with_archive).encode(), False
+
+
+PUBLIC_VIEWS = {"index.html", "family.html", "geography.html", "archives.html"}   # the pages the public rule covers
+RA_VIEWER = "https://sok.riksarkivet.se/bildvisning/"
+_HOME_FILES = re.compile(r'<p><a href="outputs\.html">.*?</p>')   # the home page's links to local files
+
+
+def _public_page(html: str) -> bytes:
+    """A page without links to the views and files a public build lacks."""
+    from sg.views import viewkit
+    for f, _ in viewkit.VIEWS:
+        if f not in PUBLIC_VIEWS:
+            html = re.sub(rf'<a href="{re.escape(f)}"( class="on")?>[^<]*</a>', "", html)
+    return _HOME_FILES.sub("", html).encode()
+
+
+def public_entries(cfg) -> Iterator[Entry]:
+    """The public build (decisions.md, "The public build's rule"): the home,
+    family, geography and archives pages with sg/public.py's rule applied to
+    their data, and the old maps that pass it; refused when the data still
+    mentions a later year or a tainted word."""
+    import tempfile
+    from sg import public, taint
+    from sg.views import familyview, homeview, viewkit
+    last = datetime.now().year - OPEN_AFTER
+    D = Path(cfg["data_dir"])
+    out = D / "output"
+    with tempfile.TemporaryDirectory() as d:
+        path = Path(d) / "family.html"
+        full = familyview.build(cfg, path, recent_volumes(D))
+        fam = public.family(full, last)
+        familyview.write(path, fam)
+        family_html = path.read_text(encoding="utf-8")
+    open_, _ = public.plan(full, last)
+    home = public.home(homeview.collect(cfg, out), fam, PUBLIC_VIEWS, last)
+    pages = {"index.html": (homeview.page(home), home), "family.html": (family_html, fam)}
+    for name, rule in (("geography.html", public.geography), ("archives.html", public.archives)):
+        if (out / name).exists():
+            head, data, tail = viewkit.embedded((out / name).read_text(encoding="utf-8"))
+            data = rule(data, open_, last)
+            pages[name] = (head + viewkit.pack_data(data) + tail, data)
+    dd = cfg["data_dir"]
+    maps = (dd.layer("cache") if hasattr(dd, "layer") else D / "cache") / "maps"
+    layers, by_place = public.old_maps(
+        json.loads((maps / "maps.json").read_text(encoding="utf-8")) if (maps / "maps.json").exists() else [],
+        json.loads((maps / "oldmaps.json").read_text(encoding="utf-8")) if (maps / "oldmaps.json").exists() else {},
+        last, RA_VIEWER)
+    # parish names carry their own history ("före 1943 Svedvi"), not a
+    # person's; geography's steps are pairs of row numbers, not years
+    problems = [p for name, (_, data) in pages.items()
+                for p in public.verify({k: v for k, v in data.items() if k not in ("parishes", "steps")}, last, name)]
+    problems += public.verify([layers, by_place], last, "maps")
+    words = taint.terms(cfg)
+    for name, (_, data) in pages.items():
+        text = json.dumps(data, ensure_ascii=False).split("],")
+        problems += sorted({f"{name}: tainted: {w}" for *_, w in taint.hits(((name, i, t) for i, t in enumerate(text)), words)})
+    if problems:
+        raise SystemExit("public build refused:\n  " + "\n  ".join(problems))
+    named = sum(1 for r in fam["people"] if not r[0].startswith("x"))
+    print(f"public: {named} people open, {len(fam['people']) - named} placeholders, nothing after {last}")
+    for name, (html, _) in pages.items():
+        yield name, _public_page(html), False
+    images = {m["img"] for m in layers} | {e["thumb"] for es in by_place.values() for e in es if e.get("thumb")}
+    for img in sorted(images):
+        if (maps / img).exists():
+            yield "maps/" + img, maps / img, False
+    yield "maps/maps.json", json.dumps(layers, ensure_ascii=False, indent=1).encode(), False
+    yield "maps/oldmaps.json", json.dumps(by_place, ensure_ascii=False, indent=0).encode(), False
+    print(f"public: {len(pages)} pages, {len(layers)} map layers and {len(by_place)} places' old maps")
 
 
 def write(cfg, to: str | Path, audience: str = "contributor", **kw) -> int:
@@ -293,7 +365,9 @@ def _main(argv: list[str]) -> None:
         raise SystemExit(__doc__)
     n = write(config.load(), to, audience, with_input="--input" in argv,
               with_archive="--archive" in argv, cited_only="--cited" in argv)
-    print(f"wrote {n} files to {Path(to).expanduser()} for {audience}; browse: python3 serve.py --dir {to}")
+    how = ("open index.html, or publish the folder (GitHub Pages)" if audience == "public"
+           else f"python3 serve.py --dir {to}")
+    print(f"wrote {n} files to {Path(to).expanduser()} for {audience}; browse: {how}")
 
 
 if __name__ == "__main__":

@@ -94,6 +94,17 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `notes/accessions.toml`, which `config.load` merges like
   `assertions.toml`; family.toml keeps the settings
   (`examples/accessions.example.toml`).
+- **Public build, first pages** (`sg site --for public`, site(1)): the
+  home and family pages with nothing dated within 110 years; people born
+  before it are shown, their later siblings and the proband's line down
+  from them as unnamed placeholders ("A sister", "Father"); no DNA, other
+  trees or edit notes; refused if a later year or a tainted word is left.
+  On the maintainer's tree: 1,997 people shown, 119 placeholders.
+  Then Geography (the shown people's points, the string tables rebuilt
+  from them, no work list) and Archives (their citations mentioning no
+  later year, no shelf paths or notes), with the map layers and old-map
+  thumbnails up to the cutoff, each scan linked at Riksarkivet: 1,852
+  people and 7,770 points on the map, 4,982 of 15,966 citations.
 - **Taint check** (`sg taint`, taint(1)): the families' names and kits
   (family.toml, `notes/taint.txt`) are tainted words; lines not yet
   pushed that carry one stop the commit checks and the pre-push hook. A

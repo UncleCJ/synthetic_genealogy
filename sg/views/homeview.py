@@ -63,7 +63,8 @@ def parishes(refs: Path) -> list[list[Any]]:
     return [[p, c] for p, c in n.most_common()]
 
 
-def build(cfg, path: Path) -> dict[str, Any]:
+def collect(cfg, out: Path) -> dict[str, Any]:
+    """The page's data; out: the folder the views are in (which exist)."""
     from sg.store import tree_store
     from sg.views.familyview import proband_id
     store = tree_store.Store(cfg["data_dir"] / "tree.sqlite")
@@ -71,12 +72,19 @@ def build(cfg, path: Path) -> dict[str, Any]:
         root = proband_id(cfg)
     except Exception:          # no tree configured: search without lineage codes
         root = None
-    out = path.parent
     views = [[f, t, ABOUT.get(f, ""), (out / f).exists()] for f, t in viewkit.VIEWS]
-    data = dict(people=people(store.db, root), parishes=parishes(config.path(cfg, "volume_refs.csv")),
+    return dict(people=people(store.db, root), parishes=parishes(config.path(cfg, "volume_refs.csv")),
                 root=root, views=views)
-    path.write_text(viewkit.embed(HTML.replace("__NAV__", viewkit.nav("index.html"))
-                                  .replace("__FOLDJS__", viewkit.FOLD_JS), data), encoding="utf-8")
+
+
+def page(data: dict[str, Any]) -> str:
+    return viewkit.embed(HTML.replace("__NAV__", viewkit.nav("index.html"))
+                         .replace("__FOLDJS__", viewkit.FOLD_JS), data)
+
+
+def build(cfg, path: Path) -> dict[str, Any]:
+    data = collect(cfg, path.parent)
+    path.write_text(page(data), encoding="utf-8")
     return data
 
 

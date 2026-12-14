@@ -174,7 +174,7 @@ let OLD={};fetch('maps/oldmaps.json').then(r=>r.ok?r.json():null).then(o=>{OLD=o
 const RAV=i=>`https://sok.riksarkivet.se/bildvisning/${encodeURIComponent(i)}`;
 function oldMaps(k){const es=OLD[k];if(!es||!es.length)return '';
  return '<div class="oldmaps">'+es.map(e=>{const cap=`${e.year??''} ${esc(e.mark)}`,ra=e.image?` · <a href="${RAV(e.image)}" target="_blank" rel="noopener">RA ↗</a>`:' <span class="meta">(Lantmäteriet)</span>';
-  return `<figure>${e.thumb?`<a href="archive/${e.full.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener" title="the scan, full size"><img src="maps/${encodeURIComponent(e.thumb)}" alt="${cap}" loading="lazy"></a>`:''}`+
+  return `<figure>${e.thumb?`<a href="${e.url?esc(e.url):'archive/'+e.full.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener" title="the scan, full size"><img src="maps/${encodeURIComponent(e.thumb)}" alt="${cap}" loading="lazy"></a>`:''}`+
    `<figcaption>${cap}${ra}${e.layer&&LAYERS[e.layer]?` · <a href="#" data-oldlayer="${esc(e.layer)}">on the map</a>`:''}</figcaption></figure>`}).join('')+'</div>'}
 document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.closest('[data-oldlayer]');if(!a)return;ev.preventDefault();
  const l=LAYERS[a.dataset.oldlayer];if(l)map.hasLayer(l)?map.removeLayer(l):map.addLayer(l)});
