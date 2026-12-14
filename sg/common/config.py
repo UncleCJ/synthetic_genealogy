@@ -7,7 +7,9 @@ files, tree, settings). Hand-found research (documented relatives, confirmed
 match -> tree person links, identical twins) is kept in
 `data/notes/assertions.toml` (examples/assertions.example.toml); load() merges
 it in: cfg["anchors"], cfg["identity"] and cfg["mz_twins"] hold the entries of
-both files (family.toml first, for older setups).
+both files (family.toml first, for older setups). The accession register
+(the files received: segment_exports, icw, gedmatch_pair) is kept the same
+way in `data/notes/accessions.toml`.
 
 The data folder (`data_dir`, default `data/`) is split by what a file is
 (docs/data.md): input/, notes/, store/, cache/, output/. Code needs no
@@ -39,7 +41,8 @@ HOME = {"errata.toml": "notes", "plac_map.toml": "notes", "research": "notes",
         "geocode_private.json": "cache", "relationship_cm.csv": "cache"}
 
 # family.toml as read, plus what load() adds: config_file, data_dir (a
-# DataDir), assertions_file, children, mother and the hand-kept sections
+# DataDir), assertions_file, accessions_file, children, mother and the
+# hand-kept and accession sections merged in
 Config: TypeAlias = dict[str, Any]
 
 
@@ -93,15 +96,8 @@ def load(path: str | Path | None = None) -> Config:
     cfg["data_dir"] = DataDir((p.parent / cfg.get("data_dir", "data")).resolve())
     shared = (cfg.get("shared") or {}).get("dir")
     cfg["shared_dir"] = (p.parent / Path(shared).expanduser()).resolve() if shared else None
-    hand = cfg["data_dir"].layer("notes") / "assertions.toml"
-    cfg["assertions_file"] = hand if hand.exists() else None
-    if hand.exists():
-        extra = tomllib.loads(hand.read_text(encoding="utf-8"))
-        unknown = set(extra) - set(HAND_KEPT)
-        if unknown:
-            raise SystemExit(f"{hand}: unknown section(s) {sorted(unknown)}; known: {list(HAND_KEPT)}")
-        for k in HAND_KEPT:
-            cfg[k] = cfg.get(k, []) + extra.get(k, [])
+    cfg["assertions_file"] = _merge(cfg, "assertions.toml", HAND_KEPT)
+    cfg["accessions_file"] = _merge(cfg, "accessions.toml", ACCESSIONS)
     people = cfg.get("people", {})
     cfg["children"] = [k for k, v in people.items() if v.get("role") == "child"]
     cfg["mother"] = next((k for k, v in people.items() if v.get("role") == "mother"), None)
@@ -110,6 +106,24 @@ def load(path: str | Path | None = None) -> Config:
 
 # sections of notes/assertions.toml (lists of tables)
 HAND_KEPT = ("anchors", "identity", "mz_twins", "relation")
+# the accession register, notes/accessions.toml (lists of tables): the files
+# received, kept apart from family.toml's settings, which change rarely
+ACCESSIONS = ("segment_exports", "icw", "gedmatch_pair")
+
+
+def _merge(cfg: Config, name: str, sections: tuple[str, ...]) -> Path | None:
+    """notes/<name>'s sections appended to the same sections of family.toml
+    (family.toml first, for older setups); the file, or None without one."""
+    p = cfg["data_dir"].layer("notes") / name
+    if not p.exists():
+        return None
+    extra = tomllib.loads(p.read_text(encoding="utf-8"))
+    unknown = set(extra) - set(sections)
+    if unknown:
+        raise SystemExit(f"{p}: unknown section(s) {sorted(unknown)}; known: {list(sections)}")
+    for k in sections:
+        cfg[k] = cfg.get(k, []) + extra.get(k, [])
+    return p
 
 
 def path(cfg: Config, name: str) -> Path:

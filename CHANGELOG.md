@@ -45,6 +45,11 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   a code between frames through a shared ancestor. The DNA Painter export
   writes each donor's codes in her own frame: the mother's painting now
   has her father's side in the upper lane, which before held nothing.
+- **The accession register:** the files received (`segment_exports`,
+  `icw`, `gedmatch_pair`) move out of family.toml into the family's
+  `notes/accessions.toml`, which `config.load` merges like
+  `assertions.toml`; family.toml keeps the settings
+  (`examples/accessions.example.toml`).
 - **Work list by generation:** a second order groups every task under
   the ancestor it belongs to, generation by generation (F before M), the
   ancestor first, then siblings and other relatives, newest first, with a

@@ -27,7 +27,9 @@ term.
 - **Accession:** a received file, recorded with its accession date,
   source and scope; to accession is to receive one. Segment lists and
   match lists are accessioned per donor, vendor and date, and compared
-  with earlier accessions. Proposed (2026-11-12), not code yet: the tree is
+  with earlier accessions. The **accession register** is the family's
+  `notes/accessions.toml` (segment_exports, icw, gedmatch_pair), kept
+  apart from family.toml's settings. Proposed (2026-11-12), not code yet: the tree is
   received as successive GEDCOM accessions, the latest superseding the
   earlier; every assertion carries its accession's id, so a whole
   accession can be retracted or re-weighted at once.

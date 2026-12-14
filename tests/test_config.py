@@ -1,5 +1,6 @@
 """config.load(): the setup in family.toml, hand-kept claims merged in
-from data/notes/assertions.toml."""
+from data/notes/assertions.toml, the accession register from
+data/notes/accessions.toml."""
 import sys
 import tempfile
 import unittest
@@ -37,13 +38,26 @@ class HandKept(unittest.TestCase):
         with self.assertRaises(SystemExit):
             config.load(self.fam)
 
+    def test_accessions_merged(self):
+        (self.tmp / "data/notes/accessions.toml").write_text(
+            '[[segment_exports]]\nplatform = "FTDNA"\nsubject = "anna"\nkit = "X1"\n')
+        cfg = config.load(self.fam)
+        self.assertEqual(cfg["segment_exports"][0]["kit"], "X1")
+        self.assertEqual(cfg["accessions_file"].name, "accessions.toml")
+        (self.tmp / "data/notes/accessions.toml").write_text("[gedcom]\nfile = 'x.ged'\n")
+        with self.assertRaises(SystemExit):
+            config.load(self.fam)
+
     def test_examples_parse(self):
         root = Path(__file__).resolve().parents[1] / "examples"
         cfg = config.load(root / "family.example.toml")
-        self.assertIn("segment_exports", cfg)
+        self.assertIn("people", cfg)
         import tomllib
         hand = tomllib.loads((root / "assertions.example.toml").read_text())
         self.assertEqual(set(hand), set(config.HAND_KEPT))
+        acc = tomllib.loads((root / "accessions.example.toml").read_text())
+        self.assertIn("segment_exports", acc)
+        self.assertLessEqual(set(acc), set(config.ACCESSIONS))
 
 
 if __name__ == "__main__":
