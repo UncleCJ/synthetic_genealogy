@@ -520,12 +520,10 @@ ordered by what they give for the effort.
   the 110-year cutoff, open people and placeholders). Built 2026-12-14:
   the home and family pages (`sg/public.py`, `sg site --for public`),
   verified and taint-checked; the same day Geography, Archives and the
-  old maps. Left: a page for the notes judged one by one, an about page
-  (what this is, sources, licence); the build pushed to a `gh-pages`
-  branch or a site repository (the data is not in the repository, so
-  GitHub cannot build it). OSM tiles work from a static page (attribution
-  and a Referer, which github.io sends). The maintainer reviews the first
-  build before it is published.
+  old maps; published that evening on the `gh-pages` branch (site(1)).
+  Left: a page for the notes judged one by one, an about page (what this
+  is, sources, licence), and a look at the live map (OSM tiles from
+  github.io).
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.

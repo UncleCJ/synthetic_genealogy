@@ -111,6 +111,8 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   later year, no shelf paths or notes), with the map layers and old-map
   thumbnails up to the cutoff, each scan linked at Riksarkivet: 1,852
   people and 7,770 points on the map, 4,982 of 15,966 citations.
+  Published on GitHub Pages from a `gh-pages` branch, one commit per
+  build: https://unclecj.github.io/synthetic_genealogy/.
 - **Taint check** (`sg taint`, taint(1)): the families' names and kits
   (family.toml, `notes/taint.txt`) are tainted words; lines not yet
   pushed that carry one stop the commit checks and the pre-push hook. A

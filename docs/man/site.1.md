@@ -39,7 +39,9 @@ The audiences and their rules are declared in `sg/site.py` (decisions.md,
   dated by the cutoff, each scan linked at Riksarkivet. The build is
   refused when the data still mentions a later year or a tainted word
   (taint(1)). No `serve.py`: the folder is meant for GitHub Pages (the map
-  needs http, which Pages gives).
+  needs http, which Pages gives). Published as the `gh-pages` branch, one
+  commit per build pushed from the built folder (`git init -b gh-pages`,
+  commit, push), at https://unclecj.github.io/synthetic_genealogy/.
 
 An output table of read text (`*_read.tsv`) not declared in
 `site.READ_TABLES` stops a contributor build: the licence rule could not
