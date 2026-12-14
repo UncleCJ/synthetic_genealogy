@@ -6,7 +6,9 @@ sg maplayers — dated map layers (old maps, aerial photos) for the geography vi
 
 ## SYNOPSIS
 
-    sg maplayers [--list]
+    sg maplayers [--list] [--offline]
+    sg maplayers --candidates PLACE [--offline]
+    sg maplayers --check IMAGE [--offline]
 
 ## DESCRIPTION
 
@@ -59,18 +61,60 @@ least squares. With more than three points the run prints how many metres
 each one misses: a drawn map is no survey, and a large miss means a wrong
 match or a map drawn unevenly there. A fair copy with a compass rose and a
 scale bar (D10b rather than the D10a draft, or the 1680s maps) fits best.
+A map with too few spots for three points can give its drawn scale
+instead: `scale` (metres a pixel, read off its scale bar; an aln is
+0.594 m) and `turn` (degrees its up lies clockwise from north, 0 for north
+up). The points then only shift it into place: one is enough, and two
+measure the misses.
+
+**Matching.** Which pixel shows the farmstead or a field corner is a
+reading of the map, done by eye. Where that spot is today can be named
+instead of typed, so the entry says why a point is where it is
+(`sg/views/mapmatch.py`):
+
+| Today's spot | Meaning |
+|---|---|
+| `58.1091, 14.5542` | latitude and longitude as given |
+| `"tora:3263"` | TORA's point for a settlement (from the gazetteer) |
+| `"osm:node/123"` | an OpenStreetMap node: a boundary bend, a road junction |
+| `"osm:way/456"` | the middle of a closed way: a building |
+| `"cross:way/1,way/2"` | where two ways cross; `#2` takes the second crossing along the first |
+
+The OpenStreetMap data (roads, streams, buildings, boundaries, 1.5 km each
+way around the entry's `place`) is fetched once from OSM's API and kept in
+the shared store's `reference/osm/`, so reruns need no network.
+`--candidates` lists the spots worth matching around a place: TORA's
+point, where roads, streams and boundaries cross, boundary bends, road
+junctions and buildings, each with its name, distance and direction from
+the place. `--check` fits one map's points, prints each point's miss, the
+metres per pixel across and down and how far the map's up is turned from
+north, and draws today's roads (red), streams (blue), boundaries (purple)
+and buildings onto the scan, each point ringed in green with a line to
+where its spot falls: `check-<image>.jpg` beside the layers. Parish and
+county lines often follow the old farm boundaries, and an old road often
+survives as today's small road: those make the best points.
 
 ## OPTIONS
 
 `--list` — print what each input file would become (kind, label, year);
 write nothing.
 
+`--candidates PLACE` — list today's spots worth matching around a
+gazetteer place (`Ödeshög/Porsarp`); write nothing.
+
+`--check IMAGE` — fit an old map's matched points (a Riksarkivet image id
+in `oldmaps.toml`), print the misses, scale and turn, and write the check
+picture.
+
+`--offline` — use cached OpenStreetMap data only.
+
 ## FILES
 
 Reads `data/input/maps/`, `gazetteer/places.toml` (`maps`),
-`gazetteer/oldmaps.toml` (matched points) and the shelf in
-`data/archive/`. Writes `data/cache/maps/` (images, `maps.json`, the
-`old-thumb-*.jpg` thumbnails and `oldmaps.json`). Either input may be
+`gazetteer/oldmaps.toml` (matched points), the shelf (shelf(1)) and the
+OpenStreetMap cache in the shared store's `reference/osm/` (filled on a
+miss). Writes `data/cache/maps/` (images, `maps.json`, the
+`old-thumb-*.jpg` thumbnails, `oldmaps.json`, and `check-*.jpg`). Either input may be
 missing. The maps show family property: they stay in `data/`.
 Needs `pdftotext`, `pdfimages` and `pdfinfo` (poppler), Pillow and numpy.
 
@@ -82,6 +126,8 @@ Needs `pdftotext`, `pdfimages` and `pdfinfo` (poppler), Pillow and numpy.
 
     sg maplayers --list
     sg maplayers && sg serve
+    sg maplayers --candidates Ödeshög/Porsarp
+    sg maplayers --check 90003018_00040
 
 ## SEE ALSO
 

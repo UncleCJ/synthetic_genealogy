@@ -2,8 +2,14 @@
 #
 # One table per Riksarkivet image id, as in a place's `maps` (geocode(1)).
 # `points` match a spot on the scan (x, y in pixels of the full-size image,
-# from its top-left corner) to the same spot today (latitude, longitude):
-# a church, a road crossing, a stream mouth, a field corner that survives.
+# from its top-left corner) to the same spot today: latitude and longitude,
+# or a name maplayers resolves (maplayers(1), "Matching"): "tora:3263",
+# "osm:node/123", "osm:way/456", "cross:way/1,way/2". Good spots: a road
+# crossing a county line, a boundary bend, a junction on an old road.
+# `sg maplayers --candidates Parish/Farm` lists them; `--check IMAGE` fits.
+# Too few spots for three points: give `scale` (metres a pixel, from the map's
+# scale bar) and `turn` (degrees its up is clockwise from north); the points
+# then only shift the map into place.
 # Three or more, spread over the map; with more than three, maplayers prints
 # how far each one misses, and a point that misses far was matched wrong or
 # the map is drawn unevenly there. `crop` (x0, y0, x1, y1) keeps the map
@@ -18,3 +24,96 @@
 #   [9800, 3900, 58.1062, 14.5577],
 # ]
 # note = "who matched the points, against what"
+
+["90003018_00040"]
+place = "Ödeshög/Porsarp"
+crop = [60, 330, 2950, 2700]
+points = [
+  [1212, 1655, "tora:3263"],
+  [641, 2321, "cross:way/1002090062,way/911881770"],
+  [2129, 2488, "osm:node/8467923512"],
+  [1099, 870, "osm:node/9248733660"],
+]
+note = """Provisional (2026-12-14, Claude with CJ). The farmstead (1) is TORA's point,
+which TORA read from this map; the road leaves at the south-west corner where
+the road Porsarp-Kleven crosses the county line today; the south edge turns
+north-east at the county line's bend (Gränna's border). The weakest: the corner
+where meadow D meets the road in the north, taken as today's junction of the road
+west. Candidates: sg maplayers
+--candidates Ödeshög/Porsarp."""
+
+["R0000167_00067"]
+place = "Ödeshög/Porsarp"
+crop = [2150, 350, 4700, 4750]
+points = [
+  [2826, 2849, "tora:3262"],
+  [3486, 3612, "tora:3263"],
+  [3266, 2786, "osm:node/9248733660"],
+  [2925, 4408, "cross:way/1002090062,way/911881770"],
+]
+note = """Provisional (2026-12-14). Narbäck (F) and Påsarp (K) on the left of the
+spread; Hälleberg on the right is not in the gazetteer and is cropped away.
+Narbäck's farm road meets the main road where today's road west leaves it;
+the road leaves Påsarp's south meadow (N) at its south-west corner, as on the
+1688 map, where today's road crosses the county line."""
+
+["R0000164_00047"]
+place = "Rinna/Ljungstorp"
+crop = [1150, 300, 5900, 4800]
+scale = 0.426
+turn = 0
+points = [
+  [2979, 1690, "tora:3564"],
+  [2958, 2218, "osm:way/117324970"],
+]
+note = """Provisional (2026-12-14). No compass and no roads drawn, so the map is
+placed at its scale bar (1000 alnar = 1395 px; an aln 0.594 m) with north up,
+and shifted by two points: the village (A) to TORA's point, and Liten Siö to
+the small reservoir there today."""
+
+["R0000167_00136"]
+place = "Stora Åby/Toretorp"
+crop = [1440, 1770, 3060, 3640]
+scale = 0.436
+turn = 4.4
+points = [
+  [2516, 2720, "tora:3226"],
+]
+note = """Provisional (2026-12-15). Page 252 of D10b, the fair copy; D10a's sketch
+is not used. No roads, streams or scale bar drawn, so the map takes the
+scale of the same book's bar on Stava's page (0.424 m/px there; 0.436 here,
+this spread photographed at 7392 px wide against 7600), the turn the book's
+Porsarp map was fitted to (4.4°), and is shifted by one point: the farmstead (A) to TORA's point.
+Checked: the road from the west today runs along the boundary line drawn
+into A."""
+
+["R0000167_00066"]
+place = "Ödeshög/Stava"
+crop = [4500, 600, 6950, 3150]
+scale = 0.424
+turn = 4.4
+points = [
+  [5715, 2303, "tora:3260"],
+]
+note = """Provisional (2026-12-15). Page 113 of D10b, the fair copy; the left page's
+farm is not this one and is cropped away. Placed at its scale bar (700 alnar
+= 981 px; an aln 0.594 m), turned as the same book's Porsarp map was fitted
+(4.4°; the compass is drawn upright), and shifted by one point: the farmstead
+(A) to TORA's point. Checked: today's roads from A run along the drawn lines
+between B and C and between E and D; the shore is not drawn on the check."""
+
+["R0000153_00095"]
+place = "Julita/Berga"
+crop = [850, 1400, 3800, 5350]
+scale = 0.44
+turn = 0
+points = [
+  [2659, 4114, "tora:2161"],
+]
+note = """Provisional (2026-12-15). Page 182 of C3, headed Österåker; TORA gives
+this page as its source for the point. Placed at the scale bar on page 183
+(1000 alnar = 1345 px; an aln 0.594 m), north up as its compass is drawn, and
+shifted by one point: the village to TORA's point. Checked: today's roads
+cross the village east-west and north-south along its drawn lanes. Unsettled:
+the water drawn north-south west of the village matches nothing in
+OpenStreetMap today, whose Gärsån is a ditch running east-west south of it."""

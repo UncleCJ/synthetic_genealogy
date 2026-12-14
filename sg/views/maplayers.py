@@ -311,10 +311,15 @@ def _plane(lat0, lon0):
             lambda x, y: (lat0 + y / k, lon0 + x / (k * c)))
 
 
-def fit_points(points):
-    """Matched points [(x, y, lat, lon), ...], three or more -> (pixel ->
-    (lat, lon), each point's miss in metres). Affine, by least squares."""
+def fit_points(points, scale=None, turn=0.0):
+    """Matched points [(x, y, lat, lon), ...] -> (pixel -> (lat, lon), each
+    point's miss in metres). Affine by least squares from three or more points;
+    or, given the map's drawn scale (metres a pixel, from its scale bar) and
+    turn (degrees its up lies clockwise from north), only shifted into place,
+    which one point does and two can check."""
     import numpy as np
+    if scale:
+        return _fit_scaled(points, scale, turn)
     if len(points) < 3:
         raise ValueError(f"{len(points)} matched points; three or more are needed")
     lat0 = sum(p[2] for p in points) / len(points)
@@ -329,6 +334,22 @@ def fit_points(points):
     return (lambda x, y: to_ll(*(np.array([x, y, 1.0]) @ coef))), miss
 
 
+def _fit_scaled(points, scale, turn):
+    import numpy as np
+    if not points:
+        raise ValueError("no matched points")
+    lat0 = sum(p[2] for p in points) / len(points)
+    lon0 = sum(p[3] for p in points) / len(points)
+    to_m, to_ll = _plane(lat0, lon0)
+    t = math.radians(turn)
+    lin = scale * np.array([[math.cos(t), -math.sin(t)], [-math.sin(t), -math.cos(t)]])   # (x, y) -> (E, N)
+    a = np.array([[x, y] for x, y, _, _ in points]) @ lin
+    g = np.array([to_m(lat, lon) for _, _, lat, lon in points])
+    shift = (g - a).mean(axis=0)
+    miss = [round(float(d), 1) for d in np.hypot(*(a + shift - g).T)]
+    return (lambda x, y: to_ll(*(np.array([x, y]) @ lin + shift))), miss
+
+
 def _corner(ll):
     return [round(float(ll[0]), 6), round(float(ll[1]), 6)]
 
@@ -338,7 +359,7 @@ def old_layer(src, entry, dest, lid):
     the layer dict for maps.json, and the points' misses in metres."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
-    to_ll, miss = fit_points([tuple(p) for p in entry["points"]])
+    to_ll, miss = fit_points([tuple(p) for p in entry["points"]], entry.get("scale"), entry.get("turn", 0.0))
     with Image.open(src) as im:
         x0, y0, x1, y1 = entry.get("crop") or (0, 0, im.width, im.height)
         cut = im.crop((x0, y0, x1, y1))
@@ -390,7 +411,7 @@ def old_maps(places, matched, shelf, dest):
                         name = (m.get("place") or pid).split("/")[-1]
                         layers.append(dict(layer, label=f"{name} ({mark})", year=year))
                         done[image] = lid
-                        far = f", misses {', '.join(f'{d:g}' for d in miss)} m" if len(miss) > 3 else ""
+                        far = f", misses {', '.join(f'{d:g}' for d in miss)} m" if len(miss) > (1 if m.get("scale") else 3) else ""
                         print(f"  {name} {year} ({image}): {len(miss)} points{far}")
                 if done.get(image):
                     e["layer"] = done[image]
@@ -403,9 +424,68 @@ def _write_maps(dest, layers):
     (dest / "maps.json").write_text(json.dumps(layers, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def _ground_for(entry, g, osm_dir, network):
+    """Today's features around an entry's place (mapmatch.Ground)."""
+    from sg.views import mapmatch
+    place = g.places.get(entry.get("place", ""), {})
+    if not place.get("lat"):
+        raise ValueError(f"{entry.get('place')}: the gazetteer has no point for this place")
+    return mapmatch.Ground(mapmatch.osm_around(osm_dir, place["lat"], place["lon"], network),
+                           place["lat"], place["lon"])
+
+
+def _tora_points(g):
+    return {p["geo_source"][5:]: (p["lat"], p["lon"]) for p in g.places.values()
+            if str(p.get("geo_source", "")).startswith("tora:") and p.get("lat")}
+
+
+def resolve_matched(matched, g, osm_dir, network=True):
+    """oldmaps.toml with every named point (tora:, osm:, cross:) as latitude
+    and longitude (mapmatch(…)); an entry that cannot be resolved is dropped
+    with a message."""
+    from sg.views import mapmatch
+    tora = _tora_points(g)
+    out = {}
+    for image, entry in matched.items():
+        if not entry.get("points"):
+            out[image] = entry
+            continue
+        try:
+            ground = _ground_for(entry, g, osm_dir, network) if mapmatch.needs_ground(entry) else None
+            out[image] = dict(entry, points=[list(p) for p in mapmatch.numeric_points(entry, ground, tora)])
+        except (KeyError, ValueError, RuntimeError) as err:
+            print(f"  skipped {image}: {err}", file=sys.stderr)
+    return out
+
+
+def _check(image, entry, g, shelf, osm_dir, dest, network):
+    """Print how an old map's matched points fit, and draw the check picture."""
+    from sg.views import mapmatch
+    ground = _ground_for(entry, g, osm_dir, network)
+    pts = mapmatch.numeric_points(entry, ground, _tora_points(g))
+    _, from_ll, miss, across, down, turn = mapmatch.fit_summary(pts, entry.get("scale"), entry.get("turn", 0.0))
+    for p, raw, m in zip(pts, entry["points"], miss):
+        print(f"  ({p[0]:5.0f}, {p[1]:5.0f})  {raw[2] if isinstance(raw[2], str) else '':42} "
+              f"{p[2]:.6f} {p[3]:.6f}  misses {m:g} m")
+    print(f"  {across:.3f} m a pixel across, {down:.3f} down; the map's up is {turn:+.1f}° from north"
+          + ("" if len(pts) > (1 if entry.get("scale") else 3) else
+             "; the points fit exactly: add one to measure the misses"))
+    src = shelf_image(shelf, image)
+    if src:
+        out = dest / f"check-{image}.jpg"
+        mapmatch.check_image(src, ground, pts, from_ll, out)
+        print(f"  -> {out}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.strip().split("\n\n")[0])
     ap.add_argument("--list", action="store_true", help="show what each input file would become; write nothing")
+    ap.add_argument("--candidates", metavar="PLACE",
+                    help="list today's spots worth matching around a gazetteer place (Parish/Farm)")
+    ap.add_argument("--check", metavar="IMAGE",
+                    help="fit an old map's matched points (a Riksarkivet image id), print the misses, "
+                         "draw today's features onto the scan")
+    ap.add_argument("--offline", action="store_true", help="use cached OpenStreetMap data only")
     a = ap.parse_args(argv)
     from sg.common import config
     cfg = config.load()
@@ -415,19 +495,35 @@ def main(argv=None):
         for p, kind, label, year in plan(folder) if folder.is_dir() else []:
             print(f"{p.name}: {kind or 'skip'} {label}{f' ({year})' if year else ''}")
         return
-    dest.mkdir(parents=True, exist_ok=True)
-    layers = build(folder, dest) if folder.is_dir() else []
     from sg.records import gazetteer as gz
+    g = gz.Gazetteer()
     shelf = config.shelf(cfg)
+    osm_dir = (cfg["shared_dir"] / "reference" if cfg.get("shared_dir") else data.layer("cache")) / "osm"
     matched_file = gz.ROOT / "oldmaps.toml"
     matched = tomllib.loads(matched_file.read_text(encoding="utf-8")) if matched_file.exists() else {}
-    old, by_place = old_maps(gz.Gazetteer().places, matched, shelf if shelf.is_dir() else None, dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    if a.candidates:
+        from sg.views import mapmatch
+        place = g.places.get(a.candidates)
+        if not place or not place.get("lat"):
+            sys.exit(f"{a.candidates}: not a gazetteer place with a point")
+        ground = _ground_for({"place": a.candidates}, g, osm_dir, not a.offline)
+        tora = [(i, ll) for i, ll in _tora_points(g).items() if place.get("geo_source") == f"tora:{i}"]
+        mapmatch.print_candidates(mapmatch.candidates(ground, tora))
+        return
+    if a.check:
+        if a.check not in matched or not matched[a.check].get("points"):
+            sys.exit(f"{a.check}: no matched points in {matched_file}")
+        _check(a.check, matched[a.check], g, shelf, osm_dir, dest, not a.offline)
+        return
+    layers = build(folder, dest) if folder.is_dir() else []
+    matched = resolve_matched(matched, g, osm_dir, network=not a.offline)
+    old, by_place = old_maps(g.places, matched, shelf if shelf.is_dir() else None, dest)
     (dest / "oldmaps.json").write_text(json.dumps(by_place, ensure_ascii=False, indent=0), encoding="utf-8")
     _write_maps(dest, layers + old)
     thumbs = sum(1 for es in by_place.values() for e in es if e.get("thumb"))
     print(f"maplayers: {len(layers)} map layers and {len(old)} old maps -> {dest / 'maps.json'}; "
           f"{thumbs} old-map thumbnails for {len(by_place)} places -> oldmaps.json")
-
 
 if __name__ == "__main__":
     main()

@@ -369,6 +369,12 @@ Open from before:
   kartan; Lantmäteriet's historical orthophotos (1949–2005, a WMS behind
   credentials, so through serve.py); the chosen layers and opacity in the
   address.
+- Old maps of the gazetteer's farms (maplayers(1), gazetteer/oldmaps.toml),
+  open: place more, in order of family weight (Toretorp, Stava, Berga next);
+  a page in serve to click the pixel side of a matched point on the scan
+  (today read by eye from crops) beside `--candidates`; laga skifte and
+  storskifte maps through the same matching; Lantmäteriet's maps (LMS, LMM)
+  that have no Riksarkivet image, onto the shelf.
 - Family branch as a drill-down, generation by generation: M as the
   superset of MF and MM, MF of MFM and MFF, and so on (today one
   grandparent branch at a time). Ancestors already carry their full

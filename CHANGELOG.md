@@ -7,6 +7,22 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-14
 
+- **Matching old maps** (`sg maplayers --candidates`, `--check`;
+  `mapmatch.py`): a matched point's spot today can be named (`tora:`,
+  `osm:node/`, `osm:way/`, `cross:way/…,way/…`) and resolves from
+  OpenStreetMap data cached in the shared store. `--candidates` lists
+  today's spots worth matching around a farm; `--check` prints each
+  point's miss, the map's scale and turn, and draws today's roads, streams
+  and boundaries onto the scan. Porsarp's 1688 map is the first placed:
+  four points, misses 6–24 m. The 1639 fair copy (Narbäck and Påsarp)
+  follows, misses 15–38 m. A map without enough spots can give its drawn
+  scale and turn (`scale`, `turn`) and be shifted into place by one or two
+  points: Ljungstorp 1638 in Rinna, north up at its scale bar, misses 35 m.
+  12-15: Stava 1639 (Ödeshög) at its scale bar, and Toretorp 1639 (Stora
+  Åby) at the same book's scale, both turned as its Porsarp map was fitted
+  and shifted by one point; today's roads follow their drawn field lines.
+  Berga 1634 (Julita) at its scale bar, north up, one point; its drawn
+  water matches nothing mapped today.
 - **Archives beyond Riksarkivet:** docs/archive-sources.md lists the
   providers outside the parish books and outside RA (city archives, KB,
   Lantmäteriet, Finnish and Nordic archives), split into image and index

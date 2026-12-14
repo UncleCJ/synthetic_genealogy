@@ -1,4 +1,5 @@
 """maplayers.py on synthetic input: grids, sheet names, print-out text, frame finding."""
+import json
 import math
 import os
 import sys
@@ -131,3 +132,98 @@ class OldMaps(unittest.TestCase):
             self.assertAlmostEqual(layer["ne"][1], ne[1], places=5)
             with Image.open(dest / layer["img"]) as im:
                 self.assertEqual(im.size, (900, 750))
+
+
+class Matching(unittest.TestCase):
+    """mapmatch on a made-up patch of OpenStreetMap: a road crossing a boundary
+    that bends, a side road, a building."""
+
+    @staticmethod
+    def osm():
+        from sg.views import maplayers as m
+        _, to_ll = m._plane(58.1, 14.5)
+        n = lambda i, x, y: dict(type="node", id=i, **dict(zip(("lat", "lon"), to_ll(x, y))))
+        nodes = [n(1, 0, -300), n(2, 0, 300), n(3, -300, 0), n(4, 0, 100), n(5, 300, -100),
+                 n(6, 0, 0), n(7, 200, 0), n(8, 50, -50), n(9, 70, -50), n(10, 70, -30), n(11, 50, -30)]
+        ways = [dict(type="way", id=100, nodes=[1, 6, 2], tags={"highway": "unclassified"}),
+                dict(type="way", id=101, nodes=[6, 7], tags={"highway": "track"}),
+                dict(type="way", id=200, nodes=[3, 4, 5], tags={"boundary": "administrative"}),
+                dict(type="way", id=300, nodes=[8, 9, 10, 11, 8], tags={"building": "yes"})]
+        return {"elements": nodes + ways}
+
+    def ground(self):
+        from sg.views import mapmatch
+        return mapmatch.Ground(self.osm(), 58.1, 14.5)
+
+    def test_named_points(self):
+        from sg.views import mapmatch
+        g = self.ground()
+        x, y = g.to_m(*mapmatch.resolve("cross:way/100,way/200", g, {}))
+        self.assertAlmostEqual(x, 0, places=3)
+        self.assertAlmostEqual(y, 100, places=3)          # the road meets the boundary at its bend
+        x, y = g.to_m(*mapmatch.resolve("osm:way/300", g, {}))
+        self.assertAlmostEqual(x, 60, places=3)
+        self.assertAlmostEqual(y, -40, places=3)
+        self.assertEqual(mapmatch.resolve("osm:node/6", g, {}), g.nodes[6])
+        self.assertEqual(mapmatch.resolve("tora:9", g, {"9": (58.2, 14.6)}), (58.2, 14.6))
+        with self.assertRaises(ValueError):
+            mapmatch.resolve("cross:way/100,way/200#2", g, {})
+        with self.assertRaises(ValueError):
+            mapmatch.resolve("church:Ödeshög", g, {})
+        pts = mapmatch.numeric_points({"points": [[1, 2, "osm:node/6"], [3, 4, 58.0, 14.0]]}, g, {})
+        self.assertEqual(pts[1], (3, 4, 58.0, 14.0))
+
+    def test_candidates(self):
+        from sg.views import mapmatch
+        got = {(k, n) for k, n, _, _ in mapmatch.candidates(self.ground(), [("9", (58.1, 14.5))])}
+        for want in [("TORA point", "tora:9"), ("road x boundary", "cross:way/100,way/200"),
+                     ("boundary bend", "osm:node/4"), ("road junction", "osm:node/6"),
+                     ("building=yes", "osm:way/300")]:
+            self.assertIn(want, got)
+
+    def test_fit_summary_reads_scale_and_turn(self):
+        from sg.views import mapmatch
+        pts = [(x, y, *OldMaps.drawn(x, y)) for x, y in [(0, 0), (900, 50), (100, 700), (800, 800)]]
+        _, from_ll, miss, across, down, turn = mapmatch.fit_summary(pts)
+        self.assertAlmostEqual(across, 2, places=3)
+        self.assertAlmostEqual(down, 2, places=3)
+        self.assertAlmostEqual(turn, -30, places=1)        # drawn turned 30 degrees: north is 30 to the left of up
+        x, y = from_ll(*OldMaps.drawn(450, 400))
+        self.assertAlmostEqual(x, 450, places=2)
+        self.assertAlmostEqual(y, 400, places=2)
+
+    def test_cache_and_check_image(self):
+        from PIL import Image
+        from sg.views import mapmatch
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            s, w, n, e = mapmatch._box(58.1, 14.5)
+            (tmp / f"{s}_{w}_{n}_{e}.json").write_text(json.dumps(self.osm()), encoding="utf-8")
+            self.assertEqual(mapmatch.osm_around(tmp, 58.1, 14.5, network=False), self.osm())
+            self.assertEqual(mapmatch.osm_around(tmp, 59.0, 15.0, network=False), {})
+            scan = tmp / "scan.jpg"
+            Image.new("RGB", (800, 800), (230, 220, 190)).save(scan)
+            g = self.ground()
+            pts = [(400, 400, *g.to_ll(0, 0)), (700, 400, *g.to_ll(300, 0)), (400, 100, *g.to_ll(0, 300))]
+            _, from_ll, *_ = mapmatch.fit_summary(pts)
+            mapmatch.check_image(scan, g, pts, from_ll, tmp / "check.jpg", width=400)
+            with Image.open(tmp / "check.jpg") as im:
+                self.assertEqual(im.size, (400, 400))
+
+
+class DrawnScale(unittest.TestCase):
+    def test_scale_and_turn_place_a_map_from_two_points(self):
+        from sg.views import mapmatch
+        from sg.views import maplayers as m
+        _, to_ll = m._plane(58.0, 15.0)
+        t = math.radians(20)            # drawn turned 20 degrees: up points north-north-east
+        drawn = lambda x, y: to_ll(0.5 * (x * math.cos(t) - y * math.sin(t)), 0.5 * (-x * math.sin(t) - y * math.cos(t)))
+        pts = [(100, 100, *drawn(100, 100)), (900, 700, *drawn(900, 700))]
+        to, miss = m.fit_points(pts, scale=0.5, turn=20)
+        self.assertLess(max(miss), 0.01)
+        for a, b in zip(to(400, 300), drawn(400, 300)):
+            self.assertAlmostEqual(a, b, places=7)
+        _, from_ll, _, across, down, up = mapmatch.fit_summary(pts, 0.5, 20)
+        self.assertAlmostEqual(across, 0.5, places=4)
+        self.assertAlmostEqual(up, 20, places=2)
+        self.assertAlmostEqual(from_ll(*drawn(400, 300))[0], 400, places=2)

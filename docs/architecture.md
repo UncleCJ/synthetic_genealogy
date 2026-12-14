@@ -337,6 +337,11 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   gazetteer's farms from the archive shelf: thumbnails per place for the
   popups, and a layer for each map with matched points
   (`gazetteer/oldmaps.toml`, an affine fit).
+- `mapmatch.py`: the deterministic half of matching an old map: today's
+  features from OpenStreetMap (cached in the shared store), named points
+  (`tora:`, `osm:node/`, `osm:way/`, `cross:`), candidates around a place,
+  and the check of a fit (misses, scale, turn, today's features drawn back
+  onto the scan). Used by `maplayers.py`.
 - `places_rules.py`: the place-recognition rules as a page
   (`places_rules.html`): every normalisation with live examples, then the
   family's hand rules and which rule resolved each place string in the tree.
