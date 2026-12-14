@@ -677,6 +677,9 @@ What exists is in [records.md](records.md). Open:
   of Finland, Digihakemisto's image ids, Katakri/HisKi transcripts as an
   index rather than pages), its series names mapped onto ours, and
   whether its images may be fetched and read as Riksarkivet's are.
+  Checked 2026-12-14 (archive-sources.md): the National Archives'
+  images are now Astia (`astia.narc.fi/uusiastia/`); Finna's API
+  answers scripts with a Cloudflare challenge; HisKi was fragile.
   Beyond the church books, Finland's archives at large (court, tax and
   land records; the provincial archives), as archive-sources.md maps
   Sweden's.
@@ -689,7 +692,12 @@ What exists is in [records.md](records.md). Open:
   at Riksarkivet where it holds them (most of these archives are there,
   but not always in the image service, and recent ones are behind the
   login); the vendor's image number as the pointer meanwhile.
-  archive-sources.md maps the series.
+  archive-sources.md maps the series, and (2026-12-14) the providers
+  beyond RA. Next, cheapest first: a parish→archive table (court
+  district, tax district, regiment; from NAD's place register, Almquist,
+  Grill) in the shared `reference/`; the general archive scheme in
+  `riksarkivet.py`'s `series_name` (A minutes, D registers, E letters
+  received, G accounts), which opens RA's court, tax and SCB volumes.
 - Riksarkivet: check the guessed image for a page (uppslag versus pages);
   volumes without a page span.
 - Register OCR without cloud AI (`register_ocr`; shelf(1), rows(1),

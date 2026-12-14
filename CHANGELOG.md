@@ -7,6 +7,11 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-14
 
+- **Archives beyond Riksarkivet:** docs/archive-sources.md lists the
+  providers outside the parish books and outside RA (city archives, KB,
+  Lantmäteriet, Finnish and Nordic archives), split into image and index
+  providers, with each address checked by curl and a wiring order. Finna's
+  API answers scripts with a Cloudflare challenge.
 - **Old maps of a farm:** `sg geocode` now keeps the maps TORA read
   each of its points from: the geometric survey maps of the 1630s–1690s
   as year, shelf mark and Riksarkivet image id ("1639 D10a:114-115

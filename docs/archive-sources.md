@@ -105,3 +105,64 @@ Search backwards from today's fastighetsbeteckning:
   (parish identities); Almquist, *Lagsagor och domsagor* (which court
   served a parish); Wichman's county boundaries in *Mantalslängder
   1642–1820*.
+
+## Beyond Riksarkivet
+
+Links checked 2026-12-14 with curl, nothing more: a 200 means the page
+loads, not that a lookup works. Which records are kept at RA is from
+memory and still unchecked (start at RA's page on demographic databases,
+`sok.riksarkivet.se/en/amnesomrade/demografiska-databaser`).
+
+**Not parish archives, but still at RA.** Unchecked: SCB's archive (the
+parish extracts on births, marriages, deaths and moves from c. 1860, the
+censuses 1860–1930, searchable at `sok.riksarkivet.se/folkrakningar`,
+200), Tabellverket 1749–1859, and Finland's tax rolls and provincial
+accounts before 1809 (Kammararkivet). The court, tax-district, county
+and regimental archives in the tables above are RA too.
+`riksarkivet.py` reads any reference code, but `series_name` knows only
+the parish series scheme; other archives use the general archive scheme,
+whose letters mean other things (A minutes, D registers, E letters
+received, G accounts). Nothing yet maps a parish to its court district,
+tax district and regiment (sources: NAD's place register, Almquist,
+Grill).
+
+Two kinds of provider: **images** (volumes and pages, like RA; the
+shelf takes them through IIIF manifests) and **indexes** (transcribed
+entries: candidate assertions pointing at an original, weighted below
+it).
+
+| Provider | Kind | Holds | Address | Checked |
+| --- | --- | --- | --- | --- |
+| Arkiv Digital | images | own photos of estate inventories, tax rolls, court books | (paid; already a reader) | |
+| Stockholms stadsarkiv | both | Rotemansarkivet 1878–1926, register of tax rolls 1901–1935 | `stadsarkivet.stockholm`; search `sok.stadsarkivet.stockholm.se` | 200; search site unreachable |
+| Regionarkivet Göteborg | images | city and regional archives, emigrant registers | `goteborg.se/wps/portal/enheter/regionarkivet` | 200 |
+| Malmö stadsarkiv | images | city archives; Emibas in its reading room | `malmo.se/stadsarkivet` | 200 |
+| Lantmäteriet | images | historical maps, land survey files | `historiskakartor.lantmateriet.se` | 200 |
+| KB | images | Swedish newspapers (death notices, auctions) | `tidningar.kb.se`, data at `data.kb.se` | 200 |
+| Alvin | images | manuscripts, maps (IIIF) | `alvin-portal.org` | 200 |
+| K-samsök / Kringla | index | farm photos, buildings register; open API, no key | `kulturarvsdata.se/ksamsok/api`, `kringla.nu` | 200, test query answered |
+| Centrala soldatregistret | index | soldiers 1682–1901 | not found (`soldatregistret.se` does not exist) | |
+| Emibas | index | emigrants 1840–1939 | not online; Svenska Emigrantinstitutet is now under `kulturparkensmaland.se` | |
+| SSF (Rötter) | index | Sveriges dödbok, Begravda i Sverige (paid) | `rotter.se` | 200 |
+| CEDAR, Umeå | index | Demographic Database, some regions | `umu.se/cedar` | 200 |
+| Gravestone inventories | index | graves | `gravar.se` (no www), `svenskagravar.se` | 200 |
+| Isof | index | place-name archives | `isof.se` | 200 |
+| Bygdeband | index | local history portal | `bygdeband.se` | 200 |
+| SCB | | published statistics (BiSOS) | `scb.se`; historical path not found | 200 home, 404 paths tried |
+| Kansallisarkisto (Astia) | images | Finnish National Archives | `astia.narc.fi/uusiastia/` | 200 |
+| HisKi | index | Finnish baptisms, marriages, burials | `hiski.genealogia.fi/hiski` | 200, then 522 (fragile) |
+| SSHY | images | Finnish parish images (registration) | `sukuhistoria.fi/sshy/` | 200 |
+| Finna | both | Finnish archives, museums, libraries | `api.finna.fi/api/v1/` | 403: Cloudflare bot check on every endpoint, OAI included |
+| Kansalliskirjasto | images | Finnish newspapers | `digi.kansalliskirjasto.fi` | 200 |
+| Sotasampo | index | Finland's war dead | `sotasampo.fi` | 200 |
+| Digitalarkivet | both | Norway: censuses, parish books | `digitalarkivet.no` | 200 |
+| Rigsarkivet | images | Denmark: Arkivalieronline | `rigsarkivet.dk/arkivalieronline/` | 200 |
+| Rahvusarhiiv | images | Estonia: Saaga viewer | `ra.ee/dgs/explorer.php` | 200 |
+
+Wiring, cheapest first: the parish→archive table (in the shared
+`reference/`); the general archive scheme in `riksarkivet.py`; then a
+second image provider shaped like `riksarkivet.py` (provider-tagged
+reference in, volume facts and IIIF manifest out, cached), Astia rather
+than Finna while Finna blocks scripts; HisKi as the first index reader if
+Finnish lines matter. Newspapers and maps are issues and sheets, not bound
+volumes: "volume" may stop fitting there.
