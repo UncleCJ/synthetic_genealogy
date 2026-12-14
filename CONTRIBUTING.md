@@ -18,10 +18,11 @@ run it and build on it. For now that shapes what kinds of help work:
 ## Your own copy
 
 The repository holds generic code only. Everything about a family is read
-from `family.toml` and the `data/` folder, which git ignores, so a copy run on
-another family needs no change to the code. The project keeps its own family's
-files in one `PRIVATE:` commit on top of the public history; a copy can do the
-same ([docs/privacy-workflow.md](docs/privacy-workflow.md)).
+from `family.toml` and the family's data folder, so a copy run on another
+family needs no change to the code. The project keeps each family's files in a
+folder beside the repository, never in it
+([docs/privacy-workflow.md](docs/privacy-workflow.md)); a `family.toml` and
+`data/` inside the checkout, the quick start below, are git-ignored too.
 
 **A fork of a public repository is public.** GitHub's Fork button makes one,
 and it cannot be made private. If you will keep real DNA or family data in

@@ -20,7 +20,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/roadmap.md: what comes next, and the open items per area. Read it
   before proposing new work or a roadmap delta.
 - CHANGELOG.md: what came in, by day; `git log` has the detail.
-- docs/privacy-workflow.md: public/private changesets (git and jj),
+- docs/privacy-workflow.md: where private data lives (git and jj),
   parallel sessions, backups. Read it before any commit, rebase or push.
 - docs/pipeline.md, docs/data.md: run order, the data folder's layers.
 - docs/man/: man pages for the tools run by hand (index: intro.1.md).
@@ -31,9 +31,9 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 ## Rules
 - This repo is public. Committed files use generic examples only: no names of
   living people, kit IDs, segment data or credentials.
-- Genetic data stays in `data/` (git-ignored). Never stage anything from it on
-  the public line; private files live only in the one `PRIVATE:` commit
-  (docs/privacy-workflow.md). Never push `private`.
+- Family data lives outside the repository, in the family's data folder
+  (`../Data/<family>/`, found through `family.toml`, a git-ignored link;
+  docs/privacy-workflow.md). Nothing private is committed.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
   `kits.py` and `family.toml`); keep vendor quirks there.
 - Before committing: `uv run ruff check .`, `uv run vulture`,

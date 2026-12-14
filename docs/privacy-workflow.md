@@ -1,161 +1,77 @@
-# Public and private changesets
+# Private data and the public repository
 
 The code and ideas are public; the family's DNA and research notes are not.
-The history keeps them apart as two lines, the private one a superset of the
-public one:
+They live in separate folders, so the repository holds nothing private
+(2026-12-14, decisions.md; before, one `PRIVATE:` commit on top of `main`
+carried the data, retired with this layout):
 
 ```
-private   PRIVATE: family data, config, research log
-   |
-main      public commits: code, examples/family.example.toml, schema docs, README
-   |
-  ...     (pushed to origin/main and the gist)
+Synthetic genealogy/
+  Src/            this repository: code, docs, examples (public)
+  Data/<family>/  a family's data folder (private): family.toml, input/,
+                  notes/, store/, cache/, output/ (data.md)
+  Data/Shared/    the shared store: the archive shelf, reference files
 ```
 
-- **Public** (`main`): generic code. Everything family-specific is read
-  from `family.toml`; `examples/family.example.toml` shows the format with made-up
-  values.
-- **Private** (`private`): one commit, subject starting `PRIVATE:`, holding
-  `data/` (with the research entries in `data/notes/research/`),
-  `family.toml`, `donors.csv` and `.vscode/`.
-- `.gitignore` lists the private paths, so a public commit cannot pick them
-  up by accident. In the private commit they are force-added; once tracked,
-  git and jj keep tracking them.
-- Never push `private`. Two guards, set up once per clone:
-  - git: `git config core.hooksPath hooks` (runs `hooks/pre-push`)
-  - jj (which does not run git hooks):
-    `jj config set --repo git.private-commits 'private:: | description(glob:"PRIVATE:*")'`
+- A family is found through its `family.toml`: `FAMILY_CONFIG=PATH`, or
+  `Src/family.toml`, a git-ignored link to the default family's
+  (`ln -s ../Data/<family>/family.toml family.toml`). Paths inside it
+  (`data_dir = "."`, `[shared] dir = "../Shared"`) are read from the
+  file's own folder, wherever it is linked from.
+- Private files that stay in the checkout are git-ignored: the
+  `family.toml` link, an agent's local instructions (`CLAUDE.local.md`)
+  and its skills (`.claude/skills/`), which name the family's cloud
+  folders. `.gitignore` also keeps the old private paths (`data/`,
+  `data-*/`), so a copy kept in the checkout the old way cannot be
+  committed by accident.
+- The guard against pushing a private commit stays set up, cheap
+  insurance: git `git config core.hooksPath hooks` (`hooks/pre-push`); jj
+  `jj config set --repo git.private-commits 'description(glob:"PRIVATE:*")'`.
 
 ## Backing up the private side
 
-The `private` commit is history, not a backup: it never leaves this
-computer. The private files that cannot be rebuilt are therefore also kept
-in a private cloud folder (Google Drive here), laid out like the data folder
-([data.md](data.md)):
+The data folder is not versioned. Its hand-kept files, which cannot be
+rebuilt, are copied as plain text to a private cloud folder (Google Drive
+here), at most daily, laid out like the data folder ([data.md](data.md)):
 
-| Local | Cloud | How |
+| Local (`Data/<family>/`) | Cloud | How |
 | --- | --- | --- |
 | `family.toml` | `<project>/config/` | `backup.py` tracks it |
-| `data/notes/**` (errata, place map, research entries) | `<project>/notes/...` | `backup.py` tracks it |
-| `data/store/tree_edits.json`, `tree_notes.md` | `<project>/store/` | `backup.py` tracks it |
-| `PRIVATE_NOTES.md` (the shared summary for chats) | the mailbox folder (`Claude/`) | `backup.py` tracks it |
-| `docs/concepts.md`, `glossary.md`, `decisions.md`, `roadmap.md`, `CHANGELOG.md` (public) | the mailbox folder (`Claude/`) | `backup.py` tracks them: copied so a chat that cannot reach GitHub reads the current terms |
-| small Markdown reports in `data/output/` (revelations, prospects, relationship_check, icw_report, errata_report) | `<project>/reports/` | `backup.py` tracks them: rebuilt, copied only so a chat working from the cloud can read the latest results |
-| `data/input/*` downloads that did not come from the cloud | the archive folders they belong in, named by the archive's own rule | by hand, or by a session through the connector when small |
-| `data/output/`, `data/cache/`, `data/store/tree.sqlite` | not backed up | rebuilt by `sg pipeline` |
-| `data/output/` (+ `notes/`, optionally `input/`), as one dated zip | `<project>/snapshots/`, when wanted | `sg backup snapshot [--input]`, for reading elsewhere ([data.md](data.md)) |
+| `notes/**` (errata, place map, research entries) | `<project>/notes/...` | `backup.py` tracks it |
+| `store/tree_edits.json`, `tree_notes.md` | `<project>/store/` | `backup.py` tracks it |
+| `PRIVATE_NOTES.md` (beside the maintainer's `family.toml`) | the mailbox folder (`Claude/`) | `backup.py` tracks it |
+| `docs/concepts.md`, `glossary.md`, `decisions.md`, `roadmap.md`, `CHANGELOG.md` (public) | the mailbox folder | `backup.py` tracks them, for chats that cannot reach GitHub |
+| small Markdown reports in `output/` | `<project>/reports/` | `backup.py` tracks them, for reading away from this computer |
+| `input/*` downloads that did not come from the cloud | the archive folders they belong in | by hand, or through the connector when small |
+| `output/`, `cache/`, `store/tree.sqlite` | not backed up | rebuilt by `sg pipeline` |
+| the shared store (`Data/Shared/`) | not backed up | the shelf is refetched from Riksarkivet (slowly; pages behind the login need it), reference files from their public sources |
 
-- `sg backup status` lists hand-kept files that are new or changed
-  since the last backup; after uploading them, `sg backup mark`
-  records the new checksums (in `data/cache/backup_state.json`).
-- A connector can carry only small text files through a session; binary or
-  multi-megabyte downloads (AutoCluster zips, GEDCOM exports, raw kits) go by
-  hand or through a local sync client.
+- `sg backup status` lists hand-kept files that are new or changed since
+  the last backup; after uploading them, `sg backup mark` records the new
+  checksums (in `cache/backup_state.json`).
+- A connector carries only small text files; binary or multi-megabyte
+  downloads go by hand or through a local sync client.
 - Restoring: copy the cloud folder's files back into the same places, then
-  `sg pipeline` rebuilds everything else (`sg tree_store rebuild`
-  replays the store edits).
-- The `private` commit keeps tracking the same files, so local history and
-  the cloud copy are two independent safety nets.
+  `sg pipeline` rebuilds everything else (`sg tree_store rebuild` replays
+  the store edits).
+- A snapshot (`sg backup snapshot`, site(1)) is a copy for reading
+  elsewhere, not a backup.
 
-Notebooks go public with outputs stripped and example names; outputs, if
-kept, belong to the private commit. `segments.ipynb` (the 2021 heatmap) is
-retired; its 2021 real-name outputs survive in its 2021 commits on
-origin/main (published then, deliberately kept) and in the jj operation log
-(`jj op log`).
+Notebooks go public with outputs stripped and example names.
+`segments.ipynb` (the 2021 heatmap) is retired; its 2021 real-name outputs
+survive in its 2021 commits on origin/main (published then, deliberately
+kept).
 
-## With jj (colocated)
+## Parallel sessions
 
-Once: `brew install jj`, then in the repo `jj git init --colocate`. Existing
-branches become bookmarks `main` and `private`.
+Each task gets its own working copy: a git worktree (`.claude/worktrees/`
+for agent sessions) or a jj workspace. A new working copy has no
+`family.toml` link, since it is ignored: set `FAMILY_CONFIG` to the
+family's `family.toml`, or link it as above. Every working copy then reads
+and writes the same data folder, so only one pipeline runs at a time (it
+takes a lock).
 
-Work always happens on top of `private`, so the data is on disk:
-
-```bash
-jj new private                      # working-copy change on top of private
-```
-
-When a piece of work is public, give it a home below `private` and move the
-files there; descendants rebase automatically:
-
-```bash
-jj new --no-edit --insert-before private -m "Place matches on X"   # empty public change
-jj squash --into 'description(substring:"Place matches on X")' some_module.py   # or -i to pick hunks
-jj bookmark set main -r 'private-'                                  # main = tip of public line
-```
-
-Private additions go into the private change:
-
-```bash
-jj file track --include-ignored data/new_export.csv   # private paths are ignored;
-                                    # without the flag jj silently skips them
-jj squash --into private data/new_export.csv
-```
-
-Small fixes to a public change that is not pushed yet can amend it directly
-(bookmarks follow the rewrite):
-
-```bash
-jj squash --into main docs/privacy-workflow.md
-```
-
-Publish the public line only (`main` on GitHub; there is no `master`):
-
-```bash
-jj bookmark track main@origin       # once: local main follows origin's main
-jj git push --remote origin -b main # never --all
-```
-
-With `git.private-commits` set, jj refuses any push that would include a
-private commit (try `--dry-run`).
-
-jj tracks the executable bit even where git has `core.fileMode = false`;
-a file that is executable on disk but not in git shows up as a mode change
-(`chmod 644` it).
-
-### Parallel sessions (several agents or terminals at once)
-
-jj has no uncommitted state: every jj command snapshots the working copy
-into `@`, so nothing is ever "unstaged". The flip side is that everyone
-working in **one folder shares one `@`**, and their edits mix in it. Two
-ways to keep parallel work apart:
-
-- **Best: one jj workspace per parallel task.** Each workspace has its own
-  working copy and its own `@`, on top of `private` so the data is on disk:
-
-  ```bash
-  jj workspace add ../genealogy-<task> -r private   # once per task
-  # ... work there; jj sees every workspace's commits ...
-  jj workspace forget genealogy-<task> && rm -rf ../genealogy-<task>
-  ```
-
-  Ignored private files (`data/` exports that aren't tracked, notes such
-  as PRIVATE_NOTES.md) are not copied into a new workspace; link or copy
-  what the task needs.
-- **When sharing one folder anyway**, move only your own paths:
-  - `jj squash --from @ --into <change> <your paths>` and never a bare
-    `jj squash`, which would take another session's edits along;
-  - check `jj st` right before each step, and leave changes you didn't make
-    in `@`.
-
-Publishing while another task has unpushed public commits: put yours
-directly on top of what is already published (`main@origin`) and push that
-commit alone; jj rebases the others' commits onto it, contents unchanged, and
-`main` stays at the public tip:
-
-```bash
-jj new --no-edit --insert-after main@origin -m "Your change"
-jj squash --from @ --into 'description(substring:"Your change")' <your paths>
-git push origin "$(jj log --no-graph -T commit_id -r 'description(substring:\"Your change\")'):main"
-```
-
-## With plain git
-
-Switching to `main` removes the private files from the working tree (they
-are tracked only in `private`), so make public commits in a separate
-worktree and rebase:
-
-```bash
-git worktree add ../genealogy-public main
-# edit and commit in ../genealogy-public
-git rebase main private
-```
+With jj (colocated, optional), everyone working in one folder shares one
+`@`: move only your own paths (`jj squash --from @ --into <change> <your
+paths>`, never a bare `jj squash`), and check `jj st` right before each
+step. Publish the public line only: `jj git push --remote origin -b main`.
