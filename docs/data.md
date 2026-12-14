@@ -1,7 +1,11 @@
 # Data folder and viewing the results
 
-The data folder (`data/`, set by `data_dir` in `family.toml`) is private and
-not versioned on the public line. It is split by what a file *is*:
+The data folder (set by `data_dir` in `family.toml`, read from that file's
+own folder) is private and lives outside the repository: `Data/<family>/`
+beside `Src/`, the family's `family.toml` in it
+([privacy-workflow.md](privacy-workflow.md)); a quick start may keep
+`family.toml` and `data/` in the checkout, both git-ignored. It is split by
+what a file *is*:
 
 | Folder | Holds | Written by code? | Back up? |
 | --- | --- | --- | --- |
@@ -21,7 +25,44 @@ unless it is one of the known notes, store or cache files (`config.py`).
 
 New downloads go into `input/`; the next pipeline run picks them up through
 `family.toml`. Public reference data (the gazetteer of places and its
-caches) is not here but in `gazetteer/`, on the public line.
+caches) is not here but in `gazetteer/`, on the public line; the archive
+shelf and other reference files are in the shared store (below).
+
+## Audiences and the shared store
+
+Data is sorted by kind, each kind with one home (decisions.md,
+2026-12-14):
+
+| Kind | Examples | Home |
+|---|---|---|
+| reference | gazetteer, genetic map, historic maps, archive pages older than 110 years | `gazetteer/` (public line); the shared store |
+| licensed | pages behind Riksarkivet's login, and what is read from them | the shared store's shelf, and the family's outputs; never in a contributor's or public build |
+| family-private | accessions, hand-kept notes, store edits; DNA the strictest | the family's data folder |
+| rebuilt | caches, outputs | the family's data folder |
+
+The **shared store** is a folder outside any family, named in each
+family's `family.toml`:
+
+```toml
+[shared]
+dir = "../Shared"            # beside the family's folder, in Data/
+```
+
+| In it | Holds | Used by |
+|---|---|---|
+| `archive/` | the archive shelf: volumes, images, OCR, `families.txt` (who uses it), the login cookie | shelf(1) and its readers, the views' ⌂ links, snapshots |
+| `reference/` | reference files named in `family.toml` by a relative path, e.g. `[genetic_map] dir = "genetic_map/hapmap2_grch37/autosomes"` | `config.reference`; a path not found there is read from `input/` |
+
+Without `[shared]`, both fall back to the data folder (`<data_dir>/archive`,
+`input/`). Families point to the store and never copy it. It is one
+machine's folder today; it is the seed of the **commons** (decisions.md),
+which a later step may publish.
+
+A build of the views is for an **audience**: the maintainer (`data/output`
+itself, served by `sg serve`), a contributor (`sg site --for contributor`,
+the folder a snapshot zips: the licence rule applied) or the public (not
+built yet: the living and DNA rules are not tagged in the views). The
+rules are declared together in `sg/site.py` (site(1)).
 
 ## Viewing the results without Claude
 
@@ -40,21 +81,25 @@ cdnjs, tiles from OpenStreetMap; the tile servers refuse pages opened as
 files), a current browser (the data is unpacked with
 `DecompressionStream`: Chrome 80, Firefox 113, Safari 16.4), and that
 whoever reaches the server may see names and DNA results. Geography's
-link points to serve.py's default address, `127.0.0.1:8000`. The index
+link points to serve.py's default address, `127.0.0.1:8000`. The home
 page notes when it is opened as a file. To use everything:
 
 ```bash
 sg serve
 ```
 
-writes `data/output/index.html` (every output with a one-line description,
+writes `data/output/outputs.html` (every output with a one-line description,
 and the research notes, served read-only from `data/notes` under `/notes/`)
 and serves `data/output` at <http://127.0.0.1:8000>, on this machine only.
+The address opens on the home page (`index.html`, the pipeline's `home`
+step): a search over the tree's people and the cited parishes that opens
+each in the views that can show it, the views with a line on each, and a
+link to the list of outputs.
 `--lan` opens it to the local network and prints the address to share
 (this machine's IP and its `.local` name). There is no password, so use it
 on a home network only and stop it when done.
 With Docker instead of a local Python (run `sg serve --index` once
-for the index page):
+for the list of outputs):
 
 ```bash
 docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/data/output:/srv:ro" -v "$PWD/data/notes:/srv/notes:ro" python:3.12-slim python -m http.server 8000 --directory /srv

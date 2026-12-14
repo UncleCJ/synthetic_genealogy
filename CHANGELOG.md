@@ -19,6 +19,32 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `gazetteer/oldmaps.toml` becomes a layer under the events, placed by a
   least-squares affine fit that reports how far each point misses. No map
   has matched points yet.
+- **Data by kind, audiences, the commons** (decisions.md): reference and
+  licensed data in a **shared store** outside any family (`[shared] dir`
+  in family.toml; data.md, "Audiences and the shared store"): the
+  archive shelf (`archive/`, one for every family, `config.shelf`) and
+  reference files (`reference/`, `config.reference`; the genetic map
+  moved there from a family's downloads). A second family's copy of the
+  shelf merged into it.
+- **Builds for an audience** (`sg site`, site(1)): the views for a
+  contributor as a folder, the licence rule (110 years) declared in
+  `sg/site.py` with the living and DNA rules beside it; `sg backup
+  snapshot` zips that build. An undeclared table of read text stops it;
+  there is no public build yet.
+- **Home page** (`index.html`, `sg home`, a pipeline step): search the
+  tree's people and the cited parishes and open each in the views that
+  can show it; the views with a line on each. serve.py's list of every
+  output moved to `outputs.html`.
+- **The project folder:** the repository holds nothing private. Beside
+  it, `Data/<family>/` (each family's data folder with its
+  `family.toml`, found through `FAMILY_CONFIG` or a git-ignored link)
+  and `Data/Shared/` (the shared store); the `PRIVATE:` commit is retired
+  (privacy-workflow.md).
+- **Frames** (decisions.md): lineage codes belong to a root person's
+  frame, the proband being a family's default; `lineage.translate` moves
+  a code between frames through a shared ancestor. The DNA Painter export
+  writes each donor's codes in her own frame: the mother's painting now
+  has her father's side in the upper lane, which before held nothing.
 - **Work list by generation:** a second order groups every task under
   the ancestor it belongs to, generation by generation (F before M), the
   ancestor first, then siblings and other relatives, newest first, with a

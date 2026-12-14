@@ -506,6 +506,13 @@ ordered by what they give for the effort.
   the snapshot (small, unlike the 1.2 GB shelf), a review that runs on
   `serve.py` alone, and judgements saved into the snapshot's
   `notes/reviews.tsv`, to be sent back and merged.
+- **Snapshot deltas** (asked 2026-12-14): a contributor receives
+  snapshots and runs them with uv; as the shelf grows, a snapshot could
+  carry only what changed since the last one sent (a manifest of
+  checksums in each, `--since` an earlier one), unpacked over it.
+- **A public build on GitHub Pages:** the living and DNA rules tagged in
+  the views (site(1)), people dead more than 100 years let through, then
+  `sg site --for public` published.
 - Architecture pictures for packaging the views (say as an iPad
   app): one diagram per question (data, views, what runs where), none
   yet beyond the layer sketch in architecture.md.
@@ -519,6 +526,17 @@ ordered by what they give for the effort.
   decided, with its assumptions, before it is built. Archives' data
   repeats parish and volume strings on every row (it gzips about 25
   times smaller).
+- **Frames instead of one proband** (decided 2026-12-14, decisions.md):
+  codes per donor's frame, translated through shared ancestors; colours
+  keyed to ancestors; a custodian beside each borrowed kit. `proband`
+  appears in 29 modules. 12-14: `lineage.translate` moves a code
+  between frames through a shared ancestor (`ROLE_FRAME` places a parent
+  donor); the DNA Painter export uses it, so the mother's backup and
+  painting read from her own frame. Open: the other places that take the
+  proband's codes for every donor (locus view, match view, placement),
+  donors placed in the tree rather than by role, a check on simulated
+  data (`simulate.py`), then a cousin's kit held by a custodian, whose
+  frame meets the family's only above one couple.
 - Lineage colours (one scheme, described in `lineage.py`), open: pedigree
   collapse gives one person several codes, and the lens takes the first;
   relatives off the direct line carry no code, so no colour; unvalidated

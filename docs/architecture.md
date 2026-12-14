@@ -54,7 +54,8 @@ a check says so.
 ## Setup and shared helpers (`sg/common`)
 
 - `config.py`: loads `family.toml` (or `FAMILY_CONFIG`) and resolves file
-  names into the data folder's layers.
+  names into the data folder's layers, and the shared store's shelf and
+  reference files (`shelf`, `reference`).
 - `kits.py`: builds kit dicts (subject, sex, platform, date, segments, keys)
   from the segment lists in `family.toml`, including one-to-many files
   (`partial`) and earlier accessions.
@@ -280,7 +281,8 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
 Pages made of lenses on one focus ([lenses.md](lenses.md)).
 
 - `dnapainter_export.py`: the computed painting back as DNA Painter
-  backups and PNGs, each block with its support.
+  backups and PNGs, each block with its support; codes written in each
+  donor's own frame (`lineage.translate`), colours keyed to the ancestor.
 - `match_view.py`: a match-centred chromosome browser and research report,
   with or without a research entry: for a confirmed identity, each donor's
   relationship, expected and observed cM, odds and whether the placement
@@ -341,6 +343,10 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   `sg places_rules trace <regex>` prints how matching place strings and
   citations are read by both parsers (volumes and gazetteer), for
   troubleshooting.
+- `homeview.py`: the home page (`index.html`): a search over the tree's
+  people and the cited parishes, each opening in the views that can show
+  it through links.js's `linkTo`; the views with a line on each; a link to
+  serve.py's list of outputs (`outputs.html`).
 - `showcase.py`: pseudonymised copies of the views and the README's
   screenshots, with a check for names and ids.
 
@@ -351,10 +357,15 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
 - `pipeline.py`: runs the chain in order (smoke tests first) and logs each
   step to `data/output/pipeline_log.md`, one file per run in
   `data/output/logs/`.
-- `serve.py`: an index of `data/output` (plus the research notes,
-  read-only), served on 127.0.0.1 ([data.md](data.md)).
+- `serve.py`: a list of `data/output` (`outputs.html`, plus the research
+  notes, read-only), served on 127.0.0.1 with the home page at `/`
+  ([data.md](data.md)).
 - `backup.py`: `status` / `mark` for the hand-kept files, `snapshot` for a
-  data export, a dated zip ([privacy-workflow.md](privacy-workflow.md)).
+  data export, a dated zip of the contributor's build ([privacy-workflow.md](privacy-workflow.md)).
+- `site.py`: a build of the views for an audience (me, contributor,
+  public) as a folder, and the rules that decide what each may see
+  (licence, living, DNA) declared together; `backup snapshot` zips its
+  contributor build ([data.md](data.md#audiences-and-the-shared-store)).
 - `research_log.py`: checks research entries, writes the index, creates
   and looks up entries ([schema](../research/README.md)).
 - `hooks/pre-push`: refuses to push private commits from git; jj has its
