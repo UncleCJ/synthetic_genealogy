@@ -38,9 +38,6 @@ ROOT = config.ROOT
 # Rebuilt reports copied to Drive for reading (small Markdown only).
 REPORTS = ("revelations.md", "prospects.md", "relationship_check.md",
            "icw_report.md", "errata_report.md")
-# Public docs copied beside PRIVATE_NOTES.md for claude.ai chats.
-DOCS = ("docs/concepts.md", "docs/glossary.md", "docs/decisions.md",
-        "docs/roadmap.md", "CHANGELOG.md")
 
 
 def files(cfg):
@@ -52,9 +49,6 @@ def files(cfg):
     notes_md = home.parent / "PRIVATE_NOTES.md"
     if notes_md.exists():
         out["PRIVATE_NOTES.md"] = (notes_md, "Claude")
-    if notes_md.exists():   # public docs, copied for chats that cannot reach GitHub
-        for name in DOCS:
-            out[name] = (ROOT / name, "Claude")
     notes = D / "notes"
     if notes.is_dir():
         for p in sorted(notes.rglob("*")):

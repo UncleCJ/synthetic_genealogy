@@ -40,7 +40,6 @@ here), at most daily, laid out like the data folder ([data.md](data.md)):
 | `notes/**` (errata, place map, research entries) | `<project>/notes/...` | `backup.py` tracks it |
 | `store/tree_edits.json`, `tree_notes.md` | `<project>/store/` | `backup.py` tracks it |
 | `PRIVATE_NOTES.md` (beside the maintainer's `family.toml`) | the mailbox folder (`Claude/`) | `backup.py` tracks it |
-| `docs/concepts.md`, `glossary.md`, `decisions.md`, `roadmap.md`, `CHANGELOG.md` (public) | the mailbox folder | `backup.py` tracks them, for chats that cannot reach GitHub |
 | small Markdown reports in `output/` | `<project>/reports/` | `backup.py` tracks them, for reading away from this computer |
 | `input/*` downloads that did not come from the cloud | the archive folders they belong in | by hand, or through the connector when small |
 | `output/`, `cache/`, `store/tree.sqlite` | not backed up | rebuilt by `sg pipeline` |

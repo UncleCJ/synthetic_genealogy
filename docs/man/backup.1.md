@@ -72,8 +72,7 @@ guesses, thumbnails or covers. On a shelf of 1,400 images, about a third.
 
 ## FILES
 
-Tracked: `family.toml`; for the main family also `PRIVATE_NOTES.md` and
-`docs/concepts.md`, `glossary.md`, `decisions.md`, `roadmap.md`, `CHANGELOG.md` (for chats that cannot reach GitHub);
+Tracked: `family.toml`; for the main family also `PRIVATE_NOTES.md`;
 everything under the data folder's `notes/` except `INDEX.md`; the store's
 `tree_edits.json` and `tree_notes.md`; and the small Markdown reports in
 `output/` (read-only copies).

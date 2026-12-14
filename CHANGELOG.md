@@ -55,6 +55,8 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `notes/accessions.toml`, which `config.load` merges like
   `assertions.toml`; family.toml keeps the settings
   (`examples/accessions.example.toml`).
+- **Backup without doc copies:** `sg backup` no longer copies the public
+  docs to the mailbox folder for chats; they are read on GitHub.
 - **Work list by generation:** a second order groups every task under
   the ancestor it belongs to, generation by generation (F before M), the
   ancestor first, then siblings and other relatives, newest first, with a
