@@ -4,6 +4,9 @@ F for father and M for mother ("MFF" is the mother's father's father).
 Codes are kept at full depth; GRANDPARENTS and grandparent() are for the
 places that work at grandparent level, not a reason to truncate stored codes.
 
+    translate("MFF", "M", "")     "FF": a code moved to another frame
+                                  through a shared ancestor (here the
+                                  mother's: her father's father)
     ahnentafel("FMMF") == 22      father 2n, mother 2n + 1, proband 1
     from_ahnentafel(22) == "FMMF"
     common_prefix(["FMF", "FMM"]) == "FM"
@@ -32,6 +35,24 @@ Kinship: TypeAlias = Literal["self", "ancestor", "relative", "spouse of relative
 # a match descending from a grandparent couple shares DNA on both of its
 # grandparents: at least this share of the pair, and this much in all
 COUPLE_MIN_SHARE, COUPLE_MIN_CM = 0.25, 100.0
+
+
+# Where each donor role stands in the proband's frame (decisions.md, "frame"):
+# a child is the proband's frame (full siblings share it), a parent one step up.
+ROLE_FRAME = {"child": "", "mother": "M", "father": "F"}
+
+
+def translate(code: str | None, here: str, there: str) -> str | None:
+    """A lineage code moved from one frame to another through an ancestor
+    both frames reach: `here` is that ancestor's code in the code's frame,
+    `there` its code in the other. None when the code does not pass through
+    it, so it lies outside the other frame. Up to a parent's frame
+    (translate(c, "M", "")) a code loses its first letter; down to a
+    child's (translate(c, "", "M")) it gains one; between cousins, `here`
+    and `there` are a shared ancestor's two codes."""
+    if code is None or not code.startswith(here):
+        return None
+    return there + code[len(here):]
 
 
 def ahnentafel(code: str | None) -> int:

@@ -116,16 +116,19 @@ def _support_text(r):
     return t
 
 
-def backup(profile, sex, blocks, segs, deep, tree, proband, strip=0, min_cM=12.0,
+def backup(profile, sex, blocks, segs, deep, tree, proband, frame="", min_cM=12.0,
            tree_min_cM=7.0, label=""):
     """blocks: phased grandparent segments (subject, chrom, start, end,
-    lineage, snps) or empty; segs: placed segments of one donor."""
+    lineage, snps) or empty; segs: placed segments of one donor. Codes
+    come in the proband's frame and are written in the donor's (frame:
+    the donor's own code there, lineage.ROLE_FRAME); colours stay keyed to
+    the ancestor. A segment outside the donor's frame is left out."""
     groups, gidx, out = [], {}, []
 
     def group(code, kind):
         key = (code, kind)
         if key not in gidx:
-            own = code[strip:]
+            own = lin.translate(code, frame, "")
             names = couple_names(tree, proband, code)
             if kind == "block":
                 name = f"{own} phased copy ({names or code})"
@@ -134,14 +137,14 @@ def backup(profile, sex, blocks, segs, deep, tree, proband, strip=0, min_cM=12.0
             gidx[key] = len(groups)
             groups.append(dict(name=name, side="pat" if own[0] == "F" else "mat",
                                color=_shade(code, pale=(kind == "block")),
-                               notes=f"\n\n{label}: {'visual-phasing block' if kind == 'block' else 'placed match segments'}, lineage {code} relative to the siblings\n",
+                               notes=f"\n\n{label}: {'visual-phasing block' if kind == 'block' else 'placed match segments'}, lineage {own} from the donor ({code} from the proband)\n",
                                ancestor=1, order=len(groups), spec=""))
         return gidx[key]
 
     sid = 0
     sup = {(r.chrom, r.start, r.end): r for r in block_support(blocks, segs, deep, min_cM, tree_min_cM).itertuples()}
     for b in blocks.itertuples():
-        if b.lineage not in BASE:
+        if b.lineage not in BASE or not lin.translate(b.lineage, frame, ""):
             continue
         sid += 1
         r = sup.get((str(b.chrom), int(b.start), int(b.end)))
@@ -149,7 +152,7 @@ def backup(profile, sex, blocks, segs, deep, tree, proband, strip=0, min_cM=12.0
         out.append(dict(chromosome=str(b.chrom), start=str(int(b.start)), end=str(int(b.end)),
                         group=group(b.lineage, "block"), id=sid, cM="", SNPs=str(int(b.snps)),
                         notes=f"{label}: phased block, {b.snps} informative SNPs{support}",
-                        match=f"Phased {b.lineage[strip:]} block", certainty=2))
+                        match=f"Phased {lin.translate(b.lineage, frame, '')} block", certainty=2))
     for s in segs.itertuples():
         gp = s.grandparent
         if gp not in BASE or str(s.chrom) == "X":
@@ -161,7 +164,7 @@ def backup(profile, sex, blocks, segs, deep, tree, proband, strip=0, min_cM=12.0
                 code = d
             else:
                 note = f" Tree path {d} disagrees with placement {gp}."
-        if s.cM < (tree_min_cM if d else min_cM):
+        if s.cM < (tree_min_cM if d else min_cM) or not lin.translate(code, frame, ""):
             continue
         sid += 1
         out.append(dict(chromosome=str(s.chrom), start=str(int(s.start)), end=str(int(s.end)),
@@ -173,10 +176,10 @@ def backup(profile, sex, blocks, segs, deep, tree, proband, strip=0, min_cM=12.0
     return (f"{profile}{sex}" + json.dumps(out, ensure_ascii=False, separators=(",", ":"))
             + json.dumps(groups, ensure_ascii=False, separators=(",", ":"))
             + f"Generated {label}. Phased blocks (pale) and placed match segments; "
-              "lineage codes relative to the siblings.")
+              "lineage codes from the donor; colours keyed to the ancestor.")
 
 
-def plot(profile, blocks, segs, deep, path, min_cM=12.0, strip=0):
+def plot(profile, blocks, segs, deep, path, min_cM=12.0, frame=""):
     """One donor: two lanes per chromosome (paternal above maternal), phased
     blocks as pale background, placed match segments on top."""
     import matplotlib.pyplot as plt
@@ -188,17 +191,19 @@ def plot(profile, blocks, segs, deep, path, min_cM=12.0, strip=0):
     for i, chrom in enumerate([str(c) for c in range(1, 23)]):
         y = i * 1.0
         for b in blocks[blocks.chrom.astype(str) == chrom].itertuples():
-            if b.lineage in BASE:
-                lane = 0 if b.lineage[0] == "F" else 0.42
+            own = lin.translate(b.lineage, frame, "")
+            if b.lineage in BASE and own:
+                lane = 0 if own[0] == "F" else 0.42
                 ax.barh(y + lane, (b.end - b.start) / 1e6, left=b.start / 1e6, height=0.4,
                         color=_shade(b.lineage, pale=True), lw=0)
         d = segs[(segs.chrom.astype(str) == chrom) & segs.grandparent.isin(list(BASE))]
         for s in d.itertuples():
             code = deep.get(s.match_key, "")
             code = code if code.startswith(s.grandparent) else s.grandparent
-            if s.cM < (7 if code != s.grandparent else min_cM):
+            own = lin.translate(code, frame, "")
+            if s.cM < (7 if code != s.grandparent else min_cM) or not own:
                 continue
-            lane = 0 if s.grandparent[0] == "F" else 0.42
+            lane = 0 if own[0] == "F" else 0.42      # the donor's father's side above
             deep_seg = len(code) > 2
             c = _shade(code)
             used[code] = c
@@ -208,7 +213,7 @@ def plot(profile, blocks, segs, deep, path, min_cM=12.0, strip=0):
     for r in sup.itertuples():           # support, written on blocks wide enough to hold it
         if (r.end - r.start) < 12e6 or not (r.n or r.tree_agree or r.tree_disagree):
             continue
-        y = (int(r.chrom) - 1) + (0 if r.lineage[0] == "F" else 0.42)
+        y = (int(r.chrom) - 1) + (0 if (lin.translate(r.lineage, frame, "") or "M")[0] == "F" else 0.42)
         t = f"{r.n}" + (f"  ✓{r.tree_agree}" if r.tree_agree else "") + (f" ✗{r.tree_disagree}" if r.tree_disagree else "")
         ax.text((r.start + r.end) / 2e6, y + 0.02, t, ha="center", va="center", fontsize=5.5,
                 color="#b00020" if r.tree_disagree else "#333", zorder=5)
@@ -217,7 +222,7 @@ def plot(profile, blocks, segs, deep, path, min_cM=12.0, strip=0):
     ax.set_xlabel("Mb (GRCh37)")
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
-    handles = [Patch(color=c, label=k[strip:]) for k, c in sorted(used.items(), key=lambda kv: (len(kv[0]), kv[0]))]
+    handles = [Patch(color=c, label=lin.translate(k, frame, "")) for k, c in sorted(used.items(), key=lambda kv: (len(kv[0]), kv[0]))]
     ax.legend(handles=handles[:24], loc="lower right", fontsize=7, frameon=False, ncol=2,
               title="placed match segments (deep codes: tree-linked)", title_fontsize=7)
     head = (f"{profile}: phased grandparent copies (pale) and placed match segments ≥ {min_cM:g} cM "
@@ -249,17 +254,17 @@ def main(min_cM=12.0):
     for key, p in cfg["people"].items():
         if p.get("role") not in ("child", "mother"):
             continue
-        strip = 1 if p["role"] == "mother" else 0
-        b = blocks[blocks.subject == key] if strip == 0 else blocks.iloc[0:0]
+        frame = lin.ROLE_FRAME[p["role"]]       # the donor's code in the proband's frame
+        b = blocks[blocks.subject == key] if frame == "" else blocks.iloc[0:0]
         s = segs[segs.subject == key]
         if s.empty:
             continue
         sex = {"M": "Male", "F": "Female"}.get(p.get("sex"), "")
         name = f"{config.display_name(cfg, key)} phased {pd.Timestamp.today().date()}"
-        text = backup(name, sex, b, s, deep, tree, proband, strip=strip, min_cM=min_cM, label=label)
+        text = backup(name, sex, b, s, deep, tree, proband, frame=frame, min_cM=min_cM, label=label)
         out = D / f"dnapainter_phased_{key}.txt"
         out.write_text(text, encoding="utf-8")
-        plot(config.display_name(cfg, key), b, s, deep, D / f"painting_{key}.png", min_cM, strip)
+        plot(config.display_name(cfg, key), b, s, deep, D / f"painting_{key}.png", min_cM, frame)
         if len(b):
             outputs.write(D, f"painting_support_{key}.csv", block_support(b, s, deep, min_cM))
         n = text.count('"chromosome"')
