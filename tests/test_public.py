@@ -119,6 +119,22 @@ class Views(unittest.TestCase):
         self.assertEqual(len(a["rows"]), 1)
         self.assertEqual((a["rows"][0]["shelf_image"], a["rows"][0]["notes"], a["proband"]), ("", "", "Proband"))
 
+    def test_archives_source_span(self):
+        """An archive's span in the source's name blanks the name, not the citation."""
+        rows = [{"mh_id": "I4", "event_date": "1890", "source_title": "Exempel kyrkoarkiv (1643-1999)",
+                 "url": "https://example.org/records-1860-1947"}]
+        a = public.archives(dict(rows=rows), {"I4"}, LAST)
+        self.assertEqual([(r["event_date"], r["source_title"], r["url"]) for r in a["rows"]], [("1890", "", "")])
+        self.assertEqual(public.verify(a, LAST), [])
+
+    def test_archives_late_death(self):
+        """An open person who died after the cutoff keeps the earlier citations."""
+        rows = [{"mh_id": "I4", "event_date": "1890", "years": "1885-1895", "label": "Anna Example (✻ 1870 † 1930)"},
+                {"mh_id": "I4", "event_date": "", "years": "1910-1925", "label": "Anna Example (✻ 1870 † 1930)"}]
+        a = public.archives(dict(rows=rows), {"I4"}, LAST)
+        self.assertEqual([r["label"] for r in a["rows"]], [f"Anna Example (✻ 1870 † after {LAST})"])
+        self.assertEqual(public.verify(a, LAST), [])
+
     def test_old_maps(self):
         layers = [{"img": "a.jpg", "year": 1688}, {"img": "b.jpg", "year": 1960}]
         by_place = {"P": [{"year": 1640, "image": "R1_00001", "full": "x/y.jpg"}, {"year": 1951}], "Q": [{"year": 1980}]}

@@ -247,13 +247,32 @@ def geography(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, 
 
 
 ARCHIVE_PRIVATE = ("shelf_image", "notes", "errata")     # the local shelf, and free text
+# what dates a citation: its event, and its volume's span (MyHeritage's, Riksarkivet's)
+ARCHIVE_DATES = ("event_date", "years", "ra_years")
+# a source's name and link: their years are the span of a whole archive or
+# collection ("Exempel kyrkoarkiv (1643-1999)"), not the record's date
+ARCHIVE_TITLES = ("source_title", "resourced", "url", "ra_note", "mh_volume", "cited_as")
+LATE_DEATH = re.compile(r"† (\d{4})")
+
+
+def archive_row(r: Mapping[str, Any], last: int) -> dict[str, Any] | None:
+    """A citation for the public build, or None when its event or its
+    volume runs past `last`. Shelf paths and free text go; a source name or
+    link mentioning a later year is blanked; a later death in the label
+    reads "† after LAST" (decisions.md, "The public build's rule")."""
+    if any(late(r.get(k), last) for k in ARCHIVE_DATES):
+        return None
+    label = LATE_DEATH.sub(lambda m: m[0] if int(m[1]) <= last else f"† after {last}", r.get("label") or "")
+    out = dict(r, label=label, **{k: "" for k in ARCHIVE_PRIVATE},
+               **{k: "" for k in ARCHIVE_TITLES if late(r.get(k), last)})
+    return None if late(out, last) else out      # a later year anywhere else: out, to be safe
 
 
 def archives(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, Any]:
-    """The archives' data: the citations of open people that mention no
-    later year, without shelf paths or free text; parishes as they are."""
-    rows = [dict(r, **{k: "" for k in ARCHIVE_PRIVATE}) for r in data["rows"]
-            if r.get("mh_id") in open_ and not late(r, last)]
+    """The archives' data: the citations of open people dated by their event
+    and their volume's span up to `last` (archive_row); parishes as they are."""
+    rows = [a for r in data["rows"] if r.get("mh_id") in open_
+            for a in [archive_row(r, last)] if a is not None]
     return dict(data, rows=rows, proband="Proband")
 
 

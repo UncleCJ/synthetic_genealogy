@@ -122,6 +122,10 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   people and 7,770 points on the map, 4,982 of 15,966 citations.
   Published on GitHub Pages from a `gh-pages` branch, one commit per
   build: https://unclecj.github.io/synthetic_genealogy/.
+  12-15: Archives dates a citation by its event and its volume's span
+  only: a later year in a source's name or link ("… kyrkoarkiv
+  (1643-1999)") blanks it, a later death in the label reads "† after
+  1916"; it dropped half the open people's citations before.
 - **Taint check** (`sg taint`, taint(1)): the families' names and kits
   (family.toml, `notes/taint.txt`) are tainted words; lines not yet
   pushed that carry one stop the commit checks and the pre-push hook. A
