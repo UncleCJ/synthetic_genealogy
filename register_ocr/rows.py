@@ -624,7 +624,7 @@ def cited_pages(root, refs):
 def unlabelled(lab, page):
     """Why a cited page has no guess: where it falls against the labels."""
     p = int(page)
-    return ("no page labels" if len(lab) < 2 else "past the last label" if p > max(lab)
+    return ("no page labels" if len(lab) < 2 else "past the last label" if p > shelf.riksarkivet.last_label(lab)
             else "before the first label" if p < min(lab) else "no page label")
 
 

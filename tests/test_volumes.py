@@ -175,8 +175,16 @@ class Homes(unittest.TestCase):
         self.assertEqual(riksarkivet.written_guess(w["X1"], 101, 90), [])             # written: no guess
         rows = [dict(ra_images="X1", page="101", image_no=""), dict(ra_images="X1", page="101", image_no="3"),
                 dict(ra_images="X1", page="7", image_no="")]
-        v.mark_shelf_images(rows, {"X1": {7: 40, 101: 40}})
+        v.mark_shelf_images(rows, {"X1": {7: 40, 101: 40}}, {})
         self.assertEqual([r.get("shelf_image") for r in rows], [40, None, 40])
+        self.assertEqual([r.get("shelf_how") for r in rows], ["page", None, "page"])
+        # no page map: the image the citation check read the row on, said so
+        rows = [dict(ra_images="X1", page="300", image_no="", mh_id="I1", volume="Socken A I/1"),
+                dict(ra_images="X1", page="301", image_no="", mh_id="I1", volume="Socken A I/1")]
+        checks = {("I1", "Socken A I/1", "300"): ("X1", "155", "counted by sides? p. 150, guessed 147-159: row found"),
+                  ("I1", "Socken A I/1", "301"): ("X1", "155", "counted by sides? p. 150, guessed 147-159: unsure")}
+        v.mark_shelf_images(rows, {"X1": {7: 40}}, checks)
+        self.assertEqual([(r["shelf_image"], r["shelf_how"]) for r in rows], [(155, "row found"), ("", "")])
 
     def test_side_page(self):
         """One label an image (each opening numbered once): a cited page past
@@ -186,6 +194,9 @@ class Homes(unittest.TestCase):
         self.assertEqual(ra.side_page(folio, 257), 128)
         self.assertIsNone(ra.side_page(folio, 150))           # labelled range: as cited
         self.assertEqual(ra.cited_guess(folio, 257, 220), list(range(130, 143)))
+        stray = {**folio, 1004: 211}                          # a lone "Sida 1004" on the next image
+        self.assertEqual((ra.last_label(stray), ra.side_page(stray, 257)), (200, 128))
+        self.assertEqual(ra.last_label({**folio, 210: 211}), 210)   # the run going on is no stray
         part = {p: p + 10 for p in range(1, 101)}            # labels stop at p. 100 of 220 images
         self.assertEqual(ra.cited_guess(part, 250, 220), list(range(127, 140)))
         pages = {p: (p + 1) // 2 + 5 for p in range(1, 401)}  # two pages an image: no halving

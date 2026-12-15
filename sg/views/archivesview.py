@@ -8,6 +8,33 @@ from sg.common import lineage
 from sg.views import viewkit
 
 
+# The row's fields, each with its public kind (sg/public.py, archive_row;
+# docs/decisions.md, "The public build's rule"): what a year after the
+# cutoff does there.
+#   date     dates the citation: a later year drops it
+#   label    the person's name and life years: a later death reads "† after"
+#   source   names or links a source, whose years are a whole archive's or
+#            collection's span: a later year blanks the field
+#   private  never public (free text, edit notes): always blank
+#   open     anything else: kept, and a later year drops the citation
+# A field without a kind stops the public build.
+FIELDS = {
+    "person": "open", "label": "label", "kin": "open", "branch": "open", "lineage": "open",
+    "event": "open", "event_date": "date", "event_place": "open", "tier": "open",
+    "resourced": "source", "parish": "open", "archive_code": "open", "volume": "open",
+    "series": "open", "vol": "open", "years": "date", "page": "open", "row": "open",
+    "farm": "open", "plac_detail": "open", "image_id": "open", "image_no": "open",
+    "shelf_image": "open", "shelf_how": "open",   # an image number at Riksarkivet, not a path
+    "url": "source", "source_title": "source", "mh_volume": "source", "conflict": "open",
+    "ra_code": "open", "code_from": "open", "series_name": "open", "place_id": "open",
+    "place": "open", "village": "open", "place_from": "open", "notes": "private",
+    "errata": "private", "mh_id": "open", "ra_years": "date", "ra_note": "source",
+    "ra_viewer": "open", "ra_images": "open", "ra_nad": "open", "ra_pages": "open",
+    "ra_image_count": "open", "ra_status": "open", "cited_as": "source",
+    "lat": "open", "lon": "open", "lv": "open",
+}
+
+
 def write(rows, parishes, path, proband_label):
     """The Archives view (archives.html), one self-contained page, private
     (holds names; keep it in data/): parishes with their archive codes on a
@@ -17,13 +44,7 @@ def write(rows, parishes, path, proband_label):
     villages; a volume's "map" button shows its farms coloured by page, so
     the order the book walks through the parish can be seen. Linked both
     ways with the geography view."""
-    keep = ["person", "label", "kin", "branch", "lineage", "event", "event_date",
-            "event_place", "tier", "resourced", "parish", "archive_code", "volume",
-            "series", "vol", "years", "page", "row", "farm", "plac_detail", "image_id", "image_no", "shelf_image",
-            "url", "source_title", "mh_volume", "conflict", "ra_code", "code_from", "series_name",
-            "place_id", "place", "village", "place_from", "notes", "errata", "mh_id",
-            "ra_years", "ra_note", "ra_viewer", "ra_images", "ra_nad", "ra_pages", "ra_image_count", "ra_status", "cited_as", "lat", "lon", "lv"]
-    data = [{k: r.get(k, "") or "" for k in keep} for r in rows if r["tier"] != "tree"]
+    data = [{k: r.get(k, "") or "" for k in FIELDS} for r in rows if r["tier"] != "tree"]
     page = viewkit.embed(HTML.replace("__NAV__", viewkit.nav("archives.html")).replace("__FOLDJS__", viewkit.FOLD_JS + viewkit.OFFLINE_JS),
                          dict(rows=data, parishes=parishes, proband=proband_label))
     path.write_text(page, encoding="utf-8")

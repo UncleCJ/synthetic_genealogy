@@ -372,7 +372,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   data export, a dated zip of the contributor's build ([privacy-workflow.md](privacy-workflow.md)).
 - `public.py`: the public build's rule over the views' data: open
   people, placeholders (siblings, the proband's chain), later years
-  dropped, and `verify`; pure functions, applied by site.py.
+  dropped (the archives by each field's kind, `archivesview.FIELDS`),
+  and `verify`; pure functions, applied by site.py.
 - `taint.py`: tainted words (the families' names and kits) in lines added
   to the repository; run before committing and by the pre-push hook.
 - `site.py`: a build of the views for an audience (me, contributor,

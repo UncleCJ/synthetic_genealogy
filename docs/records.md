@@ -375,7 +375,7 @@ set in stages, so a field is empty until its stage runs.
 | born | the household book's birth column, "date - place" (MyHeritage's "Födelse") | `_citation` |
 | plac_detail | PLAC parts before the farm (a house, a croft) | `normalise` |
 | image_id, image_no | Riksarkivet's image series (bildid) and image number | `_citation` |
-| shelf_image | for a citation with a page and no image: the shelf image that page is on, by Riksarkivet's label or the number written on the page (`pages.tsv`) | `mark_shelf_images` |
+| shelf_image, shelf_how | for a citation with a page and no image: the shelf image that page is on, and how it was found: "page" (Riksarkivet's label or the number written on the page, `pages.tsv`), else "row found" or "farm read" (the image the citation check read the person on, `citations_read.tsv` from the last `rows` run: a reading, to be checked) | `mark_shelf_images` |
 | vol_from_image | "yes": the volume came from an ra-full row with the same image; "riksarkivet": from the archive's inventory | `normalise`, `image_volumes` |
 | restored_from | the earlier export a damaged MyHeritage label was copied from | `restore_labels` |
 | mh_volume, conflict | MyHeritage's reading kept beside an archive citation; a note when the two disagree | `_keep_indexer_reading`, `attach_volumes` |

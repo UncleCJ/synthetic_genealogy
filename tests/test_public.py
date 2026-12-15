@@ -112,12 +112,18 @@ class Views(unittest.TestCase):
         self.assertEqual(public.verify(g, LAST), [])
 
     def test_archives(self):
-        rows = [{"mh_id": "I4", "event_date": "1890", "years": "1885-1895", "shelf_image": "x.jpg", "notes": "n"},
+        rows = [{"mh_id": "I4", "event_date": "1890", "years": "1885-1895", "shelf_image": 281, "notes": "n"},
                 {"mh_id": "I4", "event_date": "1921", "years": "1920-1925"},
                 {"mh_id": "I9", "event_date": "1900"}]
         a = public.archives(dict(rows=rows, parishes=[["Före 1943", {}]], proband="Root"), {"I4"}, LAST)
         self.assertEqual(len(a["rows"]), 1)
-        self.assertEqual((a["rows"][0]["shelf_image"], a["rows"][0]["notes"], a["proband"]), ("", "", "Proband"))
+        # the shelf image is an image number at Riksarkivet: it stays; notes are free text
+        self.assertEqual((a["rows"][0]["shelf_image"], a["rows"][0]["notes"], a["proband"]), (281, "", "Proband"))
+
+    def test_archives_unknown_field(self):
+        """A field the archives view has not given a public kind stops the build."""
+        with self.assertRaises(SystemExit):
+            public.archives(dict(rows=[{"mh_id": "I4", "new_column": "x"}]), {"I4"}, LAST)
 
     def test_archives_source_span(self):
         """An archive's span in the source's name blanks the name, not the citation."""

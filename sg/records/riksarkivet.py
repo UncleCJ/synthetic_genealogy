@@ -158,9 +158,24 @@ def side_page(lab, page):
     Digital "Sida" reads the same way (pairs of
     citations agree within some 7 pages). None elsewhere. Unvalidated
     beyond those pairs: the citation check reads the guess."""
-    if len(lab) >= 2 and page > max(lab) and folio(lab):
+    if len(lab) >= 2 and page > last_label(lab) and folio(lab):
         return page // 2
     return None
+
+
+STRAY = 20      # pages a lone end label may run ahead of the last before it is a stray
+
+
+def last_label(lab):
+    """The volume's last labelled page: the highest label, unless the label
+    on the last labelled image jumps more than STRAY pages (and four a
+    skipped image) above the one before, a lone number on a cover or a
+    stray (Riksarkivet's "Sida 1004" after p. 503 on the next image)."""
+    if len(lab) >= 3:
+        (p0, i0), (p1, i1) = sorted(lab.items(), key=lambda kv: (kv[1], kv[0]))[-2:]
+        if p1 > p0 + STRAY + 4 * (i1 - i0):
+            return max(p for p in lab if p != p1)
+    return max(lab)
 
 
 def folio(lab):

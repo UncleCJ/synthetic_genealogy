@@ -120,6 +120,12 @@ it, and before going against an earlier choice.
   late date, a late-born name or a tainted word. Anonymising the chain
   keeps the living's names and dates off the page, not the relationship:
   the site is the maintainer's. Living people are never opened by hand.
+  12-15: a citation is dated by its event and its volume's span, not by
+  any year on it (an archive's span in a source name dropped half of
+  them); each archives field declares its public kind beside the view's
+  columns (archivesview.FIELDS: date, label, source, private, open), and
+  a field without one stops the build, so the rule never guesses what a
+  column holds (it blanked the shelf image, taken for a local path).
 - Research notes and tree notes are public material too (2026-12-14):
   the maintainer opened them under the same rule. Free text cannot be
   filtered mechanically, so each note is judged before it goes in (by

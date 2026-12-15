@@ -68,13 +68,15 @@ function guess(r){const s=span(r),n=+r.ra_image_count,p=+r.page;if(!s||!n||!r.ra
  return Math.min(n,Math.max(1,Math.round(1+(n-1)*(p-s.a)/Math.max(1,s.b-s.a))))}
 const SHELF_MARKS=true;   // offline.js: say why an image has no offline copy
 function imglink(r){if(r.image_id&&r.image_no)return ` <a class="tag" href="${BILD(esc(r.image_id),r.image_no)}" target="_blank" rel="noopener">bild ${esc(r.image_no)}</a>`+OFF(esc(r.image_id),r.image_no);
- if(r.shelf_image&&r.ra_images)return ` <a class="tag" href="${BILD(esc(r.ra_images),r.shelf_image)}" target="_blank" rel="noopener" title="the page found on the archive shelf, by Riksarkivet's page label or the number written on the page">bild ${esc(r.shelf_image)}</a>`+OFF(esc(r.ra_images),r.shelf_image);
+ if(r.shelf_image&&r.ra_images)return ` <a class="tag" href="${BILD(esc(r.ra_images),r.shelf_image)}" target="_blank" rel="noopener" title="${r.shelf_how&&r.shelf_how!=='page'?`found on the archive shelf: the person's ${r.shelf_how==='row found'?'row':'farm'} read on this image (a reading, check it)`:'the page found on the archive shelf, by Riksarkivet\'s page label or the number written on the page'}">bild ${esc(r.shelf_image)}${r.shelf_how&&r.shelf_how!=='page'?' (read)':''}</a>`+OFF(esc(r.ra_images),r.shelf_image);
  const g=guess(r);return g?` <a class="tag" href="${BILD(esc(r.ra_images),g)}" target="_blank" rel="noopener" title="estimated from the page's place in the volume (${esc(r.ra_pages)}, ${esc(r.ra_image_count)} images): look a few images either side">≈ bild ${g}</a>`+OFF(esc(r.ra_images),g):nolink(r)}
 // why a citation has no image link: said, not left blank
 function nolink(r){const why=r.ra_status&&r.ra_status!=='found'?r.ra_status
  :!r.ra_code?(r.series?'no volume found at Riksarkivet':'')
  :!r.ra_images?'not digitised at Riksarkivet'
  :!r.page&&!r.image_no?'no page or image cited'
+ :!span(r)?'no page labels at Riksarkivet, none read on the shelf'
+ :+r.page>span(r).b?'page past the volume\'s last label'
  :'page outside the volume\'s known pages';
  return why?` <span class="tag nolink" title="no image link: ${esc(why)}">${esc(why)}</span>`:''}
 // the image a citation is known to be on: its own bildid in this series, or the

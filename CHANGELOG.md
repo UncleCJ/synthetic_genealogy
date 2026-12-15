@@ -7,6 +7,15 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-15
 
+- **Shelf images from the citation check:** a citation with a page no
+  label or written number places gets the image the check read the
+  person's row or farm on, with `shelf_how` saying so ("row found",
+  "farm read"; else "page"), shown as "bild N (read)": 68 more links on
+  the maintainer's tree. A lone page label on a volume's last images
+  that jumps far past the run ("Sida 1004" after 503) no longer counts as
+  its last page, so a page MyHeritage counted by sides is halved there
+  too. The archives page says "no page labels at Riksarkivet" or "page
+  past the volume's last label" instead of "outside the known pages".
 - **Parish namesakes kept apart by county and town:** a gazetteer parish
   is taken for a place string only when a county or town written beside
   it fits; otherwise the parish list's namesake is ("Göteborgs Haga" and
@@ -125,7 +134,11 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   12-15: Archives dates a citation by its event and its volume's span
   only: a later year in a source's name or link ("… kyrkoarkiv
   (1643-1999)") blanks it, a later death in the label reads "† after
-  1916"; it dropped half the open people's citations before.
+  1916"; it dropped half the open people's citations before. Each
+  archives field now declares its public kind (archivesview.FIELDS), and
+  an undeclared one stops the build: the shelf image (an image number at
+  Riksarkivet, taken for a local path and blanked) is public again,
+  which gives some 1,900 public citations back their image link.
 - **Taint check** (`sg taint`, taint(1)): the families' names and kits
   (family.toml, `notes/taint.txt`) are tainted words; lines not yet
   pushed that carry one stop the commit checks and the pre-push hook. A

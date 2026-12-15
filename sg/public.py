@@ -26,6 +26,8 @@ import re
 from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
+from sg.views import archivesview
+
 GAP = 15            # a parent is at least this much older than a child
 YEAR = re.compile(r"(?<!\w)(1[0-9]{3}|20[0-9]{2})(?!\w)")
 
@@ -246,26 +248,22 @@ def geography(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, 
                 col={c: v for c, v in (data.get("col") or {}).items() if c in codes})
 
 
-ARCHIVE_PRIVATE = ("shelf_image", "notes", "errata")     # the local shelf, and free text
-# what dates a citation: its event, and its volume's span (MyHeritage's, Riksarkivet's)
-ARCHIVE_DATES = ("event_date", "years", "ra_years")
-# a source's name and link: their years are the span of a whole archive or
-# collection ("Exempel kyrkoarkiv (1643-1999)"), not the record's date
-ARCHIVE_TITLES = ("source_title", "resourced", "url", "ra_note", "mh_volume", "cited_as")
 LATE_DEATH = re.compile(r"† (\d{4})")
 
 
 def archive_row(r: Mapping[str, Any], last: int) -> dict[str, Any] | None:
-    """A citation for the public build, or None when its event or its
-    volume runs past `last`. Shelf paths and free text go; a source name or
-    link mentioning a later year is blanked; a later death in the label
-    reads "† after LAST" (decisions.md, "The public build's rule")."""
-    if any(late(r.get(k), last) for k in ARCHIVE_DATES):
+    """A citation for the public build by its fields' public kinds
+    (archivesview.FIELDS), or None when a `date` field, or a later year
+    left anywhere after the rest, runs past `last`."""
+    kind = archivesview.FIELDS
+    if unknown := sorted(set(r) - set(kind)):
+        raise SystemExit(f"archives.html: no public kind for {', '.join(unknown)} (archivesview.FIELDS)")
+    if any(late(r[k], last) for k in r if kind[k] == "date"):
         return None
-    label = LATE_DEATH.sub(lambda m: m[0] if int(m[1]) <= last else f"† after {last}", r.get("label") or "")
-    out = dict(r, label=label, **{k: "" for k in ARCHIVE_PRIVATE},
-               **{k: "" for k in ARCHIVE_TITLES if late(r.get(k), last)})
-    return None if late(out, last) else out      # a later year anywhere else: out, to be safe
+    out = {k: "" if kind[k] == "private" or (kind[k] == "source" and late(v, last)) else v for k, v in r.items()}
+    out.update({k: LATE_DEATH.sub(lambda m: m[0] if int(m[1]) <= last else f"† after {last}", v or "")
+                for k, v in r.items() if kind[k] == "label"})
+    return None if late(out, last) else out
 
 
 def archives(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, Any]:

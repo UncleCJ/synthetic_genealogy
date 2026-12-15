@@ -43,6 +43,7 @@ from sg.common import identity
 from sg.common import lineage
 from sg.records import places
 from sg.readers import references
+from sg.records import relations
 from sg.records import riksarkivet
 
 MH_ITEM = re.compile(r"collection-(?P<coll>\d+)/[^?]*\?(?:[^ ]*&)?itemId=(?P<item>\d+)")
@@ -768,27 +769,41 @@ def mark_same_citations(rows, pages):
                 r["same_as"] = label
 
 
-def mark_shelf(rows, archive):
+def mark_shelf(rows, archive, checks=None):
     """Copies of one citation and the shelf images of cited pages, by the
-    archive shelf's page map (riksarkivet.shelf_pages); a volume's image
-    count from its manifest where Riksarkivet's note gave none."""
+    archive shelf's page map (riksarkivet.shelf_pages) or where the
+    citation check read the person (`checks`, relations.read_checks); a
+    volume's image count from its manifest where Riksarkivet's note gave
+    none."""
     pages = riksarkivet.shelf_pages(archive)
     mark_same_citations(rows, pages)
-    mark_shelf_images(rows, pages)
+    mark_shelf_images(rows, pages, checks or {})
     counts = riksarkivet.shelf_image_counts(archive)
     for r in rows:
         if not r.get("ra_image_count") and counts.get(r.get("ra_images") or ""):
             r["ra_image_count"] = counts[r["ra_images"]]
 
 
-def mark_shelf_images(rows, pages):
-    """`shelf_image` on a citation that gives a page but no image: the
-    image on the archive shelf that page is on, by Riksarkivet's label or
-    the number written on the page (riksarkivet.shelf_pages)."""
+SHELF_READ = ("row found", "farm read")      # check verdicts that place a citation on an image
+
+
+def mark_shelf_images(rows, pages, checks):
+    """`shelf_image` and `shelf_how` on a citation that gives a page but no
+    image: the image on the archive shelf that page is on, by Riksarkivet's
+    label or the number written on the page ("page", riksarkivet.shelf_pages),
+    else the image the citation check read the person's row or farm on
+    ("row found", "farm read": a guess around the page, such as a page
+    MyHeritage counted by sides; `checks` from relations.read_checks)."""
     for r in rows:
         series, page = r.get("ra_images") or "", str(r.get("page", ""))
-        if series and page.isdigit() and not r.get("image_no"):
-            r["shelf_image"] = pages.get(series, {}).get(int(page), "")
+        if not (series and page.isdigit() and not r.get("image_no")):
+            continue
+        n, how = pages.get(series, {}).get(int(page), ""), "page"
+        if not n:
+            vid, image, verdict = checks.get((r.get("mh_id", ""), r.get("volume", ""), page), ("", "", ""))
+            how = verdict.rpartition(": ")[2]
+            n = int(image) if vid == series and image.isdigit() and how in SHELF_READ else ""
+        r["shelf_image"], r["shelf_how"] = n, how if n else ""
 
 
 def _cited_entry(r, pages):
@@ -1029,7 +1044,7 @@ def write_csv(rows, path):
     cols = ["person", "label", "kin", "branch", "lineage", "event", "event_date",
             "event_place", "tier", "resourced", "source", "source_title", "parish",
             "archive_code", "series", "vol", "vol_suffix", "volume", "years", "page",
-            "row", "farm", "born", "plac_detail", "image_id", "image_no", "shelf_image", "vol_from_image", "restored_from", "mh_volume", "conflict", "same_as", "place_id", "place", "village",
+            "row", "farm", "born", "plac_detail", "image_id", "image_no", "shelf_image", "shelf_how", "vol_from_image", "restored_from", "mh_volume", "conflict", "same_as", "place_id", "place", "village",
             "place_from", "notes", "errata", "mh_id", "ra_code", "code_from", "series_name", "ra_years",
             "ra_note", "ra_viewer", "ra_images", "ra_nad", "ra_pages", "ra_image_count", "ra_status", "mh_collection",
             "mh_item", "cite_date", "url", "cited_as", "mh_label", "ref_format", "ref_in",
@@ -1120,7 +1135,7 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
         for k in ("notes", "errata"):
             if isinstance(r.get(k), list):
                 r[k] = " | ".join(r[k])
-    mark_shelf(rows, config.shelf(cfg))
+    mark_shelf(rows, config.shelf(cfg), relations.read_checks(config.path(cfg, "output/citations_read.tsv")))
     display = {}
     for name, p in gaz.parishes.items():
         display[name] = dict(code=p.get("archive", ""), qid=p.get("wikidata", ""),
