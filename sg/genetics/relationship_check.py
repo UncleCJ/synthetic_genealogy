@@ -72,6 +72,39 @@ def odds(dist, cm):
     return df.sort_values("p", ascending=False).reset_index(drop=True)
 
 
+def path_steps(tree, a, b):
+    """(up_a, up_b, half) for the closest path between two tree people, or
+    None when they share no ancestor. `half`: one shared ancestor rather
+    than a couple, which halves what the path predicts."""
+    rel = tree.relationship(a, b)
+    if not rel:
+        return None
+    return (min(len(c) for _, c, _ in rel), min(gb for _, _, gb in rel),
+            len({x for x, _, _ in rel}) == 1)
+
+
+def contradicted(dist, steps, cm, lo=1.0, hi=99.0):
+    """Does a shared total of `cm` contradict a path of `steps`?
+
+    Returns (verdict, range) with the simulated `lo`-`hi` percentile band
+    the verdict read; (None, "") when the simulator does not cover the
+    path, so the caller can tell "no opinion" from "no conflict". A band,
+    not a point: at these distances the spread swamps the mean, and a
+    point test would throw away true relatives. Simulated half first
+    cousins once removed, for instance, run from 58 cM to 487 around a
+    median of 218, so a true one at 60 survives while 796 cM on a path
+    predicting 19 does not."""
+    if steps is None:
+        return None, ""
+    g, r = min(steps[0], steps[1]), abs(steps[0] - steps[1])
+    key = (g + r, g, bool(steps[2] and g > 0))
+    if key not in dist or len(dist[key][0]) < 5:
+        return None, ""
+    x = dist[key][0]
+    a, b = np.percentile(x, lo), np.percentile(x, hi)
+    return (cm < a or cm > b), f"{a:.0f}–{b:.0f}"
+
+
 def likelihood(dist, up_a, up_b, half, cm):
     """Likelihood of one relationship (up_a and up_b swapped is the same)."""
     g, r = min(up_a, up_b), abs(up_a - up_b)

@@ -18,6 +18,7 @@ from sg.common import config
 from sg.common import identity
 from sg.common import kits
 from sg.common import lineage as lin
+from sg.genetics import relationship_check
 from sg.vphase import anchors
 
 WEIGHT = 10           # vote weight of a hand-documented anchor (per SNP)
@@ -88,7 +89,12 @@ def tree_claims(cfg, groups=None):
     groups = groups or kits.load(cfg)
     identities = gedcom_io.load_identities(cfg)
     hand = {a["match_key"] for a in cfg.get("anchors", [])}
-    rows = []
+    rows, dropped = [], []
+    try:
+        dist = relationship_check.distributions(cfg)
+    except Exception as e:                       # simulator unavailable: no opinion
+        print("name joins not weighed against the cM:", e)
+        dist = None
     for gname, g in groups.items():
         kids, mum = g["children"], g["mother"]
         segs = pd.concat([k["segs"] for k in kids + ([mum] if mum else [])])
@@ -115,6 +121,19 @@ def tree_claims(cfg, groups=None):
             key = tot.index[tot.match == name][0]
             if not confirmed and tot.loc[key, "cM"] < TREE_MIN_CM:
                 continue
+            # A name join is a guess: check that the cM it implies is one the
+            # path could produce. A confirmed identity is the researcher's
+            # assertion, so it is reported but never dropped.
+            if dist is not None:
+                steps = relationship_check.path_steps(tree, proband, h.pid.iloc[0])
+                odd, band = relationship_check.contradicted(dist, steps, tot.loc[key, "cM"])
+                if odd:
+                    dropped.append(dict(match=name, person=h.person.iloc[0],
+                                        cM=round(tot.loc[key, "cM"]), band=band,
+                                        relationship=gedcom_io.relationship_name(*steps),
+                                        kept=confirmed))
+                    if not confirmed:
+                        continue
             if mum is not None and lineage[0] == "M" and key in mum["keys"]:
                 ref = mum["segs"][mum["segs"].match_key == key]
                 new = _claims(kids, ref, key, lineage, by_mother=True)
@@ -141,6 +160,7 @@ def tree_claims(cfg, groups=None):
         df = df.drop_duplicates(["subject", "chrom", "start", "end", "lineage", "match"])
         df["assertion_id"] = [f"tree:{r.match_key}:{r.subject}:{r.chrom}:{r.start}:{r.lineage}"
                               for r in df.itertuples()]
+    df.attrs["rejected"] = pd.DataFrame(dropped)
     return df
 
 
@@ -154,6 +174,11 @@ if __name__ == "__main__":
     if "tree" in sources:
         t = tree_claims(cfg)
         out = outputs.write(cfg["data_dir"], "assertions_tree.csv", t)
+        bad = t.attrs.get("rejected")
+        if bad is not None and len(bad):
+            where = outputs.write(cfg["data_dir"], "assertions_rejected.csv", bad)
+            print(f"{len(bad)} joins the cM contradicts ->", where)
+            print(bad.to_string(index=False))
         if len(t):
             t["how"] = t.evidence.str.extract(r"tree \(([^)]+)\)")[0]
             print(f"tree anchors: {t.match.nunique()} matches, {len(t)} claims ->", out)
