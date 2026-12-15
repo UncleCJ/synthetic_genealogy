@@ -16,6 +16,9 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   its last page, so a page MyHeritage counted by sides is halved there
   too. The archives page says "no page labels at Riksarkivet" or "page
   past the volume's last label" instead of "outside the known pages".
+  `sg shelf fetch --only TEXT` limits a fetch to the volumes named (by
+  image-series id or the family's volume name), so the images such a
+  change brings for one volume come without the rest.
 - **Parish namesakes kept apart by county and town:** a gazetteer parish
   is taken for a place string only when a county or town written beside
   it fits; otherwise the parish list's namesake is ("Göteborgs Haga" and

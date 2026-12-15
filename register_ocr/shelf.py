@@ -1,6 +1,6 @@
 """Keep archive volumes locally as a human-readable shelf (sketch, unvalidated).
 
-sg shelf fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
+sg shelf fetch [--phases 1,3,4,6] [--only TEXT[,TEXT...]] [--floor-gb 15] [--root DIR]
 sg shelf index [--root DIR]
 sg shelf ocr [--follow] [--root DIR]
 sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
@@ -361,10 +361,29 @@ def write_volume_md(v, years):
     (v.dir / "volume.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def fetch(root, phases, floor):
+def only_volumes(vids, only):
+    """The volumes among `vids` whose image-series id or the family's
+    name for it ("Socken A I/8", volume_refs.csv's volume) contains one of
+    the texts in `only`, case ignored; all of them without `only`. Stops
+    when none does."""
+    if not only:
+        return list(vids)
+    names = {}
+    refs = DATA / "output/volume_refs.csv"
+    for r in csv.DictReader(open(refs, encoding="utf-8")) if refs.exists() else ():
+        if r["ra_images"]:
+            names.setdefault(r["ra_images"], set()).add(r["volume"])
+    texts = [t.lower() for t in only]
+    out = [v for v in vids if any(t in x.lower() for t in texts for x in {v, *names.get(v, ())})]
+    if not out:
+        raise SystemExit(f"no volume of this family matches {', '.join(only)}")
+    return out
+
+
+def fetch(root, phases, floor, only=()):
     cites, years = read_refs(root)   # volume.md lists every family's cited images
-    # this family's volumes; public ones first within each phase, login-only ones after
-    order = sorted(read_refs()[0], key=lambda v: (years[v][-4:] >= "1916", -sum(cites[v].values())))
+    # this family's volumes (those `only` names); public ones first within each phase, login-only ones after
+    order = sorted(only_volumes(read_refs()[0], only), key=lambda v: (years[v][-4:] >= "1916", -sum(cites[v].values())))
     vols = [Vol(root, v, cites[v]) for v in order]
     tally = Counter()
 
@@ -747,4 +766,4 @@ if __name__ == "__main__":
                    if x != "--root" and a[i - 1] != "--root"])
     else:
         fetch(root, [int(x) for x in opt("--phases", "1,3,4,6").split(",")],
-              float(opt("--floor-gb", "15")))
+              float(opt("--floor-gb", "15")), [x for x in opt("--only", "").split(",") if x])

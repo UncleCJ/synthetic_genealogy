@@ -6,7 +6,7 @@ sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
 
 ## SYNOPSIS
 
-    sg shelf fetch [--phases 1,3,4,6] [--floor-gb 15] [--root DIR]
+    sg shelf fetch [--phases 1,3,4,6] [--only TEXT[,TEXT...]] [--floor-gb 15] [--root DIR]
     sg shelf index [--root DIR]
     sg shelf ocr [--follow] [--root DIR]
     sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
@@ -37,7 +37,10 @@ family's `FAMILY_CONFIG`:
 `fetch` works breadth first: each phase covers every volume before the
 next begins, phases in the order given (default 1, 3, 4, 6: cited and
 index pages first), with older volumes first and the most cited
-first among them. Each pass first prints how many images it will fetch
+first among them. `--only` limits it to the volumes whose
+image-series id or the family's name for them (`volume_refs.csv`'s
+volume, "Socken A I/8") contains one of the texts, case ignored: the
+images a change brings for one volume, without the rest. Each pass first prints how many images it will fetch
 (those not yet on the shelf, of those wanted, in how many volumes), then
 one line per image fetched or failed with its count (`k/N`) and an
 estimated end; a volume that turns out to be login-only drops out of the
