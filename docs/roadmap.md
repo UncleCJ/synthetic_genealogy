@@ -614,7 +614,22 @@ manifest of the cloud archive (type, date, size, which reader).
 Sex-specific genetic maps; endogamy; an exploratory per-copy match-space
 view (Jaccard on cM intervals, pile-ups masked). The interval engine, the
 X chromosome, pile-up masking and the vendor observation model are in
-section 1.
+section 1. Also open:
+
+- **Tree joins miss compound surnames** (since 2026-12-15): the match to
+  tree join tries `{given} {surname}` and `{first} {surname}` only, so a
+  tree surname holding maiden and married names together never matches
+  the one word a vendor shows. A confirmed `[[identity]]` covers one
+  person at a time, by hand. Let the join try the last word too, and
+  report what that would newly join before trusting it.
+- **The sibling complement assumes a grandparent** (since 2026-12-15):
+  where one sibling lacks a segment another shares with a documented
+  relative, the rule puts the first on the other grandparent. For a
+  relative a generation deeper on a half line, "not that ancestor" leaves
+  two codes rather than one — the other grandparent, or that
+  grandparent's other parent — so the claim is a coin flip stated as an
+  assertion. Either hold the rule to grandparent-level relatives or let
+  it assert the disjunction.
 
 ## 6. The second case
 
@@ -645,6 +660,11 @@ Linnea's unknown father, with the same tools and its own config
   cover come out on their path alone (here, MM only on FTDNA). Let a
   segment shared with a tree-linked match, or the copy model where it is
   sure, give the side.
+  12-15: a third family shows it at its starkest — two sisters, no parent
+  kit and no third sibling, so none of the three routes to a side applies
+  and all 20,800 of their segments read "no donor parent; siblings or
+  relatives give no side here", while the copy model has tree-linked
+  assertions and places grandparents it is never allowed to use.
 
 ## 7. Places as dated assertions
 

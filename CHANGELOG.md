@@ -7,6 +7,15 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-15
 
+- **Confirmed identities reach the tree-link assertions:**
+  `documented_anchors` passed the `[[identity]]` links to the 20 cM
+  waiver but not to the name join itself, so a confirmed link whose
+  vendor name differs from the tree's — a compound surname where the
+  vendor shows one word, a married name — produced no assertion at all,
+  the one thing identities are for. Every other caller passed them. On a
+  third family's data: 233 tree assertions → 255, verdicts 222 → 244,
+  agrees 37 → 46, dissents unchanged, the new ones on a paternal
+  great-grandparent line that had almost nothing speaking for it.
 - **Places without Sweden, län first:** every view shows places through
   the place hierarchy (the family view's life events and the archives
   view's event places too), with the län before the landskap as
