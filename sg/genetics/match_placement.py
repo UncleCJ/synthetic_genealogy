@@ -594,7 +594,38 @@ def sides_from_relatives(child, rels):
     child["segs"] = segs.assign(parent=par, parent_reason=why,
                                 relative_gp=[g if g != "conflict" else "" for g in gp])
 
-def run_platform(children, mother, paint, models=None, labels=None, relatives=None, donor_parent=True):
+def sides_from_tree(child, codes):
+    """A segment shared with a match the tree places at a known lineage code
+    lies on the donor's copy through that code: the side is its first letter,
+    and the grandparent its first two where it has them (kept in
+    `relative_gp`, filled in later like a relative's).
+
+    Unlike `sides_from_relatives` this reads the match's own segments, so it
+    needs no export of the relative's: a half-sibling at "F" sides every
+    segment they share, which is the only thing a one-letter code can say
+    and the one the copy model cannot use. Only where no other rule gave a
+    side; a code naming the other side than an earlier rule is noted, not
+    applied. Unvalidated: the join behind the code can still be wrong, so
+    the caller passes only codes it has weighed (documented_anchors)."""
+    segs = child["segs"]
+    par, why = segs.parent.tolist(), segs.parent_reason.tolist()
+    gp = segs.relative_gp.tolist() if "relative_gp" in segs else [""] * len(segs)
+    for i, s in enumerate(segs.itertuples()):
+        code = codes.get(s.match_key, "")
+        if not code or s.chrom == "X":
+            continue
+        if par[i] not in ("", code[0]):
+            why[i] += f"; the tree puts {s.match} on {code}"
+            continue
+        if par[i] == "":
+            par[i], why[i] = code[0], f"the tree puts {s.match} on {code}"
+        if len(code) >= 2 and gp[i] == "":
+            gp[i] = code[:2]
+    child["segs"] = segs.assign(parent=par, parent_reason=why, relative_gp=gp)
+
+
+def run_platform(children, mother, paint, models=None, labels=None, relatives=None,
+                 donor_parent=True, tree_codes=None):
     """children: list of kit dicts; mother: kit dict. Kit dict keys:
     subject, sex, date (Timestamp), segs, keys (set), meta (per-match).
     models: {subject: copy model}; a child with one is placed through it
@@ -605,6 +636,9 @@ def run_platform(children, mother, paint, models=None, labels=None, relatives=No
     relatives: relative_paths(); segments a relative at a known path
     shares get that side, and grandparent if the path names one
     (sides_from_relatives).
+    tree_codes: {match_key: lineage code} for matches the tree places
+    (documented_anchors.tree_sides); their own segments get that side
+    (sides_from_tree), which is how a half-sibling earns their keep.
     donor_parent: whether the family has a donor parent at all (config's
     mother); without one, no segment list of hers is missing on any platform.
     The mother's segments are voted by her children with the same choice."""
@@ -623,6 +657,9 @@ def run_platform(children, mother, paint, models=None, labels=None, relatives=No
     for c in children:
         if (relatives or {}).get(c["subject"]):
             sides_from_relatives(c, relatives[c["subject"]])
+    for c in children:
+        if tree_codes:
+            sides_from_tree(c, tree_codes)
     for c in children:
         phased = c["segs"]
         if c["subject"] in models:

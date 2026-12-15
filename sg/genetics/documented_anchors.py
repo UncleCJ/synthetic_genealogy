@@ -89,7 +89,7 @@ def tree_claims(cfg, groups=None):
     groups = groups or kits.load(cfg)
     identities = gedcom_io.load_identities(cfg)
     hand = {a["match_key"] for a in cfg.get("anchors", [])}
-    rows, dropped = [], []
+    rows, dropped, sides = [], [], {}
     try:
         dist = relationship_check.distributions(cfg)
     except Exception as e:                       # simulator unavailable: no opinion
@@ -114,8 +114,6 @@ def tree_claims(cfg, groups=None):
             if not codes:
                 continue
             pre = lin.common_prefix(codes)
-            if len(pre) < 2:                             # couple at grandparent level
-                continue
             lineage = pre                                # full depth: the `via` node
             confirmed = gedcom_io._norm(name) in identities
             key = tot.index[tot.match == name][0]
@@ -134,6 +132,12 @@ def tree_claims(cfg, groups=None):
                                         kept=confirmed))
                     if not confirmed:
                         continue
+            # The side is worth keeping even where the code is too shallow to
+            # name a grandparent: a half-sibling's "F" says nothing the copy
+            # model can use and everything placement needs (sides_from_tree).
+            sides[key] = lineage
+            if len(pre) < 2:                             # couple at grandparent level
+                continue
             if mum is not None and lineage[0] == "M" and key in mum["keys"]:
                 ref = mum["segs"][mum["segs"].match_key == key]
                 new = _claims(kids, ref, key, lineage, by_mother=True)
@@ -161,7 +165,15 @@ def tree_claims(cfg, groups=None):
         df["assertion_id"] = [f"tree:{r.match_key}:{r.subject}:{r.chrom}:{r.start}:{r.lineage}"
                               for r in df.itertuples()]
     df.attrs["rejected"] = pd.DataFrame(dropped)
+    df.attrs["sides"] = sides
     return df
+
+
+def tree_sides(cfg, groups=None):
+    """{match_key: lineage code} for the matches the tree places, weighed
+    against the cM as `tree_claims` weighs them. Shallow codes are in,
+    since a side is all placement asks for (match_placement.sides_from_tree)."""
+    return tree_claims(cfg, groups).attrs.get("sides", {})
 
 
 if __name__ == "__main__":

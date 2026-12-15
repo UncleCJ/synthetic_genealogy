@@ -162,9 +162,13 @@ def _place(platforms):
         models = copy_model.fit_models(CFG)[0]
     labels = _read_if("phasing_copy_labels.csv", None, dtype={"chrom": str})
     relatives = mp.relative_paths(CFG, platforms)
+    tree_codes = {}
+    if "tree" in config.anchor_sources(CFG):
+        from sg.genetics import documented_anchors
+        tree_codes = documented_anchors.tree_sides(CFG, platforms)
     for p in platforms.values():
         mp.run_platform(p["children"], p["mother"], paint, models, labels, relatives,
-                        donor_parent=bool(CFG.get("mother")))
+                        donor_parent=bool(CFG.get("mother")), tree_codes=tree_codes)
     return paint, models
 
 
