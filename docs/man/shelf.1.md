@@ -13,6 +13,7 @@ sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
     sg shelf rush <viewer URL> [--floor-gb 15] [--root DIR]
     sg shelf frontmatter [--root DIR]
     sg shelf pages [--root DIR]
+    sg shelf prune [--apply] [--trash DIR] [--root DIR]
 
 ## DESCRIPTION
 
@@ -155,6 +156,22 @@ A label read on the page wins. Verdicts: agrees, label differs,
 no label, each with ", fitted" when not read on that image; read, no
 run; unread. Unvalidated.
 
+`prune` trashes the images whose looking is done. Once the citation
+check (`citations_read.tsv`) has found the row or the farm of a cited
+page, in every family on the shelf, the guesses, second looks and
+following images fetched for that page alone held nothing wanted; in a
+volume where every cited page is found, images with no current reason
+(an earlier rule's guesses) go too. Filming cards (`frontmatter.tsv`'s
+target), full size and scouted, go in any volume. Without `--apply` it
+only counts them. With it, each goes to the Trash (`--trash DIR`, default
+`~/.Trash/shelf-pruned-<time>/`, in the shelf's layout) and gets a line
+in the volume's `pruned.tsv`. The read text in `ocr/` stays, and `fetch`
+does not take a pruned image again unless a citation names it. Kept
+always: cited images, the image of a cited page, the image the check
+read, index pages, covers, and any image TrOCR has not read. Volumes
+fetched for other tools (sweep's place searches, the old maps) have no
+citations and keep their pages.
+
 `index` writes `ROOT/README.md` (one row per volume, images held) and
 `structure.tsv`.
 
@@ -174,6 +191,10 @@ ROOT is the shared store's `archive/` (`[shared] dir` in the family's
   kind, the three tallest lines' text.
 - `pages.tsv`: volume, image, Riksarkivet's label, page written,
   verdict, numbers read.
+- `<volume>/pruned.tsv`: image, file, bytes, sha256, what it was
+  fetched for (a guess for p. N, after image N, a filming card, or no
+  current reason), the verdicts of the cited pages it was fetched for,
+  when pruned.
 - `families.txt`: the data folders sharing the shelf, one a line (a
   family is added on its first run).
 - `log.tsv`, `pending-login.tsv`, `cookie.txt`.

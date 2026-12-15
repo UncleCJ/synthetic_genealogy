@@ -7,6 +7,7 @@ sg shelf htr [--follow] [--only TEXT] [--cited] [--root DIR]
 sg shelf rush <viewer URL> [--floor-gb 15] [--root DIR]
 sg shelf frontmatter [--root DIR]
 sg shelf pages [--root DIR]
+sg shelf prune [--apply] [--trash DIR] [--root DIR]   (prune.py)
 
 Volumes come from the family's output/volume_refs.csv (ra_images =
 Riksarkivet image-series id; the family is FAMILY_CONFIG, default
@@ -450,21 +451,31 @@ def fetch(root, phases, floor, only=()):
 
     for ph in phases:   # in the order given
         if ph == 2:
-            run(2, lambda v: [1, 2, len(v.canvases())])
+            run(2, lambda v: sorted({1, 2, len(v.canvases())} - pruned(v.dir)))
         elif ph == 3:     # breadth first: every volume's sure images, then the looking around
             run("3a", lambda v: sorted(set(v.cites) | {n for n in v.paged().values() if n}))
-            run("3b", lambda v: sorted(v.cited() - set(v.cites) - set(v.paged().values())))
-            run("3c", lambda v: sorted({n + 1 for n in v.cited()} - v.cited()))
+            run("3b", lambda v: sorted(v.cited() - set(v.cites) - set(v.paged().values()) - pruned(v.dir)))
+            run("3c", lambda v: sorted({n + 1 for n in v.cited()} - v.cited() - pruned(v.dir)))
         elif ph == 4:
             run(4, index_pages)
         elif ph == 5:
             run(5, between, size="200,", sub="thumbs")
         elif ph == 6:
-            run(6, scout, size="1000,", sub="scout")
+            run(6, lambda v: sorted(set(scout(v)) - pruned(v.dir)), size="1000,", sub="scout")
         elif ph == 8:
             run(8, lambda v: wanted.get(v.id, []))
         elif ph == 7:
             run(7, lambda v: v.unpaginated()[1])
+
+
+def pruned(vdir):
+    """Image numbers trashed from a volume after their looking was done
+    (its pruned.tsv, written by prune.py), for fetch to leave out."""
+    f = vdir / "pruned.tsv" if vdir else None
+    if not f or not f.exists():
+        return set()
+    with open(f, encoding="utf-8") as fh:
+        return {int(r["image"]) for r in csv.DictReader(fh, delimiter="\t")}
 
 
 def index_pages(v):
@@ -742,7 +753,7 @@ def pages(root):
 if __name__ == "__main__":
     need_family()
     a = sys.argv[1:]
-    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "htr", "frontmatter", "pages"):
+    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "htr", "frontmatter", "pages", "prune"):
         raise SystemExit(__doc__)
 
     def opt(k, d):
@@ -759,6 +770,9 @@ if __name__ == "__main__":
         frontmatter(root)
     elif a[0] == "pages":
         pages(root)
+    elif a[0] == "prune":
+        import prune
+        prune.prune(root, families(root), "--apply" in a, Path(opt("--trash", "")) if "--trash" in a else None)
     elif a[0] == "ocr":
         ocr(root, "--follow" in a)
     elif a[0] == "htr":

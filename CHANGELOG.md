@@ -34,6 +34,13 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `sg shelf fetch --only TEXT` limits a fetch to the volumes named (by
   image-series id or the family's volume name), so the images such a
   change brings for one volume come without the rest.
+- **Shelf prune:** `sg shelf prune` trashes the guesses and following
+  images fetched for a cited page once the citation check has found its
+  row or farm, in every family on the shelf, and the filming cards,
+  keeping their read text and a line each in the volume's `pruned.tsv`
+  (what it was fetched for, the verdicts, size, sha256); fetch does not
+  take them again. A dry run unless `--apply`; on the shared shelf about
+  2,350 images, 3.8 GB of 19.
 - **Parish namesakes kept apart by county and town:** a gazetteer parish
   is taken for a place string only when a county or town written beside
   it fits; otherwise the parish list's namesake is ("Göteborgs Haga" and
