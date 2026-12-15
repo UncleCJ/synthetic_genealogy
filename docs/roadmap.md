@@ -616,6 +616,17 @@ view (Jaccard on cM intervals, pile-ups masked). The interval engine, the
 X chromosome, pile-up masking and the vendor observation model are in
 section 1. Also open:
 
+- **A name join is never weighed against the cM** (since 2026-12-15):
+  `relationship_check.py` compares the cM a tree path predicts with the cM
+  observed, but only for confirmed identities — the joins that are least
+  in doubt. A name join gets no such test: it passes on a 20 cM floor
+  alone, so a match of 796 cM joined to a namesake whose path predicts 3
+  stood as 39 lineage assertions, 15% of that family's tree assertions and
+  its second-largest block, with the copy model reading them. Run the same
+  comparison on every join, drop or flag the ones the cM contradicts, and
+  say so where the assertions are listed. A half relationship, a second
+  path through the tree and endogamy all widen the expected range, so the
+  test wants a band, not a point.
 - **Tree joins miss compound surnames** (since 2026-12-15): the match to
   tree join tries `{given} {surname}` and `{first} {surname}` only, so a
   tree surname holding maiden and married names together never matches
