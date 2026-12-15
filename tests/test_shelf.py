@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "register_ocr"))
+import provenance  # noqa: E402
 import prune  # noqa: E402
 import shelf  # noqa: E402
 
@@ -80,6 +81,44 @@ class Prune(unittest.TestCase):
             self.assertIn("filming card", note := (done / "pruned.tsv").read_text(encoding="utf-8"))
             self.assertIn("after image 10", note)
             self.assertIn("p. 10: row found on image 10", note)
+
+
+class Why(unittest.TestCase):
+    def test_noted_and_backfilled(self):
+        """An image fetch noted keeps its why; the others get today's
+        reading, marked backfilled: a citation's image, the one after, a
+        filming card, a sweep match, scouted copies."""
+        with tempfile.TemporaryDirectory() as t:
+            root, fam = Path(t) / "archive", Path(t) / "family"
+            (fam / "output").mkdir(parents=True)
+            (fam / "output/volume_refs.csv").write_text(
+                "ra_images,image_no,image_id,page,ra_years,shelf_image\nX0000001,10,X0000001,10,1800-1810,\n",
+                encoding="utf-8")
+            d = volume(root, "X0000001", [1, 10, 11, 15, 17])
+            (d / "scout").mkdir()
+            (d / "scout" / "Bild 0003.jpg").write_bytes(b"scout")
+            (root / "frontmatter.tsv").write_text(
+                "volume\treference\timage\twhere\tlines\tkind\ttop text\n"
+                "X0000001\tSE/X/1\t1\tfront\t3\ttarget\tBÖRJAN\n", encoding="utf-8")
+            (root / "sweep").mkdir()
+            (root / "sweep" / "gard.tsv").write_text("X0000001\t15\tBild 0015 - Sida 15\tGård\t1.00\tGård\n",
+                                                     encoding="utf-8")
+            shelf.note_fetch(d, 17, d / "Bild 0017 - Sida 17.jpg", "rush: a viewer link")
+            with mock.patch.object(shelf, "DATA", fam):
+                got = {p.relative_to(d).as_posix()[:9 + 6 * (p.parent.name == "scout")]: (why, noted)
+                       for _, _, p, why, noted in provenance.reasons(root)}
+                provenance.run(root, backfill=True)
+            self.assertEqual(got["Bild 0001"], ("filming card", False))
+            self.assertEqual(got["Bild 0010"], ("cited image 10", False))
+            self.assertEqual(got["Bild 0011"], ("after image 10", False))
+            self.assertEqual(got["Bild 0015"], ("sweep gard", False))
+            self.assertEqual(got["Bild 0017"], ("rush: a viewer link", True))
+            self.assertEqual(got["scout/Bild 0003"], ("scout", False))
+            noted = shelf.fetched(d)
+            self.assertEqual(noted["Bild 0011 - Sida 11.jpg"], "backfilled: after image 10")
+            self.assertEqual(noted["Bild 0017 - Sida 17.jpg"], "rush: a viewer link")
+            self.assertEqual(shelf.why_kind("backfilled: guess for p. 763"), "guess for")
+            self.assertIn("cited", shelf.why_summary(d, top=9))
 
 
 if __name__ == "__main__":

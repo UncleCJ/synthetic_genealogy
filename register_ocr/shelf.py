@@ -8,6 +8,7 @@ sg shelf rush <viewer URL> [--floor-gb 15] [--root DIR]
 sg shelf frontmatter [--root DIR]
 sg shelf pages [--root DIR]
 sg shelf prune [--apply] [--trash DIR] [--root DIR]   (prune.py)
+sg shelf why [--backfill] [--root DIR]   (provenance.py)
 
 Volumes come from the family's output/volume_refs.csv (ra_images =
 Riksarkivet image-series id; the family is FAMILY_CONFIG, default
@@ -202,6 +203,26 @@ class Vol:
         return {p: riksarkivet.side_window(lab, p // 2, len(s.canvases()))
                 for p in UNSURE.get(s.id, ()) if p in lab}
 
+    def sure(s):
+        """{image: why} for the images a citation names: by number, or by page
+        through Riksarkivet's label or the number written on it."""
+        out = {n: f"cited image {n}" for n in s.cites}
+        for p, n in s.paged().items():
+            if n:
+                out.setdefault(n, f"cited p. {p}")
+        return out
+
+    def looks(s):
+        """{image: why} for the guesses for a cited page no label names and
+        the second looks, beyond the sure images."""
+        sure, out = s.sure(), {}
+        for kind, got in (("guess for", s.guesses()), ("second look for", s.second())):
+            for p, imgs in got.items():
+                for n in imgs:
+                    if n not in sure:
+                        out.setdefault(n, f"{kind} p. {p}")
+        return out
+
     def cited(s):
         """Images cited by number, by page through Riksarkivet's label, the
         guesses for a cited page no label names, and the second looks."""
@@ -237,6 +258,8 @@ class Vol:
             yield from walk(r, [])
 
 
+PHASE_WHY = {2: "front and back", 4: "index (structure)", 5: "thumbnail", 6: "scout",
+             7: "unpaginated", 8: "index (frontmatter)"}
 WRITTEN = {}  # shelf root -> riksarkivet.written_pages
 PAGED = {}   # volume -> Counter of MyHeritage page numbers cited without an image
 UNSURE = {}  # volume -> MyHeritage pages whose own image left the person unsure (rows.py)
@@ -305,7 +328,46 @@ def held(v, n, sub=""):
     return (v.dir / name).exists() or bool(sub) and (v.dir / sub / name).exists()
 
 
-def get_image(v, n, floor, size="full", sub=""):
+FETCHED = "fetched.tsv"   # per volume: why each image was fetched (note_fetch; provenance.py backfills)
+FETCH_COLUMNS = ("image", "file", "bytes", "why", "fetched")
+
+
+def note_fetch(vdir, n, path, why, when=None):
+    """Append a line to the volume's fetched.tsv: image, file (from the
+    volume folder), bytes, why it was fetched, when."""
+    f = vdir / FETCHED
+    new = not f.exists()
+    with open(f, "a", encoding="utf-8", newline="") as o:
+        w = csv.writer(o, delimiter="\t", lineterminator="\n")
+        if new:
+            w.writerow(FETCH_COLUMNS)
+        w.writerow([n, path.relative_to(vdir).as_posix(), path.stat().st_size, why,
+                    when or time.strftime("%F %T")])
+
+
+def fetched(vdir):
+    """{file (from the volume folder): why} from the volume's fetched.tsv, the latest line winning."""
+    f = vdir / FETCHED if vdir else None
+    if not f or not f.exists():
+        return {}
+    with open(f, encoding="utf-8") as fh:
+        return {r["file"]: r["why"] for r in csv.DictReader(fh, delimiter="\t")}
+
+
+def why_kind(why):
+    """A why without its numbers, for counting: 'backfilled: guess for p. 763' -> 'guess for'."""
+    return re.sub(r"^backfilled: ", "", re.split(r" (?:p\. |image )?\d", why)[0])
+
+
+def why_summary(vdir, top=3):
+    """'12 cited, 30 second look for, 4 index (structure)': a volume's fetched.tsv counted by kind."""
+    n = Counter(why_kind(w) for w in fetched(vdir).values())
+    return ", ".join(f"{k} {w}" for w, k in n.most_common(top))
+
+
+def get_image(v, n, floor, size="full", sub="", why=""):
+    """Fetch image n of volume v into its folder (or sub/ at `size`), noting
+    `why` in fetched.tsv; returns got, have, skip, full or errNNN."""
     if v.login or n < 1 or n > len(v.canvases()):
         return "skip"
     name = v.label(n) + ".jpg"
@@ -325,6 +387,7 @@ def get_image(v, n, floor, size="full", sub=""):
         tmp = out.with_name(out.name + ".%d.part" % os.getpid())
         tmp.write_bytes(body)
         tmp.rename(out)
+        note_fetch(v.dir, n, out, why or "unrecorded")
         time.sleep(1.0 if size == "full" else 0.5)
         return "got"
     if code == 401:
@@ -381,6 +444,17 @@ def only_volumes(vids, only):
     return out
 
 
+def picks(vols, ph, pick):
+    """[(volume, image, why)]: a phase's pick gives {image: why}, or images
+    that take the phase's why (PHASE_WHY)."""
+    jobs = []
+    for v in vols:
+        got = pick(v)
+        jobs += [(v, n, why) for n, why in (got.items() if isinstance(got, dict)
+                                             else ((n, PHASE_WHY.get(ph, f"phase {ph}")) for n in got))]
+    return jobs
+
+
 def fetch(root, phases, floor, only=()):
     cites, years = read_refs(root)   # volume.md lists every family's cited images
     # this family's volumes (those `only` names); public ones first within each phase, login-only ones after
@@ -413,14 +487,14 @@ def fetch(root, phases, floor, only=()):
     def run(ph, pick, **kw):
         """One pass: every volume's picks, counted first (what is not yet
         held), then fetched with k/N and an estimated end."""
-        jobs = [(v, n) for v in vols for n in pick(v)]
-        todo = [(v, n) for v, n in jobs if not held(v, n, kw.get("sub", ""))]
+        jobs = picks(vols, ph, pick)
+        todo = [(v, n, why) for v, n, why in jobs if not held(v, n, kw.get("sub", ""))]
         print(time.strftime("%F %T"), f"phase {ph}: {len(todo)} to fetch of {len(jobs)} wanted "
-              f"in {len({v.id for v, _ in todo})} volumes", flush=True)
+              f"in {len({v.id for v, _, _ in todo})} volumes", flush=True)
         tally["have"] += len(jobs) - len(todo)
         t0 = time.time()
-        for k, (v, n) in enumerate(todo, 1):
-            r = get_image(v, n, floor, **kw)
+        for k, (v, n, why) in enumerate(todo, 1):
+            r = get_image(v, n, floor, why=why, **kw)
             tally[r] += 1
             if r != "have" and r != "skip":
                 rate = (time.time() - t0) / k
@@ -453,9 +527,10 @@ def fetch(root, phases, floor, only=()):
         if ph == 2:
             run(2, lambda v: sorted({1, 2, len(v.canvases())} - pruned(v.dir)))
         elif ph == 3:     # breadth first: every volume's sure images, then the looking around
-            run("3a", lambda v: sorted(set(v.cites) | {n for n in v.paged().values() if n}))
-            run("3b", lambda v: sorted(v.cited() - set(v.cites) - set(v.paged().values()) - pruned(v.dir)))
-            run("3c", lambda v: sorted({n + 1 for n in v.cited()} - v.cited() - pruned(v.dir)))
+            run("3a", lambda v: v.sure())
+            run("3b", lambda v: {n: w for n, w in v.looks().items() if n not in pruned(v.dir)})
+            run("3c", lambda v: {n + 1: f"after image {n}" for n in sorted(v.cited())
+                                 if n + 1 not in v.cited() and n + 1 not in pruned(v.dir)})
         elif ph == 4:
             run(4, index_pages)
         elif ph == 5:
@@ -502,11 +577,11 @@ def index(root):
     vols = [Vol(root, v, cites[v]) for v in cites]
     vols = [v for v in vols if v.load()]
     write_structure(root, vols)
-    rows = ["# Arkivhylla", "", "| Arkiv | Volym | Bilder | Hämtade |", "|---|---|---|---|"]
+    rows = ["# Arkivhylla", "", "| Arkiv | Volym | Bilder | Hämtade | Varför (fetched.tsv) |", "|---|---|---|---|---|"]
     for v in sorted(vols, key=lambda v: str(v.dir)):
         got = len(list(v.dir.glob("Bild *.jpg")))
         rel = v.dir.relative_to(root)
-        rows.append(f"| {rel.parts[0]} | [{rel.parts[1]}](<{rel}/volume.md>) | {len(v.canvases())} | {got} |")
+        rows.append(f"| {rel.parts[0]} | [{rel.parts[1]}](<{rel}/volume.md>) | {len(v.canvases())} | {got} | {why_summary(v.dir)} |")
     (root / "README.md").write_text("\n".join(rows) + "\n", encoding="utf-8")
     print(len(vols), "volumes indexed")
 
@@ -593,7 +668,7 @@ def rush(root, url, floor):
         if code != 200:
             raise SystemExit(f"manifest {vid}: HTTP {code} (401: login, cookie.txt)")
         write_volume_md(v, years)
-    r = get_image(v, n, floor)
+    r = get_image(v, n, floor, why="rush: a viewer link")
     img = v.dir / (v.label(n) + ".jpg")
     if not img.exists():
         raise SystemExit(f"bild {n}: {r} (see log.tsv)")
@@ -753,7 +828,7 @@ def pages(root):
 if __name__ == "__main__":
     need_family()
     a = sys.argv[1:]
-    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "htr", "frontmatter", "pages", "prune"):
+    if not a or a[0] not in ("fetch", "rush", "index", "ocr", "htr", "frontmatter", "pages", "prune", "why"):
         raise SystemExit(__doc__)
 
     def opt(k, d):
@@ -770,6 +845,9 @@ if __name__ == "__main__":
         frontmatter(root)
     elif a[0] == "pages":
         pages(root)
+    elif a[0] == "why":
+        import provenance
+        provenance.run(root, "--backfill" in a)
     elif a[0] == "prune":
         import prune
         prune.prune(root, families(root), "--apply" in a, Path(opt("--trash", "")) if "--trash" in a else None)

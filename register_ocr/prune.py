@@ -141,7 +141,7 @@ def looked_at(v, rows, read, kinds):
         if pages and all(ok.get(p, False) for p in pages):
             yield v.dir, img, n, fetched_for(v, n, direct), verdicts(r for r in rows if r[0] in pages)
         elif not pages and whole:
-            yield v.dir, img, n, UNKNOWN, verdicts(rows)
+            yield v.dir, img, n, shelf.fetched(v.dir).get(img.name, UNKNOWN), verdicts(rows)
 
 
 def candidates(root, fams):

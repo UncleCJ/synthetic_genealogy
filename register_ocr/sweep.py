@@ -224,7 +224,7 @@ def register(root, tag, ids, names, width, floor):
         vid = v.id
         front, _ = v.unpaginated()
         for n in front:
-            r = get_image(v, n, floor, size=f"{width},")
+            r = get_image(v, n, floor, size=f"{width},", why="sweep: a volume's front register")
             img = v.dir / (v.label(n) + ".jpg")
             if r == "full":
                 raise SystemExit(f"disk floor {floor} GB reached")
@@ -258,8 +258,8 @@ def register(root, tag, ids, names, width, floor):
                 print(vid, n, name, f"{sc:.2f}", t, nums, [sida.get(k) for k in nums], flush=True)
 
 
-def read_page(rd, v, n, width, floor):
-    r = get_image(v, n, floor, size=f"{width},")
+def read_page(rd, v, n, width, floor, why="sweep: a located page"):
+    r = get_image(v, n, floor, size=f"{width},", why=why)
     if r == "full":
         raise SystemExit(f"disk floor {floor} GB reached")
     img = v.dir / (v.label(n) + ".jpg")
@@ -290,7 +290,7 @@ def locate(root, tag, ids, names, frac, tries, width, floor):
                 continue
             n = pg[i]
             hits = []
-            for line in read_page(rd, v, n, width, floor).splitlines():
+            for line in read_page(rd, v, n, width, floor, f"sweep {tag}: locating").splitlines():
                 b, rest = line.split("\t", 1)
                 t = rest.rsplit("|", 1)[0]
                 y = float(b.split()[1])
@@ -341,7 +341,7 @@ def pages(root, tag, pad, width, floor):
     for vid, full in wanted(root / "sweep", tag, pad).items():
         v = volume(root, vid)
         for n in sorted(full):
-            r = get_image(v, n, floor, size=f"{width},")
+            r = get_image(v, n, floor, size=f"{width},", why=f"sweep {tag}")
             if r == "full":
                 raise SystemExit(f"disk floor {floor} GB reached")
             img = v.dir / (v.label(n) + ".jpg")

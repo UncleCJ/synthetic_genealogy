@@ -34,6 +34,13 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `sg shelf fetch --only TEXT` limits a fetch to the volumes named (by
   image-series id or the family's volume name), so the images such a
   change brings for one volume come without the rest.
+- **The shelf knows why it holds each image:** fetch, rush and sweep note
+  every image they take in the volume's `fetched.tsv` (a citation's image
+  or page, a guess or second look for a page, the image after one, index,
+  scout, sweep's tag); `sg shelf why --backfill` gives the images taken
+  before a why from today's rules, marked backfilled, and counts them all.
+  On the shared shelf 384 images (0.6 GB) stay unknown: hand runs no rule
+  explains. The shelf's README lists each volume's commonest whys.
 - **Named volumes matched through the parish list:** a citation naming
   parish, series and volume whose archive neither the tree nor
   Riksarkivet's search gave now gets it from the parish list: a town's

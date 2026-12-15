@@ -14,6 +14,7 @@ sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
     sg shelf frontmatter [--root DIR]
     sg shelf pages [--root DIR]
     sg shelf prune [--apply] [--trash DIR] [--root DIR]
+    sg shelf why [--backfill] [--root DIR]
 
 ## DESCRIPTION
 
@@ -172,7 +173,20 @@ read, index pages, covers, and any image TrOCR has not read. Volumes
 fetched for other tools (sweep's place searches, the old maps) have no
 citations and keep their pages.
 
-`index` writes `ROOT/README.md` (one row per volume, images held) and
+`why` counts the shelf's images by why they are held. `fetch`, `rush`
+and sweep(1) note each image they take in the volume's `fetched.tsv`
+("cited image 381", "cited p. 763", "guess for p. 763", "second look for
+p. 741", "after image 388", "index (structure)", "scout", "sweep TAG",
+"rush: a viewer link"). Images taken before that have no line until
+`--backfill` writes one, marked "backfilled: ...", its why worked out from
+today's rules: the citations, `frontmatter.tsv`'s kinds (filming card,
+index, other front matter), the first and last images, sweep's lists
+(other pages of a volume sweep searched count as read while locating),
+the old maps the gazetteer cites; else "unknown". A backfilled why is
+today's reading, not a record.
+
+`index` writes `ROOT/README.md` (one row per volume: images held, and the
+commonest whys in `fetched.tsv`) and
 `structure.tsv`.
 
 ## FILES
@@ -191,6 +205,8 @@ ROOT is the shared store's `archive/` (`[shared] dir` in the family's
   kind, the three tallest lines' text.
 - `pages.tsv`: volume, image, Riksarkivet's label, page written,
   verdict, numbers read.
+- `<volume>/fetched.tsv`: image, file (from the volume folder: `scout/`
+  and `thumbs/` copies too), bytes, why, when fetched.
 - `<volume>/pruned.tsv`: image, file, bytes, sha256, what it was
   fetched for (a guess for p. N, after image N, a filming card, or no
   current reason), the verdicts of the cited pages it was fetched for,
