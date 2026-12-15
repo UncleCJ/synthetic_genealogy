@@ -121,7 +121,7 @@ a check says so.
   shared-segment evidence and anchors in, phasing tables out.
 - `match_placement.py`: places children's and the mother's match segments:
   the side (mother's list, containment, phased siblings, relatives at a
-  known path), then the grandparent from the copy model or the painting
+  known path, matches the tree places), then the grandparent from the copy model or the painting
   (`[placement] method`). Rules: [genetics.md](genetics.md#placement).
 - `revelations.py`: runs the placement over every export and writes the
   placed tables and the report.
@@ -150,7 +150,8 @@ a check says so.
   segments (traits(1)). Depends on `sg/vphase`, kept outside it.
 - `prospects.py`: close matches the tree doesn't explain yet.
 - `relationship_check.py`: expected versus observed cM for confirmed
-  relatives (identities may sit `down` generations below a tree person),
+  relatives, and the band a name join is weighed against (`path_steps`,
+  `contradicted`; `documented_anchors` drops what it contradicts) (identities may sit `down` generations below a tree person),
   and WATO-style odds per relationship from simulated distributions
   (`simulate.relationship_cm`, cached in `data/cache/`).
 

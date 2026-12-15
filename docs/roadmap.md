@@ -616,17 +616,13 @@ view (Jaccard on cM intervals, pile-ups masked). The interval engine, the
 X chromosome, pile-up masking and the vendor observation model are in
 section 1. Also open:
 
-- **A name join is never weighed against the cM** (since 2026-12-15):
-  `relationship_check.py` compares the cM a tree path predicts with the cM
-  observed, but only for confirmed identities — the joins that are least
-  in doubt. A name join gets no such test: it passes on a 20 cM floor
-  alone, so a match of 796 cM joined to a namesake whose path predicts 3
-  stood as 39 lineage assertions, 15% of that family's tree assertions and
-  its second-largest block, with the copy model reading them. Run the same
-  comparison on every join, drop or flag the ones the cM contradicts, and
-  say so where the assertions are listed. A half relationship, a second
-  path through the tree and endogamy all widen the expected range, so the
-  test wants a band, not a point.
+- **What a contradicted join really means** (since 2026-12-15): the cM
+  test is in (decisions.md, CHANGELOG 12-15) and drops what the path
+  contradicts, but it cannot tell a wrong join from a tree missing paths,
+  and on one endogamous branch most rejects look like the latter. Wanted:
+  a reading that separates them — several matches contradicted the same
+  way through one ancestor is a missing path, one match alone is a wrong
+  join — and a way to record the missing path once it is found.
 - **Tree joins miss compound surnames** (since 2026-12-15): the match to
   tree join tries `{given} {surname}` and `{first} {surname}` only, so a
   tree surname holding maiden and married names together never matches
@@ -671,11 +667,11 @@ Linnea's unknown father, with the same tools and its own config
   cover come out on their path alone (here, MM only on FTDNA). Let a
   segment shared with a tree-linked match, or the copy model where it is
   sure, give the side.
-  12-15: a third family shows it at its starkest — two sisters, no parent
-  kit and no third sibling, so none of the three routes to a side applies
-  and all 20,800 of their segments read "no donor parent; siblings or
-  relatives give no side here", while the copy model has tree-linked
-  assertions and places grandparents it is never allowed to use.
+  12-15: the first half is done — a tree-placed match now sides its own
+  segments (`sides_from_tree`), which took the third family, two sisters
+  with no parent kit, from nothing sided to 4,425 cM. Still open: the copy
+  model giving a side where it is sure but no tree link names one, and
+  the reach of this rule, which is only as wide as the tree joins are.
 
 ## 7. Places as dated assertions
 

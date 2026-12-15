@@ -95,6 +95,13 @@ grandparent.
   counts as a current list for child totals of about 105–200 cM, three
   times its floor: at a lower threshold a maternal match of 69 cM turned out
   missing from her run.
+- A match the tree itself places at a lineage code names the side of the
+  segments shared with that match (`sides_from_tree`): the code's first
+  letter, and its grandparent where the code has two letters. This asks
+  nothing of the relative, so it is the only rule that reaches a
+  half-sibling, whose code is one letter and so says nothing the copy
+  model can use. Only codes weighed against the cM they imply are passed
+  (`documented_anchors.tree_sides`).
 - Without a donor mother or phased siblings, relatives at a known path
   (`[[placement.relatives]]`: a half-sibling, a grandparent) name the side,
   and the grandparent where the path names one, of the segments they share
