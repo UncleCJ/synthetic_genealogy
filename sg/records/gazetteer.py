@@ -314,6 +314,18 @@ COUNTRY_NAMES = {
     "ar": ("Argentina",), "br": ("Brazil", "brasilien"), "cl": ("Chile",),
 }
 _COUNTRY = {n.lower(): c for c, ns in COUNTRY_NAMES.items() for n in ns}
+# Views leave the home country out of place strings (a special case for
+# now: every tree here is Swedish). Only a part after the first, followed by
+# the end, another part, ")" or " to" ("from Hultsjö, Sweden to North America"):
+# titles such as "Sverige, Dop, 1611-1920" or "1900 Sweden Census" stay.
+_HOME_COUNTRY = re.compile(r"\s*,\s*(?:sverige|sweden)\b(?=\s*(?:,|\)|$|\sto\s))", re.I)
+
+
+def without_home_country(s: str) -> str:
+    """A place string with ", Sweden" and ", Sverige" left out."""
+    return _HOME_COUNTRY.sub("", s)
+
+
 # US states: postal codes (only in capitals), names, and the older short
 # forms trees use ("Ill.", "Minn.", "Conn.").
 US_STATES = dict(zip(
@@ -538,8 +550,8 @@ def county_code(name):
 
 
 # "fr. A t. B", "Från A Till B", and a destination alone ("till B",
-# "Till B"); "T." inside a part is a torp ("Källerö T. Stenshult"), not a move.
-MOVE = re.compile(r"^\s*(?:(?:fr\.|från)\s+.+?\s+)?(?:t\.|till)\s+(?P<to>.+)$", re.I)
+# "Till B", "from A to B"); "T." inside a part is a torp ("Källerö T. Stenshult"), not a move.
+MOVE = re.compile(r"^\s*(?:(?:(?:fr\.|från)\s+.+?\s+)?(?:t\.|till)|from\s+.+?\s+to)\s+(?P<to>.+)$", re.I)
 
 
 # A Swedish postcode before its post town, dropped: "Eriksfältsg 71B 214 55
@@ -583,14 +595,15 @@ def plac_parts(plac):
     """A place string as its comma-separated parts, repaired (textfix). A
     move written as one string ("fr. Aronsdal, Örgryte t. Haneström,
     Fuxerna", "fr. Partille t. Fuxerna", "till Maria församling,
-    Stockholm") gives its destination only. The
-    one splitter for volumes.normalise and Gazetteer.explain_plac."""
+    Stockholm", "from Ryd, Sweden to North America") gives its destination
+    only. Brackets holding commas are parts. The one splitter for volumes.normalise and Gazetteer.explain_plac."""
     s = textfix.fix(plac or "")
     m = MOVE.match(s)
     if m:
         s = m["to"]
     if "," not in s and BRACKETED.search(s):
         return bracket_parts(s)
+    s = re.sub(r"\s*\(([^()]*,[^()]*)\)", r", \1", s)          # "Malmö (Malmöhus län, Skåne)"
     s = POSTCODE.sub(r"\g<before>, \g<town>", s)     # "Eriksfältsg 71B 214 55 Malmö"
     s = re.sub(r",\s*(?:SE-?\s?)?\d{3} ?\d{2}\s*(?=,|$)", "", s)       # "Oskarsvägen, Stockholm, 163 43"
     parts = [modern_town(y) for x in s.split(",") if x.strip() for y in split_part(x.strip())]

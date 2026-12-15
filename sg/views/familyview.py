@@ -34,6 +34,7 @@ from sg.common import identity
 from sg.common import lineage
 from sg.views import viewkit
 from sg.common.intervals import years as _span
+from sg.records import place_hierarchy
 
 
 def lineage_codes(parents, root, depth=12):
@@ -342,6 +343,7 @@ def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), s
         dna = len(set().union(*(by_code.get(c, set()) for c in cs))) if cs else 0
         out.append([pid, p["name"], p["sex"], p.get("b"), p.get("d"), cs,
                     nev.get(pid, 0), ncit.get(pid, 0), dna, linked.get(pid, 0), p.get("br", ""), p.get("dr", ""), p.get("dk", 0), p["unk"], p["gl"]])
+    hier = place_hierarchy.Hierarchy.of_store(db)   # places shown as the geography view shows them
     life = defaultdict(list)
     for owner, tag, typ, date, place, value, parish in db.execute(
             # a place from the store alone (records placed it, the tree has no
@@ -353,7 +355,8 @@ def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), s
         if owner in people:
             # GEDCOM's "Y" only says the event happened: the row itself says that
             # a free event is named by its type ("Court sentence"), not "event"
-            life[owner].append([typ if tag == "EVEN" and typ else tag, date or "", place or "",
+            life[owner].append([typ if tag == "EVEN" and typ else tag, date or "",
+                                hier.label(place, parish or None) if place else "",
                                 "" if value == "Y" else value or "", None, parish or ""])
     for pid, fs in applied.items():
         for field, f in fs:

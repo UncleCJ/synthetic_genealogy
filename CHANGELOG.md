@@ -7,6 +7,12 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-15
 
+- **Places without Sweden, län first:** every view shows places through
+  the place hierarchy (the family view's life events and the archives
+  view's event places too), with the län before the landskap as
+  MyHeritage writes them and ", Sweden"/", Sverige" left out (every tree
+  is Swedish; not configurable yet). "From X to Y" reads as a move, and
+  brackets holding commas as parts.
 - **Shelf images from the citation check:** a citation with a page no
   label or written number places gets the image the check read the
   person's row or farm on, with `shelf_how` saying so ("row found",

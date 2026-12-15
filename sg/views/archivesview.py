@@ -5,6 +5,7 @@ page strip with the people cited on it, and the farms most cited. Private
 (holds names). The rows and their columns: docs/records.md, "Views".
 """
 from sg.common import lineage
+from sg.records import place_hierarchy
 from sg.views import viewkit
 
 
@@ -45,6 +46,9 @@ def write(rows, parishes, path, proband_label):
     the order the book walks through the parish can be seen. Linked both
     ways with the geography view."""
     data = [{k: r.get(k, "") or "" for k in FIELDS} for r in rows if r["tier"] != "tree"]
+    hier = place_hierarchy.Hierarchy((r["event_place"], r["parish"] or None) for r in data if r["event_place"])
+    for r in data:                               # places shown as the geography view shows them
+        r["event_place"] = r["event_place"] and hier.label(r["event_place"], r["parish"] or None)
     page = viewkit.embed(HTML.replace("__NAV__", viewkit.nav("archives.html")).replace("__FOLDJS__", viewkit.FOLD_JS + viewkit.OFFLINE_JS),
                          dict(rows=data, parishes=parishes, proband=proband_label))
     path.write_text(page, encoding="utf-8")

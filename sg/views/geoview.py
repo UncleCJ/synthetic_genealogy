@@ -69,7 +69,9 @@ from sg.common import lineage
 from sg.views import viewkit
 from sg.views.viewkit import DATE_JS, NAME_JS, embed, nav
 from sg.common.intervals import YEAR, years as _span
+from sg.records import gazetteer
 from sg.records import homes
+from sg.records import place_hierarchy
 TAGS = {"BIRT": "birth", "CHR": "baptism", "BAPM": "baptism", "DEAT": "death", "BURI": "burial",
         "CREM": "burial", "MARR": "marriage", "DIV": "divorce", "ENGA": "engagement",
         "RESI": "residence", "OCCU": "occupation", "EDUC": "education", "EMIG": "emigration",
@@ -104,7 +106,9 @@ def collect(cfg):
     people = _people(db, _kinship_by_mh(cfg, tree))
     spouses = _spouses(db)
     pinfo = _place_info(db)
-    hier = _hierarchy(db, pinfo)
+    # every place string the tree writes, completed by the others
+    # (place_hierarchy): "Dädesjö, Uppvidinge" -> "..., Kronobergs län, Småland"
+    hier = place_hierarchy.Hierarchy.of_store(db)
     fam = {fid: (h, w) for fid, h, w in db.execute("select id, husb, wife from family")}
     points = _tree_points(store, people, pinfo, hier, fam)
     _add_stays(points, pinfo)
@@ -175,15 +179,6 @@ def _place_info(db):
             db.execute("select id, name, parish, kind from place")}
 
 
-def _hierarchy(db, pinfo):
-    """Every place string the tree writes, completed by the others
-    (place_hierarchy): "Dädesjö, Uppvidinge" -> "..., Småland, Kronobergs län"."""
-    from sg.records import place_hierarchy
-    return place_hierarchy.Hierarchy(
-        (text, (pid[7:] if pid and pid.startswith("parish:") else pinfo.get(pid, (0, None))[1]))
-        for text, pid in db.execute("select place, place_id from event where place is not null"))
-
-
 def _tree_points(store, people, pinfo, hier, fam):
     """A point per located tree event and person (a family's event: one for each partner)."""
     from sg.store import place_store
@@ -205,7 +200,7 @@ def _tree_points(store, people, pinfo, hier, fam):
         for p in who:
             points.append(dict(p=p, t=ev, l="tree", y0=y0, y1=y1, d=_precision(date), date=date or "",
                                name=label, parish=par or "", place=place_id or "",
-                               lv=level or "", lat=lat, lon=lon, det=text or ""))
+                               lv=level or "", lat=lat, lon=lon, det=gazetteer.without_home_country(text or "")))
     return points
 
 

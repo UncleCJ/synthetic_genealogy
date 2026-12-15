@@ -195,7 +195,10 @@ kommun, landskap, län, country), and missing levels are filled from the
 tree's other strings: each string naming a level votes for the broader
 levels beside it, filled at two thirds agreement; a county letter names
 its län; the parish list gives a unique parish's län; a län within one
-landskap gives it. What is written is never replaced. On one family, map
+landskap gives it. What is written is never replaced. Views show places
+through the hierarchy, the län before the landskap as MyHeritage writes
+them, and leave Sweden out (every tree here is Swedish; not configurable
+yet). On one family, map
 points with no level above the farm fell from 8,925 to 1,219 of 16,179.
 Unvalidated: a misreading repeated often enough wins.
 

@@ -12,7 +12,7 @@ How it works: docs/records.md, "Reading place strings". Unvalidated: a
 misreading repeated often enough wins the vote.
 
     h = Hierarchy(place strings, or (place string, parish) pairs)
-    h.label("Dädesjö, Uppvidinge")   # "Dädesjö, Uppvidinge, Småland, Kronobergs län"
+    h.label("Dädesjö, Uppvidinge")   # "Dädesjö, Uppvidinge, Kronobergs län, Småland"
 """
 import re
 from collections import Counter, defaultdict
@@ -263,13 +263,22 @@ class Hierarchy:
                 r["landskap"] = LAN_LANDSKAP[r["lan"]]
         return r
 
+    @classmethod
+    def of_store(cls, db):
+        """The hierarchy of every place string a tree store's events write,
+        each with the parish its place id gives."""
+        par = dict(db.execute("select id, parish from place"))
+        return cls((text, pid[7:] if pid and pid.startswith("parish:") else par.get(pid))
+                   for text, pid in db.execute("select place, place_id from event where place is not null"))
+
     def label(self, plac, parish=None):
-        """The place as "detail, parish, town, landskap, län[, country]"."""
+        """The place as "detail, parish, town, län, landskap[, country]"
+        (län first, as MyHeritage writes it), without Sweden."""
         r = self.complete(plac, parish)
         out = list(r["detail"])
         if r["parish"]:
             out.insert(len(out) if r["_pi"] is None else r["_pi"], r["parish"])
-        for lv in ("town", "landskap", "lan", "country"):
+        for lv in ("town", "lan", "landskap", "country"):
             if r[lv] and _key(r[lv]) not in {_key(x) for x in out}:
                 out.append(r[lv])
-        return ", ".join(out)
+        return gazetteer.without_home_country(", ".join(out))   # also "..., Sweden to North America"
