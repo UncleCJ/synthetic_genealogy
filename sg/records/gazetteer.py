@@ -720,7 +720,11 @@ class Gazetteer:
         if strict:                      # as written; short forms only when no part reads so
             return None, ""
         m = _ALTERNATIVE.match(name.strip())
-        if m:                           # "Valdshult (Waldshult)": either name
+        if m and region(m["b"]):        # "Haga (Västra Götalands län)": a namesake
+            canon, rule = self.parish_rule(m["a"])   # elsewhere is not this parish
+            if canon and self._in_region(canon, m["b"]):
+                return canon, rule + " (county in brackets)"
+        elif m:                         # "Valdshult (Waldshult)": either name
             for alt in (m["a"], m["b"]):
                 canon, rule = self.parish_rule(alt)
                 if canon:
@@ -730,6 +734,19 @@ class Gazetteer:
         if len(hits) == 1:              # "N Unnaryd", "St. Skedevi", "Ronneby Landsf."
             return hits.pop(), "parish, short form read"
         return None, ""
+
+    def _in_region(self, canon, written):
+        """Whether the gazetteer parish lies in a written county, by its
+        Wikidata item in the parish list; a parish without one is let
+        through."""
+        from sg.records import parish_names
+        names = parish_names.load()
+        group = names.group.get(self.parishes.get(canon, {}).get("wikidata", ""))
+        if group is None:
+            return True
+        allowed = parish_names.counties_of(written)
+        return any(parish_names._county_key(names.items[q]["county"]) in allowed
+                   for q in names.members(group))
 
     def _ascii_parishes(self):
         if not hasattr(self, "_ascii_p"):
@@ -967,13 +984,21 @@ class Gazetteer:
         return None
 
     def _county_fits(self, parish, parts):
-        """No county written among `parts`, or one the parish lies in (by
-        the parish list; a parish it does not know is let through)."""
+        """No county or town written among `parts`, or ones the parish lies
+        in (by the parish list; a parish it does not know is let through).
+        A namesake the parish list prefers for them rules the parish out
+        ("Haga, Göteborg" is not the gazetteer's Haga in Uppland)."""
         from sg.records import parish_names
         regions = [p for p in parts if region(p)]
         names = parish_names.load()
-        if not regions or not names.candidates(parish):
+        towns = [p for p in parts if not region(p) and names.is_town(p)]
+        every = names.candidates(parish)
+        if not (regions or towns) or not every:
             return True
+        fitting = names.candidates(parish, counties=regions, towns=towns)
+        own = names.group.get(self.parishes.get(parish, {}).get("wikidata", ""))
+        if own in every:
+            return own in fitting
         return bool(names.candidates(parish, counties=regions))
 
     def _near_parish(self, part, parish):

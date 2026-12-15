@@ -5,6 +5,15 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-15
+
+- **Parish namesakes kept apart by county and town:** a gazetteer parish
+  is taken for a place string only when a county or town written beside
+  it fits; otherwise the parish list's namesake is ("Göteborgs Haga" and
+  "Haga, Göteborg" no longer land on Haga in Uppland; likewise Bromma in
+  Skåne, Fors in Jämtland). The gazetteer's Sunne, filled by name with
+  the Jämtland parish, is the Värmland one its farm lies in.
+
 ## 2026-12-14
 
 - **Geography view, room for the map:** buttons under the zoom hide the

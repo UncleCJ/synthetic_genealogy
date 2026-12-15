@@ -2051,12 +2051,12 @@ lat = 59.3631
 lon = 17.9714
 
 ["Sunne"]
-archive = "SE/ÖLA/11096"
-archive_from = "Riksarkivet, by name"
-wikidata = "Q10683918"
+archive = "SE/VA/13512"
+archive_from = "by hand: the Värmland namesake, where its farms lie"
+wikidata = "Q10683919"
 label = "Sunne församling"
-lat = 63.1246
-lon = 14.4283
+lat = 59.8377
+lon = 13.1545
 
 ["Svanshals"]
 archive = "SE/VALA/00356"

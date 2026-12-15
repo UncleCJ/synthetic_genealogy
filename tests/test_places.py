@@ -194,6 +194,16 @@ class Resolve(unittest.TestCase):
         self.assertEqual(gz.old_spelling("Jerfsö"), gz.old_spelling("Järvsö"))
         self.assertNotEqual(gz.old_spelling("Hagstad"), gz.old_spelling("Hogstad"))
 
+    def test_namesake_in_another_county(self):
+        g = tiny_gazetteer()
+        g.parishes["Haga"] = {"wikidata": "Q10515877"}        # Haga in Uppland
+        g._index()
+        self.assertEqual(g.parish("Haga (Stockholms län)"), "Haga")
+        self.assertIsNone(g.parish("Haga (Västra Götalands län)"))
+        for plac in ("Göteborgs Haga, Göteborg och Bohus län", "Haga, Göteborg"):
+            self.assertEqual(g.explain_plac(plac)[0], "parish:Haga (Västra Götalands län)")
+        self.assertEqual(g.explain_plac("Haga, Stockholms län")[0], "parish:Haga")
+
     def test_degenitive(self):
         self.assertEqual(gz.degenitive("Källeryds"), "Källeryd")
         for own in ("Linköpings S:t Lars", "S:t Hans", "Degerfors", "Fors", "Foss", "Linderås", "Gränna"):
