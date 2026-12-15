@@ -62,7 +62,9 @@ caches in `gazetteer/cache/`.
 
 Writes to `data/output/`: `volume_refs.csv` (`born`: a MyHeritage
 household record's birth column, "date - place" as indexed), `archives.html` (the Archives
-view), `errata_report.md`.
+view), `errata_report.md`, `archive_resolution.tsv` (per parish
+name: the archive found for its named volumes and how, or why none, with
+the citations it covers).
 
 Without options, also `data/cache/volumes_run.pickle`: the rows, which
 residences and geography read instead of rebuilding them while pipeline(1)'s

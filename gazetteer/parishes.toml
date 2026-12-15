@@ -645,6 +645,10 @@ label = "Gåsinge-Dillnäs församling"
 lat = 59.0892
 lon = 17.2065
 
+["Göteborgs Christinæ Tyska"]
+archive = "SE/GLA/13188"
+archive_from = "by hand: Tyska Christinae församling in the parish list"
+
 ["Göteborgs Annedal"]
 
 ["Göteborgs Karl Johan"]
@@ -1804,6 +1808,8 @@ archive = "SE/ULA/11305"
 archive_from = "Riksarkivet, by name"
 
 ["Sankt Olof och Sankt Per"]
+archive = "SE/SSA/1557"
+archive_from = "by hand: Sigtuna, S:t Olofs och S:t Pers kyrkoarkiv"
 
 ["Sexdrega"]
 archive = "SE/GLA/13459"

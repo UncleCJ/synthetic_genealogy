@@ -902,7 +902,7 @@ def restore_labels(rows, earlier, extra_parishes=()):
     return n
 
 
-def build(tree, proband, records, wd=None, extra_parishes=(), ra=None, earlier=()):
+def build(tree, proband, records, wd=None, extra_parishes=(), ra=None, earlier=(), gaz=None):
     rows = normalise(extract(records), extra_parishes)
     if earlier:
         n = restore_labels(rows, earlier, extra_parishes)
@@ -916,7 +916,7 @@ def build(tree, proband, records, wd=None, extra_parishes=(), ra=None, earlier=(
     parishes = resolve_parishes(wd, rows) if wd else {}
     if ra is not None:
         print(f"bare image links given a volume: {image_volumes(ra, rows)} image series")
-        attach_volumes(ra, rows, parishes)
+        attach_volumes(ra, rows, parishes, gaz)
     return rows, parishes
 
 
@@ -977,11 +977,15 @@ def image_volumes(ra, rows, offline=False):
     return found
 
 
-def attach_volumes(ra, rows, parishes):
+def attach_volumes(ra, rows, parishes, gaz=None):
     """Give each volume its reference code and Riksarkivet's own facts.
 
     The parish archive code comes from the tree's tidied citations (exact)
-    or, failing that, from a Wikidata match that was unique. Rows get
+    or, failing that, from Riksarkivet's search by name or a Wikidata match
+    that was unique; then from the gazetteer's curated archive
+    (parishes.toml) or the parish list told apart by county
+    (archive_match), whose volume must agree with the years the citation
+    gives. Rows get
     ra_code, ra_years, ra_note, ra_viewer, ra_nad (the volume's page in
     Riksarkivet's catalogue), ra_pages (the page span its note gives) and
     ra_image_count; a cited image (bildid) from
@@ -1003,13 +1007,15 @@ def attach_volumes(ra, rows, parishes):
         if name not in code_of and info.get("code") and " " not in info["code"] \
                 and info.get("status") in ("archive code", "name"):
             code_of[name], how[name] = Counter({info["code"]: 1}), "Wikidata"
+    matched = _match_archives(rows, code_of, gaz)
     for r in rows:
         own = r.get("archive_code") if r.get("parish") not in code_of else ""
-        if not (r.get("series") and r.get("vol") and (own or r.get("parish") in code_of)):
+        if not (r.get("series") and r.get("vol") and (own or r.get("parish") in code_of or id(r) in matched)):
             continue
-        archive = own or code_of[r["parish"]].most_common(1)[0][0]
+        archive, from_ = (own, "the reference's own code") if own else \
+            (code_of[r["parish"]].most_common(1)[0][0], how[r["parish"]]) if r.get("parish") in code_of else matched[id(r)]
         code = riksarkivet.refcode(archive, r["series"], r["vol"])
-        r["ra_code"], r["code_from"] = code, "the reference's own code" if own else how[r["parish"]]
+        r["ra_code"], r["code_from"] = code, from_
         if by_name.get(r["parish"]) and archive not in by_name[r["parish"]]:
             r["conflict"] = ((r.get("conflict") or "") + f" archive {archive} differs from "
                              f"Riksarkivet's {'/'.join(by_name[r['parish']])} for this name").strip()
@@ -1025,6 +1031,10 @@ def attach_volumes(ra, rows, parishes):
         if v is None:
             r["ra_status"] = "no such volume at Riksarkivet"
             continue
+        if id(r) in matched and not _years_agree(r.get("years"), v.get("years")):
+            r["ra_status"] = f"years differ: the citation's {r['years']}, {code}'s {v['years']}"
+            r["ra_code"] = ""
+            continue
         r.update(ra_years=v["years"], ra_note=v["note"], ra_viewer=v["viewer"],
                  ra_images=v["images"], ra_nad=v.get("nad", ""), ra_pages=riksarkivet.span_text(v["note"]),
                  ra_image_count=n_img or "", ra_status="found")
@@ -1038,6 +1048,71 @@ def attach_volumes(ra, rows, parishes):
 
 
 TIERS = ["ra-full", "ra-link", "mh-record", "mh-index", "tree", "plac-only", "other"]
+
+
+def _match_archives(rows, code_of, gaz):
+    """{id(row): (archive, how)} for rows naming series and volume whose
+    parish the tree and Riksarkivet's search leave without an archive: the
+    gazetteer's archive decided by hand, else the parish list
+    (archive_match), else the gazetteer's from an earlier run. A row left
+    open gets ra_status saying why."""
+    from sg.records import archive_match
+    from sg.records import parish_names
+    want = [r for r in rows if r.get("series") and r.get("vol") and r.get("parish")
+            and not r.get("archive_code") and r["parish"] not in code_of]
+    if not want:
+        return {}
+    names = parish_names.load()
+    county_of = archive_match.archive_counties(names)
+    person = archive_match.person_counties(
+        rows, county_of, lambda r: code_of[r["parish"]].most_common(1)[0][0] if r.get("parish") in code_of else "")
+    out, seen = {}, {}
+    for r in want:
+        canon = gaz.parish(r["parish"]) if gaz else None
+        curated = (gaz.parishes.get(canon) or {}) if canon else {}
+        mine = curated.get("archive") if " " not in (curated.get("archive") or " ") else ""
+        if mine and (curated.get("archive_from") or "").startswith("by hand"):
+            out[id(r)] = (mine, f"gazetteer, {curated['archive_from']}")
+            continue
+        letter = archive_match.county_letter(r.get("ref_text"), r.get("source_title"))
+        key = (r["parish"], letter, tuple(person.get(r["person"], ())))
+        if key not in seen:
+            cands = archive_match.candidates(names, r["parish"], county_of)
+            # the gazetteer's archive (from an earlier run) where the parish list knows none;
+            # where it knows namesakes, the county decides, as the gazetteer is every family's
+            seen[key] = (mine, f"gazetteer, {curated.get('archive_from') or 'parishes.toml'}") \
+                if mine and not cands else archive_match.choose(cands, letter, key[2])
+        archive, why = seen[key]
+        if archive:
+            out[id(r)] = (archive, why)
+        else:
+            r["ra_status"] = f"no archive: {why}"
+    return out
+
+
+def _years_agree(cited, found):
+    """Do a citation's years ("1891-1897") and the volume's overlap? True when either is missing."""
+    a = [int(y) for y in re.findall(r"\d{4}", cited or "")]
+    b = [int(y) for y in re.findall(r"\d{4}", found or "")]
+    if not a or not b:
+        return True
+    return min(a) <= max(b) and min(b) <= max(a)
+
+
+def write_resolution(rows, path):
+    """output/archive_resolution.tsv: per parish name and how its archive was
+    found (or why not), the archive and the citations it covers, for review."""
+    n = Counter()
+    for r in rows:
+        if r.get("series") and r.get("vol"):
+            arch = "/".join((r.get("ra_code") or "").split("/")[:3])
+            why = (r.get("code_from") if arch else r.get("ra_status")) or r.get("code_from") or "no parish"
+            n[(r.get("parish") or "", arch, why)] += 1
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n")
+        w.writerow(["parish", "archive", "how", "citations"])
+        for (parish, arch, why), k in sorted(n.items(), key=lambda kv: (bool(kv[0][1]), -kv[1])):
+            w.writerow([parish, arch, why, k])
 
 
 def write_csv(rows, path):
@@ -1077,7 +1152,7 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
         extra += p.get("aliases", [])
     try:
         rows, parishes = build(tree, proband, records, wd, extra, ra, earlier=[
-            config.path(cfg, f) for f in g.get("earlier", [])])
+            config.path(cfg, f) for f in g.get("earlier", [])], gaz=gaz)
     finally:
         if wd:
             wd.save()
@@ -1194,6 +1269,7 @@ def _main(argv):
     if not argv and "--wikidata" not in sys.argv and "--no-riksarkivet" not in sys.argv:
         _share(cfg, (rows, parishes, report))
     write_csv(rows, config.path(cfg, "volume_refs.csv"))
+    write_resolution(rows, config.path(cfg, "archive_resolution.tsv"))
     archivesview.write(rows, parishes, config.path(cfg, "archives.html"), g.get("proband", ""))
     errata.write_report(config.path(cfg, "errata_report.md"), report)
     st = Counter(x[1] for x in report)

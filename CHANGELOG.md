@@ -34,6 +34,15 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   `sg shelf fetch --only TEXT` limits a fetch to the volumes named (by
   image-series id or the family's volume name), so the images such a
   change brings for one volume come without the rest.
+- **Named volumes matched through the parish list:** a citation naming
+  parish, series and volume whose archive neither the tree nor
+  Riksarkivet's search gave now gets it from the parish list: a town's
+  congregation ("Halmstad"), the name without its town ("Göteborgs Haga"),
+  namesakes told apart by the citation's county letter or the person's
+  other parishes, and the volume's years checked against the citation's.
+  Hand decisions in `gazetteer/parishes.toml` win. Each family's
+  `archive_resolution.tsv` lists the archives found and the names left
+  open; on three families 364 of 709 open named volumes found.
 - **Shelf prune:** `sg shelf prune` trashes the guesses and following
   images fetched for a cited page once the citation check has found its
   row or farm, in every family on the shelf, and the filming cards,

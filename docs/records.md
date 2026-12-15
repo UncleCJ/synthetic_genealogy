@@ -294,6 +294,26 @@ a guessed image for the page (≈), else the volume, in place of paywalled
 links. Wikidata's catalogue link works only in a browser (scripts get a
 captcha): a link for people, never a lookup.
 
+**A named volume's archive** (`attach_volumes`, `archive_match.py`).
+A citation naming parish, series and volume needs the parish archive's
+code. In order: the tree's own citations of that parish; Riksarkivet's
+search, when one archive's name fits; Wikidata, when one parish does;
+then the gazetteer's archive decided by hand (`parishes.toml`,
+`archive_from = "by hand: ..."`); then the parish list (`parish_names.tsv`):
+by name, a town's congregation ("Halmstad"), the name without its town
+("Göteborgs Haga"), an old spelling. Namesakes (Ekeby, Åker, Ask) are told
+apart by county, never guessed: the citation's county letter ("Halmstad
+(N)") first, then the counties of the same person's other parish
+archives; an archive Wikidata gives no county is taken only when it is
+the one left. The volume found must agree with the years the citation
+gives, or the match is dropped ("years differ"). `code_from` says which
+way; `ra_status` says why a row stayed open ("no archive: between ...",
+"not in the parish list"), and `output/archive_resolution.tsv` counts
+both per parish name, for review. On three families (2026-12-15): 364 of
+709 open named volumes found; the rest are archives that are no parish
+(a census, a town court), namesakes no county tells apart, and names the
+list lacks. A hand decision goes into `parishes.toml`.
+
 **The archive shelf: pages kept offline, read and checked** (`shelf(1)`,
 sketches). The cited volumes' images are kept locally as a readable
 shelf, one folder per archive and volume, each with Riksarkivet's
@@ -386,7 +406,7 @@ set in stages, so a field is empty until its stage runs.
 | place_id, place, village, place_from | the gazetteer place, its label, the village it lies in, how it was found | `run` |
 | notes, errata | erratum notes and the fixes applied to the row | `errata.apply` |
 | mh_id | the person's store id: the MyHeritage id, else the GEDCOM xref (`@I12@`, a tree from another program); the name is older than the rule | `run` |
-| ra_code, code_from | the volume's code at Riksarkivet, and how it was found | `attach_volumes` |
+| ra_code, code_from | the volume's code at Riksarkivet, and how it was found (the archive's way: tree citation, Riksarkivet by name, Wikidata, gazetteer by hand, parish list with the county evidence) | `attach_volumes` |
 | series_name | the series in words (household examinations) | `attach_volumes` |
 | ra_years, ra_note, ra_viewer, ra_images, ra_nad, ra_pages, ra_image_count, ra_status | Riksarkivet's facts on the volume (above); ra_status found, unreachable or no such volume | `attach_volumes` |
 | mh_collection, mh_item | MyHeritage's collection and record ids | `_citation` |

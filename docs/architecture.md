@@ -217,6 +217,9 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   outside Sweden skips the Swedish rules and is geocoded by the store,
   at the country itself when nothing finer is found). A family whose parishes are not in it yet needs
   `sg gazetteer build --wikidata` once, or its places get no coordinates.
+- `archive_match.py`: a named volume's parish -> its parish archive, from
+  the parish list, namesakes told apart by the citation's county letter or
+  the person's other parishes (`volumes.attach_volumes` asks it last).
 - `parish_names.py`: every Swedish parish name from Wikidata
   (`gazetteer/parish_names.tsv`), indexed by the forms place strings use
   (suffix and genitive dropped, a town's congregation without its town,
