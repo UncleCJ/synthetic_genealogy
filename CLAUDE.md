@@ -19,6 +19,8 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/lenses.md: focus, lens, page, overlay; lens designs on paper.
 - docs/working.md: how we work, in full: kinds of work, worktrees and
   the Wednesday close, the gnome, commit messages, example data.
+- docs/design/: designs for unbuilt work, each linked from its roadmap
+  item and deleted once built.
 - docs/roadmap.md: what comes next, and the open items per area. Read it
   before proposing new work or a roadmap delta.
 - CHANGELOG.md: what came in; `git log` has the detail.
@@ -40,7 +42,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   answer in its commit or decision: is there already a way? which
   waypoint? how will we know it's worth keeping?
 - Status lives only in docs/roadmap.md; other docs describe what exists.
-  Unbuilt designs go in a design doc (docs/design-*.md), linked from
+  Unbuilt designs go in a design doc (docs/design/NAME.md), linked from
   their roadmap item.
 - A commit carries its docs: man page, roadmap item closed, findings and
   numbers in its message, trailers `Work:` and (when a user would notice)

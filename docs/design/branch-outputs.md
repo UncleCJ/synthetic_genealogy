@@ -1,6 +1,6 @@
 # Design: one output per branch, one server
 
-Agreed 2026-12-15 with the ways of working ([working.md](working.md));
+Agreed 2026-12-15 with the ways of working ([working.md](../working.md));
 not built. Its roadmap item is in section 1, "Ways of working".
 
 ## The rule

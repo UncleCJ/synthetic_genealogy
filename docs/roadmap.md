@@ -195,7 +195,7 @@ commit-msg hook). Open:
 
 - one output per branch, one server listing them, atomic cache writes,
   an `.envrc` per worktree
-  ([design-branch-outputs.md](design-branch-outputs.md)); `BUILD.json`
+  ([design/branch-outputs.md](design/branch-outputs.md)); `BUILD.json`
   is written beside the pipeline's output (pipeline(1)), without the
   kind of work, which the pipeline does not know;
 - the two skills: the Wednesday close (`/close-week`) and the gnome
@@ -721,7 +721,7 @@ Linnea's unknown father, with the same tools and its own config
   model giving a side where it is sure but no tree link names one, and
   the reach of this rule, which is only as wide as the tree joins are.
 - **Distribution: others run it on their own computers** (designed
-  2026-12-16, [design-distribution.md](design-distribution.md)): a zip per
+  2026-12-16, [design/distribution.md](design/distribution.md)): a zip per
   release, a data folder that survives upgrades, a launcher (check, build,
   view, report), intake that recognises what a user drops in, rule packs
   for knowledge about sources, and reports that improve every install.

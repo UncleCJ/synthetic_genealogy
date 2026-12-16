@@ -242,7 +242,7 @@ term.
   and goes in each commit as the trailer `Work:`. Not "kind" alone, which
   is taken (kind of state, epistemic kind), nor "build" (a build of the
   views for an audience).
-- **Branch output** (2026-12-15, design-branch-outputs.md): the rebuilt
+- **Branch output** (2026-12-15, design/branch-outputs.md): the rebuilt
   output of one branch's code, in `output/<branch>/` with a `BUILD.json`
   saying what it is and what to look at. Not built yet.
 - **Wednesday close** (2026-12-15): the weekly session in the main

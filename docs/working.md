@@ -92,7 +92,7 @@ covers both, under the later week's heading.
 | rebuilt (`output/`, `tree.sqlite`) | the data folder's `output/` | one, shared; one pipeline at a time (a lock) | the code that builds it |
 
 One output per branch, with a `BUILD.json` and one server listing them, is
-designed in [design-branch-outputs.md](design-branch-outputs.md).
+designed in [design/branch-outputs.md](design/branch-outputs.md).
 
 **Seeing another session's unmerged work:** worktrees share one
 repository, so `git diff main...topic` and `git show topic:path` work as
