@@ -149,8 +149,11 @@ Also for this waypoint:
 ## Waypoint 4: a genealogist follows one route
 
 - Distribution ([design/distribution.md](design/distribution.md)): a zip
-  per release, a data folder that survives upgrades, a launcher, intake,
-  rule packs (next), reports; its open questions are at the design's end.
+  per release, a data folder that survives upgrades, a launcher, intake
+  (next), reports; its open questions are at the design's end.
+- Rule packs (rules(5)): citation readers as packs; formats for what
+  `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
+  to the entry fields.
 - Source links: "how is this computed?" beside numbers and rules; the
   hard-coded GitHub URLs onto `version.source_url`.
 - The web client's per-source opt-in (`[network]`).
