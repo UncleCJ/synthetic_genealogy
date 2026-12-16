@@ -14,7 +14,7 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   dropped the codes that are all side (`match_placement.sides_from_tree`,
   fed by `documented_anchors.tree_sides`). It needs no export of the
   relative's. On a family of two sisters with no parent kit, where all
-  20,800 segments were unsided: 190 segments and 4,425 cM sided, 94 with
+  20,800 segments were unsided: 255 segments and 8,265 cM sided, 102 with
   a grandparent, the largest contributor a paternal half-sister at "F".
 - **A name join weighed against the cM it implies:** `relationship_check`
   reads the closest tree path as (up, up, half) and asks whether the
@@ -22,10 +22,12 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   that path — a band, since the spread swamps the mean and a point test
   throws away true relatives. A contradicted join is dropped and kept in
   `assertions_rejected.csv`; a confirmed `[[identity]]` is reported and
-  kept (decisions.md). Blunt by choice: on one family 8 joins of 19 and
-  175 claims of 255, most sharing 3× to 20× more than the path predicts
-  in one endogamous region, where the tree is likelier to be missing
-  paths than the join to be wrong.
+  kept (decisions.md). The band is asked about the donor who shares most,
+  never the family's sum: a path predicts what one person shares, and
+  summing two sisters put a true half-sibling far above her own band.
+  Blunt by choice: on one family 9 joins of 19, most sharing 3× to 20×
+  more than the path predicts in one endogamous region, where the tree is
+  likelier to be missing paths than the join to be wrong.
 - **Confirmed identities reach the tree-link assertions:**
   `documented_anchors` passed the `[[identity]]` links to the 20 cM
   waiver but not to the name join itself, so a confirmed link whose

@@ -74,6 +74,23 @@ def build(cfg):
     return df
 
 
+def _contradicts(dist, tree, proband, h, name, cm, confirmed, dropped):
+    """Whether the cM contradicts the path the tree gives this match, which
+    is reason to drop the join (decisions.md). A name join is a guess, so
+    it is weighed; a confirmed `[[identity]]` is the researcher's assertion,
+    so it is reported in `dropped` and kept. Appends to `dropped` either way."""
+    if dist is None:
+        return False
+    from sg.readers import gedcom_io
+    steps = relationship_check.path_steps(tree, proband, h.pid.iloc[0])
+    odd, band = relationship_check.contradicted(dist, steps, cm)
+    if not odd:
+        return False
+    dropped.append(dict(match=name, person=h.person.iloc[0], cM=round(cm), band=band,
+                        relationship=gedcom_io.relationship_name(*steps), kept=confirmed))
+    return not confirmed
+
+
 def tree_claims(cfg, groups=None):
     """Lineage claims from the tree: each match that the tree joins to one
     person whose shared DNA must come through one grandparent (the `via`
@@ -101,6 +118,13 @@ def tree_claims(cfg, groups=None):
         tot = segs[segs.chrom != "X"].groupby("match_key").agg(match=("match", "first"),
                                                               cM=("cM", "sum"))
         tot = tot[~tot.index.isin(hand)]
+        # The sum over a family's donors is what decides whether a match is
+        # worth looking at; it is not a relationship. A path predicts what
+        # ONE person shares, so the band below is asked about the donor who
+        # shares most -- two sisters would otherwise double every total and
+        # put a true half-sibling far above her own band.
+        peak = (segs[segs.chrom != "X"].groupby(["match_key", "subject"]).cM.sum()
+                .groupby("match_key").max())
         years = [int(str(k.get("date"))[:4]) for k in kids + ([mum] if mum else [])
                  if str(k.get("date") or "")[:4].isdigit()]
         hits = gedcom_io.matches_in_tree(tree, proband, tot.reset_index(), identities,
@@ -119,19 +143,9 @@ def tree_claims(cfg, groups=None):
             key = tot.index[tot.match == name][0]
             if not confirmed and tot.loc[key, "cM"] < TREE_MIN_CM:
                 continue
-            # A name join is a guess: check that the cM it implies is one the
-            # path could produce. A confirmed identity is the researcher's
-            # assertion, so it is reported but never dropped.
-            if dist is not None:
-                steps = relationship_check.path_steps(tree, proband, h.pid.iloc[0])
-                odd, band = relationship_check.contradicted(dist, steps, tot.loc[key, "cM"])
-                if odd:
-                    dropped.append(dict(match=name, person=h.person.iloc[0],
-                                        cM=round(tot.loc[key, "cM"]), band=band,
-                                        relationship=gedcom_io.relationship_name(*steps),
-                                        kept=confirmed))
-                    if not confirmed:
-                        continue
+            one = float(peak.get(key, tot.loc[key, "cM"]))
+            if _contradicts(dist, tree, proband, h, name, one, confirmed, dropped):
+                continue
             # The side is worth keeping even where the code is too shallow to
             # name a grandparent: a half-sibling's "F" says nothing the copy
             # model can use and everything placement needs (sides_from_tree).
