@@ -151,7 +151,8 @@ a check says so.
 - `prospects.py`: close matches the tree doesn't explain yet.
 - `relationship_check.py`: expected versus observed cM for confirmed
   relatives, and the band a name join is weighed against (`path_steps`,
-  `contradicted`; `documented_anchors` drops what it contradicts) (identities may sit `down` generations below a tree person),
+  `contradicted`; `documented_anchors` drops what it contradicts;
+  identities may sit `down` generations below a tree person),
   and WATO-style odds per relationship from simulated distributions
   (`simulate.relationship_cm`, cached in `data/cache/`).
 

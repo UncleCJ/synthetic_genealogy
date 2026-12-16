@@ -616,13 +616,24 @@ view (Jaccard on cM intervals, pile-ups masked). The interval engine, the
 X chromosome, pile-up masking and the vendor observation model are in
 section 1. Also open:
 
-- **What a contradicted join really means** (since 2026-12-15): the cM
-  test is in (decisions.md, CHANGELOG 12-15) and drops what the path
-  contradicts, but it cannot tell a wrong join from a tree missing paths,
-  and on one endogamous branch most rejects look like the latter. Wanted:
-  a reading that separates them — several matches contradicted the same
-  way through one ancestor is a missing path, one match alone is a wrong
-  join — and a way to record the missing path once it is found.
+- **Suspected endogamy, declared and compensated for** (since
+  2026-12-16): reading one family's rejects by hand separated them
+  cleanly, which is the reading the earlier item asked for. Three causes,
+  not one: a true impostor at 14x its band (a name landing on a namesake
+  because the real person is not in the tree); two mild undershoots, now
+  resolved by the minimum floor; and six matches 1.1x to 2.8x over, all
+  maternal, all through one Lapland cluster whose surnames recur inside
+  each other's MRCA couples. The magnitude separates the first from the
+  rest on its own. The six are a tree that is right but short: each is
+  related by the known path and by two or three it does not hold, and
+  summing kinship over the known paths does not rescue them. Wanted: an
+  `[[endogamy]]` entry naming an ancestor or code prefix, which declines
+  to weigh overshoot through it rather than widening the band by an
+  invented factor; a single entry at `M` would cover all six here. Note
+  it can only ever add tolerance, so a flagged branch stops rejecting
+  anything, a wrong join there included. Worth more than suppression: the
+  overshoot factors are a measurement of how much relatedness a branch is
+  missing, which is a finding about those families, not noise.
 - **Tree joins miss compound surnames** (since 2026-12-15): the match to
   tree join tries `{given} {surname}` and `{first} {surname}` only, so a
   tree surname holding maiden and married names together never matches

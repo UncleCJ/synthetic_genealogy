@@ -12,17 +12,27 @@ it, and before going against an earlier choice.
 - A probabilistic HMM rather than rule-based visual phasing: it weighs
   near-coincident crossovers instead of failing on them.
 - A name join whose shared cM the tree path contradicts is **dropped**,
-  not flagged (2026-12-15). The test is the simulated 1st–99th percentile
-  for that path, so it is a band and not a point: a true half first cousin
-  once removed at 60 cM clears a floor of 58. On one family it rejects 8
-  joins of 19 and 175 claims of 255. Most of those share 3x to 20x more
-  than the path predicts and sit in one endogamous region, where the tree
-  is likelier to be missing paths than the join to be wrong — but a
-  lineage code the DNA contradicts is not evidence whichever is true, and
-  the copy model cannot weigh a claim it has no reason to doubt. They are
-  kept in `assertions_rejected.csv` to be read back, not thrown away. A
-  confirmed `[[identity]]` is a researcher's assertion and is reported
-  but never dropped.
+  not flagged (2026-12-15). The test is a band, not a point, and its two
+  ends are read differently (2026-12-16). The ceiling is the simulated
+  99th percentile: sharing far more than a path allows is the signature
+  the test exists to catch. The floor is the simulated **minimum**, not a
+  percentile, because sharing less is ordinary luck and how much less is
+  meaningful varies by path — first cousins never fell below 408 cM
+  against a median of 839, second cousins once removed reached 7 against
+  117, so one percentile would assert a confidence the simulation does
+  not have wherever the low tail is long. A minimum is strict where the
+  distribution is tight and permissive where it is not, and is nobody's
+  invented number.
+  The cM a path predicts is what ONE person shares, so the band is asked
+  about the donor who shares most, never a family's sum. On one family it
+  rejects 7 joins of 19. One is a true impostor at 14 times its band; the
+  rest share 1.1 to 2.8 times more than the path predicts and sit in one
+  endogamous region, where the tree is likelier to be missing paths than
+  the join to be wrong — but a lineage code the DNA contradicts is not
+  evidence whichever is true, and the copy model cannot weigh a claim it
+  has no reason to doubt. They are kept in `assertions_rejected.csv` to
+  be read back, not thrown away. A confirmed `[[identity]]` is a
+  researcher's assertion and is reported but never dropped.
 - Sides stay A/B until anchored.
 - Placement names a segment's grandparent from the donor's copy model
   where there is one (a belief, placed when at least 0.9 sure), with the

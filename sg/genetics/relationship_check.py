@@ -83,17 +83,26 @@ def path_steps(tree, a, b):
             len({x for x, _, _ in rel}) == 1)
 
 
-def contradicted(dist, steps, cm, lo=1.0, hi=99.0):
+def contradicted(dist, steps, cm, hi=99.0):
     """Does a shared total of `cm` contradict a path of `steps`?
 
-    Returns (verdict, range) with the simulated `lo`-`hi` percentile band
-    the verdict read; (None, "") when the simulator does not cover the
-    path, so the caller can tell "no opinion" from "no conflict". A band,
-    not a point: at these distances the spread swamps the mean, and a
-    point test would throw away true relatives. Simulated half first
-    cousins once removed, for instance, run from 58 cM to 487 around a
-    median of 218, so a true one at 60 survives while 796 cM on a path
-    predicting 19 does not."""
+    Returns (verdict, range) with the band the verdict read; (None, "")
+    when the simulator does not cover the path, so the caller can tell
+    "no opinion" from "no conflict". A band, not a point: at these
+    distances the spread swamps the mean, and a point test would throw
+    away true relatives.
+
+    The two ends are not the same kind of thing, so they are not read the
+    same way. Sharing far MORE than a path allows is the signature the
+    test exists to catch, and a percentile is the right ceiling for it.
+    Sharing LESS is ordinary luck, and how much less is meaningful varies
+    enormously: simulated first cousins never fell below 408 cM against a
+    median of 839, while second cousins once removed reached 7 cM against
+    117 -- so a fixed percentile asserts a confidence the simulation does
+    not have wherever the low tail is long. The floor is therefore the
+    simulated minimum: below anything this path produced in 500 runs.
+    Strict where the distribution is tight, permissive where it is not,
+    and no number of ours either way."""
     if steps is None:
         return None, ""
     g, r = min(steps[0], steps[1]), abs(steps[0] - steps[1])
@@ -101,7 +110,7 @@ def contradicted(dist, steps, cm, lo=1.0, hi=99.0):
     if key not in dist or len(dist[key][0]) < 5:
         return None, ""
     x = dist[key][0]
-    a, b = np.percentile(x, lo), np.percentile(x, hi)
+    a, b = np.min(x), np.percentile(x, hi)
     return (cm < a or cm > b), f"{a:.0f}–{b:.0f}"
 
 
