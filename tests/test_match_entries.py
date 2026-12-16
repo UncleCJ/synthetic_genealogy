@@ -9,6 +9,7 @@ import pandas as pd
 
 from sg.readers import ftdna_io
 from sg.common import kits
+from sg.common import rules
 from sg.readers import myheritage_io as mh
 
 DONOR = "D-" + "A" * 8 + "-" + "B" * 4 + "-" + "C" * 4 + "-" + "D" * 4 + "-" + "E" * 12
@@ -71,8 +72,12 @@ class MatchEntries(unittest.TestCase):
 
     def test_entry_fields_cover_the_readers(self):
         fields = {f for f, *_ in kits.ENTRY}
-        self.assertEqual(set(mh.LIST_COLS.values()) - fields, {"pair_id", "match"})
+        mh_list = rules.load([("shipped", rules.SHIPPED)]).rule("myheritage-match-list")
+        self.assertEqual(set(mh_list.fields) - fields, {"pair_id", "match"})
         self.assertEqual(set(ftdna_io.ENTRY_COLS.values()) - fields, {"match"})
+        # entries() renames the match list's fields, as the pack names them
+        ftdna = rules.load([("shipped", rules.SHIPPED)]).rule("ftdna-matches")
+        self.assertLessEqual(set(ftdna_io.ENTRY_COLS), set(ftdna.fields))
 
 
 if __name__ == "__main__":

@@ -11,9 +11,11 @@ kept but flagged `ambiguous`, since their segments cannot be told apart.
 Both readers also take the tables on FTDNA's web pages, copied into a
 spreadsheet and saved as CSV (one file per tab): a match list (or one
 filtered "in common with" a match) with one "Name" column, and the
-chromosome browser's table. Their columns are mapped onto the export's
-(`_web_columns`), so a pasted file comes out like an exported one, minus
-what the page does not show (match date, bucket). Pasted names carry a
+chromosome browser's table. Which header is which column comes from the
+rule pack (rules/formats-ftdna.toml: `ftdna-matches`, `ftdna-segments`),
+where the page's headers are synonyms of the export's; `_web_cells` mends
+the page's cell formats, so a pasted file comes out like an exported one,
+minus what the page does not show (match date, bucket). Pasted names carry a
 title ("Mr. "), as some exported names do (in "Full Name", or as the
 first name); the key drops it everywhere, so lists and segments join.
 
@@ -28,6 +30,7 @@ import pandas as pd
 
 from sg.common import family_filter
 from sg.common import identity
+from sg.common import rules
 from sg.common import textfix
 
 _WS = re.compile(r"\s+")
@@ -36,18 +39,13 @@ _WS = re.compile(r"\s+")
 _key = identity.ftdna_key     # the segment export writes a comma in a name as "-"
 
 
-# web page column -> export column; an older match export says "Shared cM"
-_WEB = {"Name": "Full Name", "Match Name": "Match Name", "Shared cM": "Shared DNA",
-        "X Match": "X-Match", "Y Haplog": "Y-DNA Haplogroup",
-        "mt Haplog": "mtDNA Haplogroup", "Centimorgans(cM)": "Centimorgans"}
 _TITLE = re.compile(r"^(mr|mrs|ms|miss|dr)\.\s+", re.I)
-_NUMERIC = ["Shared DNA", "Longest Block", "Start Location", "End Location",
-            "Centimorgans", "Matching SNPs"]
+# fields (the packs' names) the web page writes with thousands separators
+_NUMERIC = ["Shared DNA", "Longest Block", "start", "end", "cM", "snps"]
 
 
-def _web_columns(df):
-    """A pasted web table in the export's columns and cell formats."""
-    df = df.rename(columns={c: _WEB[c.strip()] for c in df.columns if c.strip() in _WEB})
+def _web_cells(df):
+    """A pasted web table's cells in the export's formats."""
     df = df.replace({"\u2014": None, "\u2013": None})        # the page's dash for "none"
     for c in _NUMERIC:
         if c in df:
@@ -60,7 +58,8 @@ def _web_columns(df):
 
 
 def read_matches(path, subject):
-    m = _web_columns(textfix.fix_frame(pd.read_csv(path, encoding="utf-8-sig", dtype=str)))
+    m = textfix.fix_frame(pd.read_csv(path, encoding="utf-8-sig", dtype=str))
+    m = _web_cells(m.rename(columns=rules.renamer("ftdna-matches")))
     if "First Name" in m:
         parts = m[["First Name", "Middle Name", "Last Name"]].fillna("")
         names = parts["First Name"] + " " + parts["Middle Name"] + " " + parts["Last Name"]
@@ -104,17 +103,17 @@ def _table(path):
 
 
 def read_segments(path, subject):
-    s = _web_columns(textfix.fix_frame(_table(path)))
-    name = s["Match Name"].map(lambda x: _TITLE.sub("", _WS.sub(" ", str(x)).strip()))
+    s = _web_cells(textfix.fix_frame(_table(path)).rename(columns=rules.renamer("ftdna-segments")))
+    name = s["match"].map(lambda x: _TITLE.sub("", _WS.sub(" ", str(x)).strip()))
     out = pd.DataFrame(dict(
         subject=subject,
         match=name,
         match_key=name.map(_key),
-        chrom=s["Chromosome"].str.strip(),
-        start=pd.to_numeric(s["Start Location"]),
-        end=pd.to_numeric(s["End Location"]),
-        cM=pd.to_numeric(s["Centimorgans"]),
-        snps=pd.to_numeric(s["Matching SNPs"]),
+        chrom=s["chrom"].str.strip(),
+        start=pd.to_numeric(s["start"]),
+        end=pd.to_numeric(s["end"]),
+        cM=pd.to_numeric(s["cM"]),
+        snps=pd.to_numeric(s["snps"]),
     ))
     out["source"] = Path(path).name
     return family_filter.drop_exact_duplicates(out, Path(path).name)

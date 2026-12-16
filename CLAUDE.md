@@ -51,7 +51,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   (`../Data/<family>/`, found through `family.toml`, a git-ignored link;
   docs/privacy-workflow.md). Nothing private is committed.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
-  `kits.py` and `family.toml`); keep vendor quirks there.
+  `kits.py`, `family.toml`); quirks there, header spellings in `rules/`.
 - Before committing: `uv run sg taint`, `uv run sg doclint`, `uv run ruff
   check .`, `uv run vulture`, `uv run ty check sg/common` and `uv run ty
   check sg/vphase --extra-search-path sg`; before landing, `uv run sg commits check`

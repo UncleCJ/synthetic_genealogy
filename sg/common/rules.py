@@ -26,6 +26,7 @@ field must be found among the headers) or a text file (`lines`: patterns
 that must each match one of its first lines, as a GEDCOM's head).
 
     rules.rule("example-segments").field("Kromosom")   # "chrom"
+    df.rename(columns=rules.renamer("example-segments"))   # a table in fields
     rules.identify(headers=["Chr", "Start", ...])      # matches, best first
     rules.active().record()                            # packs in use, for BUILD.json
 
@@ -47,7 +48,7 @@ from __future__ import annotations
 
 import re
 import tomllib
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -400,6 +401,13 @@ def active() -> Packs:
 def rule(rule_id: str) -> Rule:
     """A rule of the packs in use."""
     return active().rule(rule_id)
+
+
+def renamer(rule_id: str) -> Callable[[str], str]:
+    """For a table's `rename(columns=...)`: a header to the rule's field;
+    headers the rule doesn't know are kept as they are."""
+    r = rule(rule_id)
+    return lambda header: r.field(header) or header
 
 
 def identify(headers: Sequence[str] = (), lines: Sequence[str] = ()) -> list[Match]:
