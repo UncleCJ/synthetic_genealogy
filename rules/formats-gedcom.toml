@@ -1,0 +1,29 @@
+# GEDCOM trees (gedcom_io.py reads 5.5.1, as Gramps and MyHeritage export
+# it). A GEDCOM has tags, not columns: its signature is its head. Examples
+# are the first lines of a file.
+#
+# The version is not checked: a minimal file written by another tool may
+# have no GEDC record, and gedcom_io reads it. Telling GEDCOM 7 apart
+# needs the VERS under GEDC, not any VERS (a program's own version sits
+# under SOUR), so it waits until a GEDCOM 7 file is met.
+
+[pack]
+id = "formats-gedcom"
+kind = "format"
+version = 1
+requires = ">= week/2026-W52"
+
+[[rule]]
+id = "gedcom"
+data_kind = "tree"
+lines = ['^0 HEAD\b', '^1 (SOUR|GEDC|CHAR)\b']
+examples = [
+  { lines = ["0 HEAD", "1 SOUR Gramps", "2 VERS 5.1.6", "2 NAME Gramps", "1 DATE 1 JAN 2026",
+             "1 SUBM @SUBM@", "1 FILE tree.ged", "1 COPR Copyright (c) 2026 Anna Example.",
+             "1 GEDC", "2 VERS 5.5.1", "2 FORM LINEAGE-LINKED", "1 CHAR UTF-8"] },
+  { lines = ["0 HEAD", "1 SOUR MYHERITAGE", "2 NAME MyHeritage Family Tree Builder",
+             "1 DEST MYHERITAGE", "1 DATE 1 JAN 2026", "1 CHAR UTF-8", "1 FILE Example tree",
+             "1 GEDC", "2 VERS 5.5.1", "2 FORM LINEAGE-LINKED", "1 LANG Swedish"] },
+  # written by another tool: no GEDC record
+  { lines = ["0 HEAD", "1 SOUR Example", "1 CHAR UTF-8", "0 @I1@ INDI", "1 NAME Anna /Example/"] },
+]

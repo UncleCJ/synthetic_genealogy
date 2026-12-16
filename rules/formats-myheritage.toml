@@ -1,0 +1,100 @@
+# MyHeritage DNA: the shared segments export and the match list
+# (myheritage_io.py). The site's language decides the headers; the
+# Swedish ones are those seen, the English ones partly guesses (below).
+# Examples are headers only, as the files have them.
+
+[pack]
+id = "formats-myheritage"
+kind = "format"
+version = 1
+requires = ">= week/2026-W52"
+
+# "Shared DNA segments" (Swedish UI: "Gemensamma DNA-matchningssegment"),
+# bulk or the one-to-many download of selected matches. The one-to-many
+# file has no match ID column, and its rows named "All selected DNA
+# Matches" are triangulated segments (myheritage_io.read_triangulated).
+[[rule]]
+id = "myheritage-segments"
+data_kind = "segment list"
+platform = "MyHeritage"
+required = ["match", "chrom", "start", "end", "cM", "snps"]
+examples = [
+  # Swedish, 2020
+  { headers = ["DNA-matchnings-ID", "Namn", "Matchnamn", "Kromosom", "Starta plats",
+               "Avsluta plats", "Börja RSID", "Avsluta RSID", "Centimorgan", "Snp's"] },
+  # Swedish, 2021
+  { headers = ["DNA-matchnings-ID", "Namn", "Namn på matchning", "Kromosom", "Startplats",
+               "Avsluta plats", "Börja RSID", "Avsluta RSID", "Centimorgan", "SNPs"] },
+  # English
+  { headers = ["DNA Match ID", "Name", "Match name", "Chromosome", "Start Location",
+               "End Location", "Start RSID", "End RSID", "Centimorgans", "SNPs"] },
+  # one-to-many, English (2026)
+  { headers = ["Name", "Match Name", "Chromosome", "Start Location", "End Location",
+               "Start RSID", "End RSID", "Centimorgans", "SNPs"] },
+]
+
+[rule.columns]
+pair_id = ["DNA-matchnings-ID", "DNA Match ID"]      # "D-<donor kit>-D-<match kit>"
+name = ["Namn", "Name"]                              # the donor
+match = ["Matchnamn", "Namn på matchning", "Match name"]
+chrom = ["Kromosom", "Chromosome"]
+start = ["Starta plats", "Startplats", "Start Location"]
+end = ["Avsluta plats", "End Location"]
+start_rsid = ["Börja RSID", "Start RSID"]
+end_rsid = ["Avsluta RSID", "End RSID"]
+cM = ["Centimorgan", "Centimorgans"]
+snps = ["Snp's", "SNPs"]
+
+# The match list (xlsx or CSV, one row per match), in the spellings seen
+# in the Swedish UI (2021), which leaves some headers in English; the
+# English-only spellings are guesses, unvalidated. Fields are the match
+# entry fields (kits.ENTRY). Rows without a match ID are dropped.
+[[rule]]
+id = "myheritage-match-list"
+data_kind = "match list"
+platform = "MyHeritage"
+required = ["pair_id", "match"]
+examples = [
+  # Swedish UI
+  { headers = ["DNA-matchnings-ID", "Full Name", "Match Date", "Ålder", "Land",
+               "Kontakta DNA-matchning", "DNA hanterat av", "Status", "Relationship Range",
+               "Shared cM", "Andel gemensamt DNA", "Antal gemensamma segment", "Longest Block",
+               "Har släktträd", "Antal individer i trädet", "Antal Smart Matches"] },
+  # English (guessed)
+  { headers = ["DNA Match ID", "Full Name", "Match Date", "Age", "Country", "Shared cM",
+               "Shared DNA", "Shared segments", "Longest Block", "Has family tree",
+               "People in tree", "Smart Matches"] },
+]
+
+[rule.columns]
+pair_id = ["DNA-matchnings-ID", "DNA Match ID"]
+match = ["Full Name"]
+match_date = ["Match Date"]
+age = ["Ålder", "Age"]
+country = ["Land", "Country"]
+contact_url = ["Kontakta DNA-matchning", "Contact DNA Match"]
+managed_by = ["DNA hanterat av", "DNA managed by"]
+manager_contact_url = ["Kontakta DNA-chef", "Contact DNA manager"]
+status = ["Status"]
+relationship_range = ["Relationship Range"]
+suggested_relationship = ["Suggested Relationship"]
+shared_cM = ["Shared cM"]
+shared_pct = ["Andel gemensamt DNA", "Shared DNA"]
+n_segments = ["Antal gemensamma segment", "Shared segments"]
+longest_cM = ["Longest Block"]
+linked_relationship = ["Linked Relationship"]
+match_url = ["Granska DNA-matchningssida", "Review DNA Match"]
+has_tree = ["Har släktträd", "Has family tree"]
+tree_size = ["Antal individer i trädet", "People in tree"]
+tree_manager = ["Träd administrerad av", "Tree managed by"]
+tree_url = ["Visa släktträd", "View family tree"]
+tree_contact_url = ["Kontakta släkträdsansvarig", "Contact tree manager"]
+smart_matches = ["Antal Smart Matches", "Smart Matches"]
+email = ["Email"]
+shared_surnames = ["Gemensamma fäderneärvda efternamn", "Shared ancestral surnames"]
+ancestral_surnames = ["Ancestral Surnames"]
+y_haplogroup = ["Y-DNA Haplogroup"]
+mt_haplogroup = ["mtDNA Haplogroup"]
+notes = ["Notes"]
+tofr = ["Har Theory of Family Relativity™", "Has Theory of Family Relativity™"]
+bucket = ["Matching Bucket"]

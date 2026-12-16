@@ -1,0 +1,70 @@
+# FamilyTreeDNA Family Finder: the match list and the chromosome browser
+# segments, exported or copied from the web page into a spreadsheet and
+# saved as CSV (ftdna_io.py). Examples are headers only, as the files have
+# them.
+
+[pack]
+id = "formats-ftdna"
+kind = "format"
+version = 1
+requires = ">= week/2026-W52"
+
+# The match list ("<kit>_Family_Finder_Matches_<date>.csv"), or a match
+# list page (also one filtered "in common with" a match) pasted as CSV.
+# Its fields keep the export's spelling: the tables built from it carry
+# these names on (kits.py, revelations, the genome page).
+[[rule]]
+id = "ftdna-matches"
+data_kind = "match list"
+platform = "FamilyTreeDNA"
+required = ["Full Name", "Shared DNA", "Longest Block"]
+examples = [
+  { headers = ["Full Name", "First Name", "Middle Name", "Last Name", "Match Date",
+               "Relationship Range", "Shared DNA", "Longest Block", "Linked Relationship",
+               "Ancestral Surnames", "Y-DNA Haplogroup", "mtDNA Haplogroup", "Notes",
+               "Matching Bucket", "X-Match"] },
+  # the web page, pasted
+  { headers = ["Name", "Ancestral Surnames", "Relationship Range", "Shared DNA",
+               "Longest Block", "X Match", "Y Haplog", "mt Haplog"] },
+]
+
+[rule.columns]
+"Full Name" = ["Full Name", "Name"]
+"First Name" = ["First Name"]
+"Middle Name" = ["Middle Name"]
+"Last Name" = ["Last Name"]
+"Match Date" = ["Match Date"]
+"Relationship Range" = ["Relationship Range"]
+"Suggested Relationship" = ["Suggested Relationship"]
+"Shared DNA" = ["Shared DNA", "Shared cM"]          # an older export says "Shared cM"
+"Longest Block" = ["Longest Block"]
+"Linked Relationship" = ["Linked Relationship"]
+"X-Match" = ["X-Match", "X Match"]
+"Ancestral Surnames" = ["Ancestral Surnames"]
+"Y-DNA Haplogroup" = ["Y-DNA Haplogroup", "Y Haplog"]
+"mtDNA Haplogroup" = ["mtDNA Haplogroup", "mt Haplog"]
+"Notes" = ["Notes"]
+"Matching Bucket" = ["Matching Bucket"]
+"Email" = ["Email"]
+
+# The chromosome browser ("<kit>_Chromosome_Browser_Results_<date>.csv"),
+# or its web table pasted as CSV, or either saved as an xlsx.
+[[rule]]
+id = "ftdna-segments"
+data_kind = "segment list"
+platform = "FamilyTreeDNA"
+required = ["match", "chrom", "start", "end", "cM", "snps"]
+examples = [
+  { headers = ["Match Name", "Chromosome", "Start Location", "End Location",
+               "Centimorgans", "Matching SNPs"] },
+  { headers = ["Match Name", "Chromosome", "Start Location", "End Location",
+               "Centimorgans(cM)", "Matching SNPs"] },
+]
+
+[rule.columns]
+match = ["Match Name"]
+chrom = ["Chromosome"]
+start = ["Start Location"]
+end = ["End Location"]
+cM = ["Centimorgans", "Centimorgans(cM)"]           # the web table: "Centimorgans(cM)"
+snps = ["Matching SNPs"]

@@ -142,3 +142,14 @@ class Loader(unittest.TestCase):
         p = rules.load([("shipped", self.d / "absent"), ("local", None)])
         self.assertEqual((p.packs, p.refused), ([], []))
 
+
+
+class Shipped(unittest.TestCase):
+    """The packs in the repository's rules/: each loads, and every example
+    identifies as its own rule with all of them in use (the self-test)."""
+
+    def test_self_test(self):
+        p = rules.load([("shipped", rules.SHIPPED)])
+        self.assertEqual(p.refused, [])
+        self.assertTrue(p.packs)
+        self.assertEqual(rules.self_test(p.packs), [])
