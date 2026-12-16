@@ -26,9 +26,8 @@ import re
 import sys
 from collections import deque
 
-from sg.common import identity
+from sg.common import identity, status, textfix
 from sg.common import lineage as lin
-from sg.common import textfix
 
 LINE = re.compile(r"^\s*(\d+)\s+(@[^@]+@\s+)?(\S+)(?:\s(.*))?$")
 YEAR = re.compile(r"\b(\d{4})\b")
@@ -67,7 +66,7 @@ def _rename(records, names):
     for key, name in (names or {}).items():
         r = indi.get(_xref(indi, key))
         if r is None:
-            print(f"gedcom_io: display name for {key}: no such person", file=sys.stderr)
+            status.warn(f"gedcom_io: display name for {key}: no such person in the tree", "fix the key in family.toml")
             continue
         r["sub"].insert(0, {"tag": "NAME", "xref": None, "value": name, "sub": []})
     return records
@@ -106,8 +105,8 @@ def linked(records, root=None):
         if xref:
             keep = next(p for p in parts if xref in p)
         else:
-            print(f"gedcom_io: proband {root} not in the tree; keeping its largest "
-                  "connected part", file=sys.stderr)
+            status.warn(f"gedcom_io: proband {root} not in the tree; keeping its largest connected part",
+                        "fix the proband in family.toml")
     keep = keep or max(parts, key=len)
 
     def kept(r):
@@ -598,8 +597,9 @@ def _main(argv):
         for x, g, _ in tree.descendants(root, depth):
             print("  " * g + tree.label(x))
     elif cmd == "matches":
-        from sg.common import config
         import pandas as pd
+
+        from sg.common import config
         cfg = config.load()
         placed = pd.read_csv(config.path(cfg, "placed_matches.csv"))
         df = matches_in_tree(tree, proband, placed, load_identities(config.load()))

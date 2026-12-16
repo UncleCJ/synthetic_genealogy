@@ -252,6 +252,13 @@ term.
 - **Gnome** (2026-12-15): a tend session, one area of the code per run,
   for consistency and simplicity, with outputs proven unchanged
   (docs/working.md, section 5).
+- **Step status** (2026-12-16): how a pipeline step ended: ok, warned,
+  skipped (with the reason) or failed (with the error). The distribution
+  design's "stage status"; a pipeline step is not a *step* on a life path.
+- **Build record** (2026-12-16): `BUILD.json` beside a pipeline run's
+  output (a branch output's, once those are built): which code made it
+  (commit, branch, dirty, pushed), on what system, and each step's status
+  (pipeline(1)).
 
 ## Retired terms
 

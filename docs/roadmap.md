@@ -97,7 +97,10 @@ Still open from it:
    from it stale, what lacks inputs waits rather than fails, and the
    result does not depend on the order evidence arrived in. Today a
    family without a painting runs 15 of 22 steps with `--keep-going`; the
-   rest lack data and should skip. Step skipping (pipeline(1),
+   rest lack data and should skip. Since 2026-12-16 steps declare their
+   needs as parts of family.toml (raw kits, segment exports, a GEDCOM) and
+   skip with the reason; whether that covers a family without a painting
+   is unchecked. Step skipping (pipeline(1),
    `stepdeps`) does not see reads outside Python, uncached web answers,
    or a file only tested with exists().
    The shelf refresh after an export: TrOCR reads every line of a cited
@@ -190,9 +193,11 @@ page).
 Message form and the changelog from trailers are built (`sg commits`, the
 commit-msg hook). Open:
 
-- one output per branch with `BUILD.json`, one server listing them,
-  atomic cache writes, an `.envrc` per worktree
-  ([design-branch-outputs.md](design-branch-outputs.md));
+- one output per branch, one server listing them, atomic cache writes,
+  an `.envrc` per worktree
+  ([design-branch-outputs.md](design-branch-outputs.md)); `BUILD.json`
+  is written beside the pipeline's output (pipeline(1)), without the
+  kind of work, which the pipeline does not know;
 - the two skills: the Wednesday close (`/close-week`) and the gnome
   (`/tend [area]`), with `baseline.py` as the gnome's proof;
 - doclint: a line budget per doc, failing the commit that pushes a doc
@@ -726,6 +731,10 @@ Linnea's unknown father, with the same tools and its own config
   Its open questions are at the end of the design; the report (item 6)
   waits on questions 1 and 3 (email or issue form, how long reports are
   kept), the launcher (item 7) on question 5 (languages).
+  Built 2026-12-16: item 1, step statuses (ok, warned, skipped,
+  failed, `sg/common/status.py`) and the build record `BUILD.json`
+  (pipeline(1)); error messages that say what to do are adopted as steps
+  are next touched.
 
 ## 7. Places as dated assertions
 

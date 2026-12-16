@@ -8,6 +8,9 @@ import sys
 import tomllib
 from pathlib import Path
 
+from sg.common import status
+
+
 def _research_dir():
     """Entries live with the other hand-kept notes, data/notes/research/
     (private, see docs/data.md); research/ in the repo keeps README.md (the
@@ -20,8 +23,8 @@ def _research_dir():
     except SystemExit:
         pass
     d = Path(__file__).resolve().parents[1] / "research"
-    print(f"research_log: no notes/research/ in the data folder; using {d}"
-          " (git-ignored but for README.md)", file=sys.stderr)
+    status.warn(f"research_log: no notes/research/ in the data folder; using {d}"
+                " (git-ignored but for README.md)", "make notes/research/ in the data folder")
     return d
 
 

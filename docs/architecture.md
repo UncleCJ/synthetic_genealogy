@@ -66,6 +66,11 @@ a check says so.
 - `stepdeps.py`: what a pipeline step read (files, listings, databases,
   its modules), traced with an audit hook, so pipeline.py skips a step whose
   inputs are unchanged.
+- `status.py`: how a step says it warned (`warn`), does not apply (`skip`)
+  or failed (`fail`, with what to do), and how the pipeline reads that into
+  the step's status (ok, warned, skipped, failed).
+- `version.py`: which code made a build (commit, branch, tag, dirty,
+  pushed), for `BUILD.json`.
 - `intervals.py`: one interval vocabulary for segments and life events: overlap, union,
   Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM
   (`sg.vphase.intervals.GeneticMap`, read from a HapMap, Bherer or PLINK file,

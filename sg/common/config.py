@@ -30,7 +30,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any, TypeAlias
 
-from sg.common import assertions
+from sg.common import assertions, status
 
 ROOT = Path(__file__).resolve().parents[2]       # the repository
 
@@ -87,9 +87,9 @@ class DataDir(type(Path())):  # ty: ignore[unsupported-base]
 def load(path: str | Path | None = None) -> Config:
     p = Path(path or os.environ.get("FAMILY_CONFIG", ROOT / "family.toml"))
     if not p.exists():
-        raise SystemExit(f"{p} not found: copy examples/family.example.toml to a family's data "
-                         "folder, describe your own kits there, and link it here as family.toml "
-                         "(or set FAMILY_CONFIG); docs/data.md.")
+        status.fail(f"{p} not found", "copy examples/family.example.toml to a family's data "
+                    "folder, describe your own kits there, and link it here as family.toml "
+                    "(or set FAMILY_CONFIG); docs/data.md")
     p = p.resolve()          # a link in the repository: paths are read from the family's own folder
     cfg = tomllib.loads(p.read_text(encoding="utf-8"))
     cfg["config_file"] = p

@@ -5,14 +5,20 @@
     sg pipeline --only icw   # one step, whether or not its inputs changed
     sg pipeline --all        # every step, whether or not its inputs changed
     sg pipeline --keep-going # run every step, list the failed ones at the end
+    sg pipeline --note TEXT  # one line in BUILD.json: what to look at in this build
 
 A step runs only when something it read last time has changed (its command,
 a file's content, a folder's listing, its own code) or an output is missing;
 sg/common/stepdeps.py records what each step read.
 
+Each step ends with a status (sg/common/status.py): ok, warned, skipped
+or failed, with the reason, the first warning or the error. A step that
+needs a part of family.toml the family lacks is skipped (NEEDS).
+
 The log is written as it goes: `output/pipeline_log.md` is the current or
 latest run (watch it with `sg serve`), and each run keeps its own file
-in `output/logs/`. A lock file allows one run at a time. The log is private;
+in `output/logs/`. `output/BUILD.json` says which code made the output
+(commit, branch, dirty or not), on what system, and each step's status. A lock file allows one run at a time. The log is private;
 docs/pipeline.md shows an anonymised example.
 
 Order matters: placement needs the painting, the consistency check needs
@@ -21,13 +27,17 @@ placement found (a first run on new data may want a second pass). Each step in
 order: docs/pipeline.md.
 """
 import json
+import locale
 import os
+import platform
 import subprocess
 import sys
 import time
+from collections import Counter
+from dataclasses import dataclass, field
 from datetime import datetime
 
-from sg.common import config, stepdeps
+from sg.common import config, status, stepdeps, version
 
 # (name, command, what it does)
 STEPS = [
@@ -105,47 +115,132 @@ def _write(paths, text):
 # Steps that need a part of family.toml a family may not have: without it
 # they do not apply (skipped, not failed). The painting comes from three
 # siblings' raw kits; with fewer donors placement reads an empty painting.
-NEEDS = {"phasing": "raw_kits", "consistency": "raw_kits", "placement2": "raw_kits",
-         "gedmatch": "raw_kits"}
+# Without segment exports nothing is placed, and without a GEDCOM there is
+# no tree for the records and views to read.
+RAW, SEG, TREE = "raw_kits", "segment_exports", "gedcom"
+NEEDS = {"phasing": (RAW,), "consistency": (RAW,), "placement2": (RAW,), "gedmatch": (RAW,),
+         "placement": (SEG,), "copymodel": (SEG,), "deep": (SEG,), "icw": (SEG,), "export": (SEG,),
+         "graph": (SEG,), "prospects": (SEG,), "store": (SEG,),
+         "relatives": (TREE,), "tree": (TREE,), "volumes": (TREE,), "trees": (TREE,),
+         "residences": (TREE,), "geography": (TREE,), "family": (TREE,), "genome": (TREE, SEG)}
+
+
+def _missing(name, cfg):
+    """Why a step does not apply to this family, or None."""
+    lacking = [k for k in NEEDS.get(name, ()) if not cfg.get(k)]
+    if not lacking:
+        return None
+    where = " or notes/accessions.toml" if set(lacking) & set(config.ACCESSIONS) else ""
+    return f"no {', '.join(f'[{k}]' for k in lacking)} in family.toml{where}"
 
 
 def _step(name, cmd, env, cfg, manifest, force):
     """Run one step, traced (sg.common.stepdeps), unless it does not apply
-    (NEEDS) or nothing it read last time has changed. Returns (status,
-    seconds, output lines, why it ran or was skipped)."""
-    if NEEDS.get(name) and NEEDS[name] not in cfg:
-        return "skipped", 0.0, [], f"no [{NEEDS[name]}] in family.toml"
+    (NEEDS) or nothing it read last time has changed. Returns a StepResult: its
+    status (sg.common.status) and why it ran or was skipped."""
+    if lacking := _missing(name, cfg):
+        return StepResult(name, "skipped", reason=lacking)
+    last = manifest.get(name) or {}
     why = "asked" if force else stepdeps.changed(manifest.get(name), cmd)
     if not why:
-        return "skipped", 0.0, [], "inputs unchanged"
+        reason = "inputs unchanged"
+        if last.get("status") == "warned":
+            reason += f"; last run warned: {last.get('warning', '')}"
+        return StepResult(name, "skipped", reason=reason)
     out = cfg["data_dir"].layer("output")
     trace = out / ".pipeline_trace.json"
     t0, started_ns = time.time(), time.time_ns()
     p = subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
                        capture_output=True, text=True, env=env, cwd=config.ROOT)
     dt = time.time() - t0
-    lines = [l for l in (p.stdout + ("\n" + p.stderr if p.returncode else "")).splitlines()
-             if l.strip() and not any(n in l for n in NOISE)]
-    if p.returncode:
+    state, said, warnings = status.read(p.returncode, p.stderr)
+    shown = p.stdout + ("\n" + p.stderr if state == "failed" else
+                        "".join(f"\n{status.WARNING}{w}" for w in warnings))
+    lines = [l for l in shown.splitlines() if l.strip() and not any(n in l for n in NOISE)]
+    result = StepResult(name, state, dt, why, lines=lines, warnings=warnings)
+    if state in ("failed", "skipped"):
         manifest.pop(name, None)
-        return f"FAILED ({p.returncode})", dt, lines, why
+        stepdeps.save(cfg, manifest)
+        if state == "failed":
+            result.error = said
+            result.exit = p.returncode
+        else:
+            result.reason = said
+        return result
     entry = stepdeps.fingerprint(json.loads(trace.read_text(encoding="utf-8")),
                                  stepdeps.roots(cfg), started_ns, manifest.get(name))
-    manifest[name] = dict(entry, cmd=cmd, ran=f"{datetime.now():%Y-%m-%d %H:%M}")
+    manifest[name] = dict(entry, cmd=cmd, ran=f"{datetime.now():%Y-%m-%d %H:%M}", status=state,
+                          **({"warning": said} if said else {}))
     stepdeps.save(cfg, manifest)
     trace.unlink(missing_ok=True)
-    return "ok", dt, lines, why
+    return result
 
 
-def run(names, keep_going=False, force=()):
+@dataclass
+class StepResult:
+    """One step's result: its status (ok, warned, skipped, failed), seconds,
+    why it ran or was skipped, its first error and its warnings."""
+    name: str
+    status: status.Status
+    seconds: float = 0.0
+    reason: str = ""
+    error: str = ""
+    exit: int = 0
+    warnings: list[str] = field(default_factory=list)
+    lines: list[str] = field(default_factory=list)
+
+    def summary(self, what):
+        """The line the terminal shows."""
+        said = self.error or (self.reason if self.status in ("skipped", "warned") else "")
+        return f"{self.name:12s} {self.status:8s} {self.seconds:6.0f} s  {said or what}"
+
+    def record(self):
+        """The step as BUILD.json keeps it (no output lines)."""
+        d = {"name": self.name, "status": self.status, "seconds": round(self.seconds, 1)}
+        d.update({k: v for k, v in (("reason", self.reason), ("error", self.error),
+                                    ("exit", self.exit), ("warnings", self.warnings[:10])) if v})
+        return d
+
+
+def build_record(started, results, state, note=None):
+    """BUILD.json: which code built this output, on what system, and how each
+    step went (pipeline(1), FILES)."""
+    v = version.current()
+    finished = datetime.now()
+    return {
+        "schema": 1,
+        "status": state,
+        "started": f"{started:%Y-%m-%dT%H:%M:%S}",
+        "finished": None if state == "running" else f"{finished:%Y-%m-%dT%H:%M:%S}",
+        "seconds": round((finished - started).total_seconds()),
+        "note": note,
+        "code": v.as_dict(),
+        "system": {"os": platform.platform(), "python": platform.python_version(),
+                   "locale": locale.setlocale(locale.LC_CTYPE),
+                   "fs_encoding": sys.getfilesystemencoding()},
+        "steps": [st.record() for st in results],
+        "counts": dict(Counter(st.status for st in results)),
+    }
+
+
+def _state(results, finished):
+    """The run's own status: the worst among its steps."""
+    if not finished:
+        return "running"
+    seen = {st.status for st in results}
+    return "failed" if "failed" in seen else "warned" if "warned" in seen else "ok"
+
+
+def run(names, keep_going=False, force=(), note=None):
     """Run the steps in order, skipping a step whose inputs are unchanged
-    since its last run (those in `force` always run). The log is rewritten
-    after every step (and says which step is running), so it can be watched
-    while the run goes: output/pipeline_log.md is the current or latest run,
-    and every run also keeps its own file, output/logs/pipeline_<date>_<time>.md.
-    With keep_going a failed step does not stop the run (a family without raw
-    kits fails at the painting and everything reading it); the failed steps
-    are listed at the end. Returns the names of the failed steps."""
+    since its last run (those in `force` always run). The log and BUILD.json
+    are rewritten after every step (and say which step is running), so they
+    can be watched while the run goes: output/pipeline_log.md is the current or
+    latest run, and every run also keeps its own file,
+    output/logs/pipeline_<date>_<time>.md. With keep_going a failed step does
+    not stop the run (a family without raw kits fails at the painting and
+    everything reading it); the failed steps are listed at the end. Returns
+    the names of the failed steps."""
     cfg = config.load()
     out = cfg["data_dir"].layer("output")
     logs = out / "logs"
@@ -154,39 +249,55 @@ def run(names, keep_going=False, force=()):
     started = datetime.now()
     manifest = stepdeps.load(cfg)
     files = [out / "pipeline_log.md", logs / f"pipeline_{started:%Y-%m-%d_%H%M%S}.md"]
+    build = out / "BUILD.json"
     todo = [s for s in STEPS if s[0] in names]
+    v = version.current()
     head = (f"# Pipeline run {started:%Y-%m-%d %H:%M:%S}\n\n"
+            f"Code: {v.label}" + (f" on {v.branch}" if v.branch else "")
+            + ("" if v.pinned else " (not on GitHub)") + ". "
             f"Steps: {', '.join(n for n, *_ in todo)}. Earlier runs: `logs/`.\n")
-    parts, ok, status_line, failed = [], 0, "", []
+    print(f"code {v.label}" + (f" on {v.branch}" if v.branch else ""))
+    parts, results, status_line, failed, done = [], [], "", [], False
     try:
         for i, (name, cmd, what) in enumerate(todo, 1):
             _write(files, head + f"\n**Status: running** step {i} of {len(todo)}: {name} "
                           f"({what}), since {datetime.now():%H:%M:%S}\n\n" + "\n".join(parts))
-            status, dt, lines, why = _step(name, cmd, ENV, cfg, manifest, name in force)
-            body = "\n".join(lines[-25:])
-            parts.append(f"## {name}: {what}\n\n`python3 {' '.join(cmd)}`, {dt:.0f} s, {status} ({why})\n"
+            _write([build], json.dumps(build_record(started, results, "running", note), indent=1) + "\n")
+            st = _step(name, cmd, ENV, cfg, manifest, name in force)
+            results.append(st)
+            body = "\n".join(st.lines[-25:])
+            said = st.error or st.reason
+            parts.append(f"## {name}: {what}\n\n`python3 {' '.join(cmd)}`, {st.seconds:.0f} s, "
+                         f"{st.status}" + (f" ({said})" if said else "") + "\n"
                          + ("\n```\n" + body + "\n```\n" if body else ""))
-            print(f"{name:12s} {status:10s} {dt:6.0f} s  {why if status == 'skipped' else what}")
-            if status.startswith("FAILED"):
+            print(st.summary(what))
+            if st.status == "failed":
                 print(body)
                 failed.append(name)
                 if not keep_going:
                     status_line = f"**Status: stopped** at step {name} (failed)"
                     break
-                continue
-            ok += 1
         else:
-            status_line = f"**Status: finished** {datetime.now():%H:%M:%S}, {ok} of {len(todo)} steps ok"
+            done = True
+            counts = Counter(st.status for st in results)
+            status_line = (f"**Status: finished** {datetime.now():%H:%M:%S}: "
+                           + ", ".join(f"{counts[k]} {k}" for k in ("ok", "warned", "skipped", "failed")
+                                       if counts[k]))
             if failed:
                 status_line += f"; failed: {', '.join(failed)}"
     except KeyboardInterrupt:
         status_line = "**Status: interrupted**"
         raise
     finally:
+        state = _state(results, True) if done or failed else "interrupted"
+        _write([build], json.dumps(build_record(started, results, state, note), indent=1) + "\n")
         _write(files, head + f"\n{status_line or '**Status: stopped**'} "
                              f"({(datetime.now() - started).seconds // 60} min)\n\n" + "\n".join(parts))
         lock.unlink(missing_ok=True)
-    print(f"log -> {files[0]} (and {files[1].name})")
+    print(f"log -> {files[0]} (and {files[1].name}); {build.name}: {state}")
+    warned = [st.name for st in results if st.status == "warned"]
+    if warned:
+        print(f"warned: {', '.join(warned)} (the log has each warning)")
     if failed and keep_going:
         print(f"failed: {', '.join(failed)}")
     return failed
@@ -197,10 +308,17 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     keep, every = "--keep-going" in a, "--all" in a
     a = [x for x in a if x not in ("--keep-going", "--all")]
+    note = None
+    if "--note" in a:
+        i = a.index("--note")
+        if i + 1 >= len(a):
+            raise SystemExit("--note needs a line of text: what to look at in this build")
+        note = a[i + 1]
+        del a[i:i + 2]
     unknown = [x for x in (a[1:] if a[:1] == ["--only"] else a[:1]) if x not in names]
     if unknown or len(a) > 1 and a[0] != "--only":
         raise SystemExit(f"unknown step or argument: {' '.join(unknown or a[1:])}\n"
-                         f"usage: pipeline.py [--keep-going] [--all] [STEP | --only STEP...]\n"
+                         f"usage: sg pipeline [--keep-going] [--all] [--note TEXT] [STEP | --only STEP...]\n"
                          f"steps: {' '.join(names)}")
     force = set(names) if every else set()
     if a[:1] == ["--only"]:
@@ -208,4 +326,4 @@ if __name__ == "__main__":
         force = set(names)
     elif a:
         names = names[names.index(a[0]):]
-    sys.exit(1 if run(names, keep_going=keep, force=force) else 0)
+    sys.exit(1 if run(names, keep_going=keep, force=force, note=note) else 0)

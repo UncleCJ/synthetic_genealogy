@@ -6,15 +6,15 @@ sg pipeline — run the analysis chain in order and log what each step did
 
 ## SYNOPSIS
 
-    sg pipeline [--keep-going] [--all]
-    sg pipeline [--keep-going] [--all] <step>
-    sg pipeline [--keep-going] --only <step> [<step> ...]
+    sg pipeline [--keep-going] [--all] [--note TEXT]
+    sg pipeline [--keep-going] [--all] [--note TEXT] <step>
+    sg pipeline [--keep-going] [--note TEXT] --only <step> [<step> ...]
 
 ## DESCRIPTION
 
 Runs each step of the chain as `python3 <script> ...` in a subprocess, in
-the fixed order of `STEPS` in the source, and prints one line per step
-(name, ok or FAILED, seconds). The steps and why they come in this order
+the fixed order of `STEPS` in the source, and prints one line per step:
+its name, status, seconds, and the reason, first warning or error. The steps and why they come in this order
 are in `docs/pipeline.md`; do not rely on the list here.
 
 With no argument every step is taken in turn. A step name starts from that
@@ -40,11 +40,25 @@ the run continues and the failed steps are listed at the end; steps that
 read a failed step's output will fail too. Exit status is 1 if any step
 failed, else 0.
 
+Each step ends with one of four statuses (`sg/common/status.py`):
+
+- **ok:** it ran and exited 0.
+- **warned:** it exited 0 but wrote a `warning: ` line on stderr
+  (`status.warn`); its result is usable but worth a look. The log keeps
+  every warning; a later run that skips the step for unchanged inputs
+  repeats the first.
+- **skipped:** it did not run, with the reason: its inputs are unchanged,
+  the family lacks what it needs, or the step itself said so (`status.skip`,
+  exit status 3, with a `skipped: ` line).
+- **failed:** any other exit status; the last line of stderr is its error
+  (`status.fail` puts what to do there).
+
 A step that needs a part of `family.toml` the family lacks does not apply
-and is skipped with the reason, not failed: without `[raw_kits]` (three
-siblings' raw kits) `phasing`, `consistency`, `placement2` and `gedmatch`
-("skipped (no [raw_kits] in family.toml)"); placement then reads an empty
-painting (`sg/pipeline.py`, NEEDS).
+and is skipped with the reason, not failed (`sg/pipeline.py`, NEEDS):
+without `[raw_kits]` (three siblings' raw kits) `phasing`, `consistency`,
+`placement2` and `gedmatch`, placement then reading an empty painting;
+without segment exports every step that places segments or reads the
+placement; without a `[gedcom]` the tree, records and views.
 
 `PYTHONHASHSEED=0` is set for every step so runs are reproducible.
 One run at a time: the lock `output/.pipeline.lock` holds the running pid;
@@ -55,6 +69,9 @@ a second run exits with a message, a lock left by a dead run is taken over.
 `--keep-going` — may stand anywhere among the arguments.
 
 `--all` — run every step taken, whether or not its inputs changed.
+
+`--note TEXT` — one line kept in `BUILD.json`: what to look at in this
+build ("Geography: the layer menu dims layers outside the view").
 
 ## FILES
 
@@ -67,6 +84,15 @@ serve(1).
 
 `logs/pipeline_<date>_<time>.md` — the same, kept for each run.
 
+`BUILD.json` — the build record, rewritten after every step like the log:
+`status` (running, ok, warned, failed, interrupted), `started`,
+`finished`, `note`, `code` (commit, branch, tag, whether tracked files
+had uncommitted changes, the caches in `gazetteer/cache/` aside, and
+whether a remote branch holds the commit: `sg/common/version.py`),
+`system` (OS, Python, locale, file-system
+encoding), `steps` (name, status, seconds, reason, error, warnings) and
+`counts` per status. It holds no data from the family.
+
 `.pipeline.lock` — see above.
 
 `.pipeline_steps.json` — what each step read and wrote at its last
@@ -76,7 +102,8 @@ shares it, so repository files are kept relative to the checkout
 (`repo:sg/...`) and compared with the files of the checkout running now.
 
 Each log entry shows the command, seconds, status and the last 25 lines of
-the step's output (noise lines filtered; stderr only on failure). The logs
+the step's output (noise lines filtered; of stderr, its warnings, or all
+of it on failure). The logs
 are private; `docs/pipeline.md` shows an anonymised example.
 
 ## ENVIRONMENT

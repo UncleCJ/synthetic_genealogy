@@ -19,9 +19,9 @@ How it works: docs/records.md, "The tree store".
 import json
 import os
 import re
-import sys
 from datetime import date
 
+from sg.common import status
 from sg.records import gazetteer as gz
 
 
@@ -77,7 +77,8 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                     hit = (geocode.locality(private, part) if rule.startswith("town") else None) \
                         or geocode.locality(private, text)
                 except (RuntimeError, OSError) as e:          # no network: the cache alone from here
-                    print(f"geocode offline from here ({e})", file=sys.stderr)
+                    status.warn(f"geocode offline from here ({e}); new places get no coordinates",
+                                "run again when online")
                     geocode.OFFLINE[0] = True
                     hit = geocode.locality(private, text)
                 if hit:
