@@ -1,0 +1,5 @@
+#!/bin/sh
+# Check a commit message against the project's form (commits(1)): subject,
+# width, one Work: trailer, at most one Changelog:, no tainted words.
+# Enable with: git config core.hooksPath hooks
+exec uv run --quiet sg commits check --msg "$1"

@@ -381,6 +381,10 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   and `verify`; pure functions, applied by site.py.
 - `taint.py`: tainted words (the families' names and kits) in lines added
   to the repository; run before committing and by the pre-push hook.
+- `commits.py`: commit messages against the project's form (subject,
+  width, the `Work:` and `Changelog:` trailers, tainted words), and the
+  changelog by ISO week from the `Changelog:` trailers; run by the
+  commit-msg hook.
 - `site.py`: a build of the views for an audience (me, contributor,
   public) as a folder, and the rules that decide what each may see
   (licence, living, DNA) declared together; `backup snapshot` zips its

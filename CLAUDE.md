@@ -39,10 +39,12 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   docs/privacy-workflow.md). Nothing private is committed.
 - Load segment exports through `ftdna_io.py` / `myheritage_io.py` (via
   `kits.py` and `family.toml`); keep vendor quirks there.
-- Before committing: `uv run sg taint`, `uv run ruff check .`, `uv run vulture`,
-  `uv run ty check sg/common` and `uv run ty check sg/vphase
-  --extra-search-path sg`. Types are spelled for Python 3.11 while CI tests
-  it; the other packages get hints when next touched. `homes.homes` is the
+- Before committing: `uv run sg taint`, `uv run ruff check .`, `uv run
+  vulture`, `uv run ty check sg/common` and `uv run ty check sg/vphase
+  --extra-search-path sg`; before landing, `uv run sg commits check`
+  (commits(1); the commit-msg hook checks each message as it is made).
+  Types are spelled for Python 3.11 while CI tests it; the other packages
+  get hints when next touched. `homes.homes` is the
   model of a long function read as an outline.
 - The store (`tree.sqlite`) is used only where joins need it, always with
   a CSV view beside it.

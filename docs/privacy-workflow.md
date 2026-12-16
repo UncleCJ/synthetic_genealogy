@@ -32,7 +32,8 @@ Synthetic genealogy/
   before committing; the pre-push hook runs it too. It flagged a donor's
   name in a docstring on 2026-12-14, a day after it was pushed.
 - The guard against pushing a private commit stays set up, cheap
-  insurance: git `git config core.hooksPath hooks` (`hooks/pre-push`); jj
+  insurance: git `git config core.hooksPath hooks` (`hooks/pre-push`, and
+  `hooks/commit-msg` for the message form, commits(1)); jj
   `jj config set --repo git.private-commits 'description(glob:"PRIVATE:*")'`.
 
 ## Backing up the private side

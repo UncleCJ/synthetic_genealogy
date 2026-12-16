@@ -20,6 +20,7 @@ layer in `docs/architecture.md`.
 | backup(1) | `sg backup` | hand-kept private files: status and snapshots |
 | site(1) | `sg site` | a build of the views for an audience, as a folder |
 | taint(1) | `sg taint` | private names and kits in lines not yet pushed |
+| commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
 | **Research and views** |||
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |
 | match_view(1) | `sg match_view` | one match or a group, with kept reports |

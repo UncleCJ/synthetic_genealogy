@@ -7,6 +7,14 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
 ## 2026-12-16
 
+- **Commit messages checked, and the changelog read from them**
+  (`sg commits`, commits(1)): `check` holds messages to the project's
+  form (subject of 72 characters without a period, body wrapped at 72,
+  one `Work:` trailer naming the kind of work, at most one `Changelog:`
+  line, no tainted word), and `hooks/commit-msg` runs it on each new
+  commit. `changelog` prints the `Changelog:` trailers by ISO week, for
+  the Wednesday close. The history was rewritten to that form the same
+  day: every commit carries `Work:`, and 192 a `Changelog:` line.
 - **A branch can be declared endogamous:** an `[[endogamy]]` entry in
   assertions.toml names a lineage code whose families marry each other
   across generations, so a match there is related by the path the tree
