@@ -13,7 +13,7 @@ what a file *is*:
 | `notes/` | files kept by hand: `accessions.toml` (the accession register: segment exports, ICW runs, GEDmatch pairs), `errata.toml`, `plac_map.toml`, `successors.tsv`, `reviews.tsv`, `research/` entries | only `research_log.py` (its INDEX.md), `sg gedcom_audit successors --keep` and serve.py's review page (appends to `reviews.tsv`) | yes |
 | `rules/` | the family's own rule packs (rules.py): column maps and signatures for files the shipped packs don't know, used after them | no | yes |
 | `store/` | `tree.sqlite` (rebuildable), `tree_edits.json` and `tree_notes.md` (the edits made in the store and their log: not rebuildable) | yes | the two text files, yes |
-| `cache/` | answers from web services for private place strings; map layers cut from `input/maps/` (maplayers(1)) | yes | no: refetched on demand |
+| `cache/` | answers from web services for private place strings; map layers cut from `input/maps/` (maplayers(1)); readable copies of received files, in `intake/` (intake(1)) | yes | no: refetched on demand |
 | `output/` | everything the pipeline writes: views (HTML), reports (Markdown), tables, images, logs | yes | no: delete it and run `sg pipeline` (a data export for reading elsewhere: below); five small Markdown reports are copied to the cloud folder for reading |
 
 What to back up and where (a private cloud folder, kept current with

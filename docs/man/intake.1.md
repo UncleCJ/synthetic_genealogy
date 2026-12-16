@@ -1,0 +1,76 @@
+# intake(1)
+
+## NAME
+
+sg intake — what is in a family's input/, and a draft of its accession register and family.toml
+
+## SYNOPSIS
+
+    sg intake DATA_DIR
+    sg intake DATA_DIR --write
+
+## DESCRIPTION
+
+Reads every file under *DATA_DIR*`/input/`, works out what each one is by
+its content and drafts the wiring, in steps:
+
+1. **Unpack:** zips are opened, nested ones too (to depth 3), with each
+   file's origin kept (`input/export.zip / tree/family.ged`). Hidden
+   files and `__MACOSX/` are left out; a member whose path leaves the
+   folder, or one larger than 200 MB, stops the run.
+2. **Sniff:** encoding (UTF-8, with or without a BOM; UTF-16, Excel's
+   "Unicode text"; else cp1252), delimiter (comma, semicolon or tab), an
+   xlsx's first sheet, a GEDCOM's head; PDF and saved web pages are named
+   but not read.
+3. **Identify** through the format signatures of the rule packs in use,
+   shipped and the family's own (rules(5)). A title line above the header
+   is skipped: the header is the first of the first ten rows a rule
+   identifies. Each file shows the rule and its score, or the nearest
+   rule when none identifies it.
+4. **Versions:** identical files are found by content hash (the original
+   is the one in `input/` itself with the shortest name). A file's date
+   comes from its content (a GEDCOM head's `DATE`, a match list's latest
+   match date), else its name (`2026-01-08`, `20260108`), else its own
+   or its zip entry's time, which the draft marks to check. Per kit (an
+   FTDNA kit from the file name, a MyHeritage kit from the match IDs,
+   else the donor's name) and kind of data, the newest export is used and
+   the one before it becomes `earlier`; MyHeritage's one-to-many
+   download (no match ID column) is an accession of its own, `partial`.
+5. **Draft:** `notes/accessions.toml` (one `[[segment_exports]]` per
+   kit, with its match list and earlier export) and `family.toml` (a
+   person per kit, the newest tree). A subject is a guess, named from the
+   donor's name or the kit: the user says whose kit it is. A file the
+   readers can't read as it is (not UTF-8, not comma-separated, a header
+   below a title, inside a zip) gets a readable copy in `cache/intake/`,
+   which the draft names as `intake/<file>`: UTF-8, comma-separated, and
+   decimal commas with one or two decimals (Excel in a Swedish locale)
+   as points.
+
+Intake never changes `input/`. Without `--write` it writes nothing: it
+prints what each file is, what `--write` would write, and the drafts.
+An existing register or `family.toml` is never written over: the report
+shows how the draft differs, to merge by hand.
+
+## OPTIONS
+
+`--write` — write the readable copies, and each draft whose file is not
+there yet.
+
+## FILES
+
+*DATA_DIR*`/input/` (read), *DATA_DIR*`/rules/` (the family's packs),
+*DATA_DIR*`/cache/intake/` (readable copies: rebuilt by running intake
+again), *DATA_DIR*`/notes/accessions.toml`, *DATA_DIR*`/family.toml`.
+
+## EXAMPLES
+
+`tests/test_intake.py` builds a data folder of mixed synthetic downloads
+(`downloads()`): an FTDNA match list re-saved by Excel, MyHeritage
+segments in UTF-16 with Swedish headers, zips in zips, an xlsx match
+list, a duplicate and files no format reads.
+
+## SEE ALSO
+
+rules(5), `examples/accessions.example.toml`,
+`examples/family.example.toml`, docs/data.md,
+docs/design/distribution.md (section 4).

@@ -105,12 +105,12 @@ where a check says so.
   readers (Riksarkivet citations, also led by the code; Arkiv Digital;
   MyHeritage book labels; image links). `volumes` reads them in source
   citations, notes, addresses and event values.
+- `intake.py`: `input/` identified by content; drafts register and family.toml.
 - `ftdna_io.py`: FamilyTreeDNA Family Finder match lists and chromosome
   browser exports, or the same tables pasted from the web pages.
 - `myheritage_io.py`: MyHeritage segment lists, bulk and the
   selective one-to-many captures, triangulated rows kept apart.
-- `dnapainter_io.py`: DNA Painter profile backups as segment-origin
-  assertions.
+- `dnapainter_io.py`: DNA Painter backups as segment-origin assertions.
 - `gedmatch_io.py`: saved GEDmatch one-to-one pages, used to check the
   phasing.
 - `icw_io.py`: shared-match evidence (AutoCluster CSVs, Gephi files, FTDNA
