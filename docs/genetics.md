@@ -399,7 +399,7 @@ read all donors together.
 Odds per relationship, as in DNA Painter's WATO, come from simulated
 distributions (`simulate.relationship_cm`: vendor-style detection on a flat
 map, no interference, no population IBD), with equal priors over the
-candidates. Untested on real data, and too narrow for distant cousins (roadmap §1,
+candidates. Untested on real data, and too narrow for distant cousins (roadmap, waypoint 5,
 sharpeners).
 
 ## Simulation

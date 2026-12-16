@@ -146,7 +146,7 @@ Every term in full, with the code that holds it and when it was settled.
   can outline an unnamed ancestor in a slot before the tree has one; a tree
   link is an identity assertion binding the slot to a person, weighty but
   reversible. Documented and biological parentage, where they differ, are
-  rival assertions (the contested paternity, roadmap §3). Today only groups
+  rival assertions (the contested paternity, roadmap waypoint 5). Today only groups
   exist: "siblings of X" links to one, possibly unnamed, couple, which
   pools its members' evidence. A slot is addressed by its lineage path from
   the child, and becomes a node only when evidence lands on it; pedigree

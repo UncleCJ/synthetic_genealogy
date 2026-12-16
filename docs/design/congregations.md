@@ -1,6 +1,6 @@
 # Parishes, congregations and towns
 
-A design for unbuilt work, linked from its roadmap item (section 7). The
+A design for unbuilt work, linked from its roadmap item (Parked, places). The
 decision is in [decisions.md](../decisions.md); what the gazetteer does
 today is in [records.md](../records.md).
 

@@ -3,7 +3,7 @@
 Drafted 2026-12-16 by CJ and Claude. It serves waypoints 3 (a second family
 runs it unchanged) and 4 (a genealogist who isn't us follows one documented
 route), and takes them from one or two families to 10–100. What is built
-and what is open: roadmap.md, section 6.
+and what is open: roadmap.md, waypoint 4.
 
 The constraint that shapes everything: **CJ's attention is the scarce resource.** Each
 report a user sends should improve the system for every user, and the system should

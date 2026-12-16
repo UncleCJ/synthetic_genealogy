@@ -1,7 +1,7 @@
 # The genome lens
 
 A design on paper for the genome page's focus kinds beyond the donor,
-linked from its roadmap item (section 2). What the page shows today is in
+linked from its roadmap item (waypoint 2). What the page shows today is in
 [views.md](../views.md).
 
 One segments lens; the painting made interactive, and the place where the

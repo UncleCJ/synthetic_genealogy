@@ -1,8 +1,8 @@
 # Views: what comes next
 
-The designs behind roadmap section 2, and the detail of its items. What
+The designs behind the roadmap's view items (waypoint 2), in detail. What
 exists is in [views.md](../views.md); the roadmap says what is open.
-Section numbers below are the roadmap's.
+Section numbers below are the old roadmap's (before 2026-12-16).
 
 Six pages today (Family, Geography, Archives, Genome, the match report,
 the locus view) and the shelf's image viewer; [views.md](../views.md) reads
