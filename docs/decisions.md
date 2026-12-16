@@ -40,6 +40,14 @@ it, and before going against an earlier choice.
   all. Spared joins are still written to `assertions_rejected.csv`, with
   `kept_because` naming the branch, because a flag that silently passes
   what it excuses cannot be audited.
+- A join through a declared endogamous branch is weighed down by a
+  **measured** factor rather than a chosen one (2026-12-16): the
+  simulated median for its path over the observed total, which is the
+  share of the shared DNA that path can account for. Chosen constants
+  were rejected here because any value would have been picked by looking
+  at the matches it was wanted to keep. The discount applies to a
+  confirmed `[[identity]]` as well: endogamy undermines the lineage code,
+  not the identification, and those are separate claims.
 - Sides stay A/B until anchored.
 - Placement names a segment's grandparent from the donor's copy model
   where there is one (a belief, placed when at least 0.9 sure), with the

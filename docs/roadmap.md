@@ -645,6 +645,12 @@ section 1. Also open:
   1), so such a claim informs the copy model without dominating what it
   reads from the segments. Then measure the overshoot factors per branch
   rather than only suppressing them.
+  12-16, later: both done at once, since the overshoot factor IS the
+  weight (`share_through`, decisions.md). Dissents 31 -> 16. Still open,
+  and smaller: the discount is per match, from the match's own overshoot;
+  a branch-wide factor read from all its matches together would be
+  steadier for the matches that barely overshoot, and is the measurement
+  worth keeping as a finding about those families.
 - **Tree joins miss compound surnames** (since 2026-12-15): the match to
   tree join tries `{given} {surname}` and `{first} {surname}` only, so a
   tree surname holding maiden and married names together never matches

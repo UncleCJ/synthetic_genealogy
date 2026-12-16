@@ -24,8 +24,19 @@ NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
   The cause is the one the flag suppresses — a match related by several
   paths has no single `via` code, so the tree's shortest path names the
   wrong ancestor. Suppressing the cM test does not fix the code, it stops
-  us noticing. Weighing such a join below a plain name join is the open
-  follow-up (roadmap).
+  us noticing.
+  Same day, the answer to that: a join through a declared branch is
+  **weighed down by a measured factor**, not a chosen one
+  (`relationship_check.share_through`) — the simulated median for the
+  path over the observed total, which is the share of the DNA that path
+  can account for. A match 3x over its band counts about a third. The
+  discount applies to a confirmed `[[identity]]` too, since endogamy
+  undermines the code and not the person. Dissents fall 31 -> 16 and
+  weights spread from 0.30 to 3.00. Agrees fall with them, 45 -> 22, and
+  unclear rises 129 -> 167: on a branch relatedness arrives several ways,
+  "unclear" is usually the true answer, and the flag's real yield is the
+  placement it unlocks (440 sided segments against 260) rather than
+  confident verdicts.
 - **The band's floor is the simulated minimum, not a percentile:** its
   two ends are not the same kind of thing. Sharing far more than a path
   allows is the signature the test hunts, so the ceiling stays the 99th

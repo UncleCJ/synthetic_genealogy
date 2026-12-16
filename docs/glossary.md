@@ -28,7 +28,8 @@ term.
   being endogamous for us once the missing paths are recorded. The
   warning that comes with it: the same unrecorded paths make the branch's
   lineage codes unreliable too, so a declared branch buys coverage and
-  spends accuracy (decisions.md).
+  spends accuracy — which is why its joins are also weighed down by the
+  share of their cM the named path accounts for (decisions.md).
 - **Donor:** a person whose DNA data we hold (a raw kit, a match list), as
   in data donor. Matches are the people a donor's data is compared with.
 - **Kit:** one person's test at one vendor; a donor can have several.

@@ -103,6 +103,27 @@ def suspect_endogamy(cfg, lineage):
     return ""
 
 
+def share_through(dist, steps, cm):
+    """What fraction of `cm` the named path can account for: the simulated
+    median for that path over the observed total, capped at 1.
+
+    A match on an endogamous branch is related by the path the tree holds
+    and by others it does not, and the segments do not say which is which.
+    If the path predicts 117 cM and 315 is shared, around a third of it
+    can be the path and the rest arrives another way -- so a claim that a
+    segment came through that ancestor is about a third as good as the
+    same claim where the tree is complete. Returns 1.0 (no discount) when
+    the match shares no more than the path predicts, or when the
+    simulator does not cover it."""
+    if steps is None:
+        return 1.0
+    g, r = min(steps[0], steps[1]), abs(steps[0] - steps[1])
+    key = (g + r, g, bool(steps[2] and g > 0))
+    if key not in dist or len(dist[key][0]) < 5 or cm <= 0:
+        return 1.0
+    return float(min(1.0, np.median(dist[key][0]) / cm))
+
+
 def contradicted(dist, steps, cm, hi=99.0, ceiling=True):
     """Does a shared total of `cm` contradict a path of `steps`?
 

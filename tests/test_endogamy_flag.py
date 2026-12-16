@@ -50,3 +50,25 @@ class Suppressing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Discounting(unittest.TestCase):
+    """The discount is measured, not chosen: the share of the observed
+    total that the named path can account for."""
+
+    def setUp(self):
+        self.d = {(4, 2, False): (np.array(list(range(10, 211))), None)}  # median 110
+        self.steps = (2, 4, False)
+
+    def test_sharing_what_the_path_predicts_is_not_discounted(self):
+        self.assertEqual(np.median(self.d[(4, 2, False)][0]), 110)
+        self.assertEqual(rc.share_through(self.d, self.steps, 110), 1.0)
+        self.assertEqual(rc.share_through(self.d, self.steps, 50), 1.0)
+
+    def test_three_times_over_counts_about_a_third(self):
+        self.assertAlmostEqual(rc.share_through(self.d, self.steps, 330), 1 / 3, places=2)
+
+    def test_no_opinion_means_no_discount(self):
+        self.assertEqual(rc.share_through(self.d, None, 500), 1.0)
+        self.assertEqual(rc.share_through(self.d, (9, 9, False), 500), 1.0)
+        self.assertEqual(rc.share_through(self.d, self.steps, 0), 1.0)

@@ -100,6 +100,24 @@ def _contradicts(dist, tree, proband, h, name, cm, confirmed, dropped, endogamou
     return not why
 
 
+def _weigh(dist, tree, proband, h, name, cm, confirmed, flag):
+    """(vote weight, how it was judged) for one tree join.
+
+    Endogamy undermines the CODE, not the person: we may be sure who a
+    match is and still not know which of several paths their DNA came
+    through. So a declared branch discounts a confirmed identity as well,
+    and the discount is measured rather than chosen -- the share of the
+    observed total the named path can account for (`share_through`)."""
+    how = ("confirmed identity" if confirmed else
+           "name join" if identity.common_surname(name) else "distinctive name")
+    w = NAME_WEIGHT if how == "name join" else TREE_WEIGHT
+    if not flag:
+        return w, how
+    steps = relationship_check.path_steps(tree, proband, h.pid.iloc[0])
+    share = relationship_check.share_through(dist or {}, steps, cm)
+    return w * share, f"{how}, endogamy at {flag} ({share:.2f})"
+
+
 def tree_claims(cfg, groups=None):
     """Lineage claims from the tree: each match that the tree joins to one
     person whose shared DNA must come through one grandparent (the `via`
@@ -174,11 +192,10 @@ def tree_claims(cfg, groups=None):
                 new = _claims(have, ref.sort_values(["chrom", "start"]), key, lineage,
                               by_mother=False)
                 src = f"siblings' segments ({gname}): " + ", ".join(c["subject"] for c in have)
-            how = ("confirmed identity" if confirmed else
-                   "name join" if identity.common_surname(name) else "distinctive name")
+            w, how = _weigh(dist, tree, proband, h, name, one, confirmed, flag)
             for r in new:
                 r.update(match=name, match_key=key, kind="lineage",
-                         weight=NAME_WEIGHT if how == "name join" else TREE_WEIGHT,
+                         weight=w,
                          evidence=f"tree ({how}): {h.person.iloc[0]}, MRCA {h.mrca.iloc[0]} "
                                   f"[{h.mrca_code.iloc[0]}]",
                          asserted_by="documented_anchors.tree_claims", source=src)
