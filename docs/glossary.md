@@ -59,6 +59,20 @@ Every term in full, with the code that holds it and when it was settled.
   one-to-many file covers one donor and a panel, a fixed set of matches
   meant to be looked up for every donor. Absence is observed only inside a
   scope (whether it counts: [decisions.md](decisions.md), placement).
+- **Rule pack** (2026-12-16): a TOML file of knowledge about sources,
+  read by `sg/common/rules.py` (rules(5)): a kind (only `format` so far)
+  and its rules, each with examples. Packs are layered: those shipped in
+  `rules/`, then the family's own in its data folder's `rules/`; a later
+  pack replaces one with the same id. A pack is used only while its
+  **self-test** passes: every example of every pack in use still
+  identifies as its own rule.
+- **Format, signature, column map** (2026-12-16): a format is a pack rule
+  for one kind of file from one source (a platform's segment list, a
+  GEDCOM). Its signature tells it apart: the fields it requires among the
+  file's headers, or patterns in a text file's head. Its column map says
+  which headers each **field** goes by; a field is our name for a column
+  (chrom, start), a **header** the file's own, in any spelling or
+  language, compared without case or extra spaces.
 - **Meiosis and crossover:** each person carries two copies of every
   chromosome, one from each parent. Making an egg or sperm, a parent's two
   copies pair up and swap stretches at a few points, the crossovers, and

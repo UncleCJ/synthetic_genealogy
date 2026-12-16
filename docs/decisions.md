@@ -78,6 +78,9 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   entities, and a record the evidence cannot place stays at its archive
   (design/congregations.md). Why: folding them lost Gränna's two
   congregations.
+- **Knowledge about sources in rule packs** (2026-12-16), refused whole
+  when their self-test fails (rules(5)). Why: a renamed column or a new
+  language should be a pack, not a release (design/distribution.md).
 
 ## Privacy and openness
 
