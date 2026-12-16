@@ -93,7 +93,9 @@ whether a remote branch holds the commit: `sg/common/version.py`),
 encoding), `steps` (name, status, seconds, reason, error, warnings, and
 `web`: what the step asked each host), `counts` per status, and `web`,
 those summed by host: requests, retried, refused, failed, bytes, seconds
-in requests and seconds waiting (pacing and back-off). The terminal line
+in requests and seconds waiting (pacing and back-off); and `rules`, the
+rule packs in use (id, version, layer: shipped or the family's own
+`rules/`, and file) and those refused, with why (rules.py). The terminal line
 of a step that fetched ends with its requests and waiting; the run ends
 with the sums by host. It holds no data from the family: hosts and
 counts only, never what was asked.

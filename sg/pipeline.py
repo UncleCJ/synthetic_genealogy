@@ -37,7 +37,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sg.common import config, status, stepdeps, version, web
+from sg.common import config, rules, status, stepdeps, version, web
 
 # (name, command, what it does)
 STEPS = [
@@ -235,6 +235,7 @@ def build_record(started, results, state, note=None):
         "steps": [st.record() for st in results],
         "counts": dict(Counter(st.status for st in results)),
         "web": web.total([st.web for st in results]),
+        "rules": rules.active().record(),
     }
 
 

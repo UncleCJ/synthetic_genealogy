@@ -1,48 +1,22 @@
 """Rule packs: knowledge about sources, kept as data rather than code.
 
-Code holds mechanisms; a rule pack holds what is known about a source.
-The first kind, `format`, says how a file is recognised (its signature)
-and which of its columns is which (its column map); citation forms, place
-rules and thresholds come later (design-distribution.md, section 6).
-A pack is one TOML file:
+Code holds mechanisms; a rule pack, one TOML file, holds what is known
+about a source (docs/design/distribution.md, section 6). The first kind,
+`format`, says how a file is recognised (its signature) and which of its
+columns is which (its column map). The file format, the layers and the
+self-test, for the people who write packs: docs/man/rules.5.md.
 
-    [pack]
-    id = "formats-example"          # a later layer's pack with this id replaces it
-    kind = "format"                 # the schema its rules follow
-    version = 1
-    requires = ">= week/2026-W52"   # the oldest release whose loader reads it
-
-    [[rule]]
-    id = "example-segments"
-    data_kind = "segment list"      # DATA_KINDS
-    platform = "Example DNA"
-    required = ["chrom", "start", "end", "cM"]
-    examples = [{ headers = ["Chr", "Start", "End", "cM"] }]
-    [rule.columns]                  # field = the headers it goes by
-    chrom = ["Chr", "Kromosom"]
-
-A rule reads either a table (`columns` and `required`: every required
-field must be found among the headers) or a text file (`lines`: patterns
-that must each match one of its first lines, as a GEDCOM's head).
-
-    rules.rule("example-segments").field("Kromosom")   # "chrom"
-    df.rename(columns=rules.renamer("example-segments"))   # a table in fields
-    rules.identify(headers=["Chr", "Start", ...])      # matches, best first
-    rules.active().record()                            # packs in use, for BUILD.json
+    rules.rule("example-segments").field("Kromosom")      # "chrom"
+    df.rename(columns=rules.renamer("example-segments"))  # a table in fields
+    rules.best_of(rules.identify(headers=[...]))           # which format, or None
+    rules.active().record()                                # packs in use, for BUILD.json
 
 Layers: the packs shipped in the repository's `rules/`, then the family's
-own in its data folder's `rules/` (config.load names it with `use_local`). A
-pack in a later layer with the same id replaces the earlier one whole.
-
-Self-test: a pack is accepted only if, with it added, every example of
-every pack in use still identifies as its own rule, and no counterexample
-does. A pack that fails, breaks the schema, repeats another pack's rule id
-or requires a newer release than this loader is refused with a reason;
-the packs before it stay in use. Refusals are said once per process as
-warnings, and BUILD.json lists them.
-
-Headers are compared folded: case, a byte order mark, and surrounding or
-repeated whitespace don't count.
+own in its data folder's `rules/` (config.load names it with `use_local`).
+Each pack is read (`read`, the schema), then admitted only if every
+example of every pack in use still identifies as its own rule
+(`self_test`); a refused pack leaves the packs before it in use, and the
+refusal is said once per process as a warning.
 """
 from __future__ import annotations
 
@@ -393,7 +367,7 @@ def active() -> Packs:
         packs = load([("shipped", SHIPPED), ("local", _local)])
         for path, layer, why in packs.refused:
             status.warn(f"rule pack {path.name} ({layer}) refused: {why}",
-                        f"fix or remove {path}")
+                        f"fix or remove {path}; rules(5)")
         _active[_local] = packs
     return _active[_local]
 

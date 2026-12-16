@@ -49,6 +49,8 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(rec["steps"][2]["error"], "KeyError: 'x'")
         self.assertNotIn("lines", rec["steps"][2])
         self.assertEqual(set(rec["code"]), {"commit", "branch", "tag", "dirty", "pushed", "label", "pinned", "ref"})
+        self.assertLessEqual({"formats-ftdna", "formats-myheritage", "formats-gedcom"},
+                             {p["id"] for p in rec["rules"]["packs"]})
         self.assertEqual(pipeline._state(stages[:2], True), "warned")
         stages[0].web = {"h": {"requests": 3, "retried": 0, "refused": 0, "failed": 0,
                                "bytes": 9, "seconds": 1.0, "waited": 2.0}}
