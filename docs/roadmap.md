@@ -764,7 +764,7 @@ What exists is in [records.md](records.md). Open:
   reference whose page does not show the person.
 - Places with validity dates, and county or härad at an event's date.
 - **Parishes, congregations and towns as separate entities** (decision in
-  decisions.md, model in records.md): harvest all Wikidata items per cited
+  decisions.md, design in [design/congregations.md](design/congregations.md)): harvest all Wikidata items per cited
   archive code, with dates, dated codes and successions (archives with more
   than one item are the Gränna-like cases); tag cached volumes by the
   congregation their notes name; split Gränna and review the odd keys

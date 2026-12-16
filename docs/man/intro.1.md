@@ -38,6 +38,7 @@ layer in `docs/architecture.md`.
 | places(1) | `sg places` | archive codes to Wikidata parishes |
 | riksarkivet(1) | `sg riksarkivet` | one archive volume: years, pages, links |
 | volumes(1) | `sg volumes` | citations to volumes, pages and farms |
+| volume_refs(5) | `data/output/volume_refs.csv` | the archive references, one row each |
 | other_trees(1) | `sg other_trees` | other people's trees holding ours: MyHeritage sites, WikiTree managers |
 | gazetteer(1) | `sg gazetteer` | the public place list: build, show |
 | geocode(1) | `sg geocode` | coordinates for gazetteer places |

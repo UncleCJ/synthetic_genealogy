@@ -60,8 +60,7 @@ Reads the GEDCOM and `errata.toml` named by `family.toml`, the gazetteer
 (`gazetteer/parishes.toml`, `places.toml`, `data/plac_map.toml`), and the
 caches in `gazetteer/cache/`.
 
-Writes to `data/output/`: `volume_refs.csv` (`born`: a MyHeritage
-household record's birth column, "date - place" as indexed), `archives.html` (the Archives
+Writes to `data/output/`: `volume_refs.csv` (its fields: volume_refs(5)), `archives.html` (the Archives
 view), `errata_report.md`, `archive_resolution.tsv` (per parish
 name: the archive found for its named volumes and how, or why none, with
 the citations it covers).
@@ -88,6 +87,6 @@ Not handled: Sveriges dödbok; a volume suffix as in
 
 ## SEE ALSO
 
-places(1), gazetteer(1), residences(1), errata(5), `docs/records.md`,
+places(1), gazetteer(1), residences(1), errata(5), volume_refs(5), `docs/records.md`,
 `homes.py` (the farm and home reports), `archivesview.py` (the page),
 `docs/pipeline.md`

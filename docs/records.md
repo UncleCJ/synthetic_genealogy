@@ -9,80 +9,9 @@ files: [gazetteer/README.md](../gazetteer/README.md).
 
 ## Parishes, congregations and towns
 
-The bare string `parish` does five jobs: the old territory (socken), the
-congregation that kept the books (församling), the archive (kyrkoarkiv),
-sometimes the town, and the namespace for place ids. Mostly these
-coincide; where they don't, folding them loses information.
-
-Gränna shows it. The socken was split in 1652 into a stadsförsamling and a
-landsförsamling, rejoined in 1963 as a new Gränna församling. Both kept
-their books in one archive (SE/VALA/00106), which made folding look
-harmless, but Riksarkivet's volume notes keep them apart: A I volumes from
-about 1851 to 1899 are marked "Landsförsamlingen" or "Stadsförsamlingen",
-A II a volumes "Landsbygden" or "Staden"; earlier volumes are combined. A
-record's parish column may say just "Gränna" for either.
-
-The parish keys today follow no single rule: bare names, names with a
-lands-/stads- suffix, city-prefixed urban parishes, combined pastorates
-beside their parts, a key with a date in it, a county qualifier, and town
-names that hide whether they mean the town or the congregation. Code folds
-too: parish lookup strips lands-/stads- suffixes, archive names are
-de-genitived by spelling, and residences and stays compare parish strings
-for equality.
-
-**How Wikidata models a parish over time.** A socken (Q1523821) carries
-its civil-parish code (P777) and a härad (P131); in 1863 it is "replaced
-by" (P1366, qualified by P518) a landskommun and a församling. A
-församling (Q615980) carries the archive code (P5324) and parish codes
-(P778) with validity dates, changing with the 1952, 1967/71, 1974 and 1998
-reforms (the first two digits are the county), and a dissolution date
-(P576) when merged. From 2016 a distrikt (Q18333556) is the registration
-unit. P14316 also carries TORA farm ids, but on about 50 items only. The
-query service is often rate-limited, so `places.py` uses the action API's
-`haswbstatement` search.
-
-**What the sources already model.** Wikidata has separate items per era,
-and names are not identities (two of Gränna's items share a name). Archive
-codes follow the lineage, not the congregation: volumes from the socken era
-sit in an archive named after today's parish, so an archive code returns a
-list of items (`places.py` expects that). Församling items carry dated
-parish codes, inception, dissolution and successions. Skatteverket's
-"Sveriges församlingar genom tiderna" gives dated names, splits, mergers
-and pastorates per congregation, including the non-territorial ones
-(regiments, admiralty, castles, hospitals) where Wikidata is thin.
-
-**The model.** Anchor on what can be identified exactly, derive the rest:
-
-- **Archive** (Riksarkivet reference code): exact from a citation.
-- **Volume** (archive + series/volume): exact from a citation; its note can
-  say which congregation it covers. An untagged volume covers every
-  congregation of that archive alive at its date.
-- **Congregation** (the Wikidata item of that era): the gazetteer's parish
-  entity, the unit the books were kept by. Derived from archive, date and
-  volume tag, or from a written name as a candidate.
-- **Socken** (Wikidata item): the territory, for geography and the time
-  before 1863.
-- **Town** (stad, köping): a place of its own kind with its own point,
-  linked to its stadsförsamling.
-
-When nothing decides between congregations, the archive is the honest
-answer: "Gränna" with a combined volume stays at the archive, narrowed by
-date, then volume tag, then the farm's known congregation (the same
-candidates idea as for ambiguous names like "Ryr"). Downstream, an archive
-and one of its congregations are compatible, not a move.
-
-**Conventions.** Every congregation carries its Wikidata item. Its key is
-the Wikidata label without the generic "församling", keeping what tells two
-apart ("Gränna stadsförsamling"); a period only on a name clash ("Gränna
-(–1652)"). Old keys become aliases, so place ids, the place map, errata and
-the store keep resolving. Farms belong to the congregation they were
-registered in; the socken is their geographic parent.
-
-**Caveats.** Wikidata's modelling was read through Swedish Wikipedia's
-infoboxes; Gränna landsförsamling's own item is not confirmed. Volume-note
-wording varies by archive, so tagging needs a small hand-kept pattern list
-and will miss some. Pre-1851 Gränna rows can be narrowed only by farm, and
-many will rightly stay at the archive.
+The gazetteer's parish is the congregation that kept the books, keyed by
+name; it folds Gränna's lands- and stadsförsamling into one parish. The
+design that separates them: [design/congregations.md](design/congregations.md).
 
 ## Reading place strings
 
@@ -158,18 +87,15 @@ became, since "X socken" and a volume of "X församling" are one parish to
 the records. A county written in the same string narrows them, mapped from
 historical to today's counties; Wikidata's P131 has no dates, so a parish
 that moved county is narrowed wrongly. The genitive rule also indexes
-"Fors" as "For". On two families the list gave 585 and 426 more place rows
-a parish (none lost), and unresolved events fell from 1,269 to 866 and from
-909 to 370 with the last resorts; the rest are mostly abroad, towns alone
-or a county only.
+"Fors" as "For". What stays unresolved is mostly abroad, towns alone or
+a county only.
 
 **Places abroad** (`gazetteer.country`, one country list): a string
 whose last part is a country, a US state, a Norwegian fylke, or Danish or
 Norwegian words or letters, skips the Swedish rules; the store geocodes it,
 at the country itself when nothing finer is found, and labels keep it as
 written (the hierarchy adds the country when only a state or such words
-say it). On two families unresolved events fell from 258 to 191 and from
-208 to 187.
+say it).
 
 **The gazetteer's entries** (`sg gazetteer build`) come only from places of
 record: household-examination citations and parts of place strings before
@@ -195,8 +121,7 @@ its län; the parish list gives a unique parish's län; a län within one
 landskap gives it. What is written is never replaced. Views show places
 through the hierarchy, the län before the landskap as MyHeritage writes
 them, and leave Sweden out (every tree here is Swedish; not configurable
-yet). On one family, map
-points with no level above the farm fell from 8,925 to 1,219 of 16,179.
+yet).
 Known limit: a misreading repeated often enough wins.
 
 **Coordinates** (`geocode.py`) carry their level and source: farm (TORA,
@@ -265,7 +190,7 @@ the tree, that is reported. Checked on one family only.
 Arkiv Digital one naming the volume as fully), ra-link (an image link
 alone, its volume found through other citations of the same image series,
 or through a volume of the event's parish and series listing that series
-at Riksarkivet: 90 of 127 such rows on one family), mh-record (a MyHeritage
+at Riksarkivet), mh-record (a MyHeritage
 household-examination match), mh-index (other collections: a record but no
 volume), tree, plac-only. Volumes are keyed (parish, series, volume):
 "AIIa2" and "A II a/2" are one book. MyHeritage's page and row are its
@@ -284,9 +209,7 @@ citation's bildid prefix should equal it, else citation and volume
 disagree), the catalogue (NAD) page and a IIIF manifest counting the
 images. An archive's own record is its whole inventory, so one request
 serves every volume, and codes damaged in copying (spaces lost, l for 1)
-are matched against it. On one family: page spans for 185 of 744 cited
-volumes, image counts for 364 (series starting with C have no open
-manifest), 78 damaged codes resolved. Citations link the cited image, else
+are matched against it. Series starting with C have no open manifest. Citations link the cited image, else
 a guessed image for the page (≈), else the volume, in place of paywalled
 links. Wikidata's catalogue link works only in a browser (scripts get a
 captcha): a link for people, never a lookup.
@@ -342,15 +265,13 @@ pages rather than proves them. From it:
   forms, farm registers), so only covers and indexes are kept;
 - the page number written on each image (`pages.tsv`), from the numbers
   in the outer top corners, fitted per volume so one misreading is
-  outvoted, beside Riksarkivet's label. On one family, label, MyHeritage
-  page and the written number agree for 184 of 295 citations with an
-  image; the rest had no readable number, or a steady offset in a few
-  volumes (a mislabelled run, or a second numbering);
+  outvoted, beside Riksarkivet's label. Where they disagree there is no
+  readable number, or a steady offset in a few volumes (a mislabelled run,
+  or a second numbering);
 - the viewer (`serve(1)`, `/archive/`) shows a page with its lines as
   boxes and text, and the Family and Archives views link held images (⌂).
 
-Migration is the clearest thing to read. About 1,000 of 2,500 read
-pages (församlingsböcker from 1895, printed household-examination forms
+Migration is the clearest thing to read. Many pages (församlingsböcker from 1895, printed household-examination forms
 from about the 1860s) carry printed "Inflyttad" and "Utflyttad" headers,
 at the same place on every page of a volume; under them TrOCR often
 reads year, date and parish ("Bredaryd 33 2/12"). Whether a person's
@@ -367,49 +288,9 @@ ambiguous (s. is son, socken or Sunday; d. död or dotter): read them by
 column.
 
 
-**The volume rows** (`volume_refs.csv`, columns in this order; rows are
-dicts in the code, read as `r.get("field")`). One row per citation, volume
-reference in a note or address, or uncited event with a place. Fields are
-set in stages, so a field is empty until its stage runs.
-
-| Field | Meaning | Set by |
-| --- | --- | --- |
-| person, label | the tree's xref and display name | `extract`, `build` |
-| kin, branch, lineage | class against the proband (self, ancestor, relative, spouse of relative, unlinked), the branch ancestor's code, the lineage code | `build` |
-| event, event_date, event_place | the event the reference hangs on (or "person"), its date and PLAC as written | `extract` |
-| tier | how tidy: ra-full, ra-link, mh-record, mh-index, tree (another tree's citation), other, plac-only (above) | `_citation` |
-| resourced | for an mh-record: the archive title the source also gives | `_cite_myheritage` |
-| source, source_title, url | the cited SOUR record, its title, the first URL in the citation | `_blank_citation` |
-| parish | the parish of record, in the family's spelling | `_citation`, `normalise` |
-| archive_code, series, vol, vol_suffix | the reference code's parts (SE/VALA/00472, A I, 7); the number after a dash in a MyHeritage label ("AI 7-1004") | `_citation`, `normalise`, `image_volumes` |
-| volume | the volume key: parish, series and volume ("Fuxerna A I/7") | `volume_key` |
-| years | the volume's span as cited ("1836-1840") | `_citation`, `image_volumes` |
-| page, row | the book's page; MyHeritage's row on it | `_citation` |
-| farm | the farm as written (citation, Hemvist line or PLAC) | `_citation`, `normalise`, `run` |
-| born | the household book's birth column, "date - place" (MyHeritage's "Födelse") | `_citation` |
-| plac_detail | PLAC parts before the farm (a house, a croft) | `normalise` |
-| image_id, image_no | Riksarkivet's image series (bildid) and image number | `_citation` |
-| shelf_image, shelf_how | for a citation with a page and no image: the shelf image that page is on, and how it was found: "page" (Riksarkivet's label or the number written on the page, `pages.tsv`), else "row found" or "farm read" (the image the citation check read the person on, `citations_read.tsv` from the last `rows` run: a reading, to be checked) | `mark_shelf_images` |
-| vol_from_image | "yes": the volume came from an ra-full row with the same image; "riksarkivet": from the archive's inventory | `normalise`, `image_volumes` |
-| restored_from | the earlier export a damaged MyHeritage label was copied from | `restore_labels` |
-| mh_volume, conflict | MyHeritage's reading kept beside an archive citation; a note when the two disagree | `_keep_indexer_reading`, `attach_volumes` |
-| same_as | on a copy of a citation (same person on the same image: a page mapped to its image by Riksarkivet's labels on the shelf, else the same volume and page), the lead it copies: the strongest form, ra-full before ra-link before mh-record ("ra-full Gränna A II a/11 p. 855 bild 431 (person)"); empty on the lead. MyHeritage's Swedish and English copies of one record, or a raw Riksarkivet citation added beside the MyHeritage record. Nothing is merged | `mark_same_citations` |
-| place_id, place, village, place_from | the gazetteer place, its label, the village it lies in, how it was found | `run` |
-| notes, errata | erratum notes and the fixes applied to the row | `errata.apply` |
-| mh_id | the person's store id: the MyHeritage id, else the GEDCOM xref (`@I12@`, a tree from another program); the name is older than the rule | `run` |
-| ra_code, code_from | the volume's code at Riksarkivet, and how it was found (the archive's way: tree citation, Riksarkivet by name, Wikidata, gazetteer by hand, parish list with the county evidence) | `attach_volumes` |
-| series_name | the series in words (household examinations) | `attach_volumes` |
-| ra_years, ra_note, ra_viewer, ra_images, ra_nad, ra_pages, ra_image_count, ra_status | Riksarkivet's facts on the volume (above); ra_status found, unreachable or no such volume | `attach_volumes` |
-| mh_collection, mh_item | MyHeritage's collection and record ids | `_citation` |
-| cite_date | the citation's DATA DATE | `extract` |
-| cited_as | for a residence event: the record citation that covers it | `mark_cited_residences` |
-| mh_label | MyHeritage's "Bok: …" label as written | `_citation` |
-| ref_format, ref_in | how the reference was written (riksarkivet, arkivdigital, myheritage, image; empty for none); where (citation, note:NOTE, note:ADDR…) | `_citation`, `extract` |
-| aid, ref_text | Arkiv Digital's id; the note text a reference was read from (first 200 characters) | `_citation`, `extract` |
-
-Kept on the row but not in the CSV: plac_parish and plac_farm (the PLAC's
-reading, `normalise`), ra_archive (the archive name a citation gives), and
-lat, lon, lv (the place's coordinates and level, `run`).
+**The volume rows** (`volume_refs.csv`): one row per citation, volume
+reference in a note or address, or uncited event with a place; the fields
+are in volume_refs(5).
 
 ## Other trees
 
@@ -492,8 +373,8 @@ with an `origin` (import or edit) and every edit or re-import clash written
 as a readable note. Re-importing a newer export updates imported rows and
 keeps edited ones; when both changed the edit wins and the clash is noted.
 The database is rebuilt from the GEDCOM, the pipeline's outputs and
-`tree_edits.json`, which holds every edit. Round trip on a 3,170-person
-export: no person, name, date or parent link changes.
+`tree_edits.json`, which holds every edit. A round trip changes no
+person, name, date or parent link.
 
 Places enter as their own import (`place_store.py`): the gazetteer's
 parishes and places become rows with readable ids (most farms have no
