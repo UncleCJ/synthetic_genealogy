@@ -2,7 +2,7 @@
 
 ## NAME
 
-sg fetch — fetch page images or regions from Riksarkivet (proof of concept)
+sg fetch — fetch page images or regions from Riksarkivet
 
 ## SYNOPSIS
 
@@ -10,7 +10,7 @@ sg fetch — fetch page images or regions from Riksarkivet (proof of concept)
 
 ## DESCRIPTION
 
-A proof of concept: unvalidated, for a few pages at a time. It downloads
+For a few pages at a time. It downloads
 images FIRST to LAST (inclusive) of one image series from Riksarkivet's
 IIIF image server, for the register OCR experiment
 (`register_ocr/README.md`). It is not part of the pipeline.

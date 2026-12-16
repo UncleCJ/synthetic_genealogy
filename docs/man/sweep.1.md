@@ -2,7 +2,7 @@
 
 ## NAME
 
-sg sweep — find a place's pages in whole volumes, then read them (sketch, unvalidated)
+sg sweep — find a place's pages in whole volumes, then read them
 
 ## SYNOPSIS
 

@@ -48,8 +48,8 @@ The library is the package `sg/`, one subpackage per section below:
 sync` installs the package editable into `.venv`, so the command and the
 imports work from any folder. The pipeline runs its steps as modules
 (`python3 -m sg.genetics.copy_model`) from the repository root. Module docstrings carry the
-details and the caveats; the code is readable sketches, unvalidated unless
-a check says so.
+details and the caveats; the code is meant to be read, and trusted only
+where a check says so.
 
 ## Setup and shared helpers (`sg/common`)
 
@@ -418,7 +418,7 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   reads them in two passes (Apple Vision for lines and print, TrOCR for
   handwriting), `rows.py` and `table.py` read the people's rows from the
   text (shelf(1), rows(1), table(1), sweep(1)); its README has the setup.
-- `experiments/`: research sketches on the simulator, kept to rerun and
+- `experiments/`: research runs on the simulator, kept to rerun and
   learn from, not pipeline steps (genetics.md, "Sparse regimes").
 - `baseline.py`: freezes the output tables and diffs a later run against
   them, so a refactor that should change nothing can show that it doesn't.

@@ -16,7 +16,7 @@ changelog read from their trailers
 
 Commit messages carry the project's memory: the why, the numbers and what
 was tried. `check` holds each message in *RANGE* (default
-`origin/main..HEAD`, what is not yet pushed) to the project's form:
+`origin/main..HEAD`, what is unpushed) to the project's form:
 
 - a subject of at most 72 characters, without a closing period, followed
   by a blank line;

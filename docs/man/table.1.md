@@ -2,7 +2,7 @@
 
 ## NAME
 
-sg table — printed register pages on the shelf as tables, row by row (sketch)
+sg table — printed register pages on the shelf as tables, row by row
 
 ## SYNOPSIS
 
@@ -10,7 +10,7 @@ sg table — printed register pages on the shelf as tables, row by row (sketch)
 
 ## DESCRIPTION
 
-A sketch, unvalidated. For every volume of the series (default `A II a`,
+Rough: not checked against hand readings. For every volume of the series (default `A II a`,
 the printed församlingsböcker) on the shelf (ROOT, default
 the shared store's `archive/`; shelf(1)), it turns each page's line files into a
 table: every person a row, every column a cell. Text only, like rows(1):

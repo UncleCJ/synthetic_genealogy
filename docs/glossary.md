@@ -16,7 +16,7 @@ term.
 - **Frame** (2026-12-14): a root person in the one graph, from which
   lineage codes and Ahnentafel numbers are read. Every donor has one; a
   code passes to another frame only through shared ancestors
-  (decisions.md). Not code yet: codes are computed from the proband.
+  (decisions.md). Today codes are computed from the proband.
 - **Declared endogamy** (2026-12-16): a branch the researcher says the
   tree is short of, named by lineage code in an `[[endogamy]]` entry. Its
   families marry each other across generations, so a match there is
@@ -41,13 +41,13 @@ term.
 - **Custodian** (2026-12-14): the person who holds a donor's data and its
   consent and administers the kit (a vendor's "kit manager"), often not
   the donor; a family's researcher may be custodian of a cousin's kit.
-  Consent is given to, and withdrawn through, the custodian. Not code yet.
+  Consent is given to, and withdrawn through, the custodian.
 - **Accession:** a received file, recorded with its accession date,
   source and scope; to accession is to receive one. Segment lists and
   match lists are accessioned per donor, vendor and date, and compared
   with earlier accessions. The **accession register** is the family's
   `notes/accessions.toml` (segment_exports, icw, gedmatch_pair), kept
-  apart from family.toml's settings. Proposed (2026-11-12), not code yet: the tree is
+  apart from family.toml's settings. The tree is
   received as successive GEDCOM accessions, the latest superseding the
   earlier; every assertion carries its accession's id, so a whole
   accession can be retracted or re-weighted at once.
@@ -62,8 +62,7 @@ term.
   list covers one donor and every match above the vendor's minimum; a
   one-to-many file covers one donor and a panel, a fixed set of matches
   meant to be looked up for every donor. Absence is observed only inside a
-  scope (whether it counts: [decisions.md](decisions.md), placement). Proposed: a panel's
-  completeness computed from the accessions, not declared.
+  scope (whether it counts: [decisions.md](decisions.md), placement).
 - **Meiosis and crossover:** each person carries two copies of every
   chromosome, one from each parent. Making an egg or sperm, a parent's two
   copies pair up and swap stretches at a few points, the crossovers, and
@@ -155,7 +154,7 @@ term.
   exist: "siblings of X" links to one, possibly unnamed, couple, which
   pools its members' evidence. A slot is addressed by its lineage path from
   the child, and becomes a node only when evidence lands on it; pedigree
-  collapse is an identity assertion joining two slots. Proposed 2026-11-12.
+  collapse is an identity assertion joining two slots.
 - **Union and sibling kind:** a union is a GEDCOM family, a couple and
   their children; a partner may be unrecorded, which is someone unnamed,
   not someone else. Sibling kind is derived from unions, never stored: full
@@ -225,7 +224,7 @@ term.
 - **Commons** (2026-12-14): the public layer of assertions shared
   between families: signed by their authors, weighed by each reader,
   scoped by each reader's rule; no editor, no walls. Never DNA or who
-  matches whom. A direction, not code yet (decisions.md).
+  matches whom (decisions.md).
 - **Shared store** (2026-12-14): the folder outside any family that holds
   reference data (gazetteer caches, genetic map, historic maps, archive
   pages) and licensed pages, set by `[shared] dir`; families point to it.
@@ -244,7 +243,7 @@ term.
   views for an audience).
 - **Branch output** (2026-12-15, design/branch-outputs.md): the rebuilt
   output of one branch's code, in `output/<branch>/` with a `BUILD.json`
-  saying what it is and what to look at. Not built yet.
+  saying what it is and what to look at.
 - **Wednesday close** (2026-12-15): the weekly session in the main
   checkout that lands finished branches, writes the week's changelog from
   the `Changelog:` trailers, reviews the week's additions and tags main

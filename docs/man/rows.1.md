@@ -2,7 +2,7 @@
 
 ## NAME
 
-sg rows — the cited people's rows on the archive shelf: moves and remarks (sketch)
+sg rows — the cited people's rows on the archive shelf: moves and remarks
 
 ## SYNOPSIS
 
@@ -10,7 +10,7 @@ sg rows — the cited people's rows on the archive shelf: moves and remarks (ske
 
 ## DESCRIPTION
 
-A sketch, unvalidated. For every citation in the family's `output/volume_refs.csv`
+Rough: not checked against hand readings. For every citation in the family's `output/volume_refs.csv`
 whose page has line files on the shelf (ROOT, default the shared store's `archive/`,
 shared between families; shelf(1)), it finds the person's row and reads what stands in it, from the
 text the shelf already holds: Vision's `ocr/<image>.vision.tsv`, TrOCR's

@@ -30,7 +30,7 @@ Per person it reports:
   unknown, overlapping years): candidates for a RESI event.
 
 With no argument it writes the CSV and prints totals: people with volume
-citations, gaps, bracketed moves, people with stays not yet collated. With
+citations, gaps, bracketed moves, people with stays left uncollated. With
 MH ids (`MH:I123`) it prints those people's timelines as text and writes
 nothing.
 

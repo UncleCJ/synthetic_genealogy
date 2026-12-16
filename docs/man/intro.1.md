@@ -20,7 +20,7 @@ layer in `docs/architecture.md`.
 | serve(1) | `sg serve` | browse `data/output` and the notes in a browser |
 | backup(1) | `sg backup` | hand-kept private files: status and snapshots |
 | site(1) | `sg site` | a build of the views for an audience, as a folder |
-| taint(1) | `sg taint` | private names and kits in lines not yet pushed |
+| taint(1) | `sg taint` | private names and kits in unpushed lines |
 | commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
 | **Research and views** |||
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |
@@ -33,7 +33,7 @@ layer in `docs/architecture.md`.
 | **Three-sibling phasing** (`sg/vphase`) |||
 | vphase(1) | `sg vphase` | demo, check kits' relationships, phase and name grandparents, standalone |
 | vphase-files(5) | `sg/vphase/docs/man/vphase-files.5.md` | the tables the phasing reads and returns: raw kits, segments, relatives, claims |
-| traits(1) | `sg traits` | which grandparent passed each trait allele down (sketch) |
+| traits(1) | `sg traits` | which grandparent passed each trait allele down |
 | **Records and places** |||
 | places(1) | `sg places` | archive codes to Wikidata parishes |
 | riksarkivet(1) | `sg riksarkivet` | one archive volume: years, pages, links |
@@ -45,10 +45,10 @@ layer in `docs/architecture.md`.
 | residences(1) | `sg residences` | stays, gaps and moves from citations |
 | textfix(1) | `sg textfix` | repair damaged å/ä/ö: text, stdin or clipboard |
 | fetch(1) | `sg fetch` | archive page images, cached (proof of concept) |
-| shelf(1) | `sg shelf` | local shelf of cited volumes: covers, cited and index pages, read by Vision (lines, print) and TrOCR (handwriting) (sketch) |
-| rows(1) | `sg rows` | the cited people's rows on the shelf: moves and remarks (lyte, frejd, notes) (sketch) |
-| table(1) | `sg table` | printed register pages (A II a) on the shelf as tables, row by row (sketch) |
-| sweep(1) | `sg sweep` | a place's pages in whole volumes, from registers and page heads, read locally (sketch) |
+| shelf(1) | `sg shelf` | local shelf of cited volumes: covers, cited and index pages, read by Vision (lines, print) and TrOCR (handwriting) |
+| rows(1) | `sg rows` | the cited people's rows on the shelf: moves and remarks (lyte, frejd, notes) |
+| table(1) | `sg table` | printed register pages (A II a) on the shelf as tables, row by row |
+| sweep(1) | `sg sweep` | a place's pages in whole volumes, from registers and page heads, read locally |
 
 Sections as in Unix: (1) commands, (5) file formats, (7) overviews.
 

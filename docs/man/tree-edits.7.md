@@ -24,7 +24,7 @@ something is a store edit. The store refuses to change or drop imported
 rows and says so.
 
 A `[[note]]` saying *to cite: …* is a fine first step when the source is
-not yet transcribed; turn it into `add-source` and `cite` once it is.
+still untranscribed; turn it into `add-source` and `cite` once it is.
 
 ## LIFE OF A CHANGE
 
@@ -80,7 +80,7 @@ a Claude session to do steps 2–7):
    folded: Gustaf/Gustav), birth and death dates, and above all shared
    parents, partners and children, and appends the pairs to
    `data/notes/successors.tsv` with status `auto`. Read the list; set a
-   wrong pair to `no` (it is then never followed nor proposed again),
+   wrong pair to `no` (it is then never followed nor offered again),
    a checked one to `yes`.
 5. `sg pipeline` (the tree feeds the anchors too; `pipeline.py
    tree` for the records side only).

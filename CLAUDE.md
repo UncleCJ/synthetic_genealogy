@@ -56,7 +56,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   Example, kit X12345): no names of living people, kit IDs, segment data or
   credentials, not even in a docstring's example. A name met in the
   family's data is tainted: never copy it into code, docs or a commit
-  message. `uv run sg taint` checks what is not yet pushed (taint(1)).
+  message. `uv run sg taint` checks what is unpushed (taint(1)).
 - Family data lives outside the repository, in the family's data folder
   (`../Data/<family>/`, found through `family.toml`, a git-ignored link;
   docs/privacy-workflow.md). Nothing private is committed.

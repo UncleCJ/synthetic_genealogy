@@ -160,7 +160,7 @@ commit-msg hook runs it on each commit.
    trees changed only …". Say what was checked against (synthetic data,
    one family's tree) without naming anyone.
 4. **What was tried and dropped,** and why.
-5. **What is left or unvalidated,** with a pointer to the roadmap item.
+5. **What is left or untested,** with a pointer to the roadmap item.
 
 Not every commit needs all five. A one-line fix needs one sentence of why.
 

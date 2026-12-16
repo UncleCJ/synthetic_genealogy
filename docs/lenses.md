@@ -9,10 +9,7 @@ design on paper. State and next steps are in the
 
 - **Focus:** what is looked at. A person; a group (a branch by lineage
   code, a household, a list); a comparison set of two to five; a match; a
-  locus (an interval on one chromosome); a place; a volume. Proposed: any
-  of these as a selection by rule, also of derived kinds (a person's
-  steps between places, the loose ends of their paths), and a rule that
-  marks instead of selecting (roadmap, "Focus selection"). The focus
+  locus (an interval on one chromosome); a place; a volume. The focus
   lives in the address, so every state can be linked.
 - **Lens:** one shape over one focus. The shapes: tree (pedigree,
   descendants), timeline (lifelines, stays), map, segments (chromosomes),
@@ -43,7 +40,7 @@ The pages today, read through the model:
 | Locus (`locus_view.py`) | locus | segments |
 | Genome (`genomeview.py`) | donor | tables (matches, segments, counts), segments |
 
-The family page's lenses are not yet separable; the tree lens is pulled
+The family page's lenses are one piece of code; the tree lens is pulled
 out when a second page needs it (a group focus, or a tree with an
 overlay), not before.
 

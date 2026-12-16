@@ -63,8 +63,7 @@ graph.
 Segments and life events are both intervals with fuzzy ends, so one
 vocabulary (`intervals.py`) serves both: overlap, union, bins, bp↔cM, fuzzy
 year spans; stays, record stays and gaps between volumes are runs of year
-spans. Bracketing a move between volume years has its own small logic;
-Allen's algebra with fuzzy ends is not code yet.
+spans. Bracketing a move between volume years has its own small logic.
 
 ### 6. Evidence and hypotheses
 
@@ -79,8 +78,7 @@ Borrowed data and living relatives need consent that can be withdrawn;
 genetic data is a GDPR special category. Family-specific files live on a
 private line and in a private cloud folder, never on the public line.
 Public screenshots are pseudonymised (`showcase.py`). Health and forensic
-use are out of scope without each person's explicit consent. Storing
-consent as an assertion, so withdrawal is clean, is an intention.
+use are out of scope without each person's explicit consent.
 
 ## Core terms
 

@@ -35,7 +35,7 @@ and ATA codes, years it existed, and the items that replaced it.
 name that is no alias ("Norra Exempel") falls back to parishes ending in
 its last word.
 
-Sketch, unvalidated. Not handled: county, härad and diocese at a date,
+Not handled: county, härad and diocese at a date,
 farm-level places, TORA.
 
 ## FILES

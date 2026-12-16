@@ -23,7 +23,7 @@ strings" and "Parishes, congregations and towns".
 parishes and places of record, and fills empty fields. It never overwrites
 or deletes. It repeats up to three passes until the files stop changing,
 then saves both TOML files and writes the to-do list: looser matches
-proposed as variants, unresolved strings, unknown parishes. Accept a
+offered as variants, unresolved strings, unknown parishes. Accept a
 proposal by adding the variant to the entry. Modern addresses are not
 added to the public file. Set `checked = true` on an entry once looked at.
 

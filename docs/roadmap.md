@@ -639,6 +639,12 @@ view (Jaccard on cM intervals, pile-ups masked). The interval engine, the
 X chromosome, pile-up masking and the vendor observation model are in
 section 1. Also open:
 
+- Consent stored as an assertion, given and withdrawn through the
+  custodian (glossary.md), so withdrawal is clean.
+- Parent slots that become nodes only when evidence lands on them
+  (glossary.md).
+- Allen's interval algebra with fuzzy ends, beside the bracketing of moves.
+- A panel's completeness computed from the accessions, not declared.
 - **Suspected endogamy, declared and compensated for** (since
   2026-12-16): reading one family's rejects by hand separated them
   cleanly, which is the reading the earlier item asked for. Three causes,
@@ -752,6 +758,11 @@ Linnea's unknown father, with the same tools and its own config
 
 What exists is in [records.md](records.md). Open:
 
+- On the shelf: find the cited person on the page (name with its
+  spelling variants, birth year), keep the matched line with the
+  reference, read the migration cells on the person's row, and mark a
+  reference whose page does not show the person.
+- Places with validity dates, and county or härad at an event's date.
 - **Parishes, congregations and towns as separate entities** (decision in
   decisions.md, model in records.md): harvest all Wikidata items per cited
   archive code, with dates, dated codes and successions (archives with more

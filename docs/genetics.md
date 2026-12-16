@@ -198,7 +198,7 @@ coverage where few relatives speak.
 
 A single donor with no donor parent or siblings, on the simulator
 (built-in and Ped-sim, which agree within about 3 points here; 2026-11-12,
-not yet on real data). The runs are kept as sketches to learn from and
+simulated only). The runs are kept to learn from and
 rerun: `experiments/sparse_branches.py` (branch posteriors, naive against
 joint, self-training rounds) and `experiments/close_relatives.py` (the
 grandmother and half-sibling regimes).
@@ -402,7 +402,7 @@ read all donors together.
 Odds per relationship, as in DNA Painter's WATO, come from simulated
 distributions (`simulate.relationship_cm`: vendor-style detection on a flat
 map, no interference, no population IBD), with equal priors over the
-candidates. Unvalidated, and too narrow for distant cousins (roadmap §1,
+candidates. Untested on real data, and too narrow for distant cousins (roadmap §1,
 sharpeners).
 
 ## Simulation

@@ -9,9 +9,6 @@ files: [gazetteer/README.md](../gazetteer/README.md).
 
 ## Parishes, congregations and towns
 
-*Adopted 2026-11-10, not implemented yet* (decision in decisions.md; work
-order in the roadmap, places).
-
 The bare string `parish` does five jobs: the old territory (socken), the
 congregation that kept the books (församling), the archive (kyrkoarkiv),
 sometimes the town, and the namespace for place ids. Mostly these
@@ -179,7 +176,7 @@ record: household-examination citations and parts of place strings before
 1950 without digits or street words, so modern addresses stay out of the
 public file. Variants match after `fold()` (case, w/v, q/k, ph/f, th/t,
 dt/t, gd = gård, doubled letters); anything looser (Kjellerö ~ Källerö) is
-proposed for a person to accept. A written name is reduced to one: of "A
+offered for a person to accept. A written name is reduced to one: of "A
 eller B" the last; a parish in front dropped; a known village or rote in
 front of a farm becomes `within` ("Roten Ingarp Rote Swenshult" → the farm
 Svenshult within Ingarps rote). Each entry is named in its least
@@ -200,7 +197,7 @@ through the hierarchy, the län before the landskap as MyHeritage writes
 them, and leave Sweden out (every tree here is Swedish; not configurable
 yet). On one family, map
 points with no level above the farm fell from 8,925 to 1,219 of 16,179.
-Unvalidated: a misreading repeated often enough wins.
+Known limit: a misreading repeated often enough wins.
 
 **Coordinates** (`geocode.py`) carry their level and source: farm (TORA,
 OpenStreetMap; ~0.3 km), village (~1 km), parent (a croft without its own
@@ -246,7 +243,7 @@ birth). So a reference supports the person, rarely a claim, and which
 claim it bears on is left to the reader (the volume's span against the
 person's events).
 
-**The parental household at birth** (`sg volumes home`, a sketch). A
+**The parental household at birth** (`sg volumes home`). A
 child is found at home through the farm: the birth entry (series C) names
 the parents and where they lived, and the farm's page in the household
 book (A I) of that year holds the family. A birth counts as placed when
@@ -262,7 +259,7 @@ date - place", kept as `born`) is noisy: a farm ("Källerö") or a short
 form ("Adel.") is read within the record's own parish, and a lone name
 from the full parish list only when longer than five letters. It stands
 in for a missing birth parish, and where it names another parish than
-the tree, that is reported. Unvalidated beyond one family.
+the tree, that is reported. Checked on one family only.
 
 **Tidiness tiers** (`volumes.py`): ra-full (a Riksarkivet citation, or an
 Arkiv Digital one naming the volume as fully), ra-link (an image link
@@ -314,8 +311,7 @@ both per parish name, for review. On three families (2026-12-15): 364 of
 (a census, a town court), namesakes no county tells apart, and names the
 list lacks. A hand decision goes into `parishes.toml`.
 
-**The archive shelf: pages kept offline, read and checked** (`shelf(1)`,
-sketches). The cited volumes' images are kept locally as a readable
+**The archive shelf: pages kept offline, read and checked** (`shelf(1)`). The cited volumes' images are kept locally as a readable
 shelf, one folder per archive and volume, each with Riksarkivet's
 manifest (page labels, and its structure: parish, record type, years →
 image ranges) and a `volume.md` saying which images are cited and why: by
@@ -369,11 +365,6 @@ book), bet./betyg and attest the moving certificate, s./sn. socken,
 fg/fs församling, d.å./s.å. this or the same year. Several are
 ambiguous (s. is son, socken or Sunday; d. död or dotter): read them by
 column.
-
-Not built yet: finding the cited person on the page (name with its
-spelling variants, birth year), keeping the matched line with the
-reference, reading the migration cells on the person's row, and marking
-a reference whose page does not show the person.
 
 
 **The volume rows** (`volume_refs.csv`, columns in this order; rows are
@@ -451,7 +442,7 @@ The family page lists the trees holding the person in focus, with each
 tree's size, youngest person held and DNA keeper, and the person's
 WikiTree profile.
 
-Unvalidated: the keeper guess is a hint, and whether a tree is still kept
+Known limit: the keeper guess is a hint, and whether a tree is still kept
 is unknown (few of these citations are dated).
 
 ## Residences and stays
@@ -472,7 +463,7 @@ period are not ordered; the records do not say.
 record stays merged across consecutive volumes, against the tree's own
 residence events, and report per person the gap years with no volume cited
 (with the next volume to open, looked up at Riksarkivet), moves between
-parishes bracketed by volume years, and record stays not yet collated. A
+parishes bracketed by volume years, and record stays left uncollated. A
 stay's years are its volume's years, so moves are only bracketed.
 
 
@@ -510,10 +501,10 @@ Wikidata item; the QID and archive code sit in columns), parishes outside
 the gazetteer come from the parish list, and every event with a place (or a
 MyHeritage residence address) is linked through `explain_plac`, else to a
 town or region looked up online and cached privately. `event.place` is
-never changed. Not yet: validity dates and county or härad at an event's
-date.
+never changed. Places carry no validity dates, nor county or härad at an
+event's date.
 
-`gedcom_io.py` follows only biological links for genetics; adopted and
+`gedcom_io.py` follows only biological links for genetics; adoptive and
 foster links are kept and flagged. People with no family link to the
 proband (islands where MyHeritage users build hypotheses) have no lineage
 code and their names would only collide with matches', so they are dropped

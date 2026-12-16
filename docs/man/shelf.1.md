@@ -2,7 +2,7 @@
 
 ## NAME
 
-sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
+sg shelf — keep cited archive volumes locally as a readable shelf
 
 ## SYNOPSIS
 
@@ -18,7 +18,7 @@ sg shelf — keep cited archive volumes locally as a readable shelf (sketch)
 
 ## DESCRIPTION
 
-A sketch, unvalidated. It keeps a personal copy of the Riksarkivet
+It keeps a personal copy of the Riksarkivet
 volumes the tree cites: not a cache, but a store to browse and to build
 presentations from. The volumes are those in the family's
 `output/volume_refs.csv` (`ra_images`) and `cache/iiif/volumes.tsv`.
@@ -43,7 +43,7 @@ first among them. `--only` limits it to the volumes whose
 image-series id or the family's name for them (`volume_refs.csv`'s
 volume, "Socken A I/8") contains one of the texts, case ignored: the
 images a change brings for one volume, without the rest. Each pass first prints how many images it will fetch
-(those not yet on the shelf, of those wanted, in how many volumes), then
+(those missing from the shelf, of those wanted, in how many volumes), then
 one line per image fetched or failed with its count (`k/N`) and an
 estimated end; a volume that turns out to be login-only drops out of the
 count. Phase 3 runs as three passes: 3a the cited images (by number, or
@@ -141,7 +141,7 @@ such as Barnhusbarn or Folkmängden), cover (few short lines, or a title
 page: Församlingsbok, Husförhörs-Bok, …bok within the first three lines
 of at most twelve), index (15 lines or more, most with digits; mostly
 farm registers), other or blank, into `frontmatter.tsv`. Rough rules,
-spot-checked on text only, unvalidated. `htr` reads unpaginated pages
+spot-checked on text only. `htr` reads unpaginated pages
 only when classed as index, and leaves typed or printed pages (Vision
 confident on 80% of the lines) to Vision.
 
@@ -156,7 +156,7 @@ the run's nearest readings has a label read on it that the run
 contradicts (a run of two stray readings far apart then fills nothing).
 A label read on the page wins. Verdicts: agrees, label differs,
 no label, each with ", fitted" when not read on that image; read, no
-run; unread. Unvalidated.
+run; unread. Not checked against hand readings.
 
 `prune` trashes the images whose looking is done. Once the citation
 check (`citations_read.tsv`) has found the row or the farm of a cited

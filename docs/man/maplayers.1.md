@@ -38,7 +38,7 @@ Year: a four-digit year in the file name, else the sheet's edition, else
 the PDF's creation year (a print of today's map). Grids are converted with
 Lantmäteriet's Gauss–Krüger formulas on GRS80; no GDAL.
 
-Unvalidated: sheets other than 1:10 000 (northern Sweden's 1:20 000), and
+Untested: sheets other than 1:10 000 (northern Sweden's 1:20 000), and
 the 1950s sheets' RT 38 grid, taken as RT 90. Generalstabskartan and
 häradsekonomiska kartan scans need control points and are skipped.
 
