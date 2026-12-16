@@ -15,8 +15,9 @@ research/*
 !research/README.md
 .vscode/
 # Claude Code skills for this checkout (Drive folders, the family's names);
-# Code's worktree sessions read them from the main checkout
-.claude/skills/
+# Code's worktree sessions read them from the main checkout. The project's
+# own skills (close-week, tend) are public and committed.
+.claude/skills/sg-*/
 segment_placement.py
 
 # From the claude.ai sync (union with the lines above)
