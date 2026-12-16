@@ -6,7 +6,7 @@
 [pack]
 id = "formats-myheritage"
 kind = "format"
-version = 1
+version = 2
 requires = ">= week/2026-W52"
 
 # "Shared DNA segments" (Swedish UI: "Gemensamma DNA-matchningssegment"),
@@ -46,8 +46,9 @@ cM = ["Centimorgan", "Centimorgans"]
 snps = ["Snp's", "SNPs"]
 
 # The match list (xlsx or CSV, one row per match), in the spellings seen
-# in the Swedish UI (2021), which leaves some headers in English; the
-# English-only spellings are guesses, unvalidated. Fields are the match
+# in the Swedish UI: in 2021 it left some headers in English; later ones
+# are all Swedish ("Namn" is the match). The English-only spellings are
+# guesses, unvalidated. Fields are the match
 # entry fields (kits.ENTRY). Rows without a match ID are dropped.
 [[rule]]
 id = "myheritage-match-list"
@@ -60,6 +61,15 @@ examples = [
                "Kontakta DNA-matchning", "DNA hanterat av", "Status", "Relationship Range",
                "Shared cM", "Andel gemensamt DNA", "Antal gemensamma segment", "Longest Block",
                "Har släktträd", "Antal individer i trädet", "Antal Smart Matches"] },
+  # Swedish UI, later
+  { headers = ["DNA-matchnings-ID", "Namn", "Ålder", "Land", "Kontakta DNA-matchning",
+               "DNA hanterat av", "Kontakta DNA-chef", "Status", "Uppskattat släktskap",
+               "Totalt cM gemensamt", "Andel gemensamt DNA", "Antal gemensamma segment",
+               "Störst segment (cM)", "Granska DNA-matchningssida", "Har släktträd",
+               "Antal individer i trädet", "Träd administrerad av", "Visa släktträd",
+               "Kontakta släkträdsansvarig", "Antal Smart Matches",
+               "Gemensamma fäderneärvda efternamn", "Alla fäderneärvda efternamn",
+               "Anteckningar", "Har Theory of Family Relativity™"] },
   # English (guessed)
   { headers = ["DNA Match ID", "Full Name", "Match Date", "Age", "Country", "Shared cM",
                "Shared DNA", "Shared segments", "Longest Block", "Has family tree",
@@ -68,7 +78,7 @@ examples = [
 
 [rule.columns]
 pair_id = ["DNA-matchnings-ID", "DNA Match ID"]
-match = ["Full Name"]
+match = ["Full Name", "Namn"]
 match_date = ["Match Date"]
 age = ["Ålder", "Age"]
 country = ["Land", "Country"]
@@ -76,12 +86,12 @@ contact_url = ["Kontakta DNA-matchning", "Contact DNA Match"]
 managed_by = ["DNA hanterat av", "DNA managed by"]
 manager_contact_url = ["Kontakta DNA-chef", "Contact DNA manager"]
 status = ["Status"]
-relationship_range = ["Relationship Range"]
+relationship_range = ["Relationship Range", "Uppskattat släktskap", "Möjliga släktskap"]
 suggested_relationship = ["Suggested Relationship"]
-shared_cM = ["Shared cM"]
+shared_cM = ["Shared cM", "Totalt cM gemensamt"]
 shared_pct = ["Andel gemensamt DNA", "Shared DNA"]
 n_segments = ["Antal gemensamma segment", "Shared segments"]
-longest_cM = ["Longest Block"]
+longest_cM = ["Longest Block", "Störst segment (cM)"]
 linked_relationship = ["Linked Relationship"]
 match_url = ["Granska DNA-matchningssida", "Review DNA Match"]
 has_tree = ["Har släktträd", "Has family tree"]
@@ -92,9 +102,9 @@ tree_contact_url = ["Kontakta släkträdsansvarig", "Contact tree manager"]
 smart_matches = ["Antal Smart Matches", "Smart Matches"]
 email = ["Email"]
 shared_surnames = ["Gemensamma fäderneärvda efternamn", "Shared ancestral surnames"]
-ancestral_surnames = ["Ancestral Surnames"]
+ancestral_surnames = ["Ancestral Surnames", "Alla fäderneärvda efternamn"]
 y_haplogroup = ["Y-DNA Haplogroup"]
 mt_haplogroup = ["mtDNA Haplogroup"]
-notes = ["Notes"]
+notes = ["Notes", "Anteckningar"]
 tofr = ["Har Theory of Family Relativity™", "Has Theory of Family Relativity™"]
 bucket = ["Matching Bucket"]
