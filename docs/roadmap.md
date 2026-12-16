@@ -5,7 +5,7 @@ the [changelog](../CHANGELOG.md). Terms are explained in
 [concepts.md](concepts.md); the current modules in
 [architecture.md](architecture.md).
 
-## The golden path
+## Direction and waypoints
 
 A direction, not a finish line. The evidence keeps accumulating: DNA is
 carried by the living and by every new generation, and the archives hold a
@@ -27,8 +27,9 @@ Waypoints, in order:
 5. The big questions answered with it, the contested paternity first.
 
 The test for any task: does it bring the next waypoint closer? If not, it
-is parked, not dropped. Confusion and fragmentation are what the path
-avoids; the ways of working in [CLAUDE.md](../CLAUDE.md) keep them off.
+is parked, not dropped. Confusion and fragmentation are what the
+direction avoids; the ways of working ([working.md](working.md)) keep them
+off.
 
 ## 1. One coherent codebase
 

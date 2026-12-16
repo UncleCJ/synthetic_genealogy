@@ -249,6 +249,10 @@ term.
   checkout that lands finished branches, writes the week's changelog from
   the `Changelog:` trailers, reviews the week's additions and tags main
   `week/YYYY-Www` (docs/working.md, section 3).
+- **Golden path** (2026-12-15, Spotify's sense; Netflix's paved road):
+  for each common task, one supported and documented way, kept smooth.
+  Before adding a second way, say why, or retire one (docs/working.md,
+  section 1).
 - **Gnome** (2026-12-15): a tend session, one area of the code per run,
   for consistency and simplicity, with outputs proven unchanged
   (docs/working.md, section 5).
@@ -266,6 +270,9 @@ term.
 
 ## Retired terms
 
+- **golden path** (2026-11 to 2026-12-15) as the roadmap's direction and
+  ordered waypoints → **direction and waypoints**; golden path now has
+  Spotify's sense.
 - **family lens** → **family page** (2026-11-14): it holds several lenses.
 - **conflicts** (a verdict) → **dissents** (2026-11-14); errata, shared-match
   votes and grandparent calls still say conflict.
