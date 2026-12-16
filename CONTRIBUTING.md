@@ -39,9 +39,8 @@ cp examples/family.example.toml family.toml     # then describe your own kits, e
 
 Use a public fork when you want to publish code changes, and keep the family's
 files out of it all the same. Either way, `hooks/pre-push` refuses to push a
-commit that holds `data/`, `family.toml` or a `PRIVATE:` subject. jj does not
-run git hooks; see [docs/privacy-workflow.md](docs/privacy-workflow.md) for
-its own guard.
+commit that holds `data/` or `family.toml`, or a name or kit `sg taint`
+knows (taint(1)).
 
 To take in later changes, rebase your own commits on top:
 

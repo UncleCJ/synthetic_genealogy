@@ -16,8 +16,6 @@ deltas) and nothing prunes. Symptoms:
   implemented" in four: the decisions.md entry, the records.md banner,
   roadmap §7, roadmap §1 (refactoring: "one parish rule … section 7").
   Status words also sit in the glossary, concepts, lenses and man pages.
-  Stale already: `hooks/pre-push` still guards `PRIVATE:` commits, retired
-  in decisions.md on 2026-12-14.
 - **Docs describing what doesn't exist.** records.md opens with a long
   design for unbuilt work, has a "Not built yet" paragraph, and carries
   one-family measurements.
@@ -70,6 +68,8 @@ deltas) and nothing prunes. Symptoms:
 - jj's parts of privacy-workflow.md, architecture.md and the README.
 - This file and the `docs/design/` folder (decision 3).
 - Commit 1's roadmap and glossary half (golden path).
+- `hooks/pre-push` without the retired `PRIVATE:` check and jj note
+  (question 5: CJ said drop them).
 
 ## Target shape
 
@@ -116,9 +116,6 @@ delete the note. Known instances:
   store_query(1), rows(1), residences(1), places(1), maplayers(1),
   intro(1), gazetteer(1), fetch(1). Find them with
   `grep -niE 'not (implemented|code|built) yet|not yet|proposed|adopted|sketch|unvalidated|intention|a direction|code later'`.
-- Not docs, but the same kind of stale fact: `hooks/pre-push` still checks
-  for `PRIVATE:` commits and carries a jj note. Drop both (with CJ's OK,
-  question 5).
 
 ### 3. records.md: move out what isn't "how it works now"
 
@@ -250,7 +247,7 @@ has only ever flagged its own budgets, drop the budgets.
   dropped in its commit's message.
 - Line counts against the budgets: report before and after per file.
 
-## Open questions for CJ (ask before commits 2, 5 and 6–8)
+## Open questions for CJ (ask before commits 5 and 6–8)
 
 1. Roadmap: which open items still serve a waypoint, and which are parked?
    (The agent drafts the sorting; CJ decides.) In particular §7 places: the
@@ -260,7 +257,6 @@ has only ever flagged its own budgets, drop the budgets.
 3. The commons: a design doc, or a paragraph under the direction?
 4. lenses.md → views.md: is "views" the right word for the doc, given the
    model's own terms (lens, page)?
-5. `hooks/pre-push`: drop the retired `PRIVATE:` check and the jj note?
 
 ## How to start
 

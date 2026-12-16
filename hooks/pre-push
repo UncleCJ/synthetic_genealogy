@@ -2,10 +2,9 @@
 # Refuse to push private genealogy commits. Enable with either
 #   git config core.hooksPath hooks
 #   cp hooks/pre-push .git/hooks/ && chmod +x .git/hooks/pre-push
-# A commit is private if its subject starts with "PRIVATE:" or it touches
-# data/, family.toml, donors.csv or research entries (research/README.md is public).
+# A commit is private if it touches data/, family.toml, donors.csv or
+# research entries (research/README.md is public).
 # It also runs `sg taint` on what is pushed: private names and kits (taint(1)).
-# Note: jj git push does not run git hooks; see docs/privacy-workflow.md for jj's own guard.
 z=0000000000000000000000000000000000000000
 while read local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$z" ] && continue
@@ -14,14 +13,12 @@ while read local_ref local_sha remote_ref remote_sha; do
   else
     range="$remote_sha..$local_sha"
   fi
-  bad=$(git log --format='%h %s' $range | grep ' PRIVATE:')
   files=$(git log --name-only --format= $range |
           grep -E '^(data/|family\.toml$|donors\.csv$|research/)' |
           grep -v '^research/README\.md$' | sort -u | head -5)
-  if [ -n "$bad$files" ]; then
+  if [ -n "$files" ]; then
     echo "pre-push: refusing to push private genealogy content to $remote_ref" >&2
-    [ -n "$bad" ] && echo "$bad" >&2
-    [ -n "$files" ] && echo "$files" >&2
+    echo "$files" >&2
     exit 1
   fi
   base=$remote_sha; [ "$base" = "$z" ] && base=$(git merge-base origin/main "$local_sha")
