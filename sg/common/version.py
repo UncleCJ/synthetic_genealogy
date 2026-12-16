@@ -2,7 +2,7 @@
 
     v = version.current()            # commit, branch, tag, dirty, pushed
     v.label                          # "week/2026-W51", "b6ca7ce" or "b6ca7ce+dirty"
-    version.source_url("docs/decisions.md#audience")
+    version.source_url("docs/man/site.1.md#rules")
     version.source_url("sg/public.py:apply")          # a symbol: the line looked up now
     version.source_url("site(1)")                     # a man page in docs/man/
 

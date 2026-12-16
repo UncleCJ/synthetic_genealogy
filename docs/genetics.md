@@ -435,9 +435,11 @@ for a genotype-level rung (msprime founders, a real IBD detector), roadmap
   end to end, and from matches exported by both FTDNA and MyHeritage.
 - **False-segment rate by cM**: from documented relatives' segments that
   fall where the painting says they cannot be, and from the simulator.
-- **Genetic map:** MyHeritage's cM follow HapMap II GRCh37 exactly (median
-  ratio 1.001); FTDNA's are close (median 1.02). So the map computes cM for
-  any stretch consistently with the vendors.
+- **Genetic map:** MyHeritage's cM follow HapMap II GRCh37 exactly (vendor
+  cM over map cM: median 1.001 over about 50,000 segments); FTDNA's are
+  close (median 1.02). So the map computes cM for any stretch consistently
+  with the vendors. It lives in the shared store's `reference/`, named by
+  `[genetic_map]` in `family.toml`; sex-specific maps are a later choice.
 
 ## Lessons
 

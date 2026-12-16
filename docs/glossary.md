@@ -220,7 +220,7 @@ Every term in full, with the code that holds it and when it was settled.
 - **Commons** (2026-12-14): the public layer of assertions shared
   between families: signed by their authors, weighed by each reader,
   scoped by each reader's rule; no editor, no walls. Never DNA or who
-  matches whom (decisions.md).
+  matches whom (roadmap, direction; decisions.md).
 - **Shared store** (2026-12-14): the folder outside any family that holds
   reference data (gazetteer caches, genetic map, historic maps, archive
   pages) and licensed pages, set by `[shared] dir`; families point to it.
@@ -228,7 +228,7 @@ Every term in full, with the code that holds it and when it was settled.
 - **Audience** (2026-12-14): who a build of the views is for: `me` (the
   maintainer, everything), `contributor` (a snapshot: no licensed pages
   or their text), `public` (also no living people and no DNA). The rules
-  are licence, living and DNA (decisions.md).
+  are licence, living and DNA (site(1)).
 - **Erratum:** a correction kept beside the master data, with was/now, a
   source and a key that survives new accessions.
 - **Kind of work** (2026-12-15): what a session is for, one of feature,

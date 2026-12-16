@@ -18,8 +18,7 @@ allows, so a build beside the data costs little space. *DIR* is emptied
 first if it holds an earlier build; a folder that does not is refused, as
 is one inside the data folder (other than `snapshots/`).
 
-The audiences and their rules are declared in `sg/site.py` (decisions.md,
-"audience"):
+The audiences are declared in `sg/site.py`, their rules under RULES below:
 
 - **me**: everything; the maintainer's build is `data/output` itself,
   served by serve(1), so this is rarely needed.
@@ -28,8 +27,7 @@ The audiences and their rules are declared in `sg/site.py` (decisions.md,
   pages is left out of the reading tables and the family page (backup(1)
   has the detail).
 - **public**: the home, family, geography and archives pages with the
-  public rule applied to their data (decisions.md, "The public build's
-  rule"; `sg/public.py`): nothing dated within 110 years, people born
+  public rule applied to their data (RULES; `sg/public.py`): nothing dated within 110 years, people born
   before it open, their siblings and the proband's chain as placeholders,
   no DNA, no other trees, edit notes or work list. Geography keeps the
   open people's points; Archives their citations dated by the event and
@@ -49,6 +47,36 @@ The audiences and their rules are declared in `sg/site.py` (decisions.md,
 An output table of read text (`*_read.tsv`) not declared in
 `site.READ_TABLES` stops a contributor build: the licence rule could not
 filter it.
+
+## RULES
+
+Three rules decide what an audience may see, declared together in
+`sg/site.py`, each row tagged where it is made and filtered by the build
+rather than scrubbed afterwards: **licence** (a page within 110 years of
+its volume's last year, and the text read from it, stays with its
+fetcher: Riksarkivet's terms), **living** (born within 100 years and no
+death recorded) and **DNA** (never public). The first two are dated and
+move with the clock; a build says its date.
+
+The public build's rule: nothing dated within the last 110 years is
+published, the archive licence's span, so one cutoff serves both. A
+person is **open** when born before the cutoff; an undated person gets a
+birth estimated from relatives (about 25 years a generation), and one
+still unknown is never open. Two kinds of people stay in as
+**placeholders**, without name, dates, events or tree id: the siblings of
+an open person (a family keeps its size) and the chain from the proband
+up to the open ancestors (the lineage code still says "grandfather").
+Everyone else is left out. An open person's data younger than the cutoff
+goes ("died after 1916"). A citation is dated by its event and its
+volume's span, never by a year written on it. DNA columns, other
+people's trees and free text that cannot be checked mechanically stay
+out; living people are never opened by hand.
+
+Research notes and tree notes are judged one by one before they go in,
+by whoever builds: one about open people only, with nothing younger than
+the cutoff and no DNA, goes in; one that names a living person or
+carries match data stays out or is cut. The archive shelf is not copied:
+images link to Riksarkivet, which serves them openly.
 
 ## OPTIONS
 

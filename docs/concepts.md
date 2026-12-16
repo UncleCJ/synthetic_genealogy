@@ -30,7 +30,7 @@ keeps its rivals beside it, and evaluation is left to separate layers
 (after the Underlay: README, Related tools). The genetic assertions share one
 record (`assertions.py`); errata, store edits and research entries still
 have their own formats. Epistemic kinds (asserted, derived, inferred):
-[decisions.md](decisions.md#epistemic-kind).
+[design/assertions.md](design/assertions.md#epistemic-kind).
 
 ### 3. Every domain checks the others
 

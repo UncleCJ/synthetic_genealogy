@@ -55,14 +55,14 @@ dir = "../Shared"            # beside the family's folder, in Data/
 
 Without `[shared]`, both fall back to the data folder (`<data_dir>/archive`,
 `input/`). Families point to the store and never copy it. It is one
-machine's folder today; it is the seed of the **commons** (decisions.md),
+machine's folder today; it is the seed of the **commons** (roadmap, direction),
 which a later step may publish.
 
 A build of the views is for an **audience**: the maintainer (`data/output`
 itself, served by `sg serve`), a contributor (`sg site --for contributor`,
-the folder a snapshot zips: the licence rule applied) or the public (not
-built yet: the living and DNA rules are not tagged in the views). The
-rules are declared together in `sg/site.py` (site(1)).
+the folder a snapshot zips: the licence rule applied) or the public (`sg
+site --for public`). The rules are declared together in `sg/site.py`
+(site(1), RULES).
 
 ## Viewing the results without Claude
 

@@ -405,7 +405,7 @@ Every page and every script can point to the doc, spec and code behind what it
 shows, at the version that made it.
 
 - **One helper** in `sg/common`: `source_url(target)` takes a doc and anchor (`docs/man/site.1.md`,
-  `decisions.md#audience`) or a code symbol (`sg/public.py:apply`), and gives a
+  `site.1.md#rules`) or a code symbol (`sg/public.py:apply`), and gives a
   GitHub URL pinned to the build's commit or release tag.
 - **Symbols, not line numbers,** in the code. The line is looked up at build time
   (`ast`), so the link stays right for that version while the code moves on.

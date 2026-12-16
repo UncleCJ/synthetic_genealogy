@@ -17,6 +17,23 @@ What draws us to genealogy is also what keeps the work going: curiosity
 about the people, a puzzle solved, a relative found. So each step should
 aim to result in something we can see and enjoy.
 
+The **commons**, where the direction leads beyond one family: a public
+layer of assertions shared between families, after the Underlay. Each
+assertion is signed by its author and nobody edits another's; trust is
+each reader's own (the evaluation layer), and so is scope: a family's tree
+is a view, a rule over the graph and its own private assertions (the
+maintainer's: descendants of a couple, their spouses, the spouses'
+ancestors on request, never those ancestors' other descendants), not a
+site with walls and an editor. Persons in different trees are joined by
+`same_as` assertions that can be retracted, never merged; nothing assumes
+one tree holds everyone. Shared first is what is already neutral between
+families: archive pages and their readings, places, then people long dead.
+Pulling another's commons is an accession, so it can be retracted or re-
+weighted whole. Why: a vendor's family site bundles storage, authority and
+scope, and so needs an owner who pays, an editor who polices and walls
+that relatives in-law cannot see; Geni's one merged profile per person
+makes edit wars. DNA and who matches whom stay out (decisions.md).
+
 Waypoints, in order:
 
 1. One codebase on shared concepts (now).
@@ -50,7 +67,7 @@ Still open from it:
 
 - reading errata, store edits and research entries as assertions
   ([#2](https://github.com/UncleCJ/synthetic_genealogy/issues/2)); a new
-  tree accession compared with the last by meaning (decisions.md), with what the tree no longer
+  tree accession compared with the last by meaning ([design/assertions.md](design/assertions.md)), with what the tree no longer
   says retracted rather than deleted, and the store's own person ids,
   never reused, with GEDCOM xrefs and vendor ids as keys of stated
   strength (`identity.py`); a citation's raw text kept as received and
@@ -688,15 +705,5 @@ Verify the unverified export formats with real samples; a triage and group
 interface; an existing tool as a host for the inference engine instead of a
 new application; Gramps or Wikibase as the store of record.
 
-A provisional Wikibase mapping (2026-11-12; a separate Wikibase thread's
-conclusions, when written up, take precedence): entity → item; assertion
-type → property, whose datatype is the value schema (so the property list
-is the predicate registry); assertion → statement; provenance → references;
-weight and rivals → ranks and qualifiers; valid time → start, end or point
-in time; recorded time → revision history; an empty parent slot → father or
-mother with "unknown value"; derived values → computed at query time;
-gazetteer → links to Wikidata. Bulk genetic data would stay typed rows
-outside Wikibase, with statements only about it (placements, identities,
-hypotheses). Crack to check first: how the assertion's interval and
-independence group map (qualifiers, a reference property?).
+A provisional Wikibase mapping: [design/assertions.md](design/assertions.md).
 

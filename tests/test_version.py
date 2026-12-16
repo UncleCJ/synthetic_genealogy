@@ -20,7 +20,7 @@ class SourceLinks(unittest.TestCase):
 
     def test_man_pages_and_anchors(self):
         self.assertEqual(version.source_url("pipeline(1)", PINNED), f"{BASE}{SHA}/docs/man/pipeline.1.md")
-        self.assertTrue(version.source_url("docs/decisions.md#epistemic-kind", PINNED).endswith("#epistemic-kind"))
+        self.assertTrue(version.source_url("docs/design/assertions.md#epistemic-kind", PINNED).endswith("#epistemic-kind"))
         self.assertIsNone(version.man_url("no_such_tool"))
 
     def test_symbols_by_line(self):
