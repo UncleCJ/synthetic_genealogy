@@ -391,8 +391,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
   contributor build ([data.md](data.md#audiences-and-the-shared-store)).
 - `research_log.py`: checks research entries, writes the index, creates
   and looks up entries ([schema](../research/README.md)).
-- `hooks/pre-push`: refuses to push private commits from git; jj has its
-  own guard.
+- `hooks/pre-push`: refuses to push private commits and tainted lines.
+- `hooks/commit-msg`: checks each message's form (`sg commits check`).
 - `simulate.py` (`sg/genetics`): drops DNA through a known pedigree and applies vendor-style
   detection (threshold, noisy ends, false segments), keeping the truth; the
   scenarios the tests and later the models are checked against. Reads

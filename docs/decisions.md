@@ -250,6 +250,30 @@ it, and before going against an earlier choice.
   key; old keys become aliases. *Adopted 2026-11-10, not implemented yet:*
   it reverses the earlier folding of Gränna's lands- and stadsförsamling
   into one parish, which the gazetteer still does (roadmap: places).
+- **Ways of working** (2026-12-15, [working.md](working.md)): a common
+  core of five rules plus the session's kind of work, instead of every
+  rule for every session, since each agent carried the whole checklist
+  and followed it unevenly. Settled with it:
+  - Five kinds of work for now: feature, explore, sources, research, tend.
+    Revisit at a close if a session fits none.
+  - Research runs on main's checkout, so private data is only ever
+    changed by code that has landed, and the tool is not patched while in
+    use. If research needs a branch's tool, the branch lands first.
+    Revisit if this proves too strict.
+  - The gnome (tend) runs when CJ asks for it; its first area is the web
+    client.
+  - The Wednesday close is a session CJ starts, not a scheduled task:
+    topic branches live in local worktrees, often unpushed. Its draft
+    appears in that conversation, and its record goes into the changelog
+    commit's message.
+  - The changelog goes by week, one line per topic from the commits'
+    `Changelog:` trailers, instead of by day and amended later
+    (`sg commits`, 2026-12-16).
+  - jj is dropped for now: git worktrees only.
+  The two skills for the close and the gnome are additions too. Is there
+  already a way? No: the close and tidying happened by chance. Waypoint 1.
+  Kill test: if the close isn't run on three Wednesdays out of the first
+  six, or the gnome hasn't been asked for in a month, revisit the shape.
 
 ## Epistemic kind
 

@@ -186,6 +186,21 @@ kit shows, sorting matches without her list, the father's kit in her
 place. Later, GitHub Pages from its docs/ (the demo report as a live
 page).
 
+**Ways of working** ([working.md](working.md), decisions.md 2026-12-15).
+Message form and the changelog from trailers are built (`sg commits`, the
+commit-msg hook). Open:
+
+- one output per branch with `BUILD.json`, one server listing them,
+  atomic cache writes, an `.envrc` per worktree
+  ([design-branch-outputs.md](design-branch-outputs.md));
+- the two skills: the Wednesday close (`/close-week`) and the gnome
+  (`/tend [area]`), with `baseline.py` as the gnome's proof;
+- doclint: a line budget per doc, failing the commit that pushes a doc
+  over it, so pruning happens when writing;
+- the first close: the week's changelog from `sg commits changelog`, and
+  `week/YYYY-Www` tags on main (a proposed list of past weeks is kept
+  outside the repository, for CJ to create).
+
 ## 2. Views: focus, lenses, links
 
 Six pages today (Family, Geography, Archives, Genome, the match report,

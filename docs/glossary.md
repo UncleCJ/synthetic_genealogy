@@ -236,6 +236,22 @@ term.
   are licence, living and DNA (decisions.md).
 - **Erratum:** a correction kept beside the master data, with was/now, a
   source and a key that survives new accessions.
+- **Kind of work** (2026-12-15): what a session is for, one of feature,
+  explore, sources, research or tend (docs/working.md, section 2). It
+  decides where the session works, what it may write and when it is done,
+  and goes in each commit as the trailer `Work:`. Not "kind" alone, which
+  is taken (kind of state, epistemic kind), nor "build" (a build of the
+  views for an audience).
+- **Branch output** (2026-12-15, design-branch-outputs.md): the rebuilt
+  output of one branch's code, in `output/<branch>/` with a `BUILD.json`
+  saying what it is and what to look at. Not built yet.
+- **Wednesday close** (2026-12-15): the weekly session in the main
+  checkout that lands finished branches, writes the week's changelog from
+  the `Changelog:` trailers, reviews the week's additions and tags main
+  `week/YYYY-Www` (docs/working.md, section 3).
+- **Gnome** (2026-12-15): a tend session, one area of the code per run,
+  for consistency and simplicity, with outputs proven unchanged
+  (docs/working.md, section 5).
 
 ## Retired terms
 

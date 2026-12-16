@@ -17,16 +17,37 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/archive-sources.md: record series beyond the parish books (tax,
   courts, property, soldiers) and how to reach them.
 - docs/lenses.md: focus, lens, page, overlay; lens designs on paper.
+- docs/working.md: how we work, in full: kinds of work, worktrees and
+  the Wednesday close, the gnome, commit messages, example data.
 - docs/roadmap.md: what comes next, and the open items per area. Read it
   before proposing new work or a roadmap delta.
-- CHANGELOG.md: what came in, by day; `git log` has the detail.
-- docs/privacy-workflow.md: where private data lives (git and jj),
+- CHANGELOG.md: what came in; `git log` has the detail.
+- docs/privacy-workflow.md: where private data lives,
   parallel sessions, backups. Read it before any commit, rebase or push.
 - docs/pipeline.md, docs/data.md: run order, the data folder's layers.
 - docs/man/: man pages for the tools run by hand (index: intro.1.md).
   Read tree-edits.7.md before making tree edits or errata, and a tool's
   page before running it; update the page with its flags or files.
 - README.md: the public face (for people, not for working on the code).
+
+## How we work (docs/working.md has the rest)
+
+- Say your kind of work at the start: feature, explore, sources, research
+  or tend. It decides where you work, what you may write and when you are
+  done (docs/working.md, table). Research runs on main's checkout and
+  commits nothing; the others work in their own worktree and branch.
+- One way per task. Before adding a tool, module, file, term or guard,
+  answer in its commit or decision: is there already a way? which
+  waypoint? how will we know it's worth keeping?
+- Status lives only in docs/roadmap.md; other docs describe what exists.
+  Unbuilt designs go in a design doc (docs/design-*.md), linked from
+  their roadmap item.
+- A commit carries its docs: man page, roadmap item closed, findings and
+  numbers in its message, trailers `Work:` and (when a user would notice)
+  `Changelog:`. Numbers from runs never go in docs.
+- Branches are yours to rewrite (fixup!, squash!); main moves only by
+  ff-only at the Wednesday close. Never write notes/ and input/ outside
+  research work.
 
 ## Rules
 - This repo is public. Committed files use generic examples only (Anna
@@ -52,9 +73,9 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   Python with `uv run python3 …`; plain `python3` outside `.venv` lacks
   networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
-- The roadmap keeps what is open; what was done goes to CHANGELOG.md (a
-  new item under today's date, or a dated note on the part's item). After
-  substantial work, add that entry and propose a short delta for
-  docs/roadmap.md (closing what was done), and docs/glossary.md or
-  docs/decisions.md for a new term or decision (a core term also gets its
-  line in docs/concepts.md).
+- The roadmap keeps what is open; the commit that does the work closes
+  its item. What lands reaches CHANGELOG.md at the Wednesday close, one
+  line per topic from the `Changelog:` trailers (`sg commits changelog`).
+  After substantial work, propose docs/glossary.md or docs/decisions.md
+  entries for a new term or decision (a core term also gets its line in
+  docs/concepts.md).

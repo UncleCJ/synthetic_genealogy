@@ -1,7 +1,9 @@
 # Changelog
 
-What the project gained, newest first, by the day each part came in. Later
-changes to a part are noted under it (as `MM-DD:`) rather than listed again.
+What the project gained, newest first: by ISO week from 2026-W52, one line
+per topic from the commits' `Changelog:` trailers, written at the Wednesday
+close (docs/working.md); by the day each part came in before that, with
+later changes to a part noted under it (as `MM-DD:`).
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 

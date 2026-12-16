@@ -32,9 +32,8 @@ Synthetic genealogy/
   before committing; the pre-push hook runs it too. It flagged a donor's
   name in a docstring on 2026-12-14, a day after it was pushed.
 - The guard against pushing a private commit stays set up, cheap
-  insurance: git `git config core.hooksPath hooks` (`hooks/pre-push`, and
-  `hooks/commit-msg` for the message form, commits(1)); jj
-  `jj config set --repo git.private-commits 'description(glob:"PRIVATE:*")'`.
+  insurance: `git config core.hooksPath hooks` (`hooks/pre-push`, and
+  `hooks/commit-msg` for the message form, commits(1)).
 
 ## Backing up the private side
 
@@ -72,13 +71,10 @@ kept).
 ## Parallel sessions
 
 Each task gets its own working copy: a git worktree (`.claude/worktrees/`
-for agent sessions) or a jj workspace. A new working copy has no
-`family.toml` link, since it is ignored: set `FAMILY_CONFIG` to the
-family's `family.toml`, or link it as above. Every working copy then reads
-and writes the same data folder, so only one pipeline runs at a time (it
-takes a lock).
+for agent sessions). A new working copy has no `family.toml` link, since
+it is ignored: set `FAMILY_CONFIG` to the family's `family.toml`, or link
+it as above. Every working copy then reads and writes the same data
+folder, so only one pipeline runs at a time (it takes a lock).
 
-With jj (colocated, optional), everyone working in one folder shares one
-`@`: move only your own paths (`jj squash --from @ --into <change> <your
-paths>`, never a bare `jj squash`), and check `jj st` right before each
-step. Publish the public line only: `jj git push --remote origin -b main`.
+How sessions divide the work (kinds of work, branches, the Wednesday
+close) is in [working.md](working.md).

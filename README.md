@@ -67,7 +67,7 @@ My own family's research comes first. After that, a few pilots, who talk to me b
 The code is public; the family's DNA and research are not. The project treats that as a feature, not an afterthought:
 
 - **A data folder in layers** by what a file is: `input/` (downloads as received, never edited), `notes/` and `store/` (kept by hand), `cache/` and `output/` (rebuilt) ([docs/data.md](docs/data.md)).
-- **Private data outside the repository:** each family's data folder lives beside the code (`Data/<family>/`), found through its `family.toml`; nothing private is committed, and a git pre-push hook and jj's `git.private-commits` refuse a private commit all the same ([docs/privacy-workflow.md](docs/privacy-workflow.md)).
+- **Private data outside the repository:** each family's data folder lives beside the code (`Data/<family>/`), found through its `family.toml`; nothing private is committed, and a git pre-push hook refuses a private commit or a tainted line all the same ([docs/privacy-workflow.md](docs/privacy-workflow.md)).
 - **Backups outside git:** `sg backup status` lists hand-kept files that changed since the last backup to a private cloud folder, and `sg backup mark` records them; everything else is rebuilt by `sg pipeline`.
 - **Data exports:** `sg backup snapshot` writes the outputs and notes as one dated zip that its own copy of `serve.py` can browse on another computer.
 - **A research log:** questions, hypotheses and findings as dated entries that cite the computed output ([schema](research/README.md); the entries stay private).
@@ -136,7 +136,7 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 | [docs/pipeline.md](docs/pipeline.md) | Each step in run order, with an anonymised run |
 | [docs/data.md](docs/data.md) | The data folder's layers and viewing the results |
 | [docs/myheritage-download.md](docs/myheritage-download.md) | Downloading MyHeritage segments, for donors sharing theirs ([svenska](docs/myheritage-download.sv.md)) |
-| [docs/privacy-workflow.md](docs/privacy-workflow.md) | Public and private changesets (git and jj), backups |
+| [docs/privacy-workflow.md](docs/privacy-workflow.md) | Where private data lives, the guards, backups |
 | [docs/roadmap.md](docs/roadmap.md) | What comes next |
 | [CHANGELOG.md](CHANGELOG.md) | What came in, by day |
 | [gazetteer/README.md](gazetteer/README.md) | The public gazetteer of parishes and farms |
