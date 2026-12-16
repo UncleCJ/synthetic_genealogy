@@ -16,7 +16,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/genetics.md, docs/records.md: how the genetics and the records work.
 - docs/archive-sources.md: record series beyond the parish books (tax,
   courts, property, soldiers) and how to reach them.
-- docs/lenses.md: focus, lens, page, overlay; lens designs on paper.
+- docs/views.md: focus, lens, page, overlay; what each page shows.
 - docs/working.md: how we work, in full: kinds of work, worktrees and
   the Wednesday close, the gnome, commit messages, example data.
 - docs/design/: designs for unbuilt work, each linked from its roadmap

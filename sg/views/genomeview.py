@@ -1,5 +1,5 @@
 """
-The genome page, donor focus (docs/lenses.md): one donor's matches on
+The genome page, donor focus (docs/views.md): one donor's matches on
 every platform, and their segments on the donor's two copies of each
 chromosome, painted with the copy model's blocks where the model applies.
 

@@ -208,7 +208,7 @@ term.
   its **härad** ([archive-sources.md](archive-sources.md)).
 - **Jordnatur:** a farm's tenure (krono, skatte, frälse): a dated attribute
   of the farm, not part of its name.
-- **Focus, lens, page, overlay** (2026-11-14, [lenses.md](lenses.md)): a
+- **Focus, lens, page, overlay** (2026-11-14, [views.md](views.md)): a
   lens draws one shape (tree, timeline, map, segments, documents) over one
   focus (a person, a group, a comparison set, a match, a locus, a place, a
   volume); a page is lenses sharing a focus; an overlay draws a value from

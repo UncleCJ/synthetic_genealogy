@@ -1,50 +1,8 @@
-# Lenses and pages
+# The genome lens
 
-A design doc (2026-11-14). The model below names what exists; of the
-genome lens, the donor focus is built (`genomeview.py`), the rest is a
-design on paper. State and next steps are in the
-[roadmap](roadmap.md), terms in the [glossary](glossary.md).
-
-## The model
-
-- **Focus:** what is looked at. A person; a group (a branch by lineage
-  code, a household, a list); a comparison set of two to five; a match; a
-  locus (an interval on one chromosome); a place; a volume. The focus
-  lives in the address, so every state can be linked.
-- **Lens:** one shape over one focus. The shapes: tree (pedigree,
-  descendants), timeline (lifelines, stays), map, segments (chromosomes),
-  table or documents (events, references, volumes). A lens never calls
-  another lens.
-- **Page:** lenses sharing one focus. Composition happens here, not inside
-  a lens, so a lens can appear on several pages.
-- **Overlay:** a value from another domain drawn on a lens's marks with
-  the shared encodings (lineage colour, fading for uncertainty, ticks for
-  instants). Keyed by person id or lineage code, so a tree lens can carry
-  DNA or places without becoming a DNA or map lens. A dated base map
-  (`maplayers.py`) is not one: it lies under the map lens's marks, keyed
-  by place and year, not drawn on them.
-- **Links** between pages are context links or plain links (glossary).
-
-The lineage code is the key that joins DNA and the tree: the copy model's
-blocks, placed matches and the family page's ancestors all carry one, and
-`lineage.py` gives each code its colour.
-
-The pages today, read through the model:
-
-| Page | Focus | Lenses on it |
-| --- | --- | --- |
-| Family (`familyview.py`) | person | tree (pedigree, descendants), timeline (household lifelines), tables (events, references) |
-| Geography (`geoview.py`) | group, by facets | map |
-| Archives (`volumes.py`) | place, volume, person | documents |
-| Match report (`match_view.py`) | match | segments, tables (paths, ancestors, references) |
-| Locus (`locus_view.py`) | locus | segments |
-| Genome (`genomeview.py`) | donor | tables (matches, segments, counts), segments |
-
-The family page's lenses are one piece of code; the tree lens is pulled
-out when a second page needs it (a group focus, or a tree with an
-overlay), not before.
-
-## Design on paper: the genome lens
+A design on paper for the genome page's focus kinds beyond the donor,
+linked from its roadmap item (section 2). What the page shows today is in
+[views.md](../views.md).
 
 One segments lens; the painting made interactive, and the place where the
 copy model's findings are seen.
@@ -93,7 +51,7 @@ cM found across donors and the matches placed under the code.
 
 **Writes.** Nothing at first. Later a descent assertion confirming or
 rejecting a placement, which needs the decision on how views get their
-data (roadmap): a static page cannot write.
+data ([roadmap](../roadmap.md)): a static page cannot write.
 
 **Questions for the store and the models.**
 

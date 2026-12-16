@@ -220,16 +220,8 @@ it, and before going against an earlier choice.
   our methods, not for genomes. Open: an ancestral genome reconstructed
   from descendants' kits (Borland's kind) is derived from living people's
   DNA and stays private until decided otherwise.
-- Visual vocabulary, the same in every view (2026-11-13): time runs to
-  the right (within a life or a family) or down (a list); a span (a life,
-  a marriage, a stay) is a bar whose length means something, an instant a
-  tick; an uncertain or missing end fades instead of stopping; derived
-  facts are drawn lighter than sourced ones; bubbles mean weight or
-  cluster, never time. Each picture answers one question and picks its
-  axis for it (generation, years, or path length from the proband), as
-  UML picks a diagram type: ancestors form a regular doubling graph,
-  descendants an irregular one, and mixing them gives an hourglass that
-  reads well only near its centre.
+- Visual vocabulary, the same in every view (2026-11-13): one grammar of
+  time, spans and certainty for every page ([views.md](views.md)).
 - Positioning: the integrating layer. Phase-aware, copy-specific inference
   is the gap no current tool fills.
 - Match-space clustering (Jaccard on intervals, binned occupancy, UMAP or

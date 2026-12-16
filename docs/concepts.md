@@ -127,7 +127,7 @@ One line each; the full entry in [glossary.md](glossary.md).
 - **Volume, reference code, span, coverage:** an archive volume, its archive, its years, its congregations.
 - **Congregation (församling):** the unit church books were kept by, dated.
 - **Jordnatur:** a farm's tenure, a dated attribute, not part of its name.
-- **Focus, lens, page, overlay:** what views show and how ([lenses.md](lenses.md)).
+- **Focus, lens, page, overlay:** what views show and how ([views.md](views.md)).
 - **Selection, mark:** a focus picked by rule; the same rule drawn as a highlight.
 - **Context link, plain link:** a link carrying the focus along, or dropping it.
 - **Commons:** the public layer of signed assertions shared between families; never DNA.

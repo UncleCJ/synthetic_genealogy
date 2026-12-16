@@ -301,80 +301,34 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
 
 ## Views and exports (`sg/views`)
 
-Pages made of lenses on one focus ([lenses.md](lenses.md)).
+Pages made of lenses on one focus; what each page shows is in
+[views.md](views.md).
 
-- `dnapainter_export.py`: the computed painting back as DNA Painter
-  backups and PNGs, each block with its support; codes written in each
-  donor's own frame (`lineage.translate`), colours keyed to the ancestor.
-- `match_view.py`: a match-centred chromosome browser and research report,
-  with or without a research entry: for a confirmed identity, each donor's
-  relationship, expected and observed cM, odds and whether the placement
-  fits the path; without one, the indications (odds, placement, shared
-  matches, namesakes in the tree, entries naming the match); then the
-  ancestors involved as an Ahnentafel list with their unique record
-  references (volume codes where Riksarkivet confirmed them; sources
-  matching `[reports] hide_references` left out). `--md` writes the facts as compact Markdown; a kept report
-  (`--report NAME`, `data/notes/reports/NAME.md`) adds a summary for an
-  outside reader, written once, and regenerates with `--all-reports`.
-- `locus_view.py`: everyone in the family who shares DNA at one locus,
-  with a pile-up check.
-- `edges.py`: where things change along a chromosome, as terse text:
-  siblings' crossovers, the copy model's changes (ancestral breakpoints
-  among them), and clusters of segment ends with what explains
-  them; `--summary` ranks the unexplained ones genome-wide.
-- `familyview.py`: the family page: one person in focus, pedigree four
-  generations up with lineage codes and empty parent slots, close family,
-  counts (events, citations, matches on path), how the focus is related to
-  the proband, household lifelines on one time scale, descendants with
-  lifelines below, and what is kept beside MyHeritage per person (errata
-  notes and fixes, citations added in the store); reads the store and
+- `familyview.py`: the family page (`family.html`), from the store and
   errata.toml.
-- `genomeview.py`: the genome page, donor focus (`genome.html`): the
-  donor's match list (every platform; the tree's link to each match, by
-  hand or by name; placement; the copy model's verdicts) with filters in
-  the column heads; the listed or selected matches' segments under the
-  copies they come through, and as a list; the copies painted with the
-  copy model's blocks for the proband and full siblings, faded from prior
-  to sure, with counts per code against the expected share.
-- `geoview.py`: the filterable map of events and records
-  (`geography.html`); with the archives view (`archives.html`, written by
-  `archivesview.py` from `volumes.py`'s rows) one pair of linked views whose state lives in the address
-  bar. The geography step also writes the work list (`worklistview.py`,
-  `worklist.html`): the errata, age checks, unresolved places, empty
-  parent slots, stay gaps, loose ends and research-log entries as tasks,
-  by what to do next or by generation.
-- `review.py`: review queues (`output/review/*.tsv`, a tool's claims
-  worth checking by eye) and the judgements kept on them
-  (`notes/reviews.tsv`); serve.py's `/review/` page.
-- `viewkit.py`: what every view page shares: the nav row (ending in a
-  source link to the page's writer), the data embedding (`embed` packs a view's data into its page, gzipped; the
-  page unpacks it on load), the templates (`template(page)`: `pages/<page>.html`
-  with `pages/<page>.js` as its main script), and the JS for dates, names,
-  search folding, offline-copy links and the links between views
-  (`pages/shared/`; `links.js` builds each view's address from a focus
-  and lets the nav bar carry it). Imports no page
-  writer.
-- `maplayers.py`: old maps and aerial photos from `data/input/maps`, cut to
-  their frames and placed (`data/cache/maps`), drawn under the geography
-  view's events with a layer switcher; and the 17th-century maps of the
-  gazetteer's farms from the archive shelf: thumbnails per place for the
-  popups, and a layer for each map with matched points
-  (`gazetteer/oldmaps.toml`, an affine fit).
-- `mapmatch.py`: the deterministic half of matching an old map: today's
-  features from OpenStreetMap (cached in the shared store), named points
-  (`tora:`, `osm:node/`, `osm:way/`, `cross:`), candidates around a place,
-  and the check of a fit (misses, scale, turn, today's features drawn back
-  onto the scan). Used by `maplayers.py`.
+- `geoview.py`: the map of events and records (`geography.html`).
+- `archivesview.py`: the archives page (`archives.html`), from
+  `volumes.py`'s rows.
+- `worklistview.py`: the work list (`worklist.html`), written by the
+  geography step.
+- `genomeview.py`: the genome page, donor focus (`genome.html`).
+- `match_view.py`: the match report, a chromosome browser and research
+  report in one file (match_view(1)).
+- `locus_view.py`: everyone sharing DNA at one locus (locus_view(1)).
+- `homeview.py`: the home page (`index.html`): search, and the views.
 - `places_rules.py`: the place-recognition rules as a page
-  (`places_rules.html`): every normalisation with live examples, then the
-  family's hand rules and which rule resolved each place string in the tree.
-  `sg places_rules trace <regex>` prints how matching place strings and
-  citations are read by both parsers (volumes and gazetteer), for
-  troubleshooting.
-- `homeview.py`: the home page (`index.html`): a search over the tree's
-  people and the cited parishes, each opening in the views that can show
-  it through links.js's `linkTo`; the views with a line on each; a link to
-  serve.py's list of outputs (`outputs.html`).
+  (`places_rules.html`); `sg places_rules trace` for troubleshooting.
+- `review.py`: review queues and the judgements kept on them (serve(1),
+  `/review/`).
+- `viewkit.py`: what every page shares: nav row, data embedding,
+  templates (`pages/<page>.html` and `.js`), and `pages/shared/` (dates,
+  names, search folding, `links.js`). Imports no page writer.
+- `maplayers.py`, `mapmatch.py`: old maps and aerial photos placed under
+  the geography view, and the deterministic half of matching an old map
+  (maplayers(1)).
+- `dnapainter_export.py`: the computed painting back as DNA Painter
+  backups and PNGs.
+- `edges.py`: where things change along a chromosome, as terse text.
 - `showcase.py`: pseudonymised copies of the views and the README's
   screenshots, with a check for names and ids.
 
