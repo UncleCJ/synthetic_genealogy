@@ -127,19 +127,15 @@ left (as a roadmap proposal), and what it would do next. It lands only at a
 Wednesday close.
 
 **Areas, rotating** (the list grows from its own findings):
-1. One web client in `sg/common`: User-Agent, per-host pacing, timeouts,
-   retries, caching, with SPARQL and the Wikidata action API behind it, in
-   place of each file calling web services with its own User-Agent and
-   pacing.
-2. Atomic writes for shared caches (temp file, then rename).
-3. Long functions as outlines (Composed Method; `homes.homes` is the
+1. Atomic writes for shared caches (temp file, then rename).
+2. Long functions as outlines (Composed Method; `homes.homes` is the
    model).
-4. Type hints where the code is next touched; `ty` clean per package.
-5. Errors: no bare `except`, no silently swallowed failures, messages that
-   say what to do.
-6. Duplicate parsing of the same thing, such as the two parish rules (once
+3. Type hints where the code is next touched; `ty` clean per package.
+4. Errors: no bare `except`, no silently swallowed failures, messages that
+   say what to do (`sg/common/status.py`).
+5. Duplicate parsing of the same thing, such as the two parish rules (once
    the roadmap allows).
-7. Links onto `version.source_url`: GitHub URLs written out by hand
+6. Links onto `version.source_url`: GitHub URLs written out by hand
    (README, CONTRIBUTING, the roadmap, code) pinned to the version, or
    made relative.
 

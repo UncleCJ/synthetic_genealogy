@@ -4,11 +4,11 @@ region: full | x,y,w,h (pixels) ; size: full | w, (e.g. 1600,)
 The server is IIIF level 1: no pct: regions. Man page: docs/man/fetch.1.md."""
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
+from sg.common import web
+
 REF = "https://sok.riksarkivet.se/"
-UA = "synthetic-genealogy/0.1 (research sketch; few pages)"
 
 
 def get(series, n, region="full", size="full", outdir=Path("img")):
@@ -17,9 +17,10 @@ def get(series, n, region="full", size="full", outdir=Path("img")):
     if out.exists():
         return out, False
     url = f"https://lbiiif.riksarkivet.se/v2/arkis!{key}/{region}/{size}/0/default.jpg"
-    req = urllib.request.Request(url, headers={"Referer": REF, "User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        out.write_bytes(r.read())
+    r = web.get(url, headers={"Referer": REF})
+    if not r.ok:
+        raise web.Refused(r.status, url)
+    out.write_bytes(r.body)
     return out, True
 
 

@@ -23,17 +23,14 @@ cached in gazetteer/cache/wikidata.json (public); the action API and its
 import json
 import re
 import sys
-import time
-import urllib.error
 import urllib.parse
-import urllib.request
 from collections import Counter, deque
 from pathlib import Path
 
+from sg.common import web
 from sg.readers import references
 
 API = "https://www.wikidata.org/w/api.php"
-UA = "synthetic-genealogy/0.1 (places.py; research sketch)"
 
 SOCKEN, FORSAMLING, DISTRIKT = "Q1523821", "Q615980", "Q18333556"
 PARISH_TYPES = {SOCKEN: "socken", FORSAMLING: "församling", DISTRIKT: "distrikt"}
@@ -74,18 +71,7 @@ class Wikidata:
         url = API + "?" + urllib.parse.urlencode(sorted(params.items()))
         if url in self.cache:
             return self.cache[url]
-        for attempt in range(6):
-            time.sleep(1.0)                      # be polite; the API throttles
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": UA})
-                data = json.load(urllib.request.urlopen(req, timeout=60))
-                break
-            except urllib.error.HTTPError as e:
-                if e.code != 429:
-                    raise
-                time.sleep(int(e.headers.get("Retry-After") or 10 * (attempt + 1)))
-        else:
-            raise RuntimeError("Wikidata keeps rate-limiting; try later")
+        data = web.get_json(url, tries=6)        # paced; 429 waits its Retry-After
         self.cache[url] = data
         return data
 

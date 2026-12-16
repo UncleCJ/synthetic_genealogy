@@ -26,13 +26,12 @@ boundaries) are fetched once from OSM's API and kept in the shared store
 import json
 import math
 import time
-import urllib.request
 from pathlib import Path
 
+from sg.common import web
 from sg.views import maplayers as ml
 
 OSM_API = "https://api.openstreetmap.org/api/0.6/map.json?bbox={w},{s},{e},{n}"
-UA = "synthetic-genealogy/0.1 (maplayers; research sketch)"
 BOX_M = 1500            # half the side of the box fetched around a place
 BEND_DEG = 35           # a boundary turning more than this at a node is a bend
 
@@ -54,15 +53,7 @@ def osm_around(folder, lat, lon, network=True):
         return json.loads(path.read_text(encoding="utf-8"))
     if not network:
         return {}
-    req = urllib.request.Request(OSM_API.format(s=s, w=w, n=n, e=e), headers={"User-Agent": UA})
-    for attempt in range(3):
-        try:
-            raw = json.loads(urllib.request.urlopen(req, timeout=120).read().decode("utf-8"))
-            break
-        except OSError:
-            time.sleep(10 * (attempt + 1))
-    else:
-        raise RuntimeError("OpenStreetMap's API is unreachable")
+    raw = web.get_json(OSM_API.format(s=s, w=w, n=n, e=e), timeout=120, tries=3)
     keep = {"elements": raw["elements"], "bbox": [s, w, n, e], "fetched": time.strftime("%Y-%m-%d"),
             "licence": "© OpenStreetMap contributors, ODbL"}
     path.parent.mkdir(parents=True, exist_ok=True)

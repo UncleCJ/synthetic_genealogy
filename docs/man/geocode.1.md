@@ -106,9 +106,10 @@ names and coordinates only).
 
 ## NETWORK
 
-TORA by SPARQL, 40 names a query, one second apart. Nominatim at one
-request a second, identified by User-Agent, results cached. Failures are
-retried four times with growing pauses.
+TORA by SPARQL, 40 names a query, one second apart. Nominatim at most
+one request a second, results cached. Requests go through the one web
+client (`sg/common/web.py`: User-Agent, pacing per host, retries with
+growing pauses).
 
 ## ENVIRONMENT
 

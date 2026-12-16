@@ -25,20 +25,17 @@ kyrkoarkiv scheme, which some archives deviate from.
     sg riksarkivet "SE/VALA/00472/A II a/3"
     sg riksarkivet Gnosjö
 """
+import gzip
 import json
 import re
 import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
-import gzip
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from sg.common import web
+
 OAI = "https://oai-pmh.riksarkivet.se/OAI/"
 API = "https://data.riksarkivet.se/api/records"
-UA = "synthetic-genealogy/0.1 (riksarkivet.py; research sketch)"
 XLINK = "{http://www.w3.org/1999/xlink}"
 
 # Series in a Swedish church archive (kyrkoarkiv). Volumes are cited as
@@ -295,18 +292,6 @@ def link(r):
     return (g("ra_nad"), "catalogue") if g("ra_nad") else ("", "")
 
 
-def _read(resp, limit=180):
-    """A response body, given up (OSError, so the caller retries) when it
-    takes longer than `limit` seconds in all: the socket timeout alone lets
-    a trickling download run for hours (seen once, 2026-11-12)."""
-    t0, parts = time.monotonic(), []
-    while chunk := resp.read(65536):
-        parts.append(chunk)
-        if time.monotonic() - t0 > limit:
-            raise TimeoutError(f"download took over {limit} s")
-    return b"".join(parts)
-
-
 # Record creators of a härad's parishes, by kind -> the word their archive's
 # caption carries (docs/archive-sources.md, "By question").
 CREATOR_KINDS = {"court": "häradsrätt", "tax": "fögderi"}
@@ -441,16 +426,10 @@ class Riksarkivet:
             return None
         if "image_count" in v or offline:
             return v.get("image_count")
-        req = urllib.request.Request(v["manifest"], headers={"User-Agent": UA, "Accept-Encoding": "gzip"})
         try:
-            time.sleep(0.2)
-            r = urllib.request.urlopen(req, timeout=60)
-            raw = r.read()
-            if r.headers.get("Content-Encoding") == "gzip":
-                raw = gzip.decompress(raw)
-            d = json.loads(raw)
+            d = web.get_json(v["manifest"], tries=1)
             n = len(d["items"] if "items" in d else d["sequences"][0]["canvases"])
-        except (OSError, ValueError, KeyError, IndexError):
+        except (RuntimeError, ValueError, KeyError, IndexError):
             return None
         v["image_count"] = n
         if v["code"] in self.cache and self.cache[v["code"]] is not v:
@@ -463,26 +442,9 @@ class Riksarkivet:
 
     def _get(self, identifier):
         """The OAI-PMH record for a reference code, or None if it doesn't exist."""
-        url = OAI + "?" + urllib.parse.urlencode(
-            dict(verb="GetRecord", identifier=identifier, metadataPrefix="oai_ape_ead"))
-        for attempt in range(4):
-            time.sleep(0.5)
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": UA})
-                raw = _read(urllib.request.urlopen(req, timeout=60))
-                break
-            except urllib.error.HTTPError as e:     # 404 + idDoesNotExist
-                raw = e.read()
-                if b"idDoesNotExist" in raw:
-                    return None
-                if 400 <= e.code < 500 and e.code != 429:
-                    return None     # a request Riksarkivet will never answer (bad code)
-                time.sleep(5 * (attempt + 1))
-            except OSError:
-                time.sleep(5 * (attempt + 1))
-        else:
-            raise RuntimeError(f"Riksarkivet unreachable for {identifier}")
-        return None if b"idDoesNotExist" in raw else raw
+        r = web.get(OAI, dict(verb="GetRecord", identifier=identifier, metadataPrefix="oai_ape_ead"))
+        # 404 + idDoesNotExist, or another 4xx: a code Riksarkivet will never answer
+        return None if not r.ok or b"idDoesNotExist" in r.body else r.body
 
 
     def image_volume(self, image_id, archives, offline=False):
@@ -565,19 +527,8 @@ class Riksarkivet:
         return out
 
     def _api(self, **params):
-        url = API + "?" + urllib.parse.urlencode(params)
-        for attempt in range(4):
-            time.sleep(0.5)
-            try:
-                req = urllib.request.Request(url, headers={"User-Agent": UA})
-                return json.load(urllib.request.urlopen(req, timeout=60))
-            except urllib.error.HTTPError as e:
-                if 400 <= e.code < 500 and e.code != 429:
-                    return {}
-                time.sleep(5 * (attempt + 1))
-            except OSError:
-                time.sleep(5 * (attempt + 1))
-        raise RuntimeError(f"Riksarkivet search unreachable: {params}")
+        r = web.get(API, params)
+        return r.json() if r.ok else {}
 
 
 def _parse(code, raw):

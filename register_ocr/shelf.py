@@ -67,8 +67,6 @@ import subprocess
 import shutil
 import sys
 import time
-import urllib.error
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
@@ -78,7 +76,7 @@ while not (MAIN / "family.toml").exists() and MAIN.parent != MAIN:
 if not (MAIN / "family.toml").exists():
     MAIN = Path(__file__).resolve().parents[1]  # none found: name this checkout's in messages
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from sg.common import config  # noqa: E402
+from sg.common import config, web  # noqa: E402
 from sg.records import riksarkivet  # noqa: E402
 CONFIG = Path(os.environ.get("FAMILY_CONFIG") or MAIN / "family.toml")
 
@@ -94,29 +92,21 @@ _CFG = config.load(CONFIG) if CONFIG.exists() else None
 DATA = Path(_CFG["data_dir"] if _CFG else config.ROOT / "data")
 REFS = DATA / "output/volume_refs.csv"   # the family's citations
 ROOT = config.shelf(_CFG) if _CFG else DATA / "archive"   # the shelf: [shared] dir's archive/, families.txt lists who uses it
-HDR = {"Referer": "https://sok.riksarkivet.se/",
-       "User-Agent": "synthetic-genealogy/0.1 (personal archive copy)"}
+REFERER = {"Referer": "https://sok.riksarkivet.se/"}   # the IIIF server wants its viewer's
 INDEX_RE = re.compile(r"regist|index|innehåll|förteckn|alfabet", re.I)
 COOKIE = None  # set from ROOT/cookie.txt if present (login, later)
 
 
 def http(url, tries=6):
-    h = dict(HDR)
-    if COOKIE:
-        h["Cookie"] = COOKIE
-    for t in range(tries):
-        try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=h),
-                                        timeout=90) as r:
-                return r.status, r.read()
-        except urllib.error.HTTPError as e:
-            if 400 <= e.code < 500 and e.code not in (408, 429):
-                return e.code, b""   # a client error won't change on retry (400: size past the image)
-            err = e
-        except Exception as e:  # flaky 4G: back off and retry
-            err = e
-        time.sleep(min(300, 5 * 2 ** t))
-    return 0, str(err).encode()
+    """(status, body): a client error with no body (it won't change on retry;
+    400: size past the image), (0, the reason) when unreachable. Retries
+    back off for flaky 4G (sg.common.web)."""
+    try:
+        r = web.get(url, headers=dict(REFERER, **({"Cookie": COOKIE} if COOKIE else {})),
+                    timeout=90, tries=tries)
+    except web.Unreachable as e:
+        return 0, str(e).encode()
+    return r.status, (r.body if r.status < 400 else b"")
 
 
 def sv(x):

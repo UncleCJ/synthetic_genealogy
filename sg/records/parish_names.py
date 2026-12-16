@@ -21,21 +21,18 @@ wrongly.
 """
 import csv
 import difflib
-import json
 import re
 import sys
 import unicodedata
-import urllib.parse
-import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+from sg.common import web
 from sg.records import gazetteer
 
 PATH = gazetteer.ROOT / "parish_names.tsv"
 KOMMUNER = gazetteer.ROOT / "kommuner.txt"
 SPARQL = "https://query.wikidata.org/sparql"
-UA = "synthetic-genealogy/0.1 (https://github.com/UncleCJ/synthetic_genealogy)"
 COLUMNS = ["qid", "kind", "label", "aliases", "archive", "county", "lat", "lon",
            "succ", "pred"]
 
@@ -174,11 +171,7 @@ SELECT DISTINCT ?label WHERE { ?k wdt:P31 wd:Q127448 ; rdfs:label ?label . FILTE
 
 
 def _sparql(query, endpoint=SPARQL):
-    url = endpoint + "?" + urllib.parse.urlencode(dict(query=query))
-    req = urllib.request.Request(url, headers={"User-Agent": UA,
-                                               "Accept": "application/sparql-results+json"})
-    rows = json.load(urllib.request.urlopen(req, timeout=300))["results"]["bindings"]
-    return [{k: v["value"] for k, v in r.items()} for r in rows]
+    return web.sparql(query, endpoint)
 
 
 def build(path=PATH, names=None, links=None, kommuner=None):

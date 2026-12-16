@@ -281,7 +281,7 @@ SPARQL, geocoding, parish names, other trees and map matching. For other users:
 - **Bundled public data:** each release carries the gazetteer and a snapshot of
   shared public caches, so an offline build still gets places.
 - **Pacing matters more at 100 users.** All fetches go through the one web client
-  (tend area 1), with a User-Agent that names the project and release. Riksarkivet's
+  (`sg/common/web.py`), with a User-Agent that names the project and release. Riksarkivet's
   note on bulk use (ask them first) applies to the sum of all users. Ask them before
   wave 3.
 - What is sent: queries about archives, places and parishes, never DNA. The README
@@ -323,7 +323,7 @@ previous wave's top five fingerprints are fixed.
 Each item is a feature session of its own, in this order:
 
 1. **Stage status and BUILD.json:** every stage reports ok, warned, failed or skipped,
-   with a reason. Error messages say what to do (tend area 5).
+   with a reason. Error messages say what to do (the gnome's errors area).
 2. **Rule packs:** loader, schema, self-test, layers. Format signatures and column
    maps first (intake needs them), then citations.
 3. **Intake:** unpack, sniff, identify, versions, and drafting the accession register

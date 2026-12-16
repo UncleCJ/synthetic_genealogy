@@ -28,19 +28,14 @@ import json
 import math
 import re
 import sys
-import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
+from sg.common import textfix, web
 from sg.records import gazetteer as gz
-from sg.records import geonames
-from sg.records import parish_names
-from sg.common import textfix
+from sg.records import geonames, parish_names
 
 TORA = "https://tora.entryscape.net/store/sparql"
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
-UA = "synthetic-genealogy/0.1 (geocode.py; research sketch)"
 MAX_KM = 12
 OSM_LEVEL = {"isolated_dwelling": "farm", "farm": "farm", "hamlet": "farm",
              "locality": "farm", "neighbourhood": "village", "village": "village",
@@ -68,14 +63,11 @@ class Cache:
 
 
 def _get(url, params, accept=None):
-    req = urllib.request.Request(url + "?" + urllib.parse.urlencode(params),
-                                 headers={"User-Agent": UA, **({"Accept": accept} if accept else {})})
-    for attempt in range(4):
-        try:
-            return urllib.request.urlopen(req, timeout=90).read().decode("utf-8")
-        except OSError:
-            time.sleep(5 * (attempt + 1))
-    raise RuntimeError(f"unreachable: {url}")
+    """The answer as text, paced per host (TORA, Nominatim: sg.common.web)."""
+    r = web.get(url, params, headers={"Accept": accept} if accept else None, timeout=90)
+    if not r.ok:
+        raise web.Refused(r.status, url)
+    return r.text()
 
 
 # -- TORA ------------------------------------------------------------------------------
@@ -112,7 +104,6 @@ def tora(cache, names):
                     e["parish"].append(p)
         for n in batch:
             cache.d[f"tora:{n}"] = list(found[n].values())
-        time.sleep(1)
     return {n: cache.d.get(f"tora:{n}", []) for n in names}
 
 
@@ -142,7 +133,6 @@ def tora_maps(cache, ids):
             found[i].add(map_ref(*(b.get(v, {}).get("value", "") for v in ("d", "t", "img"))))
         for i in batch:
             cache.d[f"tora-maps:{i}"] = sorted(found[i])
-        time.sleep(1)
     return {i: cache.d.get(f"tora-maps:{i}", []) for i in ids}
 
 
@@ -165,7 +155,6 @@ def fill_maps(g, cache, network=True):
 
 # -- Nominatim --------------------------------------------------------------------------
 
-_last = [0.0]
 # The names a hit is known by besides its own: local languages, old and other names
 # (Kuolajärvi is the old name of Salla, Inkoo the Finnish name of Ingå).
 _NAME_TAG = re.compile(r"^(?:name|old_name|alt_name|official_name|short_name|loc_name)"
@@ -188,11 +177,7 @@ def nominatim(cache, q, around=None, box_km=15, country="se", refresh=False):
         dlon = box_km / (111 * math.cos(math.radians(around[0])))
         params.update(viewbox=f"{around[1] - dlon},{around[0] + dlat},{around[1] + dlon},{around[0] - dlat}",
                       bounded=1)
-    wait = 1.1 - (time.time() - _last[0])
-    if wait > 0:
-        time.sleep(wait)
-    out = json.loads(_get(NOMINATIM, params))
-    _last[0] = time.time()
+    out = json.loads(_get(NOMINATIM, params))      # one a second at most: web.PACE
     cache.d[key] = [dict(name=x.get("name", ""), type=x.get("addresstype") or x.get("type"),
                          lat=float(x["lat"]), lon=float(x["lon"]),
                          osm=f"{x.get('osm_type')}/{x.get('osm_id')}",

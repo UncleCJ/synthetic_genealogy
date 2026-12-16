@@ -86,7 +86,8 @@ pages come before the looking around them.
    those pages to Riksarkivet.
 
 A rerun skips files already on disk. One request at a time, about one
-per second, with the viewer as Referer. Network errors are retried with
+per second, with the viewer as Referer, through the one web client
+(`sg/common/web.py`). Network errors are retried with
 back-off; client errors (4xx) are not, and a scout asked wider than its image
 (400) is taken at full size. The run stops when free disk falls below `--floor-gb`.
 

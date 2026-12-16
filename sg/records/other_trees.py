@@ -24,13 +24,13 @@ import re
 import sys
 import time
 import urllib.parse
-import urllib.request
 from collections import Counter, defaultdict
 from datetime import date
 
+from sg.common import web
+
 API = "https://api.wikitree.com/api.php"
 APP_ID = "synthetic_genealogy"
-UA = "synthetic-genealogy/0.1 (other_trees.py; research sketch)"
 FIELDS = ("Id,Name,FirstName,MiddleName,LastNameAtBirth,BirthDate,DeathDate,"
           "Gender,Father,Mother,Managers,BirthLocation,DeathLocation")
 SITE = re.compile(r"/person-\d+_([A-Z0-9]+)_")
@@ -158,13 +158,10 @@ class WikiTree:
     def _ask(self, q):
         url = f"{API}?{q}&appId={APP_ID}"
         for attempt in range(4):
-            time.sleep(1)
             try:
-                req = urllib.request.Request(url, headers={"User-Agent": UA})
-                ans = json.load(urllib.request.urlopen(req, timeout=60))
-            except OSError:
-                time.sleep(5 * (attempt + 1))
-                continue
+                ans = web.get_json(url)
+            except (web.Unreachable, web.Refused):
+                break
             if isinstance(ans, list) and ans and ans[0].get("status") == "Limit exceeded.":
                 time.sleep(30 * (attempt + 1))
                 continue

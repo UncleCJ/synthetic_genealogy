@@ -740,7 +740,10 @@ Linnea's unknown father, with the same tools and its own config
   build refused unless its code is on GitHub. Left: "how is this
   computed?" links beside numbers and rules, links in rule packs and the
   report, and moving the hard-coded GitHub URLs onto the helper (a tend
-  area).
+  area). The web client (`sg/common/web.py`), built as a feature
+  rather than as the gnome's first area: every module that fetched now
+  goes through it. Left: the per-source opt-in (`[network]`, the design's
+  section 8).
 
 ## 7. Places as dated assertions
 

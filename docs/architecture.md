@@ -69,6 +69,11 @@ a check says so.
 - `status.py`: how a step says it warned (`warn`), does not apply (`skip`)
   or failed (`fail`, with what to do), and how the pipeline reads that into
   the step's status (ok, warned, skipped, failed).
+- `web.py`: the one web client every fetching module uses: a User-Agent
+  naming the project and its version, pacing per host (`PACE`), socket
+  and whole-download timeouts, retries with back-off for lost
+  connections, 408, 429 and 5xx; `get`, `get_json`, `sparql`. Caching
+  stays with each caller.
 - `version.py`: which code made a build (commit, branch, tag, dirty,
   pushed), for `BUILD.json`, and `source_url`: a GitHub link to a file, a
   heading, a code symbol (its line found with `ast`) or a man page,
