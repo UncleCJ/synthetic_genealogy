@@ -29,8 +29,7 @@ per step the command, the time it took and its summary lines. A full run
 takes about four minutes.
 
 The steps below are the genetic chain. The records tools (tree, places,
-record volumes, residences) run by hand for now; they are listed under
-[Records: tools run by hand](#records-tools-run-by-hand).
+record volumes, residences) run by hand: [Tools run by hand](#tools-run-by-hand).
 
 ```
 painter      ok              1 s  DNA Painter backups -> lineage assertions
@@ -330,89 +329,12 @@ sg research_log new hypothesis "Erik Example is Anna's father"
 sg research_log at 9 120000000    # entries with a segment there
 ```
 
-## Tools used by hand
+## Tools run by hand
 
-`locus_view.py` shows one place on one chromosome: who in the family
-shares DNA there, with whom, on which copy, with the siblings' painting,
-sibling-shared segments outlined, shared-match links between matches at
-the locus (overlap + link = triangulation) and a pile-up check (segments
-covering the locus against each donor's genome median per Mb):
-
-```bash
-sg locus_view --at 2:237.5 --window 16
-```
-
-```
-827 segments, 4 links, density B 188/48.0, A 143/45.0, C 143/52.0, M 65/29.0
-```
-
-(×3–4 the median: a pile-up; a segment there is weak evidence.)
-
-`match_view.py` writes a match-centred chromosome browser and research
-report as one self-contained HTML file (no network; private, in `data/`):
-
-```bash
-sg match_view --entry q-some-question                 # focus = the entry's people
-sg match_view --entry q-some-question --focus "Erik Example" --out data/report.html
-```
-
-Per sibling, both parental copies painted by grandparent; the focus
-matches' segments on their copy (dashed on both copies, with each reading's
-grandparent, when the side is unknown); other matches on the same stretch
-(triangulation candidates, coloured by placement); totals per donor,
-shared matches from the merged AutoCluster graph with support, linked
-tree persons and the research entry's text. Click a chromosome to enlarge
-it, hover for details.
-
-
-`gedcom_io.py` reads the tree:
-
-```bash
-sg gedcom_io summary              # people, families, adopted/foster links
-sg gedcom_io find "Example"       # people, with lineage codes from the proband
-sg gedcom_io descendants @I0042@ 4
-sg gedcom_io rel @I0001@ @I0042@  # closest shared ancestors, as lineage codes
-sg gedcom_io matches              # tree people named like DNA matches
-```
-
-```
-$ sg gedcom_io rel @I0001@ @I0042@
-Erik Example (1830–1900): FMFF from @I0001@, 4 generations above @I0042@
-Anna Example (1832–1895): FMFM from @I0001@, 4 generations above @I0042@
-```
-
-(a third cousin through the father's mother's father's parents.)
-
-## Records: tools run by hand
-
-These read the GEDCOM's citations and places rather than DNA. They are
-not pipeline steps yet. Outputs go to `data/output/`, except the gazetteer,
-which is public geography and lives in `gazetteer/`.
-
-```bash
-sg places                 # archive codes in the tree's citations -> Wikidata parishes
-sg places name "Ryr"      # candidate parishes for a name
-sg places history Q...    # one parish's splits, merges and codes over time
-sg riksarkivet "SE/VALA/00472/A II a/3"   # one volume: years, note, page span, viewer and catalogue links
-sg volumes                # citations -> volumes, pages, farms; archives.html, volume_refs.csv
-sg volumes farm Example   # one farm across volumes, as text
-sg volumes home           # where to find ancestors in their parents' household at birth
-sg other_trees            # other people's trees holding ours -> other_trees.csv
-sg other_trees --wikitree # the same, asking WikiTree for what is not cached
-sg gazetteer build        # add places from citations; variant proposals to data/gazetteer_todo.md
-sg gazetteer show Example # look up a place or parish
-sg residences             # stays, gaps and bracketed moves -> data/residences.csv
-sg maplayers              # data/input/maps -> dated map layers for geography.html (data/cache/maps)
-```
-
-How they read places, references and residences:
-[records.md](records.md). Every flag and file: their man pages,
-[man/intro.1.md](man/intro.1.md).
-
-On one tree: all 34 parish archive codes in the citations resolve to a
-Wikidata item; 791 people have volume citations, with 273 bracketed moves,
-376 gaps and 59 stays not yet collated as residence events. These tools
-are sketches, written against one Gramps export of a MyHeritage tree.
+Tools that are not pipeline steps (the locus and match views, the tree
+reader, the records tools) each have a man page:
+[man/intro.1.md](man/intro.1.md). How the records tools read places,
+references and residences: [records.md](records.md).
 
 ## What a run on new data needs
 

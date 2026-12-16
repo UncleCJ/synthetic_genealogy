@@ -26,6 +26,7 @@ layer in `docs/architecture.md`.
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |
 | match_view(1) | `sg match_view` | one match or a group, with kept reports |
 | locus_view(1) | `sg locus_view` | everything at one chromosome position |
+| gedcom_io(1) | `sg gedcom_io` | the tree read as a pedigree: people, lineage codes, relationships |
 | **Editing the tree** (start at tree-edits(7)) |||
 | tree_store(1) | `sg tree_store` | the store: imports, rebuilds, additions |
 | store_query(1) | `sg store_query` | read-only questions to the store |
