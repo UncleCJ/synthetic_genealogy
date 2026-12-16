@@ -45,6 +45,7 @@ here), at most daily, laid out like the data folder ([data.md](data.md)):
 | --- | --- | --- |
 | `family.toml` | `<project>/config/` | `backup.py` tracks it |
 | `notes/**` (errata, place map, research entries) | `<project>/notes/...` | `backup.py` tracks it |
+| `rules/**` (the family's own rule packs) | `<project>/rules/...` | `backup.py` tracks it |
 | `store/tree_edits.json`, `tree_notes.md` | `<project>/store/` | `backup.py` tracks it |
 | `PRIVATE_NOTES.md` (beside the maintainer's `family.toml`) | the mailbox folder (`Claude/`) | `backup.py` tracks it |
 | small Markdown reports in `output/` | `<project>/reports/` | `backup.py` tracks them, for reading away from this computer |

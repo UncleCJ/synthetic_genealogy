@@ -54,6 +54,8 @@ where a check says so.
 - `config.py`: loads `family.toml` (or `FAMILY_CONFIG`) and resolves file
   names into the data folder's layers, and the shared store's shelf and
   reference files (`shelf`, `reference`).
+- `rules.py`: rule packs (rules(5)): loader, schemas, layers, self-test;
+  the readers' column maps, and `identify`: which format a file is.
 - `kits.py`: builds kit dicts (subject, sex, platform, date, segments, keys)
   from the segment lists in `family.toml`, including one-to-many files
   (`partial`) and earlier accessions.

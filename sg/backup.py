@@ -2,7 +2,7 @@
 
 Tracks the Drive-folder backup: what was backed up, with which checksum, and
 what has changed since. What is backed up, and where it goes: docs/privacy-workflow.md,
-"Backing up the private side" (family.toml, data/notes/**, the store's edit
+"Backing up the private side" (family.toml, data/notes/**, data/rules/**, the store's edit
 files, PRIVATE_NOTES.md, and for reading only the small Markdown reports
 and docs/concepts.md, glossary.md, decisions.md, roadmap.md and
 CHANGELOG.md).
@@ -49,9 +49,8 @@ def files(cfg):
     notes_md = home.parent / "PRIVATE_NOTES.md"
     if notes_md.exists():
         out["PRIVATE_NOTES.md"] = (notes_md, "Claude")
-    notes = D / "notes"
-    if notes.is_dir():
-        for p in sorted(notes.rglob("*")):
+    for kept in (D / "notes", D / "rules"):        # rules/: the family's own rule packs
+        for p in sorted(kept.rglob("*")) if kept.is_dir() else ():
             if p.is_file() and p.name not in ("INDEX.md", ".DS_Store"):
                 rel = p.relative_to(D)
                 out[str(rel)] = (p, str(Path(*rel.parts[:-1])))

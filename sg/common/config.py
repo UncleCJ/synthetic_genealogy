@@ -21,6 +21,9 @@ The shared store (`[shared] dir`, docs/data.md) is the folder outside any
 family for reference and licensed data: the archive shelf (`shelf(cfg)`)
 and reference files such as the genetic map (`reference(cfg, rel)`).
 Without it both fall back to the data folder, as before.
+
+The family's own rule packs are in the data folder's `rules/`; load() hands
+that folder to rules.py, so the readers use them after the shipped ones.
 """
 from __future__ import annotations
 
@@ -30,7 +33,7 @@ from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Any, TypeAlias
 
-from sg.common import assertions, status
+from sg.common import assertions, rules, status
 
 ROOT = Path(__file__).resolve().parents[2]       # the repository
 
@@ -101,6 +104,7 @@ def load(path: str | Path | None = None) -> Config:
     people = cfg.get("people", {})
     cfg["children"] = [k for k, v in people.items() if v.get("role") == "child"]
     cfg["mother"] = next((k for k, v in people.items() if v.get("role") == "mother"), None)
+    rules.use_local(Path(cfg["data_dir"]) / "rules")     # the family's own rule packs
     return cfg
 
 

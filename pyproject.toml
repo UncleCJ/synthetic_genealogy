@@ -48,6 +48,7 @@ ignore_names = [
     "allow_reuse_address",                     # socketserver.TCPServer, read by server_bind
     # kept on purpose: API, a vendor format, a documented setter, a sketch
     "difference", "read_triangulated", "set_person", "one_per_group",
+    "data_kind",                               # rules.Rule: read by intake (design/distribution.md, item 3)
     # used only by tests: review whether the pipeline should use or drop them
     "mh_match_id", "mh_pair", "mh_match_in", "key_strength", "precision",
     "from_ahnentafel", "calibration", "copy_labels", "written_parish",
