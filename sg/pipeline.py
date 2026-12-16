@@ -37,7 +37,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sg.common import config, status, stepdeps, version
+from sg.common import config, status, stepdeps, version, web
 
 # (name, command, what it does)
 STEPS = [
@@ -153,11 +153,14 @@ def _step(name, cmd, env, cfg, manifest, force):
     p = subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
                        capture_output=True, text=True, env=env, cwd=config.ROOT)
     dt = time.time() - t0
-    state, said, warnings = status.read(p.returncode, p.stderr)
+    asked = web.read(p.stderr)            # said last, at exit: not the error
+    state, said, warnings = status.read(p.returncode, "\n".join(
+        ln for ln in p.stderr.splitlines() if not ln.startswith(web.PREFIX)))
     shown = p.stdout + ("\n" + p.stderr if state == "failed" else
-                        "".join(f"\n{status.WARNING}{w}" for w in warnings))
+                        "".join(f"\n{status.WARNING}{w}" for w in warnings)
+                        + "".join(f"\n{ln}" for ln in p.stderr.splitlines() if ln.startswith(web.PREFIX)))
     lines = [l for l in shown.splitlines() if l.strip() and not any(n in l for n in NOISE)]
-    result = StepResult(name, state, dt, why, lines=lines, warnings=warnings)
+    result = StepResult(name, state, dt, why, lines=lines, warnings=warnings, web=asked)
     if state in ("failed", "skipped"):
         manifest.pop(name, None)
         stepdeps.save(cfg, manifest)
@@ -187,19 +190,30 @@ class StepResult:
     error: str = ""
     exit: int = 0
     warnings: list[str] = field(default_factory=list)
+    web: dict[str, dict[str, float]] = field(default_factory=dict)   # web.read(): counts by host
     lines: list[str] = field(default_factory=list)
 
     def summary(self, what):
         """The line the terminal shows."""
         said = self.error or (self.reason if self.status in ("skipped", "warned") else "")
-        return f"{self.name:12s} {self.status:8s} {self.seconds:6.0f} s  {said or what}"
+        return f"{self.name:12s} {self.status:8s} {self.seconds:6.0f} s  {said or what}{_asked(self.web)}"
 
     def record(self):
         """The step as BUILD.json keeps it (no output lines)."""
         d = {"name": self.name, "status": self.status, "seconds": round(self.seconds, 1)}
         d.update({k: v for k, v in (("reason", self.reason), ("error", self.error),
-                                    ("exit", self.exit), ("warnings", self.warnings[:10])) if v})
+                                    ("exit", self.exit), ("warnings", self.warnings[:10]),
+                                    ("web", self.web)) if v})
         return d
+
+
+def _asked(counts):
+    """A step's web use, short, for its terminal line."""
+    if not counts:
+        return ""
+    n = sum(c["requests"] for c in counts.values())
+    waited = sum(c["waited"] for c in counts.values())
+    return f" [web: {n} requests, {waited:.0f} s waiting]"
 
 
 def build_record(started, results, state, note=None):
@@ -220,6 +234,7 @@ def build_record(started, results, state, note=None):
                    "fs_encoding": sys.getfilesystemencoding()},
         "steps": [st.record() for st in results],
         "counts": dict(Counter(st.status for st in results)),
+        "web": web.total([st.web for st in results]),
     }
 
 
@@ -295,6 +310,9 @@ def run(names, keep_going=False, force=(), note=None):
                              f"({(datetime.now() - started).seconds // 60} min)\n\n" + "\n".join(parts))
         lock.unlink(missing_ok=True)
     print(f"log -> {files[0]} (and {files[1].name}); {build.name}: {state}")
+    for host, c in web.total([st.web for st in results]).items():
+        print(f"web: {host}: {c['requests']} requests in {c['seconds']:.0f} s, {c['waited']:.0f} s waiting"
+              + (f", {c['retried']} retried" if c["retried"] else "") + (f", {c['failed']} failed" if c["failed"] else ""))
     warned = [st.name for st in results if st.status == "warned"]
     if warned:
         print(f"warned: {', '.join(warned)} (the log has each warning)")

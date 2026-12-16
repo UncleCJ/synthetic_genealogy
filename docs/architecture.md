@@ -73,7 +73,9 @@ a check says so.
   naming the project and its version, pacing per host (`PACE`), socket
   and whole-download timeouts, retries with back-off for lost
   connections, 408, 429 and 5xx; `get`, `get_json`, `sparql`. Caching
-  stays with each caller.
+  stays with each caller. It counts requests, retries, bytes and waiting
+  per host, and says them as `web: ` lines on stderr when the process
+  exits; the pipeline reads them into BUILD.json.
 - `version.py`: which code made a build (commit, branch, tag, dirty,
   pushed), for `BUILD.json`, and `source_url`: a GitHub link to a file, a
   heading, a code symbol (its line found with `ast`) or a man page,

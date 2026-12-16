@@ -90,8 +90,13 @@ serve(1).
 had uncommitted changes, the caches in `gazetteer/cache/` aside, and
 whether a remote branch holds the commit: `sg/common/version.py`),
 `system` (OS, Python, locale, file-system
-encoding), `steps` (name, status, seconds, reason, error, warnings) and
-`counts` per status. It holds no data from the family.
+encoding), `steps` (name, status, seconds, reason, error, warnings, and
+`web`: what the step asked each host), `counts` per status, and `web`,
+those summed by host: requests, retried, refused, failed, bytes, seconds
+in requests and seconds waiting (pacing and back-off). The terminal line
+of a step that fetched ends with its requests and waiting; the run ends
+with the sums by host. It holds no data from the family: hosts and
+counts only, never what was asked.
 
 `.pipeline.lock` — see above.
 

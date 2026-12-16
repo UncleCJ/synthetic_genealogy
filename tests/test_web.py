@@ -2,6 +2,8 @@
 import gzip
 import http.server
 import json
+import subprocess
+import sys
 import threading
 import time
 import unittest
@@ -52,6 +54,7 @@ class Client(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         web._backoff = BACKOFF
+        web.stats.clear()                       # this process says nothing at exit
         cls.server.shutdown()
         cls.server.server_close()
 
@@ -80,6 +83,30 @@ class Client(unittest.TestCase):
             web.get(self.base + "/json?q=p", pace=0.2)
         gaps = [b[0] - a[0] for a, b in zip(Handler.seen, Handler.seen[1:])]
         self.assertTrue(all(g >= 0.19 for g in gaps), gaps)
+
+    def test_counts_per_host(self):
+        web.stats.clear()
+        web.get(self.base + "/json?q=c", pace=0)
+        web.get(self.base + "/missing", pace=0)
+        Handler.hits.pop("/flaky", None)
+        web.get(self.base + "/flaky", pace=0)
+        with self.assertRaises(web.Unreachable):
+            web.get(self.base + "/down", tries=2, pace=0)
+        c = web.stats["127.0.0.1"]
+        self.assertEqual((c["requests"], c["refused"], c["retried"], c["failed"]), (7, 1, 3, 1))
+        self.assertGreater(c["bytes"], 0)
+        said = web.read("progress\n" + "\n".join(web.say()) + "\n")
+        self.assertEqual(said["127.0.0.1"]["requests"], 7)
+        self.assertEqual(web.total([said, said])["127.0.0.1"]["retried"], 6)
+        Handler.hits.pop("/flaky", None)
+        web.stats.clear()
+
+    def test_a_process_says_its_counts_at_exit(self):
+        code = f"from sg.common import web; web.get({self.base + '/json?q=x'!r}, pace=0)"
+        p = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+        self.assertEqual(web.read(p.stderr)["127.0.0.1"]["requests"], 1)
+        p = subprocess.run([sys.executable, "-c", "from sg.common import web"], capture_output=True, text=True)
+        self.assertEqual(p.stderr, "")                   # nothing asked, nothing said
 
     def test_backoff(self):
         self.assertEqual(BACKOFF(0, {"Retry-After": "7"}), 7.0)

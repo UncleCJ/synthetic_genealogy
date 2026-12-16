@@ -50,6 +50,13 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("lines", rec["steps"][2])
         self.assertEqual(set(rec["code"]), {"commit", "branch", "tag", "dirty", "pushed", "label", "pinned", "ref"})
         self.assertEqual(pipeline._state(stages[:2], True), "warned")
+        stages[0].web = {"h": {"requests": 3, "retried": 0, "refused": 0, "failed": 0,
+                               "bytes": 9, "seconds": 1.0, "waited": 2.0}}
+        rec = pipeline.build_record(datetime(2026, 1, 1), stages, "failed")
+        self.assertEqual(rec["steps"][0]["web"]["h"]["requests"], 3)
+        self.assertEqual(rec["web"]["h"]["waited"], 2.0)
+        self.assertNotIn("web", rec["steps"][1])
+        self.assertIn("[web: 3 requests, 2 s waiting]", stages[0].summary("x"))
         self.assertEqual(pipeline._state(stages, False), "running")
 
 

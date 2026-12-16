@@ -18,6 +18,11 @@ ask, how long we wait, and when we try again.
   5, 10, 20 … seconds (at most 300); then Unreachable. Another 4xx is an
   answer: get() returns it, get_json() raises Refused.
 - Gzip is asked for and undone.
+- **Counts:** per host, requests, retries, refusals, failures, bytes,
+  seconds in requests and seconds waiting (pacing and back-off). When a
+  process that fetched exits, one `web: ` line per host goes to stderr
+  (`host requests=… retried=… …`); the pipeline reads them into BUILD.json
+  (read()), and a tool run by hand shows them.
 
 Caching stays with each caller (its own cache file or folder): what is
 kept, and under which key, is the caller's knowledge. Nothing here
@@ -25,8 +30,11 @@ writes files.
 """
 from __future__ import annotations
 
+import atexit
 import gzip
 import json
+import re
+import sys
 import threading
 import time
 import urllib.error
@@ -88,13 +96,29 @@ def user_agent() -> str:
 _last: dict[str, float] = {}            # host -> when its last request ended
 _lock = threading.Lock()
 
+# host -> counts; seconds are rounded when said
+COUNTS = ("requests", "retried", "refused", "failed", "bytes", "seconds", "waited")
+stats: dict[str, dict[str, float]] = {}
+
+
+def _count(host: str, **add: float) -> None:
+    with _lock:
+        c = stats.setdefault(host, dict.fromkeys(COUNTS, 0))
+        for k, v in add.items():
+            c[k] += v
+
+
+def _sleep(host: str, seconds: float) -> None:
+    if seconds > 0:
+        time.sleep(seconds)
+        _count(host, waited=seconds)
+
 
 def _wait_turn(host: str, pace: float | None) -> None:
     gap = PACE.get(host, DEFAULT_PACE) if pace is None else pace
     with _lock:
         wait = _last.get(host, 0.0) + gap - time.monotonic()
-    if wait > 0:
-        time.sleep(wait)
+    _sleep(host, wait)
 
 
 def _done(host: str) -> None:
@@ -135,20 +159,29 @@ def get(url: str, params: Mapping[str, Any] | None = None, *, headers: Mapping[s
     for attempt in range(tries):
         _wait_turn(host, pace)
         said: Message | None = None
+        t0, size = time.monotonic(), 0
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
-                return Response(r.status, _body(_read(r, limit), r.headers), r.headers)
+                raw = _read(r, limit)
+                size = len(raw)
+                return Response(r.status, _body(raw, r.headers), r.headers)
         except urllib.error.HTTPError as e:
             with e:
                 if 400 <= e.code < 500 and e.code not in RETRY:
-                    return Response(e.code, _body(e.read(), e.headers), e.headers)
+                    raw = e.read()
+                    size = len(raw)
+                    _count(host, refused=1)
+                    return Response(e.code, _body(raw, e.headers), e.headers)
             err, said = e, e.headers
         except (OSError, ValueError) as e:      # lost connection, timeout, a broken gzip
             err = e
         finally:
             _done(host)
+            _count(host, requests=1, bytes=size, seconds=time.monotonic() - t0)
         if attempt + 1 < tries:
-            time.sleep(_backoff(attempt, said))
+            _count(host, retried=1)
+            _sleep(host, _backoff(attempt, said))
+    _count(host, failed=1)
     raise Unreachable(f"{host} did not answer after {tries} tries ({err})")
 
 
@@ -166,3 +199,46 @@ def sparql(query: str, endpoint: str, **kw: Any) -> list[dict[str, str]]:
     kw.setdefault("limit", 600)
     ans = get_json(endpoint, {"query": query}, headers={"Accept": "application/sparql-results+json"}, **kw)
     return [{k: v["value"] for k, v in row.items()} for row in ans["results"]["bindings"]]
+
+
+# --- counts ------------------------------------------------------------------
+
+PREFIX = "web: "
+LINE = re.compile(r"^web: (\S+) (.*)$")
+
+
+def say() -> list[str]:
+    """One line per host this process asked: `web: host requests=12 …`."""
+    with _lock:
+        return [PREFIX + host + " " + " ".join(f"{k}={round(c[k], 1) if isinstance(c[k], float) else c[k]}"
+                                               for k in COUNTS)
+                for host, c in sorted(stats.items())]
+
+
+def _at_exit() -> None:
+    for line in say():
+        print(line, file=sys.stderr, flush=True)
+
+
+atexit.register(_at_exit)
+
+
+def read(stderr: str) -> dict[str, dict[str, float]]:
+    """The counts a finished process said, by host (say()'s lines)."""
+    out: dict[str, dict[str, float]] = {}
+    for ln in stderr.splitlines():
+        if m := LINE.match(ln.strip()):
+            out[m[1]] = {k: float(v) if "." in v else int(v)
+                         for k, v in (kv.split("=", 1) for kv in m[2].split()) if k in COUNTS}
+    return out
+
+
+def total(per_step: list[dict[str, dict[str, float]]]) -> dict[str, dict[str, float]]:
+    """Counts summed by host over several processes."""
+    out: dict[str, dict[str, float]] = {}
+    for counts in per_step:
+        for host, c in counts.items():
+            t = out.setdefault(host, dict.fromkeys(COUNTS, 0))
+            for k in COUNTS:
+                t[k] = round(t[k] + c.get(k, 0), 1)
+    return out
