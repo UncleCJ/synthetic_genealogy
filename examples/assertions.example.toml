@@ -55,3 +55,18 @@ source = "Exempel C:2 p. 17, baptism 3 May 1801, parents named"
 image = "C0000000_00017"
 by = "A. Researcher"
 date = 2026-01-31
+
+# A branch the tree is known to be short of: its families marry each other
+# across generations, so a match there is related by the path we hold and
+# by others we do not, and shares more cM than that one path predicts.
+# Declaring it stops the cM test rejecting a name join for sharing too
+# much through this branch (relationship_check.suspect_endogamy). It only
+# ever adds tolerance: the floor still applies, so a join sharing too
+# LITTLE is still caught, and a wrong join that overshoots here is not.
+# `lineage` covers that code and everything under it -- "M" the whole
+# maternal side, "MF" the mother's father's branch alone.
+[[endogamy]]
+lineage = "MF"
+note = "the parishes here intermarry; several matches sit 2-3x over"
+by = "A. Researcher"
+date = 2026-01-31

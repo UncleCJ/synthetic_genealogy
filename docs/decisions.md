@@ -33,6 +33,13 @@ it, and before going against an earlier choice.
   has no reason to doubt. They are kept in `assertions_rejected.csv` to
   be read back, not thrown away. A confirmed `[[identity]]` is a
   researcher's assertion and is reported but never dropped.
+- A branch declared endogamous (`[[endogamy]]`, 2026-12-16) suppresses
+  the **ceiling only**, never the floor: unrecorded paths add shared DNA
+  and never remove it, so a join sharing too little is not excused by
+  them. This is what keeps a declared branch able to reject anything at
+  all. Spared joins are still written to `assertions_rejected.csv`, with
+  `kept_because` naming the branch, because a flag that silently passes
+  what it excuses cannot be audited.
 - Sides stay A/B until anchored.
 - Placement names a segment's grandparent from the donor's copy model
   where there is one (a belief, placed when at least 0.9 sure), with the

@@ -17,6 +17,18 @@ term.
   lineage codes and Ahnentafel numbers are read. Every donor has one; a
   code passes to another frame only through shared ancestors
   (decisions.md). Not code yet: codes are computed from the proband.
+- **Declared endogamy** (2026-12-16): a branch the researcher says the
+  tree is short of, named by lineage code in an `[[endogamy]]` entry. Its
+  families marry each other across generations, so a match there is
+  related by the path we hold and by others we do not, and shares more cM
+  than that one path predicts. Declaring it stops the cM test rejecting a
+  name join for sharing too much through that branch, and nothing else:
+  the floor still applies, since unknown paths only ever add DNA. It
+  describes the state of the tree, not of the families — a branch stops
+  being endogamous for us once the missing paths are recorded. The
+  warning that comes with it: the same unrecorded paths make the branch's
+  lineage codes unreliable too, so a declared branch buys coverage and
+  spends accuracy (decisions.md).
 - **Donor:** a person whose DNA data we hold (a raw kit, a match list), as
   in data donor. Matches are the people a donor's data is compared with.
 - **Kit:** one person's test at one vendor; a donor can have several.

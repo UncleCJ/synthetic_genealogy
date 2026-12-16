@@ -74,11 +74,13 @@ def build(cfg):
     return df
 
 
-def _contradicts(dist, tree, proband, h, name, cm, confirmed, dropped):
+def _contradicts(dist, tree, proband, h, name, cm, confirmed, dropped, endogamous=""):
     """Whether the cM contradicts the path the tree gives this match, which
     is reason to drop the join (decisions.md). A name join is a guess, so
     it is weighed; a confirmed `[[identity]]` is the researcher's assertion,
-    so it is reported in `dropped` and kept. Appends to `dropped` either way."""
+    so it is reported in `dropped` and kept, as is a join through a branch
+    declared endogamous. Appends to `dropped` whenever the band is missed,
+    with `kept_because` saying why one was spared."""
     if dist is None:
         return False
     from sg.readers import gedcom_io
@@ -86,9 +88,16 @@ def _contradicts(dist, tree, proband, h, name, cm, confirmed, dropped):
     odd, band = relationship_check.contradicted(dist, steps, cm)
     if not odd:
         return False
+    # Read the band again without its ceiling: what the floor alone still
+    # calls odd is a match sharing too LITTLE, which unknown extra paths
+    # cannot explain and a declared branch therefore does not excuse.
+    over = not relationship_check.contradicted(dist, steps, cm, ceiling=False)[0]
+    why = ("confirmed identity" if confirmed else
+           f"endogamy suspected at {endogamous}" if endogamous and over else "")
     dropped.append(dict(match=name, person=h.person.iloc[0], cM=round(cm), band=band,
-                        relationship=gedcom_io.relationship_name(*steps), kept=confirmed))
-    return not confirmed
+                        relationship=gedcom_io.relationship_name(*steps),
+                        kept=bool(why), kept_because=why))
+    return not why
 
 
 def tree_claims(cfg, groups=None):
@@ -144,7 +153,8 @@ def tree_claims(cfg, groups=None):
             if not confirmed and tot.loc[key, "cM"] < TREE_MIN_CM:
                 continue
             one = float(peak.get(key, tot.loc[key, "cM"]))
-            if _contradicts(dist, tree, proband, h, name, one, confirmed, dropped):
+            flag = relationship_check.suspect_endogamy(cfg, lineage)
+            if _contradicts(dist, tree, proband, h, name, one, confirmed, dropped, flag):
                 continue
             # The side is worth keeping even where the code is too shallow to
             # name a grandparent: a half-sibling's "F" says nothing the copy

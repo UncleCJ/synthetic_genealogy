@@ -5,6 +5,37 @@ changes to a part are noted under it (as `MM-DD:`) rather than listed again.
 The commit log has the detail, the numbers and the why (`git log -i --grep
 NAME`); what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-12-16
+
+- **A branch can be declared endogamous:** an `[[endogamy]]` entry in
+  assertions.toml names a lineage code whose families marry each other
+  across generations, so a match there is related by the path the tree
+  holds and by others it does not. The cM test then stops rejecting a
+  name join for sharing too much through that branch — and nothing
+  else: the floor still applies, since unknown paths only ever add DNA,
+  so a join sharing too little is still caught. Spared joins stay in
+  `assertions_rejected.csv` with `kept_because` saying why
+  (`relationship_check.suspect_endogamy`, glossary, decisions.md).
+  Declared on one family's maternal side it spares 6 of 7 rejects,
+  leaving only a true impostor at 14x its band, and lifts sides from 260
+  segments to 440 and tree assertions from 85 to 216.
+  **It also spends accuracy where it buys coverage:** dissents go from 2
+  to 31, and all 31 are on the declared branch (16 MF, 15 MM, none on F).
+  The cause is the one the flag suppresses — a match related by several
+  paths has no single `via` code, so the tree's shortest path names the
+  wrong ancestor. Suppressing the cM test does not fix the code, it stops
+  us noticing. Weighing such a join below a plain name join is the open
+  follow-up (roadmap).
+- **The band's floor is the simulated minimum, not a percentile:** its
+  two ends are not the same kind of thing. Sharing far more than a path
+  allows is the signature the test hunts, so the ceiling stays the 99th
+  percentile; sharing less is ordinary luck, and how much less is
+  meaningful varies by path (first cousins never fell below 408 cM
+  against a median of 839; second cousins once removed reached 7 against
+  117). A minimum is strict where the distribution is tight and
+  permissive where it is not, and is nobody's invented number. Two true
+  near-misses stop being dropped.
+
 ## 2026-12-15
 
 - **A match the tree places names the side of its own segments:**

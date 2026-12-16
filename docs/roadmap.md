@@ -634,6 +634,17 @@ section 1. Also open:
   anything, a wrong join there included. Worth more than suppression: the
   overshoot factors are a measurement of how much relatedness a branch is
   missing, which is a finding about those families, not noise.
+  12-16: built (CHANGELOG, glossary), and it works, but the trial run
+  made the real cost visible and it is worse than "adds tolerance":
+  dissents went 2 -> 31 and every one is on the declared branch. The
+  unrecorded paths that inflate the cM also make the `via` code wrong,
+  since a match related several ways has no single one, and the flag
+  suppresses the test that was noticing. Still open, and now the more
+  pressing half: **weigh an endogamous join below a plain name join**
+  (the anchor weights are already there: hand 10, confirmed 3, name join
+  1), so such a claim informs the copy model without dominating what it
+  reads from the segments. Then measure the overshoot factors per branch
+  rather than only suppressing them.
 - **Tree joins miss compound surnames** (since 2026-12-15): the match to
   tree join tries `{given} {surname}` and `{first} {surname}` only, so a
   tree surname holding maiden and married names together never matches

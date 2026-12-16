@@ -83,7 +83,27 @@ def path_steps(tree, a, b):
             len({x for x, _, _ in rel}) == 1)
 
 
-def contradicted(dist, steps, cm, hi=99.0):
+def suspect_endogamy(cfg, lineage):
+    """The declared endogamy flag covering this lineage code, or "".
+
+        [[endogamy]]
+        lineage = "M"              # this branch and everything under it
+        note = "the Lapland families marry each other repeatedly"
+        by = "A. Researcher"
+        date = 2026-01-31
+
+    A branch the researcher says the tree is short of: its people are
+    related to us by the paths we hold and by others we do not, so the cM
+    runs above what a path predicts. Said of a branch, not of a match, so
+    one entry covers every match through it."""
+    for e in cfg.get("endogamy", []):
+        code = str(e.get("lineage", ""))
+        if code and str(lineage).startswith(code):
+            return code
+    return ""
+
+
+def contradicted(dist, steps, cm, hi=99.0, ceiling=True):
     """Does a shared total of `cm` contradict a path of `steps`?
 
     Returns (verdict, range) with the band the verdict read; (None, "")
@@ -111,7 +131,11 @@ def contradicted(dist, steps, cm, hi=99.0):
         return None, ""
     x = dist[key][0]
     a, b = np.min(x), np.percentile(x, hi)
-    return (cm < a or cm > b), f"{a:.0f}–{b:.0f}"
+    # Endogamy only ever ADDS shared DNA, so a declared branch suppresses
+    # the ceiling alone (`ceiling=False`). The floor still bites there: a
+    # join that shares too little is not excused by unknown extra paths,
+    # which is the one thing a flagged branch can still catch.
+    return (cm < a or (ceiling and cm > b)), f"{a:.0f}–{b:.0f}"
 
 
 def likelihood(dist, up_a, up_b, half, cm):

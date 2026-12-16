@@ -105,7 +105,7 @@ def load(path: str | Path | None = None) -> Config:
 
 
 # sections of notes/assertions.toml (lists of tables)
-HAND_KEPT = ("anchors", "identity", "mz_twins", "relation")
+HAND_KEPT = ("anchors", "endogamy", "identity", "mz_twins", "relation")
 # the accession register, notes/accessions.toml (lists of tables): the files
 # received, kept apart from family.toml's settings, which change rarely
 ACCESSIONS = ("segment_exports", "icw", "gedmatch_pair")
