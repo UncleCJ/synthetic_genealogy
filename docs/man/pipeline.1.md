@@ -58,7 +58,8 @@ and is skipped with the reason, not failed (`sg/pipeline.py`, NEEDS):
 without `[raw_kits]` (three siblings' raw kits) `phasing`, `consistency`,
 `placement2` and `gedmatch`, placement then reading an empty painting;
 without segment exports every step that places segments or reads the
-placement; without a `[gedcom]` the tree, records and views.
+placement; without `[icw]` (shared-match files) `icw`; without a
+`[gedcom]` the tree, records and views.
 
 `PYTHONHASHSEED=0` is set for every step so runs are reproducible.
 One run at a time: the lock `output/.pipeline.lock` holds the running pid;

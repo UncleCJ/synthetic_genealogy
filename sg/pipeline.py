@@ -115,11 +115,12 @@ def _write(paths, text):
 # Steps that need a part of family.toml a family may not have: without it
 # they do not apply (skipped, not failed). The painting comes from three
 # siblings' raw kits; with fewer donors placement reads an empty painting.
-# Without segment exports nothing is placed, and without a GEDCOM there is
-# no tree for the records and views to read.
-RAW, SEG, TREE = "raw_kits", "segment_exports", "gedcom"
+# Without segment exports nothing is placed, without shared-match files
+# there is nothing for icw to weigh, and without a GEDCOM there is no tree
+# for the records and views to read.
+RAW, SEG, ICW, TREE = "raw_kits", "segment_exports", "icw", "gedcom"
 NEEDS = {"phasing": (RAW,), "consistency": (RAW,), "placement2": (RAW,), "gedmatch": (RAW,),
-         "placement": (SEG,), "copymodel": (SEG,), "deep": (SEG,), "icw": (SEG,), "export": (SEG,),
+         "placement": (SEG,), "copymodel": (SEG,), "deep": (SEG,), "icw": (SEG, ICW), "export": (SEG,),
          "graph": (SEG,), "prospects": (SEG,), "store": (SEG,),
          "relatives": (TREE,), "tree": (TREE,), "volumes": (TREE,), "trees": (TREE,),
          "residences": (TREE,), "geography": (TREE,), "family": (TREE,), "genome": (TREE, SEG)}

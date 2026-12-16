@@ -37,6 +37,8 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(pipeline._missing("genome", cfg),
                          "no [segment_exports] in family.toml or notes/accessions.toml")
         self.assertEqual(pipeline._missing("phasing", cfg), "no [raw_kits] in family.toml")
+        self.assertEqual(pipeline._missing("icw", {"segment_exports": [{}]}),
+                         "no [icw] in family.toml or notes/accessions.toml")
 
     def test_build_record(self):
         stages = [pipeline.StepResult("a", "ok", 1.24, "asked"),
