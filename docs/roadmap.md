@@ -715,6 +715,17 @@ Linnea's unknown father, with the same tools and its own config
   with no parent kit, from nothing sided to 4,425 cM. Still open: the copy
   model giving a side where it is sure but no tree link names one, and
   the reach of this rule, which is only as wide as the tree joins are.
+- **Distribution: others run it on their own computers** (designed
+  2026-12-16, [design-distribution.md](design-distribution.md)): a zip per
+  release, a data folder that survives upgrades, a launcher (check, build,
+  view, report), intake that recognises what a user drops in, rule packs
+  for knowledge about sources, and reports that improve every install.
+  Eleven feature sessions, in the design's order (its section 11); the
+  network part rests on one web client in `sg/common` (pacing, User-Agent,
+  retries) that every fetching module uses. Next: item 2, rule packs.
+  Its open questions are at the end of the design; the report (item 6)
+  waits on questions 1 and 3 (email or issue form, how long reports are
+  kept), the launcher (item 7) on question 5 (languages).
 
 ## 7. Places as dated assertions
 
