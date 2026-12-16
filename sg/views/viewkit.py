@@ -5,6 +5,9 @@ pages: GEDCOM dates shortened (DATE_JS), names drawn (NAME_JS), search
 folding of Swedish spellings (FOLD_JS, with name_fold its tested Python
 reference), and the offline-copy links (OFFLINE_JS).
 
+Each page's nav row ends with a link to the code that wrote it, at the
+version that made it (source_link).
+
 Imported by the page writers (geoview, familyview, volumes, genomeview)
 and by showcase; it imports none of them.
 """
@@ -14,6 +17,8 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+
+from sg.common import version
 
 PAGES = Path(__file__).resolve().parent / "pages"   # templates and scripts
 
@@ -71,7 +76,27 @@ VIEWS = [("family.html", "Family"), ("geography.html", "Geography"), ("archives.
 NAV_CSS = ("nav.views{display:flex;gap:2px;margin-right:6px}nav.views a{padding:3px 10px;border:1px solid var(--line);"
            "border-radius:6px;text-decoration:none;color:var(--fg);background:var(--card);font-size:13px}"
            "nav.views a.on{background:var(--sel);font-weight:600}nav.views a:hover{border-color:var(--mut)}"
-           "nav.views a.home{color:var(--mut)}")
+           "nav.views a.home{color:var(--mut)}"
+           "nav.views a.src{border:none;background:none;color:var(--mut);font-size:11px;align-self:center}")
+
+# The code that writes each page, linked from its nav row at the version
+# that made it (version.source_url).
+WRITERS = {"index.html": "sg/views/homeview.py", "family.html": "sg/views/familyview.py",
+           "geography.html": "sg/views/geoview.py", "archives.html": "sg/views/archivesview.py",
+           "genome.html": "sg/views/genomeview.py", "worklist.html": "sg/views/worklistview.py"}
+
+
+def source_link(page):
+    """A small link from a page to the code that wrote it, at this version;
+    its tooltip says which, and how the link may differ from it."""
+    src = WRITERS.get(page)
+    if not src:
+        return ""
+    v = version.current()
+    may = ("; not on GitHub, so the link goes to main, which may differ" if not v.pinned
+           else "; made with uncommitted changes, which the link does not show" if v.dirty else "")
+    return (f'<a class="src" href="{version.source_url(src)}" '
+            f'title="made by {Path(src).name} at {v.label}{may}">{v.label}</a>')
 
 
 LINKS_JS = _read("shared/links.js")   # the nav bar carries the focus: navFocus, linkTo
@@ -81,8 +106,8 @@ def nav(current):
     """The row of links between the views, the same on each page."""
     links = "".join(f'<a href="{f}"' + (' class="on"' if f == current else "") + f">{t}</a>"
                     for f, t in VIEWS)
-    return (f'<style>{NAV_CSS}</style><nav class="views"><a class="home" href="index.html" title="Home: search, views, files">⌂</a>{links}</nav>'
-            f"<script>{LINKS_JS}</script>")
+    return (f'<style>{NAV_CSS}</style><nav class="views"><a class="home" href="index.html" title="Home: search, views, files">⌂</a>{links}'
+            f"{source_link(current)}</nav><script>{LINKS_JS}</script>")
 
 
 # The data a view carries, gzipped and base64-encoded (about 18 times smaller

@@ -70,7 +70,10 @@ a check says so.
   or failed (`fail`, with what to do), and how the pipeline reads that into
   the step's status (ok, warned, skipped, failed).
 - `version.py`: which code made a build (commit, branch, tag, dirty,
-  pushed), for `BUILD.json`.
+  pushed), for `BUILD.json`, and `source_url`: a GitHub link to a file, a
+  heading, a code symbol (its line found with `ast`) or a man page,
+  pinned to the commit when GitHub has it, else to main. A
+  target that does not resolve raises, so a wrong link fails its build.
 - `intervals.py`: one interval vocabulary for segments and life events: overlap, union,
   Jaccard and bins on bp, and interval sets per chromosome; a genetic map for bp↔cM
   (`sg.vphase.intervals.GeneticMap`, read from a HapMap, Bherer or PLINK file,
@@ -336,8 +339,8 @@ Pages made of lenses on one focus ([lenses.md](lenses.md)).
 - `review.py`: review queues (`output/review/*.tsv`, a tool's claims
   worth checking by eye) and the judgements kept on them
   (`notes/reviews.tsv`); serve.py's `/review/` page.
-- `viewkit.py`: what every view page shares: the nav row, the data
-  embedding (`embed` packs a view's data into its page, gzipped; the
+- `viewkit.py`: what every view page shares: the nav row (ending in a
+  source link to the page's writer), the data embedding (`embed` packs a view's data into its page, gzipped; the
   page unpacks it on load), the templates (`template(page)`: `pages/<page>.html`
   with `pages/<page>.js` as its main script), and the JS for dates, names,
   search folding, offline-copy links and the links between views

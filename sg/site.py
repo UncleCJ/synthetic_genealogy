@@ -33,7 +33,7 @@ from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
 
-from sg.common import config
+from sg.common import config, status, version
 
 AUDIENCES = ("me", "contributor", "public")
 
@@ -357,12 +357,31 @@ def write(cfg, to: str | Path, audience: str = "contributor", **kw) -> int:
     return n
 
 
+def pinned_or_refuse(out: Path) -> None:
+    """A public build's pages link to the code that made them, so its commit
+    must be on GitHub: this checkout's, and that of the pipeline run whose
+    pages it reuses (BUILD.json)."""
+    v = version.current()
+    if not v.pinned:
+        status.fail(f"public build refused: this checkout's commit ({v.label}) is not on GitHub, "
+                    "so the pages' source links would not show the code that made them",
+                    "push it, then build again")
+    record = out / "BUILD.json"
+    code = json.loads(record.read_text(encoding="utf-8")).get("code", {}) if record.exists() else {}
+    if code and not code.get("pinned"):
+        status.fail(f"public build refused: the pipeline output was made by {code.get('label')}, "
+                    "whose commit is not on GitHub",
+                    "push that commit, or run the pipeline again from pushed code (sg pipeline --all volumes)")
+
+
 def _main(argv: list[str]) -> None:
     def opt(flag: str) -> str | None:
         return argv[argv.index(flag) + 1] if flag in argv[:-1] else None
     to, audience = opt("--to"), opt("--for") or "contributor"
     if not to:
         raise SystemExit(__doc__)
+    if audience == "public":
+        pinned_or_refuse(config.load()["data_dir"].layer("output"))
     n = write(config.load(), to, audience, with_input="--input" in argv,
               with_archive="--archive" in argv, cited_only="--cited" in argv)
     how = ("open index.html, or publish the folder (GitHub Pages)" if audience == "public"

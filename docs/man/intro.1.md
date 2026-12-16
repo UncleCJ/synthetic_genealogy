@@ -7,8 +7,9 @@ intro — the tools run by hand, one page each
 ## DESCRIPTION
 
 Every page here is for a command a person runs, as `sg TOOL` (`uv run sg
-TOOL` outside the activated `.venv`; `sg` alone lists the tools). The
-pipeline's own steps
+TOOL` outside the activated `.venv`; `sg` alone lists the tools). After
+`--help` or an error, `sg` gives the tool's page as a GitHub URL at the
+version that ran (`sg/common/version.py`). The pipeline's own steps
 (painter … research) are described in `docs/pipeline.md`; the modules by
 layer in `docs/architecture.md`.
 

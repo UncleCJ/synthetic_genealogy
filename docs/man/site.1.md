@@ -38,7 +38,10 @@ The audiences and their rules are declared in `sg/site.py` (decisions.md,
   later death reads "† after"), without notes or errata. `maps/` holds the map layers and old-map thumbnails
   dated by the cutoff, each scan linked at Riksarkivet. The build is
   refused when the data still mentions a later year or a tainted word
-  (taint(1)). No `serve.py`: the folder is meant for GitHub Pages (the map
+  (taint(1)), and when its pages' source links could not show the code
+  that made them: when the commit of this checkout, or of the pipeline
+  run that wrote the geography and archives pages (its `BUILD.json`), is
+  not on GitHub. Uncommitted changes do not stop it. No `serve.py`: the folder is meant for GitHub Pages (the map
   needs http, which Pages gives). Published as the `gh-pages` branch, one
   commit per build pushed from the built folder (`git init -b gh-pages`,
   commit, push), at https://unclecj.github.io/synthetic_genealogy/.

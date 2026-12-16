@@ -139,6 +139,9 @@ Wednesday close.
    say what to do.
 6. Duplicate parsing of the same thing, such as the two parish rules (once
    the roadmap allows).
+7. Links onto `version.source_url`: GitHub URLs written out by hand
+   (README, CONTRIBUTING, the roadmap, code) pinned to the version, or
+   made relative.
 
 ## 6. Commit messages
 

@@ -734,7 +734,13 @@ Linnea's unknown father, with the same tools and its own config
   Built 2026-12-16: item 1, step statuses (ok, warned, skipped,
   failed, `sg/common/status.py`) and the build record `BUILD.json`
   (pipeline(1)); error messages that say what to do are adopted as steps
-  are next touched.
+  are next touched. Item 10, source links: the helper
+  (`version.source_url`), each view's nav row linking the code that wrote
+  it, `sg` giving the man page after `--help` or an error, and a public
+  build refused unless its code is on GitHub. Left: "how is this
+  computed?" links beside numbers and rules, links in rule packs and the
+  report, and moving the hard-coded GitHub URLs onto the helper (a tend
+  area).
 
 ## 7. Places as dated assertions
 

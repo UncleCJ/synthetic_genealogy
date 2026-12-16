@@ -5,12 +5,15 @@
 
 `uv sync` installs it into the project's .venv (on PATH through .envrc);
 `uv run sg TOOL` works without, `python3 -m sg TOOL` from the repository
-root. A tool's flags and files: its page in docs/man/ (index: intro(1)).
+root. A tool's flags and files: its page in docs/man/ (index: intro(1)),
+whose URL, at this version, follows `--help` and any error.
 """
 import ast
 import runpy
 import sys
 from pathlib import Path
+
+from sg.common import status, version
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -70,6 +73,7 @@ def main(argv=None):
         print(__doc__.split("\n\n")[0] + "\n")
         for name, target in TOOLS.items():
             print(f"  {name:13} {_summary(target)}")
+        print(f"\nman pages: {version.man_url('intro')}")
         return 0
     name = argv[0].replace("-", "_")
     if name not in TOOLS:
@@ -80,14 +84,35 @@ def main(argv=None):
 
 def _run(name, target, args):
     """Run a tool as `python3 FILE` or `python3 -m MODULE` would, its usage
-    naming it `sg NAME`."""
+    naming it `sg NAME`. After --help or an error, the man page's URL."""
     sys.argv = [f"sg {name}", *args]
-    if target.endswith(".py"):
-        path = ROOT / target
-        sys.path.insert(0, str(path.parent))
-        runpy.run_path(str(path), run_name="__main__")
-    else:
-        runpy.run_module(target, run_name="__main__")
+    helped = bool({"-h", "--help"} & set(args))
+    try:
+        if target.endswith(".py"):
+            path = ROOT / target
+            sys.path.insert(0, str(path.parent))
+            runpy.run_path(str(path), run_name="__main__")
+        else:
+            runpy.run_module(target, run_name="__main__")
+    except SystemExit as e:
+        if helped or e.code not in (None, 0, status.SKIPPED):
+            _man(name, e.code)
+        raise
+    if helped:
+        _man(name, 0)
+
+
+def _man(name, code):
+    """Say where the tool's man page is: after its own message, on stderr
+    when it failed."""
+    url = version.man_url(name)
+    if not url:
+        return
+    out = sys.stdout if code in (None, 0) else sys.stderr
+    if isinstance(code, str):          # SystemExit("message"): say it first, as Python would
+        print(code, file=sys.stderr)
+        sys.exit(f"man page: {url}")
+    print(f"man page: {url}", file=out)
 
 
 def _summary(target, width=64):

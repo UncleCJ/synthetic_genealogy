@@ -259,6 +259,10 @@ term.
   output (a branch output's, once those are built): which code made it
   (commit, branch, dirty, pushed), on what system, and each step's status
   (pipeline(1)).
+- **Source link** (2026-12-16): a link from a page or a message to the
+  doc or code behind it, at the version that made it: pinned to the
+  commit when GitHub has it, else to main, "may differ"
+  (`version.source_url`).
 
 ## Retired terms
 
