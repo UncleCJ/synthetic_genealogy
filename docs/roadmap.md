@@ -198,10 +198,12 @@ commit-msg hook). Open:
   ([design/branch-outputs.md](design/branch-outputs.md)); `BUILD.json`
   is written beside the pipeline's output (pipeline(1)), without the
   kind of work, which the pipeline does not know;
-- the two skills: the Wednesday close (`/close-week`) and the gnome
-  (`/tend [area]`), with `baseline.py` as the gnome's proof;
-- doclint: a line budget per doc, failing the commit that pushes a doc
-  over it, so pruning happens when writing;
+- the docs cleanup ([design/docs-cleanup.md](design/docs-cleanup.md)):
+  status out of every doc but this one, records.md and pipeline.md to how
+  it works now, views in one place, decisions.md and this roadmap
+  rewritten (by waypoint), the changelog by week, the two skills
+  (`/close-week`, `/tend [area]` with `baseline.py` as the gnome's proof)
+  and doclint, the line budgets that make pruning happen when writing;
 - the first close: the week's changelog from `sg commits changelog`, and
   `week/YYYY-Www` tags on main (a proposed list of past weeks is kept
   outside the repository, for CJ to create).
