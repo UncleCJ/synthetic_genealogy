@@ -143,7 +143,7 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 | [docs/working.md](docs/working.md) | How we work: kinds of work, branches, commit messages |
 | [docs/roadmap.md](docs/roadmap.md) | What comes next, by waypoint |
 | [docs/design/](docs/design/) | Designs for unbuilt work, each linked from its roadmap item |
-| [CHANGELOG.md](CHANGELOG.md) | What came in, by day |
+| [CHANGELOG.md](CHANGELOG.md) | What landed, by week |
 | [gazetteer/README.md](gazetteer/README.md) | The public gazetteer of parishes and farms |
 | [research/README.md](research/README.md) | The research log's entry format |
 
