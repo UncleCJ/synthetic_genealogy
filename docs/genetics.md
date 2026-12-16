@@ -194,7 +194,7 @@ coverage where few relatives speak.
 ## Sparse regimes
 
 A single donor with no donor parent or siblings, on the simulator
-(built-in and Ped-sim, which agree within about 3 points here; 2026-11-12,
+(built-in and Ped-sim, which agree within about 3 points here;
 simulated only). The runs are kept to learn from and
 rerun: `experiments/sparse_branches.py` (branch posteriors, naive against
 joint, self-training rounds) and `experiments/close_relatives.py` (the

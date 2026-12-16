@@ -225,9 +225,8 @@ the one left. The volume found must agree with the years the citation
 gives, or the match is dropped ("years differ"). `code_from` says which
 way; `ra_status` says why a row stayed open ("no archive: between ...",
 "not in the parish list"), and `output/archive_resolution.tsv` counts
-both per parish name, for review. On three families (2026-12-15): 364 of
-709 open named volumes found; the rest are archives that are no parish
-(a census, a town court), namesakes no county tells apart, and names the
+both per parish name, for review. Volumes left open are mostly archives
+that are no parish (a census, a town court), namesakes no county tells apart, and names the
 list lacks. A hand decision goes into `parishes.toml`.
 
 **The archive shelf: pages kept offline, read and checked** (`shelf(1)`). The cited volumes' images are kept locally as a readable

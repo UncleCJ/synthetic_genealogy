@@ -30,8 +30,7 @@ shelf and other reference files are in the shared store (below).
 
 ## Audiences and the shared store
 
-Data is sorted by kind, each kind with one home (decisions.md,
-2026-12-14):
+Data is sorted by kind, each kind with one home (decisions.md):
 
 | Kind | Examples | Home |
 |---|---|---|

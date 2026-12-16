@@ -2,8 +2,8 @@
 
 The code and ideas are public; the family's DNA and research notes are not.
 They live in separate folders, so the repository holds nothing private
-(2026-12-14, decisions.md; before, one `PRIVATE:` commit on top of `main`
-carried the data, retired with this layout):
+(decisions.md; before, one `PRIVATE:` commit on top of `main` carried the
+data, retired with this layout):
 
 ```
 Synthetic genealogy/
@@ -29,8 +29,8 @@ Synthetic genealogy/
   generic ones (Anna Example, kit X12345). `sg taint` (taint(1)) finds the
   family's names and kits in unpushed lines, from every family's
   family.toml and `notes/taint.txt` (add living relatives there). Run it
-  before committing; the pre-push hook runs it too. It flagged a donor's
-  name in a docstring on 2026-12-14, a day after it was pushed.
+  before committing; the pre-push hook runs it too. It once flagged a
+  donor's name in a docstring a day after it was pushed.
 - The guard against pushing a private commit stays set up, cheap
   insurance: `git config core.hooksPath hooks` (`hooks/pre-push`, and
   `hooks/commit-msg` for the message form, commits(1)).

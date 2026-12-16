@@ -27,6 +27,7 @@ TOOLS = {
     "site": "sg.site",
     "taint": "sg.taint",
     "commits": "sg.commits",
+    "doclint": "sg.doclint",
     "baseline": "sg.baseline",
     # research and views
     "research_log": "sg.research_log",

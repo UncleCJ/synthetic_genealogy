@@ -108,7 +108,7 @@ Search backwards from today's fastighetsbeteckning:
 
 ## Beyond Riksarkivet
 
-Links checked 2026-12-14 with curl, nothing more: a 200 means the page
+Links checked with curl, nothing more: a 200 means the page
 loads, not that a lookup works. Which records are kept at RA is from
 memory and still unchecked (start at RA's page on demographic databases,
 `sok.riksarkivet.se/en/amnesomrade/demografiska-databaser`).
@@ -131,8 +131,7 @@ härad (Wikidata) and the archives of its court and fögderi found by name
 **Census returns (SCB).** The extracts from the household exams and
 parish books that each parish sent to SCB, imaged and filed by county;
 a volume's note gives only its first and last parish by SCB's number
-("Jönköpings län. 91-132. Tofteryd-Gränna"). Checked 2026-12-14 for one
-county:
+("Jönköpings län. 91-132. Tofteryd-Gränna"). Checked for one county:
 
 | Census | Series in `SE/RA/420401` | Imaged |
 | --- | --- | --- |

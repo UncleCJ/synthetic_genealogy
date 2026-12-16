@@ -22,6 +22,7 @@ layer in `docs/architecture.md`.
 | site(1) | `sg site` | a build of the views for an audience, as a folder |
 | taint(1) | `sg taint` | private names and kits in unpushed lines |
 | commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
+| doclint(1) | `sg doclint` | the docs kept to their shape: status, dates, budgets, links |
 | **Research and views** |||
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |
 | match_view(1) | `sg match_view` | one match or a group, with kept reports |

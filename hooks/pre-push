@@ -4,7 +4,8 @@
 #   cp hooks/pre-push .git/hooks/ && chmod +x .git/hooks/pre-push
 # A commit is private if it touches data/, family.toml, donors.csv or
 # research entries (research/README.md is public).
-# It also runs `sg taint` on what is pushed: private names and kits (taint(1)).
+# It also runs `sg taint` on what is pushed: private names and kits (taint(1)),
+# and `sg doclint` on the docs (doclint(1)).
 z=0000000000000000000000000000000000000000
 while read local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$z" ] && continue
@@ -23,5 +24,6 @@ while read local_ref local_sha remote_ref remote_sha; do
   fi
   base=$remote_sha; [ "$base" = "$z" ] && base=$(git merge-base origin/main "$local_sha")
   uv run --quiet sg taint "$base" "$local_sha" >&2 || exit 1
+  uv run --quiet sg doclint >&2 || exit 1
 done
 exit 0
