@@ -1,13 +1,6 @@
 # Concepts
 
-The ideas the code is built on and the words for them, in brief. Read on
-demand: every term in full, and the retired ones, in
-[glossary.md](glossary.md); the decisions taken along the way in
-[decisions.md](decisions.md). How the genetics and the records work:
-[genetics.md](genetics.md), [records.md](records.md); the code:
-[architecture.md](architecture.md); what comes next: [roadmap.md](roadmap.md).
-How we work in general: the
-[ground rules](https://github.com/UncleCJ/dotfiles/blob/main/home/dot_config/agents/ground-rules.md).
+Every term in full: [glossary.md](glossary.md); the map of docs: [README](../README.md#documentation).
 
 The tools share a small set of concepts (segment, person, match, lineage
 path, assertion); the coherence comes from these, not from modules calling
@@ -91,45 +84,15 @@ One line each; the full entry in [glossary.md](glossary.md).
 - **Custodian:** who holds a donor's data and consent, often not the donor.
 - **Accession:** a received file, with its date, source and scope.
 - **Segment list, match list:** a vendor export, named by its content.
-- **Match entry:** what match lists say about one match, newest list winning per field.
-- **Scope and panel:** what an accession looked up; a panel is a fixed set of matches looked up for every donor.
 - **Meiosis, crossover, cM:** how a parent's two copies mix; 1 cM is a 1% crossover chance per meiosis.
-- **End, breakpoint:** where an observed segment stops; an inferred crossover position.
-- **Inheritance vector:** which grandparental copy each sibling carries, decoded by an HMM.
-- **Crossover attribution:** which sibling recombined, from which bits flip.
-- **Side A/B, copy 0/1:** unanchored labels until known relatives anchor them.
-- **Donor parent:** sorts matches by side directly.
-- **`via` node:** the deepest direct ancestor shared DNA passed through.
-- **Shared copies:** a label on one sibling's copy applies to every sibling carrying it.
-- **Ancestral breakpoint:** adjacent incompatible labels imply a crossover in an ancestor.
-- **Residual ends:** segment ends the donor's painting does not explain.
 - **Descent and lineage assertions:** about people (descends via path P); about a chromosome interval.
 - **Placement:** assigning a match segment to a grandparent copy, or only a side.
-- **Support:** how much agrees with a block, a link or an assertion.
 - **Verdict:** an assertion judged leave-one-out: agrees, dissents or unclear.
-- **Shared-match link:** two matches who both share DNA with one donor.
-- **Successor:** a tree person re-entered upstream under a new id.
 - **Confirmed identity:** a match joined to a tree person by hand.
-- **Relation evidence:** a ladder per parent link: seen, conflict, machine, cited, tree.
-- **Review queue, judgement:** claims checked by eye, kept as a labelled set; not a verdict.
-- **Verified path:** a confirmed identity plus the line below a tree person.
-- **Match identity:** the cross-donor key (MyHeritage ids; FTDNA names only).
-- **Identical twins:** one genome, two persons.
 - **Parent slots:** two per person, filled or not; evidence can outline an unnamed ancestor.
-- **Union, sibling kind:** a GEDCOM family; full, half, at least half or step, derived.
-- **Pile-up flag:** the top 5% of 1 Mb bins by match coverage.
-- **Triage by information value:** ask about the matches whose answer changes the model most.
-- **Other tree, keeper:** another's tree holding some of ours; a pointer, not evidence.
-- **Stay:** one person at one place for a period.
 - **Life path:** a person's dated points in year order.
-- **Step, step label:** a move on a life path; what the family says about it.
-- **Loose end:** a life path stopping with no death recorded; a lead.
 - **Volume, reference code, span, coverage:** an archive volume, its archive, its years, its congregations.
-- **Congregation (församling):** the unit church books were kept by, dated.
-- **Jordnatur:** a farm's tenure, a dated attribute, not part of its name.
 - **Focus, lens, page, overlay:** what views show and how ([views.md](views.md)).
-- **Selection, mark:** a focus picked by rule; the same rule drawn as a highlight.
-- **Context link, plain link:** a link carrying the focus along, or dropping it.
 - **Commons:** the public layer of signed assertions shared between families; never DNA.
 - **Shared store:** the folder outside any family for reference and licensed data.
 - **Audience:** who a build of the views is for (me, contributor, public), each with its rules.

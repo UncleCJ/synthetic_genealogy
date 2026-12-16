@@ -1,11 +1,8 @@
 # How the genetics work
 
-The ideas and the reasoning behind the genetics: what each model
-assumes, why its rules are as they are, and what the checks have shown.
-Terms: [concepts.md](concepts.md). Modules: [architecture.md](architecture.md).
-What runs and what it prints: [pipeline.md](pipeline.md). Numbers below come
-from the simulator or from one family's data (three phased siblings and a
-donor mother) as of November 2026.
+What each genetic model assumes and why its rules are as they are. Numbers
+below come from the simulator or from one family's data (three phased
+siblings and a donor mother).
 
 ## The problem
 

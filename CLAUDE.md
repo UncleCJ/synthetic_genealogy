@@ -3,34 +3,23 @@
 Always loaded: principles and core terms (@docs/concepts.md). Read the rest
 when the task needs it, a section at a time (`grep -n '^#' FILE`):
 
-- docs/glossary.md: every term in full, and the retired ones. Read an
-  entry when a term is unclear, and before adding or renaming a term.
-- docs/decisions.md: what was chosen and why. Read an area's entries
-  before changing it or going against an earlier choice.
-
-- docs/architecture.md: the modules by layer, one section per package
-  (`sg/common`, `sg/readers`, `sg/genetics`, `sg/vphase`, `sg/records`,
-  `sg/store`, `sg/views`). Read the package's section before changing or
-  adding code there.
-
-- docs/genetics.md, docs/records.md: how the genetics and the records work.
-- docs/archive-sources.md: record series beyond the parish books (tax,
-  courts, property, soldiers) and how to reach them.
-- docs/views.md: focus, lens, page, overlay; what each page shows.
-- docs/working.md: how we work, in full: kinds of work, worktrees and
-  the Wednesday close, the gnome, commit messages, example data.
-- docs/design/: designs for unbuilt work, each linked from its roadmap
-  item and deleted once built.
-- docs/roadmap.md: what comes next, and the open items per area. Read it
-  before proposing new work or a roadmap delta.
-- CHANGELOG.md: what came in; `git log` has the detail.
-- docs/privacy-workflow.md: where private data lives,
-  parallel sessions, backups. Read it before any commit, rebase or push.
+- docs/glossary.md: every term in full, and the retired ones; read before
+  adding or renaming a term. docs/decisions.md: what was chosen and why;
+  read an area's entries before changing it.
+- docs/architecture.md: the modules by layer, a section per package; read
+  the package's section before changing code there.
+- docs/genetics.md, records.md, views.md: how the genetics, the records
+  and the pages work; docs/archive-sources.md: record series beyond the
+  parish books.
+- docs/working.md: how we work, in full. docs/privacy-workflow.md: where
+  private data lives; read it before any commit, rebase or push.
+- docs/roadmap.md: what is open, by waypoint; read it before proposing
+  work. docs/design/: designs for unbuilt work, linked from the roadmap.
 - docs/pipeline.md, docs/data.md: run order, the data folder's layers.
-- docs/man/: man pages for the tools run by hand (index: intro.1.md).
-  Read tree-edits.7.md before making tree edits or errata, and a tool's
-  page before running it; update the page with its flags or files.
-- README.md: the public face (for people, not for working on the code).
+- docs/man/ (index intro.1.md): every tool run by hand and file format.
+  Read tree-edits.7.md before tree edits or errata, and a tool's page
+  before running it; update the page with its flags or files.
+- CHANGELOG.md: what landed, by week. README.md: the public face.
 
 ## How we work (docs/working.md has the rest)
 
@@ -52,6 +41,7 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   research work.
 
 ## Rules
+
 - This repo is public. Committed files use generic examples only (Anna
   Example, kit X12345): no names of living people, kit IDs, segment data or
   credentials, not even in a docstring's example. A name met in the
@@ -66,18 +56,15 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
   vulture`, `uv run ty check sg/common` and `uv run ty check sg/vphase
   --extra-search-path sg`; before landing, `uv run sg commits check`
   (commits(1); the commit-msg hook checks each message as it is made).
-  Types are spelled for Python 3.11 while CI tests it; the other packages
-  get hints when next touched. `homes.homes` is the
-  model of a long function read as an outline.
+  Types are spelled for Python 3.11 while CI tests it; other packages get
+  hints when next touched. `homes.homes` models a long function as outline.
 - The store (`tree.sqlite`) is used only where joins need it, always with
   a CSV view beside it.
-- Run the tools as `uv run sg TOOL …` (`sg` lists them, sg/cli.py), other
-  Python with `uv run python3 …`; plain `python3` outside `.venv` lacks
-  networkx.
+- Run the tools as `uv run sg TOOL …` (`sg` lists them), other Python with
+  `uv run python3 …`; plain `python3` outside `.venv` lacks networkx.
 - Tests run on synthetic data only, with no private files (CI depends on it).
 - The roadmap keeps what is open; the commit that does the work closes
   its item. What lands reaches CHANGELOG.md at the Wednesday close, one
   line per topic from the `Changelog:` trailers (`sg commits changelog`).
-  After substantial work, propose docs/glossary.md or docs/decisions.md
-  entries for a new term or decision (a core term also gets its line in
-  docs/concepts.md).
+  After substantial work, propose glossary or decisions entries for a new
+  term or decision (a core term also gets its line in concepts.md).

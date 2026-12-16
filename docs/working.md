@@ -1,9 +1,6 @@
 # Ways of working
 
-How sessions work on this project. It complements the general ground rules
-with the project's specifics; the short form is in CLAUDE.md, the choices
-and their reasons in [decisions.md](decisions.md), and what is still to
-build in the [roadmap](roadmap.md) (section 1, "Ways of working").
+How sessions work on this project; the short form is in CLAUDE.md.
 
 A short common core applies always; the rest depends on the kind of work.
 

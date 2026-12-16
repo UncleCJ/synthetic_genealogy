@@ -1,11 +1,6 @@
 # Decisions
 
-What was chosen and why, with the date where it was settled; proposals not
-yet in code say so. The principles and core terms are in
-[concepts.md](concepts.md), every term in full in [glossary.md](glossary.md).
-Read the entries for an area (phasing and placement, accessions and
-retraction, scope of the genetics, privacy, views, places) before changing
-it, and before going against an earlier choice.
+What was chosen and why, dated; read an area's entries before changing it.
 
 ## Decisions
 

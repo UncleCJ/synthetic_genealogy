@@ -131,13 +131,18 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 | [docs/glossary.md](docs/glossary.md) | Every term in full, and the retired ones |
 | [docs/decisions.md](docs/decisions.md) | The decisions taken along the way |
 | [docs/genetics.md](docs/genetics.md) | How the genetics work: phasing, placement, the copy model, recursive deduction |
-| [docs/records.md](docs/records.md) | How the records work: parishes and congregations, place strings, volumes |
+| [docs/records.md](docs/records.md) | How the records work: place strings, volumes, residences, the store |
+| [docs/views.md](docs/views.md) | The view model (focus, lens, page, overlay) and what each page shows |
+| [docs/archive-sources.md](docs/archive-sources.md) | Record series beyond the parish books, and how to reach them |
 | [docs/architecture.md](docs/architecture.md) | How the modules fit together, by layer |
 | [docs/pipeline.md](docs/pipeline.md) | Each step in run order, with an anonymised run |
+| [docs/man/intro.1.md](docs/man/intro.1.md) | The man pages: every tool run by hand and every file format |
 | [docs/data.md](docs/data.md) | The data folder's layers and viewing the results |
 | [docs/myheritage-download.md](docs/myheritage-download.md) | Downloading MyHeritage segments, for donors sharing theirs ([svenska](docs/myheritage-download.sv.md)) |
 | [docs/privacy-workflow.md](docs/privacy-workflow.md) | Where private data lives, the guards, backups |
-| [docs/roadmap.md](docs/roadmap.md) | What comes next |
+| [docs/working.md](docs/working.md) | How we work: kinds of work, branches, commit messages |
+| [docs/roadmap.md](docs/roadmap.md) | What comes next, by waypoint |
+| [docs/design/](docs/design/) | Designs for unbuilt work, each linked from its roadmap item |
 | [CHANGELOG.md](CHANGELOG.md) | What came in, by day |
 | [gazetteer/README.md](gazetteer/README.md) | The public gazetteer of parishes and farms |
 | [research/README.md](research/README.md) | The research log's entry format |

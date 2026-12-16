@@ -1,10 +1,6 @@
 # Glossary
 
-Every term in full: its meaning, the code that holds it and when it was
-settled. The one-line core is in [concepts.md](concepts.md), with the
-principles; the decisions are in [decisions.md](decisions.md). Read an
-entry when a term is unclear, and this file before adding or renaming a
-term.
+Every term in full, with the code that holds it and when it was settled.
 
 ## Terms
 
