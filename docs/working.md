@@ -35,7 +35,7 @@ kind goes in the commit as a trailer: `Work: feature`.
 | **explore** | UI ideas, a model spike, a "would this work?" | own worktree and branch, never landed as is | its worktree; its branch output | the kill test is answered, yes or no | the kill test before starting; the finding in a commit message or a design doc; "promote" becomes a new feature session |
 | **sources** | understanding an archive or provider: Finnish church books, SCB census, court records | any worktree; little code | docs/archive-sources.md, design docs, public reference files | the facts are checked (addresses fetched, terms read) | facts with their date of checking; code only as a later feature |
 | **research** | the family's genealogy: questions, records, the tree | main's checkout only | the family's data folder: research entries, errata, notes, store edits | the research entry says what was found | nothing committed; a tool that falls short becomes a roadmap item, not a quick fix |
-| **tend** | the gnome: consistency and simplicity | own worktree and branch | its worktree | its run's area is done, outputs unchanged | small commits; a report; outputs proven unchanged (section 5) |
+| **tend** | the gnome: tidiness, simplicity, performance and alignment | own worktree and branch | its worktree | its run's area or time is spent, outputs unchanged | small commits; a report; outputs proven unchanged (section 5) |
 
 Research runs on main so that private data is only ever changed by code
 that has landed. It also ends "patching the tool while using it".
@@ -102,41 +102,41 @@ Run `uv sync` for the worktree's own `.venv`.
 
 ## 5. The gnome (tend)
 
-A tend session that CJ starts when he wants one. It roams the code for
-consistency and simplicity, one area per run, in its own worktree.
+A tend session that CJ starts when he wants one. It keeps the code and
+docs tidy, small, fast and true to what was decided: one area per run, in
+its own worktree, in no hurry to land.
 
-**May change:** internal consistency, error handling, duplication, types,
-dead code, naming, and moving code onto the golden path (one helper
-instead of several).
+**Lenses**, in any area: *tidiness* (style, naming, types, errors, docs
+drifted from the code); *simplification and pruning* (duplication, dead
+code, long functions as outlines, one helper instead of several);
+*performance* (time and memory of what runs often, measured before and
+after); *alignment* (ideas given up but still present, code no doc
+describes, decisions and rules not followed in practice).
 
-**May not change:** features, behaviour, CLI flags, file formats,
-dependencies, anything in a data folder, or docs beyond what its change
-makes wrong.
+**Changes** what the lenses find, behaviour unchanged, and docs where
+they are wrong. **Proposes** (roadmap item, or design doc when large)
+what changes behaviour, flags, formats or dependencies, removes a feature
+or tool, or changes a decision. **Never touches** a data folder.
 
-**Proves safety:**
-- tests and ruff, vulture and ty pass;
-- `sg baseline` (freeze before, compare after) shows rebuilt outputs
-  unchanged on synthetic data;
-- where a change touches web services, a recorded or cached answer shows
-  the same result.
+**Runs** on its own judgement: per finding it fixes, writes up, or hands
+a piece to a subagent or a session. It sizes the run first and stops at a
+sound point past that; keeps off files open branches change; commits
+small, one concern each; lands only at a Wednesday close.
 
-**Reports:** a short note per run: area, what changed, what it found but
-left (as a roadmap proposal), and what it would do next. It lands only at a
-Wednesday close.
+**Proves safety:** tests and linters pass; `sg baseline` (freeze, then
+compare) shows synthetic outputs unchanged; web changes match a cached
+answer; performance changes give numbers in the commit.
 
-**Areas, rotating** (the list grows from its own findings):
-1. Atomic writes for shared caches (temp file, then rename).
-2. Long functions as outlines (Composed Method; `homes.homes` is the
-   model).
-3. Type hints where the code is next touched; `ty` clean per package.
-4. Errors: no bare `except`, no silently swallowed failures, messages that
-   say what to do (`sg/common/status.py`).
-5. Duplicate parsing of the same thing, such as the two parish rules (once
-   the roadmap allows).
-6. GitHub URLs written by hand (README, CONTRIBUTING, the roadmap, code)
-   pinned through `version.source_url`, or made relative.
-7. Caches per checkout: `gazetteer/cache/` is partly ignored, so worktrees
-   run without main's. Map what each step reads; the roadmap has the move.
+**Reports:** area, changes, findings left (as proposals), next step.
+
+**Areas, rotating** (or a package; the list grows from its findings):
+1. Long functions as outlines (`homes.homes` is the model).
+2. Type hints where the code is next touched; `ty` clean per package.
+3. Errors: no bare `except` or swallowed failures (`sg/common/status.py`).
+4. Duplicate parsing, such as the two parish rules (once the roadmap allows).
+5. Hand-written GitHub URLs pinned via `version.source_url`, or relative.
+6. Alignment: decisions.md and retired glossary terms against the code.
+7. Performance: the slowest pipeline steps and server pages.
 
 ## 6. Commit messages
 

@@ -279,7 +279,8 @@ Every term in full, with the code that holds it and when it was settled.
   Before adding a second way, say why, or retire one (docs/working.md,
   section 1).
 - **Gnome** (2026-12-15): a tend session, one area of the code per run,
-  for consistency and simplicity, with outputs proven unchanged
+  for tidiness, simplicity, performance and alignment with what was
+  decided, with outputs proven unchanged
   (docs/working.md, section 5).
 - **Step status** (2026-12-16): how a pipeline step ended: ok, warned,
   skipped (with the reason) or failed (with the error). The distribution
