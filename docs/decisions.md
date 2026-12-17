@@ -59,28 +59,28 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   private `family.toml`; `examples/family.example.toml` shows the format;
   code holds no names.
 - **Data sources** (2026-11-08). GEDmatch, FTDNA and MyHeritage exports,
-  and raw data borrowed with recorded consent; MyHeritage's segments
-  arrive as chromosome-browser captures over a panel. Why: MyHeritage
-  crippled its bulk segment export.
+  raw data borrowed with recorded consent; MyHeritage's segments as
+  captures over a panel. Why: MyHeritage crippled its bulk export.
 - **Data by kind** (2026-12-14). Each kind of data has one home:
   reference and licensed data in the shared store, a family's own in its
   folder (data.md). Why: the shelf was copied between families and the
   genetic map sat among one family's downloads.
-- **Nothing private in the repository** (2026-12-14). Each family's data
-  folder and the shared store sit beside it, found through `family.toml`;
-  the `PRIVATE:` commit on `main` is retired, and hand-kept files are
-  backed up to a private cloud folder (privacy-workflow.md). Why: data
-  and code in one history needed a guard on every rebase and push.
+- **Nothing private in the repository** (2026-12-14). Family data folders
+  and the shared store sit beside it, found through `family.toml`, and
+  are backed up privately (privacy-workflow.md). Why: data and code in
+  one history needed a guard on every rebase and push.
 - **Jordnatur is an attribute** (2026-11-09), dated, not part of a farm's
   name; as a compound ("…Skattegård") it names a farm of its own.
 - **Gazetteer parish = congregation** (2026-11-10), identified by its
   Wikidata item for that era; archive, socken and town are separate
   entities, and a record the evidence cannot place stays at its archive
-  (design/congregations.md). Why: folding them lost Gränna's two
-  congregations.
+  (design/congregations.md). Why: folding them lost Gränna's two.
 - **Knowledge about sources in rule packs** (2026-12-16), refused whole
   when their self-test fails (rules(5)). Why: a renamed column or a new
   language should be a pack, not a release (design/distribution.md).
+- **Readers stay strict; intake makes readable copies** (2026-12-17),
+  UTF-8 and comma-separated, in `cache/intake/` (intake(1)). Why: one
+  place knows encodings, delimiters and zips; `input/` stays as received.
 
 ## Privacy and openness
 

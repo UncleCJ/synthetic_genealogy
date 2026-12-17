@@ -73,6 +73,13 @@ Every term in full, with the code that holds it and when it was settled.
   which headers each **field** goes by; a field is our name for a column
   (chrom, start), a **header** the file's own, in any spelling or
   language, compared without case or extra spaces.
+- **Intake** (2026-12-17): working out what the files in `input/` are,
+  by content and the formats' signatures, and drafting the accession
+  register and family.toml from them (intake(1)). It drafts; the user
+  confirms whose kit is whose.
+- **Readable copy** (2026-12-17): a received file as its reader takes it
+  (UTF-8, comma-separated, out of its zip), written by intake to
+  `cache/intake/`; the original in `input/` is never changed.
 - **Meiosis and crossover:** each person carries two copies of every
   chromosome, one from each parent. Making an egg or sperm, a parent's two
   copies pair up and swap stretches at a few points, the crossovers, and

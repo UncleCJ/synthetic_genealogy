@@ -156,7 +156,8 @@ Also for this waypoint:
   drafted as one subject.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
-  to the entry fields.
+  to the entry fields; one platform name for packs and the register
+  ("FamilyTreeDNA" against "FTDNA", which intake maps).
 - Source links: "how is this computed?" beside numbers and rules; the
   hard-coded GitHub URLs onto `version.source_url`.
 - The web client's per-source opt-in (`[network]`).
