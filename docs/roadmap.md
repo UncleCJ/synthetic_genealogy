@@ -72,6 +72,9 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   `sg/views/pages/`; output descriptions in `serve.py` from the writing
   step; the showcase check through the identity module;
   `research/README.md` to `docs/research-log.md`.
+- A synthetic family the whole pipeline runs on (kits from `vphase
+  synth`, a tree and `family.toml` to match), so `sg baseline` can prove
+  a tend run's outputs unchanged (working.md, section 5); now unrunnable.
 - Ways of working: one output per branch, one server listing them, the
   web caches out of the repository into the shared store so worktrees
   share them, an `.envrc` per worktree
