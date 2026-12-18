@@ -30,7 +30,6 @@ Not handled: Sveriges dödbok, the volume suffix in "Källeryd_AIIa3-296"
     sg volumes home            # where to find ancestors in their parents' household at birth
 """
 import csv
-import os
 import re
 import sys
 import unicodedata
@@ -39,7 +38,7 @@ from sg.records import gazetteer
 from sg.views import archivesview
 from sg.readers import gedcom_io
 from sg.records import homes
-from sg.common import identity
+from sg.common import atomic, identity
 from sg.common import lineage
 from sg.records import places
 from sg.readers import references
@@ -1243,10 +1242,7 @@ def _share(cfg, result):
     import pickle
     from sg.common import config
     p = config.path(cfg, SHARED)
-    tmp = p.with_name(p.name + ".tmp")
-    with open(tmp, "wb") as f:
-        pickle.dump(result, f)
-    os.replace(tmp, p)
+    atomic.write(p, pickle.dumps(result))
 
 
 def _main(argv):

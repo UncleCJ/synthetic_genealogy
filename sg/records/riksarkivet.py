@@ -32,7 +32,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from sg.common import web
+from sg.common import atomic, web
 
 OAI = "https://oai-pmh.riksarkivet.se/OAI/"
 API = "https://data.riksarkivet.se/api/records"
@@ -342,11 +342,9 @@ class Riksarkivet:
     def save(self):
         if self.cache_path:
             # sorted, so parallel sessions' new entries land apart and merge
-            self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False, indent=0,
-                                                  sort_keys=True),
-                                       encoding="utf-8")
-            self.inv_path.write_text(json.dumps(self.inv, ensure_ascii=False, separators=(",", ":")),
-                                     encoding="utf-8")
+            atomic.write(self.cache_path, json.dumps(self.cache, ensure_ascii=False, indent=0,
+                                                     sort_keys=True))
+            atomic.write(self.inv_path, json.dumps(self.inv, ensure_ascii=False, separators=(",", ":")))
 
     def volume(self, code, offline=False):
         """Reference code -> dict(code, years, note, images, viewer,

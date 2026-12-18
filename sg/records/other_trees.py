@@ -27,7 +27,7 @@ import urllib.parse
 from collections import Counter, defaultdict
 from datetime import date
 
-from sg.common import web
+from sg.common import atomic, web
 
 API = "https://api.wikitree.com/api.php"
 APP_ID = "synthetic_genealogy"
@@ -146,7 +146,7 @@ class WikiTree:
     def save(self):
         if self.calls:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps(self.cache, ensure_ascii=False, indent=0), encoding="utf-8")
+            atomic.write(self.path, json.dumps(self.cache, ensure_ascii=False, indent=0))
 
     def get(self, **params):
         q = urllib.parse.urlencode(sorted(params.items()))

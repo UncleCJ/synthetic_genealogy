@@ -28,7 +28,7 @@ import math
 import time
 from pathlib import Path
 
-from sg.common import web
+from sg.common import atomic, web
 from sg.views import maplayers as ml
 
 OSM_API = "https://api.openstreetmap.org/api/0.6/map.json?bbox={w},{s},{e},{n}"
@@ -57,7 +57,7 @@ def osm_around(folder, lat, lon, network=True):
     keep = {"elements": raw["elements"], "bbox": [s, w, n, e], "fetched": time.strftime("%Y-%m-%d"),
             "licence": "© OpenStreetMap contributors, ODbL"}
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(keep, ensure_ascii=False), encoding="utf-8")
+    atomic.write(path, json.dumps(keep, ensure_ascii=False))
     return keep
 
 

@@ -37,7 +37,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sg.common import config, rules, status, stepdeps, version, web
+from sg.common import atomic, config, rules, status, stepdeps, version, web
 
 # (name, command, what it does)
 STEPS = [
@@ -113,9 +113,7 @@ def _write(paths, text):
     """Replace each file whole (write a temporary file, then rename), so a
     reader never sees half a log."""
     for p in paths:
-        tmp = p.with_name(p.name + ".tmp")
-        tmp.write_text(text, encoding="utf-8")
-        os.replace(tmp, p)
+        atomic.write(p, text)
 
 
 # Steps that need a part of family.toml a family may not have: without it

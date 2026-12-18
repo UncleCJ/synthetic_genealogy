@@ -32,6 +32,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NotRequired, TypeAlias, TypedDict
 
+from sg.common import atomic
 from sg.common.config import ROOT, Config
 
 MANIFEST = ".pipeline_steps.json"
@@ -72,10 +73,7 @@ def load(cfg: Config) -> Manifest:
 
 
 def save(cfg: Config, manifest: Manifest) -> None:
-    p = manifest_path(cfg)
-    tmp = p.with_name(p.name + ".tmp")
-    tmp.write_text(json.dumps(manifest, ensure_ascii=False, indent=0), encoding="utf-8")
-    os.replace(tmp, p)
+    atomic.write(manifest_path(cfg), json.dumps(manifest, ensure_ascii=False, indent=0))
 
 
 # -- in the step's process ---------------------------------------------------------

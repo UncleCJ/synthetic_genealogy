@@ -30,7 +30,7 @@ import re
 import sys
 from pathlib import Path
 
-from sg.common import textfix, web
+from sg.common import atomic, textfix, web
 from sg.records import gazetteer as gz
 from sg.records import geonames, parish_names
 
@@ -58,8 +58,7 @@ class Cache:
 
     def save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.d, ensure_ascii=False, indent=0, sort_keys=True),
-                             encoding="utf-8")
+        atomic.write(self.path, json.dumps(self.d, ensure_ascii=False, indent=0, sort_keys=True))
 
 
 def _get(url, params, accept=None):

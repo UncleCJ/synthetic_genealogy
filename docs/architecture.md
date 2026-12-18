@@ -61,11 +61,11 @@ where a check says so.
   (`partial`) and earlier accessions.
 - `family_filter.py`: recognises the family's own kits in match lists and
   paintings, by whole name or kit.
-- `textfix.py`: repairs Swedish letters damaged by vendor exports
-  (mojibake, HTML entities).
+- `textfix.py`: repairs Swedish letters damaged by exports (mojibake, HTML entities).
 - `stepdeps.py`: what a pipeline step read (files, listings, databases,
   its modules), traced with an audit hook, so pipeline.py skips a step whose
   inputs are unchanged.
+- `atomic.py`: `write` replaces a file whole (temporary file, then rename).
 - `status.py`: how a step says it warned (`warn`), does not apply (`skip`)
   or failed (`fail`, with what to do), and how the pipeline reads that into
   the step's status (ok, warned, skipped, failed).

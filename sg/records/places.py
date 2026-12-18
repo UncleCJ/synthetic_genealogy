@@ -27,7 +27,7 @@ import urllib.parse
 from collections import Counter, deque
 from pathlib import Path
 
-from sg.common import web
+from sg.common import atomic, web
 from sg.readers import references
 
 API = "https://www.wikidata.org/w/api.php"
@@ -63,8 +63,7 @@ class Wikidata:
 
     def save(self):
         if self.cache_path:
-            self.cache_path.write_text(json.dumps(self.cache, ensure_ascii=False),
-                                       encoding="utf-8")
+            atomic.write(self.cache_path, json.dumps(self.cache, ensure_ascii=False))
 
     def api(self, **params):
         params["format"] = "json"

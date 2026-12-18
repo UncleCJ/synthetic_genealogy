@@ -72,9 +72,9 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   `sg/views/pages/`; output descriptions in `serve.py` from the writing
   step; the showcase check through the identity module;
   `research/README.md` to `docs/research-log.md`.
-- Ways of working: one output per branch, one server listing them, atomic
-  cache writes, the web caches out of the repository into the shared
-  store so worktrees share them, an `.envrc` per worktree
+- Ways of working: one output per branch, one server listing them, the
+  web caches out of the repository into the shared store so worktrees
+  share them, an `.envrc` per worktree
   ([design/branch-outputs.md](design/branch-outputs.md)); the first
   Wednesday close and `week/YYYY-Www` tags.
 - vphase ([UncleCJ/vphase](https://github.com/UncleCJ/vphase)): the 15
