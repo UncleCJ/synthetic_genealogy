@@ -133,9 +133,11 @@ Wednesday close.
    say what to do (`sg/common/status.py`).
 5. Duplicate parsing of the same thing, such as the two parish rules (once
    the roadmap allows).
-6. Links onto `version.source_url`: GitHub URLs written out by hand
-   (README, CONTRIBUTING, the roadmap, code) pinned to the version, or
-   made relative.
+6. GitHub URLs written by hand (README, CONTRIBUTING, the roadmap, code)
+   pinned through `version.source_url`, or made relative.
+7. Caches per checkout: `gazetteer/cache/` is in the repository, partly
+   ignored, so worktrees run without main's caches. Map what each step
+   reads; moving the caches is the roadmap's (Ways of working).
 
 ## 6. Commit messages
 
