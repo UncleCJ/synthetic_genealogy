@@ -341,7 +341,8 @@ references and residences: [records.md](records.md).
 - New segment lists: list them in `[[segment_exports]]` in the accession
   register, `notes/accessions.toml` (example: `examples/accessions.example.toml`); mark one-to-many
   files `partial` (and `same_selection` on the mother's, if the same
-  matches were looked up for her); give a newer segment list its
+  matches were looked up for her), each panel in a `group` of its own,
+  its pages as a list (`file = ["… 1.csv", "… 2.csv"]`); give a newer segment list its
   `earlier` one; name a match list of the same kit `match_list`
   (`kits.match_entries`). How donors
   download them: [myheritage-download.md](myheritage-download.md).

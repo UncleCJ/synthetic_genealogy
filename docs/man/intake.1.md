@@ -34,15 +34,24 @@ its content and drafts the wiring, in steps:
    or its zip entry's time, which the draft marks to check. Per kit (an
    FTDNA kit from the file name, a MyHeritage kit from the match IDs,
    else the donor's name) and kind of data, the newest export is used and
-   the one before it becomes `earlier`; MyHeritage's one-to-many
-   download (no match ID column) is an accession of its own, `partial`.
+   the one before it becomes `earlier`. A segment list over a panel is
+   `partial`: MyHeritage's one-to-many download (no match ID column), or
+   an FTDNA chromosome-browser file labelled after its date
+   (`B000001_Chromosome_Browser_Results_20260108 - paternal - 3.csv`).
+   Files whose names differ only by a page number at the end (`- 3`,
+   ` 3`) are the pages of one panel. A match list at most half the size
+   of another from the same day's download (the day in its name, else its
+   file time), with nine in ten of its matches in it, is a `subset`, a
+   filtered view such as FTDNA's paternal side, and is left out.
 5. **Draft:** `notes/accessions.toml` (one `[[segment_exports]]` per
-   kit, with its match list and earlier export) and `family.toml` (a
+   kit, with its match list and earlier export; one per panel, in a group
+   of its own, its pages as a list of files) and `family.toml` (a
    person per kit, the newest tree). A subject is a guess, named from the
    donor's name or the kit: the user says whose kit it is. A file the
    readers can't read as it is (not UTF-8, not comma-separated, a header
    below a title, inside a zip) gets a readable copy in `cache/intake/`,
-   which the draft names as `intake/<file>`: UTF-8, comma-separated, and
+   which the draft names as `intake/<file>` (a file it reads as it is goes
+   by its path in `input/`, subfolder included): UTF-8, comma-separated, and
    decimal commas with one or two decimals (Excel in a Swedish locale)
    as points.
 

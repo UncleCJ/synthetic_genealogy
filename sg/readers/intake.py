@@ -8,8 +8,9 @@ works out what each one is and drafts the wiring, in steps:
 2. sniff by content: encoding, delimiter, header row, xlsx, GEDCOM;
 3. identify through the rule packs' format signatures (rules.py);
 4. sort out versions: duplicates by content hash, dates from the content
-   or the file name, older exports of a kit as `earlier`, MyHeritage's
-   one-to-many download as `partial`;
+   or the file name, older exports of a kit as `earlier`, a segment list
+   over a panel (MyHeritage's one-to-many download, an FTDNA chromosome-
+   browser file named with a label) as `partial`, a filtered match list as `subset`;
 5. draft notes/accessions.toml and family.toml, and the readable copies
    (UTF-8, comma-separated) of files the readers can't read as they are.
 
@@ -55,11 +56,15 @@ PLATFORM = {"FamilyTreeDNA": "FTDNA", "MyHeritage": "MyHeritage"}
 # Rules whose readers take an xlsx as it is (ftdna_io._table, myheritage_io.read_match_list).
 XLSX_READ = {"ftdna-segments", "myheritage-match-list"}
 _FTDNA_NAME = re.compile(r"^([^_\s]+)_(Chromosome_Browser_Results|Family_Finder_Matches)_")
+# a chromosome-browser download over a panel, labelled after its date:
+# "B000001_Chromosome_Browser_Results_20260108 - paternal - 3"
+_FTDNA_PANEL = re.compile(r"^[^_\s]+_Chromosome_Browser_Results_\d{8}\s+-\s+(.+)$")
+_PAGE = re.compile(r"(?:\s+-)?\s+\d{1,3}$")     # "... - 3", "... 6": one page of a panel
 _NAME_DATE = re.compile(r"(?<!\d)(20\d\d)-?(\d\d)-?(\d\d)(?!\d)")
 _DECIMAL_COMMA = re.compile(r"^-?\d+,\d{1,2}$")    # "12,5"; "1,234" may be thousands
 
 Sort = Literal["text", "xlsx", "pdf", "html", "binary"]
-Role = Literal["newest", "earlier", "older", "partial", "duplicate", "unread"]
+Role = Literal["newest", "earlier", "older", "partial", "subset", "duplicate", "unread"]
 
 
 @dataclass
@@ -69,7 +74,13 @@ class Found:
     name: str                        # the file's own name
     data: bytes
     time: datetime.date | None       # the file's (or zip entry's) time
-    top: bool                        # directly in input/, so a reader can name it as it is
+    top: bool                        # directly in input/
+
+    @property
+    def path(self) -> str | None:
+        """Its path in input/, by which a reader can name it; None inside a zip."""
+        rel = self.origin.removeprefix("input/")
+        return None if " / " in rel else rel
 
 
 @dataclass
@@ -102,7 +113,7 @@ class Item:
     date: datetime.date | None = None
     date_from: str = ""
     role: Role = "unread"
-    copy_of: str | None = None       # the duplicate's original
+    copy_of: str | None = None       # the duplicate's original, or the subset's whole list
     target: str = ""                 # the name the draft uses, in the data folder
     copy: str | None = None          # cache/intake/<name>, when the reader needs a copy
 
@@ -113,9 +124,25 @@ class Item:
 
     @property
     def partial(self) -> bool:
-        """MyHeritage's one-to-many download: no match ID column."""
-        return (self.rule is not None and self.rule.id == "myheritage-segments"
-                and not any(self.rule.field(h) == "pair_id" for h in self.shape.headers))
+        """A segment list over a panel: MyHeritage's one-to-many
+        download (no match ID column), or an FTDNA chromosome-browser file
+        the user labelled after its date."""
+        if self.rule is None:
+            return False
+        if self.rule.id == "myheritage-segments":
+            return not any(self.rule.field(h) == "pair_id" for h in self.shape.headers)
+        return self.rule.id == "ftdna-segments" and _FTDNA_PANEL.match(self._stem) is not None
+
+    @property
+    def panel(self) -> str:
+        """A partial file's panel: its label (FTDNA) or name, less a page
+        number, so the pages of one panel go together."""
+        m = _FTDNA_PANEL.match(self._stem)
+        return _PAGE.sub("", m.group(1) if m else self._stem)
+
+    @property
+    def _stem(self) -> str:
+        return PurePosixPath(self.found.name).stem
 
 
 # ---- 1. unpack -------------------------------------------------------------
@@ -332,7 +359,9 @@ def _name_date(name: str) -> datetime.date | None:
 def versions(items: Sequence[Item]) -> None:
     """Duplicates by content hash; then, per kit and kind of data, the
     newest export and the ones before it. One-to-many downloads are
-    `partial`: each an accession of its own. Of identical files, the one in
+    `partial`: each panel an accession of its own. A filtered view of a
+    match list downloaded the same day is a `subset` (FTDNA's paternal
+    side). Of identical files, the one in
     input/ itself with the shortest name is the original."""
     same: dict[str, list[Item]] = defaultdict(list)
     for it in items:
@@ -343,14 +372,38 @@ def versions(items: Sequence[Item]) -> None:
             if it is not first:
                 it.role, it.copy_of = "duplicate", first.found.origin
     for group in kits(items).values():
+        _subsets([it for it in group if it.kind == "match list"])
         for kind in ("segment list", "match list", "tree"):
-            line = sorted((it for it in group if it.kind == kind and not it.partial),
+            line = sorted((it for it in group if it.kind == kind and not it.partial
+                           and it.role != "subset"),
                           key=lambda it: it.date or datetime.date.min, reverse=True)
             for i, it in enumerate(line):
                 it.role = "newest" if i == 0 else "earlier" if i == 1 else "older"
         for it in group:
             if it.partial:
                 it.role = "partial"
+
+
+def _subsets(lists: Sequence[Item]) -> None:
+    """Mark each match list that is a filtered view of another: at most half
+    its size, from the same day's download (the day in its name, else its
+    file time), and nine in ten of its matches in it. Not every row: a
+    match edited or added between the two downloads differs."""
+    def day(it: Item) -> datetime.date | None:
+        return _name_date(it.found.name) or it.found.time
+    names = {id(it): _match_names(it) for it in lists}
+    for it in lists:
+        mine = names[id(it)]
+        whole = [o for o in lists if o is not it and day(o) == day(it)
+                 and 2 * len(mine) <= len(names[id(o)]) and len(mine & names[id(o)]) >= 0.9 * len(mine)]
+        if whole and mine:
+            it.role, it.copy_of = "subset", max(whole, key=lambda o: len(names[id(o)])).found.origin
+
+
+def _match_names(it: Item) -> set[str]:
+    """A match list's matches by its first column: FTDNA's full name,
+    MyHeritage's match ID."""
+    return {r[0] for r in it.shape.rows[it.shape.header_row + 1:] if r and r[0]}
 
 
 def kits(items: Iterable[Item]) -> dict[tuple[str, str], list[Item]]:
@@ -373,10 +426,10 @@ def place(items: Sequence[Item]) -> None:
     the reader takes it as it is; else a readable copy in cache/intake/."""
     taken: set[str] = set()
     for it in items:
-        if it.rule is None or it.role == "duplicate":
+        if it.rule is None or it.role in ("duplicate", "subset"):
             continue
-        if it.found.top and _readable(it):
-            it.target = it.found.name
+        if it.found.path and _readable(it):
+            it.target = it.found.path
             continue
         suffix = ".ged" if it.kind == "tree" else ".csv"
         stem, n = PurePosixPath(it.found.name).stem, 1
@@ -441,7 +494,7 @@ def _q(value: str) -> str:
 def draft_register(items: Sequence[Item], today: datetime.date) -> str:
     """notes/accessions.toml: one [[segment_exports]] per kit's newest
     segment list (its match list and earlier export beside it), and one per
-    partial download."""
+    panel, its pages as a list of files."""
     out = [f"# The accession register, drafted by sg intake on {today} (intake(1)).",
            "# Review it: each subject is a guess, named from the file; say whose kit",
            "# it is in family.toml's [people]."]
@@ -459,13 +512,36 @@ def draft_register(items: Sequence[Item], today: datetime.date) -> str:
         elif mlist:
             out += ["", f"# {mlist.found.origin}: a {platform} match list without a segment list;",
                     "# the register lists a match list with its segment list (match_list = ...)."]
-        for it in (it for it in group if it.partial):
-            partial += ["", "[[segment_exports]]", f"platform = {_q(PLATFORM[platform])}",
-                    f"subject = {_q(subj)}", f"file = {_q(it.target)}",
-                    f"date = {_q(str(it.date))}{_from(it)}",
-                    "partial = true              # the matches selected in the browser only",
-                    f"# from {it.found.origin}"]
+        out += [f"# not used: {it.found.origin}, part of {it.copy_of} (the same day's download)"
+                for it in group if it.role == "subset"]
+        panels: dict[str, list[Item]] = defaultdict(list)
+        for it in group:
+            if it.partial:
+                panels[it.panel].append(it)
+        for name, pages in panels.items():
+            partial += ["", *_panel(platform, subj, name, pages)]
     return "\n".join(out + partial) + "\n"
+
+
+def _panel(platform: str, subj: str, name: str, pages: Sequence[Item]) -> list[str]:
+    """One panel's entry: a file, or its pages as a list, in its own
+    group so that panels of one kit aren't read as siblings."""
+    pages = sorted(pages, key=lambda it: _page_order(it.found.name))
+    last = max(pages, key=lambda it: it.date or datetime.date.min)
+    files = _q(pages[0].target) if len(pages) == 1 else \
+        "[\n" + "".join(f"    {_q(it.target)},\n" for it in pages) + "]"
+    out = ["[[segment_exports]]", f"platform = {_q(PLATFORM[platform])}",
+           f"subject = {_q(subj)}", f"file = {files}",
+           f"date = {_q(str(last.date))}{_from(last)}",
+           "partial = true              # the matches selected in the browser only",
+           f"group = {_q(f'{PLATFORM[platform]} ({name})')}"]
+    return out + [f"# from {it.found.origin}" for it in pages if it.found.origin != f"input/{it.target}"]
+
+
+def _page_order(name: str) -> tuple[str, int]:
+    """Pages in number order: 2 before 10."""
+    m = re.search(r"(\d{1,3})\D*$", name)
+    return (name[:m.start()], int(m.group(1))) if m else (name, 0)
 
 
 def _entry(platform: str, subj: str, segs: Item, mlist: Item | None,
@@ -495,6 +571,7 @@ def _by_kit(segs: Item, mlist: Item | None) -> bool:
     """An FTDNA kit the reader finds by its number: both exports under
     their own names in input/, the match list's carrying its date."""
     return (segs.kit is not None and mlist is not None and mlist.kit == segs.kit
+            and segs.found.top and mlist.found.top
             and segs.rule is not None and segs.rule.platform == "FamilyTreeDNA"
             and all(it.copy is None and _FTDNA_NAME.match(it.found.name) for it in (segs, mlist))
             and re.search(r"\d{4}-\d\d-\d\d", mlist.found.name) is not None)
@@ -600,13 +677,16 @@ def _what(it: Item) -> str:
         shape += f", header on line {s.header_row + 1}"
     if it.role == "duplicate":
         return f"{shape}; the same file as {it.copy_of}"
+    if it.role == "subset":
+        return f"{shape}; {it.kind}, part of {it.copy_of} (the same day's download); not used"
     if it.rule is None:
         near = f"; nearest {it.nearest} ({it.score:.0%})" if it.nearest and it.score else ""
         return f"{shape}; not recognised{near}"
     who = ", ".join(x for x in (it.kit and f"kit {it.kit}", it.donor and f"donor {it.donor!r}") if x)
     copy = f"; read as {it.copy}" if it.copy else ""
+    role = f"panel {it.panel!r}" if it.partial else it.role
     return (f"{shape}; {it.kind} ({it.rule.id}, {it.score:.0%}); "
-            f"{who + ', ' if who else ''}{it.date} from the {it.date_from}; {it.role}{copy}")
+            f"{who + ', ' if who else ''}{it.date} from the {it.date_from}; {role}{copy}")
 
 
 _DELIM = {",": "comma", ";": "semicolon", "\t": "tab"}

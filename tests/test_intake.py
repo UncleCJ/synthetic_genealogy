@@ -197,7 +197,8 @@ class TestIntake(unittest.TestCase):
              "match_list": "DNA Matches anna.xlsx", "match_list_date": "2026-01-10",
              "earlier": {"file": "intake/Anna_shared_segments_2021-01-31.csv", "date": "2021-01-31"}},
             {"platform": "MyHeritage", "subject": "anna-example",
-             "file": "intake/one_to_many.csv", "date": "2026-01-31", "partial": True},
+             "file": "intake/one_to_many.csv", "date": "2026-01-31", "partial": True,
+             "group": "MyHeritage (one_to_many)"},
         ])
 
     def test_family_draft(self):
@@ -254,7 +255,7 @@ class TestIntake(unittest.TestCase):
                for g, v in kits.load(cfg).items()}
         self.assertEqual(got, {"FTDNA": [("kit-b000001", 2, "2026-01-08")],
                                "MyHeritage": [("anna-example", 2, "2026-02-01")],
-                               "MyHeritage (selection)": [("anna-example", 2, "2026-01-31")]})
+                               "MyHeritage (one_to_many)": [("anna-example", 2, "2026-01-31")]})
         self.assertEqual(len(kits.match_entries(cfg)), 4)
 
     def test_unsafe_zip_member_refused(self):
@@ -267,3 +268,79 @@ class TestIntake(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+FTDNA_MATCHES = ("Full Name,Match Date,Relationship Range,Shared DNA,Longest Block,Matching Bucket\n"
+                 "Erik Example,1/8/2026,3rd Cousin - 5th Cousin,45.3,12.5,Paternal\n"
+                 "Åsa Example,12/2/2025,2nd Cousin - 4th Cousin,80,15.25,Maternal\n"
+                 "Bo Example,11/2/2025,4th Cousin - Remote Cousin,20,8,\n")
+
+
+def panels(folder: Path) -> None:
+    """A batch in a subfolder of input/: an FTDNA kit's full match list, a
+    filtered copy of it (the paternal side) and a panel over two
+    chromosome-browser pages, beside an older full export at the top."""
+    batch = folder / "input" / "batch 2026-01-08"
+    batch.mkdir(parents=True)
+    head = "Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
+    files = {
+        batch / "B000001_Family_Finder_Matches_2026-01-08_all.csv": FTDNA_MATCHES,
+        batch / "B000001_Family_Finder_Matches_2026-01-08_paternal.csv":
+            "".join(FTDNA_MATCHES.splitlines(keepends=True)[:2]).replace("12.5", "12.6"),   # edited since
+        batch / "B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 10.csv":
+            head + "Bo Example,3,1000000,9000000,8,1500\n",
+        batch / "B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 2.csv":
+            head + "Erik Example,1,1000000,9000000,12.5,2100\nBo Example,3,1000000,9000000,8,1500\n",
+        folder / "input" / "B000001_Chromosome_Browser_Results_20251101_all.csv": FTDNA_SEGMENTS,
+    }
+    for path, text in files.items():
+        path.write_text(text, encoding="utf-8")
+
+
+class TestPanels(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.data = Path(self._tmp.name) / "family"
+        panels(self.data)
+        self.draft = intake.run(self.data, TODAY)
+        self.by = {it.found.name: it for it in self.draft.items}
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_roles(self):
+        role = {n: it.role for n, it in self.by.items()}
+        self.assertEqual(role, {
+            "B000001_Family_Finder_Matches_2026-01-08_all.csv": "newest",
+            "B000001_Family_Finder_Matches_2026-01-08_paternal.csv": "subset",
+            "B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 10.csv": "partial",
+            "B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 2.csv": "partial",
+            "B000001_Chromosome_Browser_Results_20251101_all.csv": "newest",
+        })
+        self.assertEqual(self.by["B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 2.csv"]
+                         .panel, "Anna - paternal")
+
+    def test_a_subfolder_file_is_read_where_it_is(self):
+        self.assertEqual(intake.writes(self.data, self.draft)[:-2], [])    # no readable copies
+        reg = tomllib.loads(self.draft.register)["segment_exports"]
+        self.assertEqual(reg[0]["match_list"], "batch 2026-01-08/B000001_Family_Finder_Matches_2026-01-08_all.csv")
+
+    def test_one_entry_per_panel_pages_in_order(self):
+        reg = tomllib.loads(self.draft.register)["segment_exports"]
+        self.assertEqual(reg[1], {
+            "platform": "FTDNA", "subject": "kit-b000001", "date": "2026-01-08", "partial": True,
+            "group": "FTDNA (Anna - paternal)",
+            "file": ["batch 2026-01-08/B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 2.csv",
+                     "batch 2026-01-08/B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 10.csv"]})
+        self.assertIn("# not used: input/batch 2026-01-08/B000001_Family_Finder_Matches_2026-01-08_paternal.csv",
+                      self.draft.register)
+
+    def test_the_kits_load_a_panel_over_pages(self):
+        from sg.common import config, kits
+        intake.write_out(self.data, self.draft)
+        cfg = config.load(self.data / "family.toml")
+        got = {g: [(k["subject"], len(k["segs"]), k["partial"]) for k in v["children"]]
+               for g, v in kits.load(cfg).items()}
+        # Bo's segment stands on both pages and is kept once
+        self.assertEqual(got, {"FTDNA": [("kit-b000001", 2, False)],
+                               "FTDNA (Anna - paternal)": [("kit-b000001", 2, True)]})

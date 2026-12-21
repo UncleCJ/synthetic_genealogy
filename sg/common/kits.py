@@ -7,6 +7,7 @@ from __future__ import annotations
 import datetime
 import re
 from pathlib import Path
+from collections.abc import Callable, Sequence
 from typing import Any, NotRequired, TypedDict
 
 import pandas as pd
@@ -68,6 +69,16 @@ def segs_only_kit(cfg: Config, segs: pd.DataFrame, subject: str, platform: str,
                meta=mh.matches_from_segments(segs))
 
 
+def read_files(read: Callable[[Path, str], pd.DataFrame], D: Path,
+               files: str | Sequence[str], subject: str) -> pd.DataFrame:
+    """A segment list from one file, or from the pages of one panel (a
+    list of files): read alike, a segment on two pages kept once."""
+    if isinstance(files, str):
+        return read(D / files, subject)
+    return pd.concat([read(D / f, subject) for f in files], ignore_index=True) \
+        .drop_duplicates(subset=["match_key", "chrom", "start", "end"], ignore_index=True)
+
+
 def load(cfg: Config) -> dict[str, KitGroup]:
     """Kits by group: the platform, or "<platform> (selection)" for partial
     exports."""
@@ -77,12 +88,9 @@ def load(cfg: Config) -> dict[str, KitGroup]:
         subj, plat = e["subject"], e["platform"]
         if plat == "FTDNA" and "kit" in e:
             k = ftdna_kit(cfg, e["kit"], subj)
-        elif plat == "FTDNA":
-            k = segs_only_kit(cfg, ftdna_io.read_segments(D / e["file"], subj),
-                              subj, plat, e["date"])
-        elif plat == "MyHeritage":
-            k = segs_only_kit(cfg, mh.read_segments(D / e["file"], subj),
-                              subj, plat, e["date"])
+        elif plat in ("FTDNA", "MyHeritage"):
+            read = ftdna_io.read_segments if plat == "FTDNA" else mh.read_segments
+            k = segs_only_kit(cfg, read_files(read, D, e["file"], subj), subj, plat, e["date"])
         else:
             raise ValueError(f"unknown platform {plat}")
         # when each match was first seen (match_placement.first_seen): this
