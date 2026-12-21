@@ -46,6 +46,16 @@ class Web(unittest.TestCase):
         self.assertEqual((s.start.iloc[0], s.end.iloc[0], s.snps.iloc[0]), (118952100, 129027867, 5071))
         self.assertEqual(s.cM.iloc[1], 6.17)
 
+    def test_an_unquoted_comma_in_a_name(self):
+        # FTDNA's export doesn't quote a name with a comma: the extra field is the name's
+        (self.d / "comma.csv").write_text(
+            "Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
+            "Example, Anna,8,20000000,31000000,16.99,5134\n"
+            "Bo Test,1,1000000,9000000,12.5,2100\n", encoding="utf-8")
+        s = ftdna_io.read_segments(self.d / "comma.csv", "x")
+        self.assertEqual(list(s.match), ["Example, Anna", "Bo Test"])
+        self.assertEqual((s.chrom.iloc[0], s.cM.iloc[0]), ("8", 16.99))
+
     def test_titles_join_with_export(self):
         e = ftdna_io.read_matches(self.d / "export.csv", "x")
         self.assertEqual(e.match_key.iloc[0], "bo test")

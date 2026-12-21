@@ -19,11 +19,16 @@ the page's cell formats, so a pasted file comes out like an exported one,
 minus what the page does not show (match date, bucket). Pasted names carry a
 title ("Mr. "), as some exported names do (in "Full Name", or as the
 first name); the key drops it everywhere, so lists and segments join.
+FTDNA doesn't quote a name with a comma in it ("Example, Anna"): a row
+with more fields than the header gives the extra ones back to the name,
+the first column.
 
 Segments come out in the same columns as dnapainter_io assertions
 (subject, chrom, start, end, cM, snps, match) plus provenance, so both can
 be queried together.
 """
+import csv
+import io
 import re
 from pathlib import Path
 
@@ -100,7 +105,14 @@ def _table(path):
         from sg.readers.myheritage_io import xlsx_rows
         rows = xlsx_rows(path)
         return pd.DataFrame(rows[1:], columns=rows[0], dtype=str)
-    return pd.read_csv(path, encoding="utf-8-sig", dtype=str)
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    n = len(rows[0])
+    mended = io.StringIO()                 # read_csv as ever, on rows of the header's width
+    csv.writer(mended).writerows(
+        [",".join(r[:len(r) - n + 1]), *r[len(r) - n + 1:]] if len(r) > n else r for r in rows)
+    mended.seek(0)
+    return pd.read_csv(mended, dtype=str)
 
 
 def read_segments(path, subject):
