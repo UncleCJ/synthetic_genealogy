@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Matches per ancestor (mockup)</title>
+<style>
+:root{--ink:#24221f;--mute:#77716a;--line:#c9c3ba;--bg:#fbfaf7;--panel:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 20px 6px}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:12px}
+.bar{display:flex;gap:18px;align-items:center;padding:6px 20px 10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 10px;font:inherit;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.lbl{color:var(--mute);font-size:12px;margin-right:4px}
+main{display:flex;gap:16px;padding:0 20px 20px;align-items:flex-start}
+#tree{flex:0 0 auto;background:#fff;border:1px solid #e6e1d9;border-radius:8px}
+#panel{flex:1 1 320px;min-width:300px;max-width:460px;background:var(--panel);border:1px solid #e6e1d9;border-radius:8px;padding:12px 14px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+#panel h2{font-size:15px;margin:0 0 2px}
+#panel .addr{font:11px ui-monospace,Menlo,monospace;color:var(--mute);margin:2px 0 10px}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:6px 0 12px}
+.stats b{text-align:right}
+table{border-collapse:collapse;width:100%}
+td,th{padding:4px 4px;border-top:1px solid #eee;vertical-align:top;text-align:left}
+th{font-weight:600;color:var(--mute);font-size:11px;border-top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.m{cursor:default}
+tr.m:hover{background:#f4f1ea}
+tr.stated td{color:var(--mute)}
+.tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:8px;background:#eee;color:#555;margin-left:3px;white-space:nowrap}
+.tag.stop{background:var(--ink);color:#fff}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:4px}
+svg text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.box{cursor:pointer}
+.box:hover rect.bg{stroke:var(--ink)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 18px;color:var(--mute);font-size:12px;align-items:center}
+.legend svg{vertical-align:middle;margin-right:4px}
+.note{color:var(--mute);font-size:12px;margin-top:10px}
+</style></head>
+<body>
+<header>
+<h1>Matches per ancestor <span class="sub">mockup: the tree lens with a match-count overlay</span></h1>
+<div class="sub">Time runs to the right: the proband at the right, six generations. A bubble is the number of matches whose line passes through that ancestor. A ring on a join is the matches whose nearest common ancestors are that couple. Click an ancestor to list its matches; hover a match to see its line.</div>
+</header>
+<div class="bar">
+ <span><span class="lbl">Donor</span><span class="seg" id="donor"></span></span>
+ <span><span class="lbl">Matches</span><span class="seg" id="src"><button data-v="all" class="on">joined + stated</button><button data-v="tree">joined in the tree</button></span></span>
+</div>
+<main><svg id="tree"></svg><aside id="panel"></aside></main>
+<div class="legend">
+ <span><svg width="34" height="22"><circle cx="11" cy="11" r="10" fill="#469b44" opacity=".35"/><circle cx="11" cy="11" r="6.5" fill="#469b44"/></svg>matches through the ancestor: solid joined in the tree (weighed down under endogamy), pale stated by the researcher only</span>
+ <span><svg width="22" height="22"><circle cx="11" cy="11" r="8" fill="#fff" stroke="#24221f" stroke-width="1.4"/><text x="11" y="15" font-size="10" text-anchor="middle">2</text></svg>matches whose common ancestors are this couple (or this one person)</span>
+ <span><svg width="40" height="18"><rect x="1" y="2" width="38" height="14" rx="3" fill="#d2eed0" opacity=".4"/></svg>no match backs the ancestor yet</span>
+ <span><svg width="40" height="18"><rect x="1" y="2" width="38" height="14" rx="3" fill="none" stroke="#bbb" stroke-dasharray="3 3"/></svg>not in the tree</span>
+</div>
+<script>
+const D=__DATA__;
+const G=D.gens, MAX=G-1, RH=25, PAD=3, GAP=26;
+const COLW=[150,150,150,158,170,182];          // by generation
+const X=[];{let x=22;for(let g=MAX;g>=0;g--){X[g]=x;x+=COLW[g]+GAP;}}
+const W=X[0]+COLW[0]+8, H=(1<<MAX)*RH+16;
+const svg=document.getElementById('tree');svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+const NS='http://www.w3.org/2000/svg';
+const donors=[...new Set(D.matches.flatMap(m=>m.donors))].sort();
+let state={donor:'all',src:'all',sel:null,hover:null};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const col=c=>(D.col[c]||['#8f8a80','#eceae6']);
+function geom(c){const g=c.length,span=(1<<(MAX-g))*RH,idx=c?parseInt(c.replace(/F/g,'0').replace(/M/g,'1'),2):0;
+  return {x:X[g],y:8+idx*span+PAD/2,w:COLW[g],h:span-PAD,g};}
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||svg).appendChild(e);return e;}
+function years(p){if(!p)return'';const b=p.b||'',d=p.d||'';return b||d?`${b}–${d}`:'';}
+function shortName(n){n=String(n||'').replace(/\//g,'').replace(/\s*\(.*?\)\s*/g,' ').replace(/".*?"/g,'').replace(/\s+/g,' ').trim();return n;}
+function codes(){const r=[];for(let g=0;g<G;g++){let cs=[''];for(let i=0;i<g;i++)cs=cs.flatMap(c=>[c+'F',c+'M']);r.push(...cs);}return r;}
+const ALL=codes();
+
+function visible(){return D.matches.filter(m=>(state.donor==='all'||m.donors.includes(state.donor))&&(state.src==='all'||m.src==='tree'));}
+function through(m){const s=new Set();for(const c of m.codes)for(let i=0;i<=Math.min(c.length,MAX);i++)s.add(c.slice(0,i));return s;}
+function count(ms){
+  const t={},w={},st={},stop={},deep={};
+  for(const c of ALL){t[c]=0;w[c]=0;st[c]=0;}
+  for(const m of ms){
+    for(const c of through(m)){t[c]++;if(m.src==='tree')w[c]+=m.w;else st[c]++;}
+    if(m.couple&&m.via.length+1<=MAX) {const k='j:'+m.via;stop[k]=(stop[k]||0)+1;}
+    else if(!m.couple&&m.via.length<=MAX){const k='s:'+m.via;stop[k]=(stop[k]||0)+1;}
+    else{const k=m.via.slice(0,MAX);deep[k]=(deep[k]||0)+1;}
+  }
+  return {t,w,st,stop,deep};
+}
+function onPath(m,c){return m.codes.some(x=>x.startsWith(c)||c.startsWith(x)&&false);}
+function draw(){
+  svg.innerHTML='';
+  const ms=visible(),K=count(ms);
+  const hm=state.hover!=null?D.matches[state.hover]:null, hp=hm?through(hm):null;
+  // connectors
+  for(const c of ALL){if(c.length>=MAX)continue;const a=geom(c),f=geom(c+'F'),mo=geom(c+'M');
+    const xj=a.x-GAP/2, yf=f.y+f.h/2, ym=mo.y+mo.h/2, yc=a.y+a.h/2;
+    const lit=(p)=>hp&&hp.has(p);
+    el('path',{d:`M${f.x+f.w} ${yf}H${xj}V${yc}`,fill:'none',stroke:lit(c+'F')?col(c+'F')[0]:'#cfc9c0','stroke-width':lit(c+'F')?3:1.2});
+    el('path',{d:`M${mo.x+mo.w} ${ym}H${xj}V${yc}`,fill:'none',stroke:lit(c+'M')?col(c+'M')[0]:'#cfc9c0','stroke-width':lit(c+'M')?3:1.2});
+    el('path',{d:`M${xj} ${yc}H${a.x}`,fill:'none',stroke:lit(c+'F')||lit(c+'M')?'#24221f':'#cfc9c0','stroke-width':1.2});
+  }
+  // boxes
+  for(const c of ALL){
+    const p=c?D.anc[c]:D.proband,b=geom(c),[full,pale]=col(c);
+    const g=el('g',{class:'box'});g.onclick=()=>select(c);
+    if(!p){el('rect',{x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:'none',stroke:'#c4beb5','stroke-dasharray':'3 3'},g);continue;}
+    const n=K.t[c], dim=c&&n===0;
+    const onHover=hp&&hp.has(c), sel=state.sel===c;
+    g.setAttribute('opacity',hp&&!onHover?0.3:(dim?0.42:1));
+    el('rect',{class:'bg',x:b.x,y:b.y,width:b.w,height:b.h,rx:4,fill:c?pale:'#eef0f3',stroke:sel?'#24221f':(onHover?full:'transparent'),'stroke-width':sel?2:2},g);
+    el('rect',{x:b.x,y:b.y,width:4,height:b.h,rx:2,fill:c?full:'#8f8a80'},g);
+    if(c===''){summaryOnBox(g,b,ms);continue;}
+    const nm=shortName(p.nm),yr=years(p);
+    const big=b.h>=70, mid=b.h>=40;
+    if(big||mid){
+      const words=nm.split(' '),first=words.slice(0,-1).join(' ')||words[0],last=words.length>1?words[words.length-1]:'';
+      const cy=b.y+b.h/2, R=bubbleR(n,b);
+      const ty=big?cy-26:b.y+14;
+      if(big){
+        el('text',{x:b.x+b.w/2+2,y:ty,'text-anchor':'middle','font-size':13,'font-weight':600},g).textContent=clip(first,20);
+        el('text',{x:b.x+b.w/2+2,y:ty+15,'text-anchor':'middle','font-size':13},g).textContent=clip(last,20);
+        el('text',{x:b.x+b.w/2+2,y:ty+30,'text-anchor':'middle','font-size':11.5,fill:'#5a554f'},g).textContent=yr;
+        bubble(g,b.x+b.w/2+2,ty+30+R+8,n,K.w[c],K.st[c],full,R);
+      }else{
+        el('text',{x:b.x+10,y:b.y+15,'font-size':12,'font-weight':600},g).textContent=clip(first+' '+last,18);
+        el('text',{x:b.x+10,y:b.y+29,'font-size':11,fill:'#5a554f'},g).textContent=yr;
+        bubble(g,b.x+b.w-R-6,b.y+b.h/2,n,K.w[c],K.st[c],full,R);
+      }
+    }else{
+      el('text',{x:b.x+9,y:b.y+11,'font-size':10.5,'font-weight':600},g).textContent=clip(nm,24);
+      el('text',{x:b.x+9,y:b.y+20.5,'font-size':9.5,fill:'#5a554f'},g).textContent=yr;
+      if(n)bubble(g,b.x+b.w-11,b.y+b.h/2,n,K.w[c],K.st[c],full,Math.min(9,b.h/2-1));
+      if(K.deep[c])el('text',{x:b.x-3,y:b.y+b.h/2+3,'font-size':9,'text-anchor':'end',fill:'#24221f'},g).textContent='◂'+K.deep[c];
+    }
+  }
+  // stop rings
+  for(const k in K.stop){const kind=k[0],c=k.slice(2);
+    let x,y;
+    if(kind==='j'){const a=geom(c);x=a.x-GAP/2;y=a.y+a.h/2;}
+    else{const a=geom(c);x=a.x+a.w+6;y=a.y+a.h/2;if(c==='')continue;}
+    const small=c.length>=MAX-1, rr=small?6.5:8;
+    const r=el('g',{});
+    el('circle',{cx:x,cy:y,r:rr,fill:kind==='j'?'#fff':'#fffbe8',stroke:'#24221f','stroke-width':1.3},r);
+    el('text',{x,y:y+(small?3:3.5),'font-size':small?9:10,'text-anchor':'middle'},r).textContent=K.stop[k];
+  }
+}
+function clip(s,n){return s.length>n?s.slice(0,n-1)+'…':s;}
+function bubbleR(n,b){return Math.min(Math.max(n?7+3.2*Math.sqrt(n):0,0),b.h/2-4,26);}
+function bubble(g,x,y,n,w,st,colr,R){
+  if(!n)return;
+  el('circle',{cx:x,cy:y,r:R,fill:colr,opacity:.35},g);
+  const inner=R*Math.sqrt(Math.max(w,0)/n);
+  if(inner>0)el('circle',{cx:x,cy:y,r:inner,fill:colr},g);
+  el('text',{x,y:y+R*0.36,'text-anchor':'middle','font-size':Math.max(9,R*0.95),'font-weight':700,fill:'#1d1b18'},g).textContent=n;
+}
+function summaryOnBox(g,b,ms){
+  const f=ms.filter(m=>m.codes.every(c=>c.startsWith('F'))).length, mo=ms.filter(m=>m.codes.every(c=>c.startsWith('M'))).length;
+  const both=ms.length-f-mo;
+  const cx=b.x+b.w/2+2;let y=b.y+b.h/2-92;
+  el('text',{x:cx,y,'text-anchor':'middle','font-size':15,'font-weight':700},g).textContent=clip(shortName(D.proband.nm),22);
+  y+=72;el('text',{x:cx,y,'text-anchor':'middle','font-size':58,'font-weight':700,fill:'#2955bc'},g).textContent=ms.length;
+  y+=22;el('text',{x:cx,y,'text-anchor':'middle','font-size':12},g).textContent='matches placed';
+  for(const [l,v] of [['via the father',f],['via the mother',mo],['in the parents (siblings)',both],
+      ['joined in the tree',ms.filter(m=>m.src==='tree').length],['stated only',ms.filter(m=>m.src!=='tree').length]]){
+    y+=17;el('text',{x:cx,y,'text-anchor':'middle','font-size':11.5,fill:'#5a554f'},g).textContent=`${l}: ${v}`;}
+}
+function select(c){state.sel=c;history.replaceState(null,'',c?'#a='+c:'#');draw();panel();}
+function panel(){
+  const P=document.getElementById('panel'),c=state.sel??'',ms=visible();
+  const p=c?D.anc[c]:D.proband;
+  const list=ms.filter(m=>through(m).has(c)).sort((a,b)=>(+b.cM||0)-(+a.cM||0));
+  const stopsHere=m=>(m.couple&&m.via===c)||(!m.couple&&m.via===c);
+  const name=c?shortName(p?.nm):shortName(D.proband.nm);
+  let h=`<h2><span class="sw" style="background:${c?col(c)[0]:'#8f8a80'}"></span>${esc(name)} <span class="sub">${esc(years(p))}</span></h2>`;
+  h+=`<div class="addr">#a=${c||'(proband)'} · sel=lineage:${c||''}* · ${c?'code '+c:'the proband'}</div>`;
+  const tw=list.filter(m=>m.src==='tree'),st=list.length-tw.length,ws=tw.reduce((s,m)=>s+m.w,0);
+  h+=`<div class="stats"><b>${list.length}</b><span>matches through ${c?'this ancestor':'any ancestor'}</span>`+
+     `<b>${tw.length}</b><span>joined in the tree (weighed ${ws.toFixed(1)})</span><b>${st}</b><span>stated only, not yet joined</span>`+
+     (c?`<b>${list.filter(stopsHere).length}</b><span>end here (this couple or person)</span>`:'')+`</div>`;
+  h+=`<table><tr><th>Match, where its line ends</th><th class="n">cM</th></tr>`;
+  for(const m of list){
+    const end=m.couple?m.codes.join(' + '):m.codes[0];
+    h+=`<tr class="m ${m.src==='tree'?'':'stated'}" data-i="${m.id}"><td>${esc(m.name)}<br><span class="tag">${esc(m.plat)}</span>`+
+       m.donors.map(d=>`<span class="tag">${esc(d)}</span>`).join('')+
+       `<br><span class="sub">ends at ${esc(end)}${m.mrca?' ('+esc(shortName(m.mrca))+')':''}${stopsHere(m)?' <span class="tag stop">here</span>':''} · ${esc(m.kind)}${m.endo?` · endogamy at ${esc(m.endo)}, weight ${m.w.toFixed(2)}`:''}${m.differs?` <span class="tag" style="background:#fde2c8">stated ${esc(m.differs)}</span>`:''}</span></td>`+
+       `<td class="n">${esc(m.cM)}</td></tr>`;
+  }
+  h+=`</table><p class="note">Every row is one match, counted once per line under pedigree collapse. A line that ends beyond six generations shows as ◂n at the left edge.</p>`;
+  P.innerHTML=h;
+  P.querySelectorAll('tr.m').forEach(tr=>{tr.onmouseenter=()=>{state.hover=+tr.dataset.i;draw();};tr.onmouseleave=()=>{state.hover=null;draw();};});
+}
+// controls
+const dseg=document.getElementById('donor');
+for(const v of ['all',...donors]){const b=document.createElement('button');b.textContent=v==='all'?'all donors':v;b.dataset.v=v;if(v==='all')b.className='on';dseg.appendChild(b);}
+for(const [id,key] of [['donor','donor'],['src','src']])document.getElementById(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;state[key]=v;
+  e.currentTarget.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));draw();panel();};
+const m0=location.hash.match(/a=([FM]*)/);state.sel=m0?m0[1]:'';
+draw();panel();
+</script></body></html>

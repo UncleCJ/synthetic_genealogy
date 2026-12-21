@@ -1,0 +1,96 @@
+<style>
+#ped .p{position:relative}
+#mo-bar{display:flex;gap:10px;align-items:center;margin:4px 0 8px;font-size:12px;color:var(--mut)}
+#mo-bar button{font:inherit;border:1px solid var(--line);background:var(--card);color:inherit;border-radius:12px;padding:2px 10px;cursor:pointer}
+#mo-bar button.on{background:#24221f;color:#fff;border-color:#24221f}
+.mo-b{position:absolute;right:4px;top:50%;transform:translateY(-50%);cursor:pointer;line-height:0}
+.mo-b text{font:700 11px system-ui,sans-serif}
+#ped .p.mo-fade{opacity:.42}
+#ped.mo-hl .p{opacity:.28}#ped.mo-hl .p.mo-on{opacity:1;outline:2px solid #24221f;outline-offset:1px}
+.mo-ring{position:absolute;left:50%;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:#fff;border:1.4px solid #24221f;
+ font:10px/14px system-ui,sans-serif;text-align:center;color:#24221f;z-index:2;pointer-events:none;box-sizing:border-box}
+.mo-ring.j{top:-19px}.mo-ring.s{bottom:-12px;background:#fffbe8}
+.mo-deep{position:absolute;left:5px;top:-15px;font:10px system-ui,sans-serif;color:var(--mut)}
+#mo-panel{position:fixed;right:14px;top:60px;bottom:14px;width:380px;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;
+ box-shadow:0 6px 24px rgba(0,0,0,.12);padding:10px 12px;overflow:auto;font-size:12.5px;z-index:20;display:none}
+#mo-panel h3{margin:0 0 2px;font-size:14px}#mo-panel .x{float:right;cursor:pointer;border:0;background:none;font-size:16px;color:var(--mut)}
+#mo-panel table{border-collapse:collapse;width:100%}#mo-panel td{padding:4px 3px;border-top:1px solid var(--line);vertical-align:top}
+#mo-panel td.n{text-align:right;white-space:nowrap}#mo-panel tr:hover{background:rgba(0,0,0,.04)}
+#mo-panel .s{color:var(--mut)}#mo-panel .stated td{color:var(--mut)}
+#mo-panel .tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:8px;background:rgba(0,0,0,.07);margin-right:3px}
+#mo-panel .tag.here{background:#24221f;color:#fff}
+</style>
+<script>
+(()=>{
+const O=__OVERLAY__;
+let on=true,donor='all',sel=null;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const vis=()=>O.matches.filter(m=>donor==='all'||m.donors.includes(donor));
+const thru=(m,cs)=>cs.some(c=>m.codes.some(x=>x.startsWith(c)));
+const stopAt=m=>m.couple?['j',m.via]:['s',m.via];
+const colOf=cs=>O.col[cs.find(c=>c)]||'#8f8a80';
+function bubble(n,w,col){const R=Math.min(7+3*Math.sqrt(n),15),r=R*Math.sqrt(Math.max(w,0)/n),S=2*R+2;
+  return `<svg width="${S}" height="${S}"><circle cx="${R+1}" cy="${R+1}" r="${R}" fill="${col}" opacity=".35"/>`+
+   (r>0?`<circle cx="${R+1}" cy="${R+1}" r="${r}" fill="${col}"/>`:'')+`<text x="${R+1}" y="${R+4.8}" text-anchor="middle" fill="#1d1b18">${n}</text></svg>`;}
+function clear(){document.querySelectorAll('.mo-b,.mo-ring,.mo-deep').forEach(e=>e.remove());
+  document.querySelectorAll('#ped .p').forEach(e=>{e.classList.remove('mo-fade','mo-on');e.style.paddingRight='';});}
+function decorate(){
+  clear();if(!on)return;
+  const ms=vis(),boxes=[...document.querySelectorAll('#ped .p[data-id]')];
+  const top=Math.min(...boxes.map(b=>b.getBoundingClientRect().top));
+  for(const b of boxes){
+    const cs=O.codes[b.dataset.id];if(!cs)continue;
+    const list=ms.filter(m=>thru(m,cs)),n=list.length;
+    if(!n){b.classList.add('mo-fade');continue;}
+    const w=list.filter(m=>m.src==='tree').reduce((s,m)=>s+m.w,0);
+    const el=document.createElement('span');el.className='mo-b';el.innerHTML=bubble(n,w,colOf(cs));
+    el.title=`${n} matches through ${cs.filter(Boolean).join(' ')||'the proband'}: click to list them`;
+    el.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();sel=b.dataset.id;panel();},true);
+    b.appendChild(el);b.style.paddingRight=(2*Math.min(7+3*Math.sqrt(n),15)+8)+'px';
+    // rings: matches ending at this person (s) or at this person's parents as a couple (j)
+    const s=list.filter(m=>!m.couple&&cs.includes(m.via)).length, j=list.filter(m=>m.couple&&cs.includes(m.via)).length;
+    if(j){const r=document.createElement('span');r.className='mo-ring j';r.textContent=j;b.appendChild(r);}
+    if(s&&!cs.includes('')){const r=document.createElement('span');r.className='mo-ring s';r.textContent=s;b.appendChild(r);}
+    // lines going on above the top row
+    if(Math.abs(b.getBoundingClientRect().top-top)<2&&b.dataset.id!==O.root){
+      const d=list.filter(m=>m.codes.some(x=>cs.some(c=>x.startsWith(c)&&x.length>c.length+(m.couple?0:0)))&&!(m.couple?cs.includes(m.via):cs.includes(m.via))).length;
+      if(d){const t=document.createElement('span');t.className='mo-deep';t.textContent='▴'+d+' further up';b.appendChild(t);}
+    }
+  }
+}
+function panel(){
+  const P=document.getElementById('mo-panel');if(!sel){P.style.display='none';return;}
+  const cs=O.codes[sel]||[],box=document.querySelector(`#ped .p[data-id="${CSS.escape(sel)}"] .nm`);
+  const list=vis().filter(m=>thru(m,cs)).sort((a,b)=>(+b.cM||0)-(+a.cM||0));
+  const tw=list.filter(m=>m.src==='tree');
+  let h=`<button class="x" title="close">×</button><h3>${box?box.textContent:esc(sel)}</h3><div class="s">${esc(cs.filter(Boolean).join(' ')||'the proband')} · ${list.length} matches, ${tw.length} joined in the tree, ${list.length-tw.length} stated only</div><table>`;
+  for(const m of list){const here=cs.includes(m.via);
+    h+=`<tr data-i="${m.id}" class="${m.src==='tree'?'':'stated'}"><td>${esc(m.name)}<br><span class="tag">${esc(m.plat)}</span>${m.donors.map(d=>`<span class="tag">${esc(d)}</span>`).join('')}`+
+      `<br><span class="s">ends at ${esc(m.codes.join(' + '))}${here?' <span class="tag here">here</span>':''} · ${esc(m.kind)}${m.endo?` · endogamy at ${esc(m.endo)}, weight ${m.w.toFixed(2)}`:''}${m.differs?` · <span class="tag" style="background:#fde2c8">stated ${esc(m.differs)}</span>`:''}</span></td><td class="n">${esc(m.cM)}</td></tr>`;}
+  P.innerHTML=h+'</table>';P.style.display='block';
+  P.querySelector('.x').onclick=()=>{sel=null;panel();};
+  const ped=document.getElementById('ped');
+  P.querySelectorAll('tr[data-i]').forEach(tr=>{const m=O.matches[+tr.dataset.i];
+    tr.onmouseenter=()=>{ped.classList.add('mo-hl');document.querySelectorAll('#ped .p[data-id]').forEach(b=>{const c=O.codes[b.dataset.id]||[];
+      b.classList.toggle('mo-on',c.some(x=>m.codes.some(y=>y.startsWith(x))));});};
+    tr.onmouseleave=()=>{ped.classList.remove('mo-hl');document.querySelectorAll('#ped .mo-on').forEach(b=>b.classList.remove('mo-on'));};});
+}
+function setup(){
+  const ped=document.getElementById('ped');if(!ped)return setTimeout(setup,100);
+  const bar=document.createElement('div');bar.id='mo-bar';
+  const donors=[...new Set(O.matches.flatMap(m=>m.donors))].sort();
+  bar.innerHTML=`<button data-k="on" class="on">DNA matches per ancestor</button><span>donor</span>`+
+    ['all',...donors].map(d=>`<button data-k="d" data-v="${esc(d)}" class="${d==='all'?'on':''}">${esc(d==='all'?'all':d)}</button>`).join('')+
+    `<span>· bubble: matches through the ancestor (solid joined, pale stated) · ring above a box: matches ending at its parents · fading: no match yet</span>`;
+  ped.parentNode.insertBefore(bar,ped);
+  bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.k==='on'){on=!on;b.classList.toggle('on',on);if(!on){sel=null;panel();}}
+    else{donor=b.dataset.v;bar.querySelectorAll('[data-k=d]').forEach(x=>x.classList.toggle('on',x===b));if(sel)panel();}
+    decorate();};
+  const P=document.createElement('aside');P.id='mo-panel';document.body.appendChild(P);
+  new MutationObserver(()=>decorate()).observe(ped,{childList:true});
+  decorate();
+}
+setup();
+})();
+</script>

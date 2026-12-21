@@ -250,7 +250,7 @@ Open from before:
   against an expected one (a branch with many tested descendants draws
   more matches), drawn lighter as derived. A mockup drew the same
   overlay on the family page's pedigree and on a six-generation tree
-  running right (decisions.md, Visual vocabulary); on the family page the
+  running right (`experiments/match_counts/`) (decisions.md, Visual vocabulary); on the family page the
   top row's rings and marks for lines going further up crowd it.
 
 ### The genome lens

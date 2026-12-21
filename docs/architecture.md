@@ -371,8 +371,8 @@ Pages made of lenses on one focus; what each page shows is in
   reads them in two passes (Apple Vision for lines and print, TrOCR for
   handwriting), `rows.py` and `table.py` read the people's rows from the
   text (shelf(1), rows(1), table(1), sweep(1)); its README has the setup.
-- `experiments/`: research runs on the simulator, kept to rerun and
-  learn from, not pipeline steps (genetics.md, "Sparse regimes").
+- `experiments/`: simulator runs and view mockups to rerun and learn
+  from, not pipeline steps (genetics.md "Sparse regimes", design/views.md).
 - `baseline.py`: freezes the output tables and diffs a later run against
   them, so a refactor that should change nothing can show that it doesn't.
 - `tests/`: unit tests on synthetic data only, so they run without private
