@@ -248,7 +248,10 @@ Open from before:
   step on the family page's four generations; later, per donor in a
   frame, depth past four (a printable page wants six), and the count
   against an expected one (a branch with many tested descendants draws
-  more matches), drawn lighter as derived.
+  more matches), drawn lighter as derived. A mockup drew the same
+  overlay on the family page's pedigree and on a six-generation tree
+  running right (decisions.md, Visual vocabulary); on the family page the
+  top row's rings and marks for lines going further up crowd it.
 
 ### The genome lens
 

@@ -51,10 +51,8 @@ A reversed decision gets a new entry, and the old one "superseded by …".
 
 ## Evidence and data
 
-- **Assertions, not edits** (2026-11-10). Store assertions with
-  provenance, never edits to the master data. Designs for retraction,
-  accession comparison and epistemic kinds:
-  [design/assertions.md](design/assertions.md).
+- **Assertions, not edits** (2026-11-10), with provenance, never edits
+  to the master data ([design/assertions.md](design/assertions.md)).
 - **family.toml** (2026-11-08). Family-specific settings come from the
   private `family.toml`; `examples/family.example.toml` shows the format;
   code holds no names.
@@ -84,8 +82,7 @@ A reversed decision gets a new entry, and the old one "superseded by …".
 
 ## Privacy and openness
 
-- **Generic examples** (2026-11-08). Public documents use generic
-  examples only.
+- **Generic examples** (2026-11-08) only, in every public document.
 - **Taint** (2026-12-14). Names and kit ids from a family's data are kept
   out of everything committed by a check (`sg taint`), not by care alone.
 - **Open by default** (2026-12-14). Whatever the public build's rules let
@@ -107,7 +104,10 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   the public, differing by what the build lets in (licence, living, DNA;
   site(1)). Why: no backend, and the rules are filters, not scrubbing.
 - **Visual vocabulary** (2026-11-13). One grammar of time, spans and
-  certainty for every page (views.md).
+  certainty for every page (views.md). Trees run older-first: down with
+  equal boxes where the focus is walked, right with halving boxes for an
+  overview past four generations (2026-12-21); an overlay draws the same
+  on both, or it is a lens.
 
 ## Ways of working
 
