@@ -113,7 +113,8 @@ Also for this waypoint:
   old maps placed; the chosen layers in the address (maplayers(1)).
 - The family page: the person as a life narrative, references tied to
   the claims they support, the union web at a date, relation evidence
-  for marriages, the context of a life, the tree on a time axis.
+  for marriages, the context of a life, the tree on a time axis, match
+  counts on the pedigree as an overlay leading into the match list.
 - Archives that are not parishes: census, court, tax and military
   creators kept apart from the parish list, their volumes found at
   Riksarkivet (`sg gazetteer creators` began the table); the general

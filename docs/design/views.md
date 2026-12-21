@@ -230,6 +230,25 @@ Open from before:
 - **Spreading the mesh:** drawing the tree on a time axis rather than
   by generation, so the drift shows (a cousin's children can be older
   than the proband); the household lifelines are the local first step.
+- **Match counts on the pedigree** (proposed 2026-12-21, after a
+  genealogical society's tool that colours a printed pedigree by how
+  many matches pass through each ancestor): an overlay on the tree lens,
+  not a lens of its own; it asks how many matches back each ancestor,
+  where the genome lens's ancestor focus asks where their DNA lies. The
+  counts come from the placed matches' lineage codes, not from paths
+  listed by hand. Per ancestor two numbers: the matches passing through,
+  and those whose `via` node is this couple (k for 2k, 2k+1), drawn on
+  the couple's join. Counted per path, so pedigree collapse and matches
+  with several paths add up as on the pedigree itself. In the shared
+  vocabulary: the box keeps its lineage colour, the count is a bubble,
+  an ancestor no match backs fades, weak or rejected placements and
+  declared endogamy count lighter. Clicking a count selects those
+  matches by lineage code (`sel=`), with a context link to the genome
+  lens's ancestor focus: the tree as a way into the match list. First
+  step on the family page's four generations; later, per donor in a
+  frame, depth past four (a printable page wants six), and the count
+  against an expected one (a branch with many tested descendants draws
+  more matches), drawn lighter as derived.
 
 ### The genome lens
 
