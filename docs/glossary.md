@@ -83,6 +83,9 @@ Every term in full, with the code that holds it and when it was settled.
 - **Masked value** (2026-12-22): a value's form without its content,
   letters as `a` and digits as `9` (intake(1)). The distribution design's
   "shape"; in intake a *shape* is what sort of file it is.
+- **Fingerprint** (2026-12-22): a short hash naming a problem in a report,
+  the same for everyone who has it (report(1)). Not the pipeline's
+  fingerprint of a step's inputs, which tells whether they changed.
 - **Unlock map** (2026-12-22): which views and pipeline steps a family's
   files make possible, and which kind of file would add the most
   (check(1)); read from the pipeline's own requirements (`NEEDS`).

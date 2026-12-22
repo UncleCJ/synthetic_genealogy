@@ -40,7 +40,7 @@ The library is the package `sg/`, one subpackage per section below:
 `sg/common`, `sg/readers`, `sg/genetics` (with `simulate`), `sg/records`,
 `sg/store`, `sg/views`, and `sg/vphase`; modules import each other as
 `from sg.records import volumes`. Beside the subpackages sit the runners
-(`pipeline.py`, `check.py`, `serve.py`, `backup.py`, `research_log.py`,
+(`pipeline.py`, `check.py`, `report.py`, `serve.py`, `backup.py`, `research_log.py`,
 `baseline.py`) and `cli.py`, the `sg` command: `sg volumes home …` runs
 `sg/records/volumes.py`, one name per man page (`sg` lists them). `uv
 sync` installs the package editable into `.venv`, so the command and the

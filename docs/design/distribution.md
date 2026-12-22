@@ -144,8 +144,9 @@ When a file matches no signature, or matches poorly:
    next run just works.
 3. **Report the shape.** The report carries the unknown file's description: type,
    encoding, delimiter, column headers, row count, and the shapes of a few values
-   (section 5). Column headers are names of fields, not of people, so they go by
-   default. Values go only as opt-in examples. For HTML, the tag and class skeleton,
+   (section 5). Column headers go with the words the shipped packs don't know masked,
+   and in full only when the user asks: cluster exports have people as headers
+   (settled 2026-12-22). Values go only as opt-in examples. For HTML, the tag and class skeleton,
    without text.
 4. **Or draft it with an assistant of their own.** For an unknown file, `check` can
    also write a ready prompt: the file's shape, the pack schema, the self-test rule
@@ -182,7 +183,7 @@ with an optional zip of examples.
   ones go. Archive references are public. Names of people are not sent by default.
 
 Privacy: reports can carry special-category (DNA) data about third parties. Reports
-are kept outside the repo, deleted after a fixed period (90 days?), and nothing from
+are kept outside the repo, deleted once the problem is fixed and after 90 days at most, and nothing from
 them goes into commits. `sg taint` applies as before. The README says this before
 anyone sends anything.
 
@@ -443,10 +444,10 @@ version and a doc without being asked.
 
 ## Open questions for CJ
 
-1. Reports by email only, or also a GitHub issue form for users who have accounts?
+1. Settled 2026-12-22: reports by email only for now, to the address in report(1).
 2. Triaging reports fits none of the five kinds of work. Is it a sixth kind
    ("support"), or research on someone else's data, which then needs a rule of its own?
-3. How long are reports kept: 90 days, or until fixed?
+3. Settled 2026-12-22: reports are kept until the problem is fixed, 90 days at most.
 4. Shared OCR cache of public volumes: worth asking Riksarkivet about now?
 5. Which languages: Swedish first, English, or both from the start?
 6. Does Windows OCR earn an explore session, or is "OCR needs a Mac, or is slow"

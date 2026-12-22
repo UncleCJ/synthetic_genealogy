@@ -1,0 +1,289 @@
+"""A report to send when something didn't work, or a file wasn't recognised.
+
+    sg report                 # the configured family's
+    sg report DATA_DIR        # that data folder's
+    sg report --headers       # with the unknown files' column headers in full
+
+It writes one plain-text file, output/report.txt, and prints it. Nothing
+is sent: the user reads it and emails it (ADDRESS), or doesn't. The tool's
+page: report(1); the design: docs/design/distribution.md, section 5.
+
+It holds the code's version and the system, how the pipeline's steps went
+(BUILD.json, pipeline(1)) and what the files in input/ are, each problem
+with a fingerprint: a short hash of what is wrong, the same for everyone
+who has it, so many reports of one problem count as one.
+
+A word goes into the report only when it is known not to be the family's:
+one of the code's own messages (`plain`), or of the shipped rule packs'
+headers (`known_header`). Any other is masked, letters as a and digits as
+9 (surprises.mask). Fingerprints are made from the masked text, so they
+can't be used to test for a name either.
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import errno
+import hashlib
+import json
+import mimetypes
+import os
+import platform
+import re
+import sys
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
+from functools import cache
+from pathlib import Path
+from typing import Any
+
+from sg.common import config, rules, version
+from sg.readers import intake, surprises
+
+ADDRESS = "cj.sveningsson+synthetic@gmail.com"
+DESCRIBED = 15            # forms of unknown file described; the rest by fingerprint
+_WORD = re.compile(r"[a-z][a-z._-]*[a-z]")
+_ERROR = re.compile(r"[A-Z][A-Za-z]*(?:Error|Exception|Interrupt|Exit)")
+_QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"|`[^`]*`|«[^»]*»")
+
+
+@dataclass(frozen=True)
+class Problem:
+    """Something to fix: its fingerprint, a line that names it, how many
+    files or steps have it, and what it looks like."""
+    kind: str                            # "step" or "file"
+    what: str
+    fingerprint: str
+    count: int = 1
+    looks: tuple[str, ...] = field(default=(), compare=False)
+
+
+def fingerprint(*parts: str) -> str:
+    """Eight characters that stand for a problem: the same parts, the same
+    fingerprint, on any computer."""
+    return hashlib.sha256("\n".join(parts).encode("utf-8")).hexdigest()[:8]
+
+
+# ---- only words that are ours ----------------------------------------------
+
+
+@cache
+def vocabulary() -> frozenset[str]:
+    """The lower-case words of the messages the code raises or gives as a
+    status, and of the system's own errors. Not of every string in the code:
+    it holds tables of first names and places."""
+    said = [os.strerror(n) for n in errno.errorcode]
+    for path in sorted((version.ROOT / "sg").rglob("*.py")):
+        for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Raise) or isinstance(n, ast.Call) and _is_status(n.func):
+                said += [c.value for c in ast.walk(n)
+                         if isinstance(c, ast.Constant) and isinstance(c.value, str)]
+    return frozenset(w for text in said for t in text.split() if _WORD.fullmatch(w := _bare(t)))
+
+
+def _is_status(func: ast.expr) -> bool:
+    """status.warn(...), status.skip(...) or status.fail(...)."""
+    return (isinstance(func, ast.Attribute) and func.attr in ("warn", "skip", "fail")
+            and isinstance(func.value, ast.Name) and func.value.id == "status")
+
+
+def _bare(token: str) -> str:
+    return token.strip(".,;:!?()[]{}<>-'\"`")
+
+
+def plain(message: str) -> str:
+    """A message with only the code's own words left: a name, a path, a
+    number and anything quoted are masked."""
+    def one(m: re.Match[str]) -> str:
+        bare = _bare(m[0])
+        ours = _ERROR.fullmatch(bare) or (_WORD.fullmatch(bare) and bare in vocabulary())
+        return m[0] if ours else _short(m[0])
+    return re.sub(r"\S+", one, _QUOTED.sub(lambda m: re.sub(r"\s+", "_", _short(m[0])), message))
+
+
+def _short(text: str) -> str:
+    """Masked, with runs as one: a name's length says nothing here."""
+    return re.sub(r"a+", "a", re.sub(r"9+", "9", surprises.mask(text)))
+
+
+@cache
+def _header_words() -> frozenset[str]:
+    shipped = rules.load([("shipped", rules.SHIPPED)]).rules
+    return frozenset(w for r in shipped for f, hs in r.columns.items()
+                     for h in (f, *hs) for w in re.findall(r"\w+", rules.fold(h)))
+
+
+def known_header(header: str) -> str:
+    """A header with only the shipped formats' own words left; the others
+    keep their length, so that two formats' unknown headers differ."""
+    return re.sub(r"\w+", lambda m: m[0] if rules.fold(m[0]) in _header_words()
+                  else surprises.mask(m[0]), " ".join(header.split()))
+
+
+# ---- the steps -------------------------------------------------------------
+
+
+def step_problems(build: Mapping[str, Any]) -> list[Problem]:
+    """The steps that failed, then the warnings, as BUILD.json has them."""
+    failed, warned = [], []
+    for s in build.get("steps", ()):
+        if s["status"] == "failed":
+            said = plain(s.get("error", ""))
+            failed.append(Problem("step", f"{s['name']} failed: {said}",
+                                  fingerprint("failed", s["name"], said)))
+        for said in dict.fromkeys(plain(w) for w in s.get("warnings", ())):
+            warned.append(Problem("step", f"{s['name']} warned: {said}",
+                                  fingerprint("warned", s["name"], said)))
+    return failed + warned
+
+
+# ---- the files -------------------------------------------------------------
+
+
+def file_problems(items: Iterable[intake.Item], known: Sequence[rules.Rule],
+                  headers: bool = False) -> list[Problem]:
+    """The tables and texts no format identifies, those of one form together,
+    the commonest first."""
+    seen: dict[str, Problem] = {}
+    counts: Counter[str] = Counter()
+    for it in _unknown(items):
+        p = _file_problem(it.shape, known, headers)
+        seen.setdefault(p.fingerprint, p)
+        counts[p.fingerprint] += 1
+    return [Problem("file", seen[f].what, f, n, seen[f].looks) for f, n in counts.most_common()]
+
+
+def _unknown(items: Iterable[intake.Item]) -> Iterator[intake.Item]:
+    return (it for it in items if it.rule is None and it.role != "duplicate"
+            and (it.shape.rows or it.shape.lines))
+
+
+def _file_problem(s: intake.Shape, known: Sequence[rules.Rule], headers: bool) -> Problem:
+    """An unknown file's fingerprint is its sort and its set of headers, the
+    signature a rule for it would have; without headers, its columns' forms."""
+    if not s.rows:
+        first = [_short(ln.strip()) for ln in s.lines if ln.strip()][:1]
+        return Problem("file", f"text, {s.encoding}", fingerprint("text", *first), looks=tuple(first))
+    t = surprises.table(s.rows, known)
+    names = [known_header(c.header) for c in t.columns if c.header]
+    said = [c.header for c in t.columns if c.header] if headers else names
+    forms = [" | ".join(dict.fromkeys(map(_short, c.masks))) or "empty" for c in t.columns
+             if c.header or not names]
+    mark = sorted({n.casefold() for n in names}) or [_short(c.masks[0]) if c.masks else "" for c in t.columns]
+    looks = [f"{n}: {f}" for n, f in zip(said or [f"column {i}" for i in range(1, len(forms) + 1)], forms)]
+    looks = looks[:surprises.MAX_COLUMNS]
+    if len(t.columns) > len(looks):
+        looks.append(f"and {len(t.columns) - len(looks)} more columns, their headers not shown")
+    if t.resembles:
+        looks.append(f"like {t.resembles.rule.id}"
+                     + (f", without {', '.join(t.resembles.missing)}" if t.resembles.missing else ""))
+    delimiter = f", {intake.DELIM[s.delimiter]}-separated" if s.delimiter else ""
+    return Problem("file", f"{s.sort}{', ' + s.encoding if s.encoding else ''}{delimiter}, "
+                           f"{len(t.columns)} columns", fingerprint(s.sort, *mark), looks=tuple(looks))
+
+
+def received(items: Sequence[intake.Item]) -> list[str]:
+    """How many files each shipped format identifies, and how many of each
+    other sort were not described."""
+    shipped = {r.id for r in rules.load([("shipped", rules.SHIPPED)]).rules}
+    known = Counter(it.rule.id if it.rule.id in shipped else "a rule pack of your own"
+                    for it in items if it.rule)
+    other = Counter(_suffix(it.found.name) for it in items
+                    if it.rule is None and it.role != "duplicate" and not (it.shape.rows or it.shape.lines))
+    return [f"{rule}: {n}" for rule, n in known.most_common()] + \
+           [f"not looked into, {suffix}: {n}" for suffix, n in other.most_common()]
+
+
+def _suffix(name: str) -> str:
+    """A file's type by its name, when it is a common one: anything else
+    after a dot may be part of a name."""
+    suffix = Path(name).suffix.lower()
+    return suffix if suffix in mimetypes.types_map else "other"
+
+
+# ---- the report ------------------------------------------------------------
+
+
+def write(folder: Path, headers: bool = False) -> str:
+    """The report on a data folder, as text."""
+    path = folder / "output" / "BUILD.json"
+    build = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    draft = intake.run(folder) if (folder / "input").is_dir() else None
+    items = draft.items if draft else []
+    steps = step_problems(build)
+    files = file_problems(items, draft.known if draft else (), headers)
+    subject = _subject(build, [*steps, *files])
+    parts = [_head(subject), _built(build), _section("Steps", _step_lines(build, steps)),
+             _section("Files received", received(items)),
+             _section("Files not recognised", _file_lines(files))]
+    return "\n\n".join("\n".join(p) for p in parts) + "\n"
+
+
+def _subject(build: Mapping[str, Any], problems: Sequence[Problem]) -> str:
+    first = problems[0].fingerprint if problems else "none"
+    label = build["code"]["label"] if build else version.current().label
+    return f"sg report {label} {build.get('status', 'not-run')} {first}"
+
+
+def _head(subject: str) -> list[str]:
+    return [f"To: {ADDRESS}", "    (yes, the plus and what follows it are part of the address)",
+            f"Subject: {subject}", "",
+            "Nothing has been sent. Read this through, then email it if you like, as text",
+            "or as an attachment. Letters shown as a and digits as 9 stand for something of",
+            "yours that was left out. Anything you add yourself, such as what you were",
+            "trying to do, helps; leave out other people's names and DNA. Reports are deleted",
+            "once the problem is fixed, and after 90 days at most."]
+
+
+def _built(build: Mapping[str, Any]) -> list[str]:
+    now = {"os": platform.platform(), "python": platform.python_version()}
+    system = build.get("system", now)
+    code = build["code"] if build else version.current().as_dict()
+    return ["Version", "", f"  code: {code['label']}" + ("" if code["pinned"] else " (not on GitHub)"),
+            *(f"  {k}: {v}" for k, v in system.items())]
+
+
+def _section(title: str, lines: Sequence[str]) -> list[str]:
+    return [title, "", *(f"  {ln}" for ln in lines or ["none"])]
+
+
+def _step_lines(build: Mapping[str, Any], problems: Sequence[Problem]) -> list[str]:
+    if not build:
+        return ["the pipeline has not been run here"]
+    by: dict[str, list[str]] = defaultdict(list)
+    for s in build["steps"]:
+        by[s["status"]].append(s["name"])
+    return [f"{status}: {', '.join(names)}" for status, names in by.items()] + \
+           [f"[{p.fingerprint}] {p.what}" for p in problems]
+
+
+def _file_lines(problems: Sequence[Problem]) -> list[str]:
+    """Each form of file; those after the first DESCRIBED by one line."""
+    out = []
+    for i, p in enumerate(problems):
+        out += [f"[{p.fingerprint}] {p.what}" + (f" ({p.count} files)" if p.count > 1 else ""),
+                *(f"    {ln}" for ln in p.looks if i < DESCRIBED)]
+    return out
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="sg report", description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("data_dir", type=Path, nargs="?",
+                    help="a family's data folder (default: the configured family's)")
+    ap.add_argument("--headers", action="store_true",
+                    help="show unknown files' column headers in full; read them before sending")
+    a = ap.parse_args(argv)
+    folder = a.data_dir or Path(config.load()["data_dir"])
+    if not folder.is_dir():
+        raise SystemExit(f"report: no folder {folder}")
+    text = write(folder, a.headers)
+    path = folder / "output" / "report.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    print(text)
+    print(f"Written to {path}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

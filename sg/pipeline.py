@@ -324,6 +324,8 @@ def run(names, keep_going=False, force=(), note=None):
     warned = [st.name for st in results if st.status == "warned"]
     if warned:
         print(f"warned: {', '.join(warned)} (the log has each warning)")
+    if warned or failed:
+        print("`sg report` writes what went wrong as a text you can email, without names; it sends nothing")
     if failed and keep_going:
         print(f"failed: {', '.join(failed)}")
     return failed

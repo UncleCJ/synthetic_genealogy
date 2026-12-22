@@ -23,6 +23,7 @@ TOOLS = {
     # running and browsing
     "intake": "sg.readers.intake",
     "check": "sg.check",
+    "report": "sg.report",
     "pipeline": "sg.pipeline",
     "serve": "sg.serve",
     "backup": "sg.backup",

@@ -675,7 +675,7 @@ def report(data_dir: Path, draft: Draft, write: bool) -> str:
 def _what(it: Item) -> str:
     s = it.shape
     shape = s.sort if s.sort != "text" else f"text, {s.encoding}" + (
-        f", {_DELIM.get(s.delimiter, s.delimiter)}-separated" if s.delimiter else "")
+        f", {DELIM.get(s.delimiter, s.delimiter)}-separated" if s.delimiter else "")
     if s.damaged:
         shape += ", some bytes don't decode"
     if s.header_row:
@@ -706,10 +706,13 @@ def _unknown(draft: Draft) -> list[str]:
     out = ["", "Not recognised, and what each looks like:"] if forms else []
     for form, origins in forms.items():
         out += ["", *(f"  {o}" for o in origins), *(f"      {ln}" for ln in form)]
+    if forms:
+        out += ["", "To have them read by a later version, `sg report` writes a description you can",
+                "email, without names or values. Nothing is sent by itself."]
     return out
 
 
-_DELIM = {",": "comma", ";": "semicolon", "\t": "tab"}
+DELIM = {",": "comma", ";": "semicolon", "\t": "tab"}
 
 
 def write_out(data_dir: Path, draft: Draft) -> None:
