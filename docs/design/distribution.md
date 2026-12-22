@@ -434,11 +434,8 @@ shows, at the version that made it.
   found). It already checks relative links.
 
 **Gnome or feature?** Adding links that users see changes behaviour, so the helper
-and its first uses are a feature session. Moving the hard-coded GitHub URLs onto it
-is tend work, "moving code onto the golden path". Today there are about fifteen, in
-README, CONTRIBUTING, the roadmap, a User-Agent in `parish_names.py`, and a README
-link pinned to a commit. That makes it a new area on the gnome's list, after the
-feature lands.
+and its first uses are a feature session. Moving a hard-coded GitHub URL onto it is
+tend work, "moving code onto the golden path" (working.md, section 5, area 6).
 
 Three questions. Is there already a way? No: links are written out by hand,
 unpinned except one. Waypoint: 4, a genealogist who isn't us can find out how a

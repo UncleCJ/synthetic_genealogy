@@ -173,8 +173,7 @@ Also for this waypoint:
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register
   ("FamilyTreeDNA" against "FTDNA", which intake maps).
-- Source links: "how is this computed?" beside numbers and rules; the
-  hard-coded GitHub URLs onto `version.source_url`.
+- Source links: "how is this computed?" beside numbers and rules.
 - The web client's per-source opt-in (`[network]`).
 - `sg` as a library (after the report), whole or in parts as vphase is: the
   built wheel installs and imports, but has neither `rules/` nor the
