@@ -42,7 +42,8 @@ and images); how it works is in `docs/records.md`, "References and volumes".
 Answers are cached in `riksarkivet.json` (web caches, data.md), the
 cache volumes(1) and residences(1) use, and archive inventories beside it
 as `*_inventory.json`, so a code already seen needs no
-request.
+request. A code Riksarkivet refuses is cached too (`null`), with the date
+under `refused:CODE`, and asked again after 180 days.
 
 ## ENVIRONMENT
 

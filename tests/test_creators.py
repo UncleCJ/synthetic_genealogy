@@ -7,11 +7,14 @@ search), on synthetic data with no network:
 import sys
 import tempfile
 import unittest
+from datetime import date, timedelta
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from sg.common import web  # noqa: E402
 from sg.records import gazetteer as gz  # noqa: E402
 from sg.records import riksarkivet as ra  # noqa: E402
 
@@ -84,6 +87,70 @@ class CacheOrder(unittest.TestCase):
             r.save()
             self.assertEqual(list(json.loads(path.read_text(encoding="utf-8"))),
                              ["SE/XLA/00002", "archive:A", "codes:B"])
+
+
+class Refusals(unittest.TestCase):
+    """A refused code is cached with its date and asked again when that is old."""
+    VOLUME, ARCHIVE = "SE/XLA/00009/C/1", "SE/XLA/00009"
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.path = Path(self.dir.name) / "riksarkivet.json"
+        self.asked = []
+
+    def run_once(self, answer=None):
+        """One process: load the cache, look up the volume, save."""
+        r = ra.Riksarkivet(self.path)
+
+        def get(code):
+            self.asked.append(code)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+        r._get = get
+        v = r.volume(self.VOLUME)
+        r.save()
+        return r, v
+
+    def age(self, days):
+        r = ra.Riksarkivet(self.path)
+        for c in (self.VOLUME, self.ARCHIVE):
+            r.cache[f"refused:{c}"] = (date.today() - timedelta(days=days)).isoformat()
+        r.save()
+
+    def test_second_run_asks_nothing(self):
+        r, v = self.run_once()
+        self.assertIsNone(v)
+        self.assertEqual(self.asked, [self.ARCHIVE, self.VOLUME])
+        self.assertEqual(r.cache[f"refused:{self.VOLUME}"], date.today().isoformat())
+        self.age(ra.REASK_DAYS - 1)
+        self.assertIsNone(self.run_once()[1])
+        self.assertEqual(len(self.asked), 2)
+
+    def test_asked_again_when_old(self):
+        self.run_once()
+        self.age(ra.REASK_DAYS)
+        r, _ = self.run_once()
+        self.assertEqual(len(self.asked), 4)
+        self.assertEqual(r.cache[f"refused:{self.VOLUME}"], date.today().isoformat())
+        self.age(ra.REASK_DAYS)
+        found = EAD.replace("00001/F II/1<", "00009/C/1<")
+        r, v = self.run_once(found)
+        self.assertEqual(v["images"], "X0000001")
+        self.assertNotIn(f"refused:{self.ARCHIVE}", r.cache)
+
+    def test_unreachable_keeps_the_refusal(self):
+        self.run_once()
+        self.age(ra.REASK_DAYS)
+        self.assertIsNone(self.run_once(web.Unreachable("down"))[1])
+
+    def test_undated_counts_from_a_fixed_day(self):
+        r = ra.Riksarkivet()
+        with mock.patch.object(ra, "date", wraps=date) as today:
+            for now, due in ((date(2026, 12, 23), False), (date(2027, 12, 23), True)):
+                today.today.return_value = now
+                self.assertEqual(r._ask_again(self.VOLUME), due)
 
 
 class Creators(unittest.TestCase):

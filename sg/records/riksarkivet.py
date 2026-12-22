@@ -16,8 +16,10 @@ beside the volume cache (`*_inventory.json`, not committed). Links by
 reference code work only in a browser (captcha): for people, never lookups.
 How it works: docs/records.md, "References and volumes".
 
-Answers are cached (webcache.py: riksarkivet.json, public); a missing
-volume is cached as None. A parish's archive code is found by name through
+Answers are cached (webcache.py: riksarkivet.json, public); a volume or
+archive Riksarkivet refuses (it has no such code) is cached as None, with
+the date under "refused:CODE", and asked again after REASK_DAYS. A
+parish's archive code is found by name through
 data.riksarkivet.se/api/records. Sketch: tested on a handful of
 Västergötland and Östergötland codes; series names follow the usual
 kyrkoarkiv scheme, which some archives deviate from.
@@ -30,6 +32,7 @@ import json
 import re
 import sys
 import xml.etree.ElementTree as ET
+from datetime import date
 from pathlib import Path
 
 from sg.common import web, webcache
@@ -37,6 +40,8 @@ from sg.common import web, webcache
 OAI = "https://oai-pmh.riksarkivet.se/OAI/"
 API = "https://data.riksarkivet.se/api/records"
 XLINK = "{http://www.w3.org/1999/xlink}"
+REASK_DAYS = 180                   # a refused code is asked again after this long
+UNDATED = "2026-12-22"             # refusals cached before dates were kept count from here
 
 # Series in a Swedish church archive (kyrkoarkiv). Volumes are cited as
 # series/volume: "A II a/3" is the third volume of series A II a, never
@@ -350,7 +355,7 @@ class Riksarkivet:
         Read from the archive's inventory; entries cached before NAD links
         were kept are refreshed from it."""
         hit = self.cache.get(code, False)
-        if offline or hit is None or (hit and "nad" in hit):
+        if offline or (hit is None and not self._ask_again(code)) or (hit and "nad" in hit):
             return hit or None
         inv = self.inventory(archive_of(code))
         if inv is not None and code in inv:
@@ -358,16 +363,41 @@ class Riksarkivet:
             return inv[code]
         if hit:                                   # gone from the inventory: keep what we had
             return hit
-        v = self._record(code)
+        try:
+            v = self._record(code)
+        except web.Unreachable:
+            if hit is None:                       # refused before: that answer stands
+                return None
+            raise
         self.cache[code] = v
+        self._date_refusal(code, v)
         return v
+
+    def _ask_again(self, code):
+        """Whether a code refused before is due another try (REASK_DAYS)."""
+        refused = date.fromisoformat(self.cache.get(f"refused:{code}", UNDATED))
+        return (date.today() - refused).days >= REASK_DAYS
+
+    def _date_refusal(self, code, answer):
+        """Date a refusal (None), or drop the date of one now answered. The
+        date has a key of its own, so the refused code stays plain None."""
+        if answer is None:
+            self.cache[f"refused:{code}"] = date.today().isoformat()
+        else:
+            self.cache.pop(f"refused:{code}", None)
 
     def inventory(self, archive, offline=False):
         """Archive reference code -> {volume code: volume dict}, or None if
         Riksarkivet has no record of the archive."""
-        if archive in self.inv or offline:
-            return self.inv.get(archive)
-        raw = self._get(archive)
+        known = self.inv.get(archive)
+        if offline or known is not None or (archive in self.inv and not self._ask_again(archive)):
+            return known
+        try:
+            raw = self._get(archive)
+        except web.Unreachable:
+            if archive in self.inv:               # refused before: that answer stands
+                return None
+            raise
         out = None
         if raw is not None:
             root = ET.fromstring(raw)
@@ -379,6 +409,7 @@ class Riksarkivet:
                         out[v["code"]] = v
             self.cache[f"series:{archive}"] = _series_titles(root)
         self.inv[archive] = out
+        self._date_refusal(archive, out)
         return out
 
     def series_titles(self, archive, offline=False):
