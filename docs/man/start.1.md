@@ -7,6 +7,7 @@ sg start — from a family's files to the pages, by questions in Swedish or Engl
 ## SYNOPSIS
 
     sg start [DATA_DIR] [--lang sv|en]
+    Start.command (Mac, Linux), Start.cmd (Windows): the same, by double-click
 
 ## DESCRIPTION
 
@@ -14,8 +15,9 @@ For someone who has never seen `family.toml`. It asks, and Enter takes the
 suggestion within brackets; `q` stops, and nothing is written before the
 answers are confirmed.
 
-1. **Folder.** *DATA_DIR*, else last time's: the configured family's, or
-   `min-familj/` or `my-family/` beside the code. Else it asks. Never inside
+1. **Folder.** *DATA_DIR*, else the configured family's, else last time's,
+   else `min-familj/` or `my-family/` beside the code (in the user's
+   Documents when the code is among the downloads). Else it asks. Never inside
    the code's own folder. An empty `input/` is made and shown in the file
    manager, and it waits for files.
 2. **Files.** What intake(1) makes of each file, to agree with or to look
@@ -33,6 +35,29 @@ answers are confirmed.
 Run again, it asks nothing when the files are the same: Enter opens the
 pages. With new files it asks again, last time's answers suggested.
 
+## THE DOUBLE-CLICK STARTS, AND UV
+
+Everything here runs on uv: it reads `.python-version`, `pyproject.toml`
+and `uv.lock`, fetches that Python and those packages, and runs `sg`. The
+starts look for uv on the path and where its installer puts it. Without
+one they ask, then run Astral's installer for the version named in them
+(`https://astral.sh/uv/VERSION/install.sh`, `.ps1`), which checks what it
+downloads by checksum. That uv, its Python and its cache stay in `.uv/`
+beside the code; the user's path and settings are not touched. Then:
+
+    uv run --frozen --no-dev sg start
+
+that is, the locked versions as they stand, without the tools for
+developing. The packages go in `.venv/`. To remove it all, delete the
+program's folder; with a uv of one's own, `uv cache clean` and
+`uv python uninstall --all` empty its folders.
+
+Raise the version in both files together (`tests/test_launchers.py`
+compares them). `tests/try_start.py` runs a start for real on a made-up
+family; CI does so on Windows and macOS (`.github/workflows/start.yml`).
+Neither file is signed, so macOS and Windows warn at the first start; the
+README says how to go on.
+
 ## OPTIONS
 
 `--lang sv|en`
@@ -44,6 +69,7 @@ pages. With new files it asks again, last time's answers suggested.
 - `family.toml`, `notes/accessions.toml` in the data folder: written with a
   checksum in the first line. Once edited by hand they are the user's, and
   `sg start` leaves both alone; intake(1) then shows what a new file adds.
+- `.last-folder` beside the code: the folder from last time.
 - `cache/intake/`: readable copies, as intake(1) makes them.
 - `sg/start.toml`: every text it says, in both languages.
 

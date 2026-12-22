@@ -19,6 +19,7 @@ import json
 import locale
 import os
 import re
+import signal
 import subprocess
 import sys
 import tomllib
@@ -101,19 +102,31 @@ def language() -> Lang:
 # ---- the folder ------------------------------------------------------------
 
 
+LAST = config.ROOT / ".last-folder"          # git-ignored: the folder from last time
+
+
+def home() -> Path:
+    """Where a family's folder goes by default: beside the code, but not
+    among the downloads, where a zip is often unpacked."""
+    beside, user = config.ROOT.parent, Path.home()
+    return user / "Documents" if user / "Downloads" in (beside, *beside.parents) else beside
+
+
 def known_folder() -> Path | None:
-    """The folder from last time: the configured family's, else one beside
-    the code under either language's suggested name."""
+    """The configured family's folder, else the one from last time, else one
+    where it goes by default, under either language's name (a new copy of
+    the program)."""
     set_ = Path(os.environ.get("FAMILY_CONFIG", config.ROOT / "family.toml"))
     if set_.exists():
         return set_.resolve().parent
-    beside = (config.ROOT.parent / name for name in TEXTS["folder_name"].values())
-    return next((f for f in beside if f.is_dir()), None)
+    last = [Path(LAST.read_text(encoding="utf-8").strip())] if LAST.exists() else []
+    named = [home() / name for name in TEXTS["folder_name"].values()]
+    return next((f for f in last + named if f.is_dir()), None)
 
 
 def ask_folder(t: Talk) -> Path:
     while True:
-        said = t.ask("ask_folder", str(config.ROOT.parent / t.text("folder_name")))
+        said = t.ask("ask_folder", str(home() / t.text("folder_name")))
         # a folder dragged into the terminal comes quoted, or with escaped spaces
         folder = Path(said.strip("'\"").replace("\\ ", " ")).expanduser().resolve()
         if folder == config.ROOT or config.ROOT in folder.parents:
@@ -450,13 +463,13 @@ def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iter
     """The run's lines; in a terminal, a counter that stands still."""
     done = 0
     assert run.stdout is not None
-    for ln in run.stdout:
-        yield ln.rstrip()
-        if ln.split(" ")[0] in names:
-            done += 1
-            if sys.stdout.isatty():
-                print("\r" + t.text("progress", i=done, n=len(names)), end="", flush=True)
-    run.wait()
+    with run:
+        for ln in run.stdout:
+            yield ln.rstrip()
+            if ln.split(" ")[0] in names:
+                done += 1
+                if sys.stdout.isatty():
+                    print("\r" + t.text("progress", i=done, n=len(names)), end="", flush=True)
     if done and sys.stdout.isatty():
         print()
 
@@ -472,9 +485,15 @@ def view(t: Talk, folder: Path) -> None:
         for ln in run.stdout:
             if url := re.search(r"http://127\.0\.0\.1:\d+/", ln):
                 t.say("viewing", url=url[0])
-        run.wait()
     except KeyboardInterrupt:
-        run.wait()                              # Ctrl-C reached it too
+        done_asking()                           # it reached the server too
+        run.terminate()                         # in case it was still starting
+    run.communicate()
+
+
+def done_asking() -> None:
+    """No more Ctrl-C: uv may pass on a second one while we say goodbye."""
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
 
 
 # ---- the run ---------------------------------------------------------------
@@ -484,6 +503,7 @@ def start(t: Talk, folder: Path | None) -> None:
     t.say("hello")
     folder = folder or known_folder() or ask_folder(t)
     changed = set_up(t, folder)
+    LAST.write_text(f"{folder}\n", encoding="utf-8")
     while True:
         try:
             promise(t, folder)
@@ -510,6 +530,7 @@ def main(argv: list[str] | None = None) -> None:
     try:
         start(t, a.data_dir.expanduser().resolve() if a.data_dir else None)
     except (Stop, EOFError, KeyboardInterrupt):
+        done_asking()
         t.say("stopped")
 
 

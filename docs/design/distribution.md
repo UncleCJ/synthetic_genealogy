@@ -11,7 +11,7 @@ fix each problem once, not once per family.
 
 ## 1. What we offer, and what we don't
 
-- **Offered:** a zip per release. The user unpacks it, installs uv, puts their files in
+- **Offered:** a zip per release. The user unpacks it (the start fetches uv), puts their files in
   a data folder and runs one launcher. Everything runs on their computer.
 - **Not offered:** hosting of anyone's data, computing on our side, accounts, uptime,
   or support beyond "best effort, releases about monthly".
@@ -45,7 +45,8 @@ running the old one again.
 
 ## 3. The launcher: four verbs
 
-The questions are start(1); what is unbuilt is the double-click start around it.
+Built as start(1), questions rather than a menu, with `Start.command` and `Start.cmd`
+around it. Left of this section: which optional capabilities and networks are allowed.
 
 `sg.cmd` (Windows) and `sg.sh` (macOS, Linux) offer a numbered menu that wraps the
 `sg` commands:

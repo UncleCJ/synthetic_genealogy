@@ -1,0 +1,3 @@
+# the double-click starts: cmd reads CRLF only, sh LF only
+*.cmd text eol=crlf
+*.command text eol=lf

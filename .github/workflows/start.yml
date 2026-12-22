@@ -1,0 +1,21 @@
+# The double-click starts, run for real where they are meant to: uv fetched,
+# a made-up family set up and built, the pages opened.
+name: start
+
+on:
+  push:
+    paths: ["Start.*", "sg/**", "pyproject.toml", "uv.lock", "tests/try_start.py", ".github/workflows/start.yml"]
+  pull_request:
+
+jobs:
+  start:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tests/try_start.py
+        shell: bash

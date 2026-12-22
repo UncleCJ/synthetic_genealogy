@@ -30,6 +30,10 @@ segment_placement.py
 PRIVATE_NOTES.md
 CLAUDE.local.md
 .venv/
+# uv, its Python and cache, when a double-click start fetched it
+.uv/
+# where sg start was last
+.last-folder
 SYNC_BACK.md
 .sync_incoming/
 

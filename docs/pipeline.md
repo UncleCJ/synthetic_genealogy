@@ -14,7 +14,7 @@ sg pipeline --only icw   # a single step
 sg pipeline --keep-going # don't stop at a failed step; list them at the end
 ```
 
-Setup: `uv sync` (python ≥ 3.11), then run with `uv run sg …`, or plain
+Setup: [uv](https://docs.astral.sh/uv/), then `uv sync` (it fetches Python, ≥ 3.11, and the packages), then run with `uv run sg …`, or plain
 `sg …` once direnv has activated `.venv` (`.envrc`). The `python3` outside
 the project lacks the dependencies (networkx). The first step,
 `tests`, runs smoke tests on synthetic data (`python3 -m unittest discover -s

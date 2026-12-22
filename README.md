@@ -25,7 +25,7 @@ Det här är mitt hobbyprojekt för att låta släktträdet, kyrkböckerna, orte
 - Om AI: jag har skrivit mycket av koden med hjälp av AI. Det är bekvämt, men inget du behöver för att använda verktygen.
 - Om integritet: inget laddas upp någonstans. DNA-uppgifter är känsliga enligt GDPR, så allt personligt stannar i en privat mapp.
 - Delar du dina MyHeritage-matchningar med mig: [så laddar du ned segmenten](docs/myheritage-download.sv.md).
-- Vill du prova på egen hand behöver du öppna en terminal och klistra in några rader; de står under [Trying it](#trying-it). Sedan frågar `sg start` på svenska om det som behövs, bygger sidorna och öppnar dem. Går något fel erbjuds du en rapport utan namn och DNA som du kan mejla mig; inget skickas av sig självt.
+- Vill du prova på egen hand: ladda ner [zip-filen](https://github.com/UncleCJ/synthetic_genealogy/archive/refs/heads/main.zip), packa upp allt och dubbelklicka på `Start.command` (Mac) eller `Start.cmd` (Windows). Sedan får du frågor på svenska, och sidorna byggs och öppnas. Första gången varnar datorn för ett okänt program (Mac: *Systeminställningar → Integritet och säkerhet → Öppna ändå*; Windows: *Mer information → Kör ändå*), och uv hämtas, ett litet program som i sin tur hämtar Python och resten, ungefär 300 MB. Allt hamnar i programmets mapp. Går något fel erbjuds du en rapport utan namn och DNA som du kan mejla mig; inget skickas av sig självt.
 - Det här är ett pågående projekt, inte en färdig tjänst. Resten av sidan är på engelska och mer teknisk.
 
 </details>
@@ -76,24 +76,25 @@ The code is public; the family's DNA and research are not. The project treats th
 
 ## Trying it
 
-The easiest way is together with me: get in touch. On your own you need to open a terminal and paste a few lines; the rest is questions. It is run on macOS and tested on Linux; Windows is untried.
+The easiest way is together with me: get in touch. On your own:
 
-**1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)**, which fetches Python and the rest for you.
+1. **Download** the [zip file](https://github.com/UncleCJ/synthetic_genealogy/archive/refs/heads/main.zip) and unpack all of it.
+2. **Double-click** `Start.command` on a Mac, `Start.cmd` on Windows.
+3. **Answer the questions**, in Swedish or English: where to keep your files, what they are, whose DNA it is and whom the tree should start from. Then the pages are built and opened. A GEDCOM export of your tree is enough to begin with; add the DNA segment and match lists you have downloaded, zipped or not. Your files are never changed.
 
-**2. Get the code**, by git as here, or with GitHub's *Code → Download ZIP*, and go to its folder:
+Do the same again to look at the pages, or when you have new files.
+
+The computer will warn you the first time, since the program isn't signed by a company it knows. On a Mac: close the warning, open *System Settings → Privacy & Security*, scroll down and choose *Open Anyway*. On Windows: *More info → Run anyway*. It is in daily use on a Mac; Windows is new, so tell me how it goes.
+
+**What it needs.** One thing: [uv](https://docs.astral.sh/uv/), a small free program that fetches the right Python and the packages listed in `pyproject.toml` (pandas, NumPy, Matplotlib, NetworkX, tabulate), in the exact versions of `uv.lock`. You don't need Python beforehand. If uv isn't on your computer, the start asks and then fetches it from its makers, astral.sh. It takes an internet connection and about 300 MB, the first time only. All of it goes into `.uv/` and `.venv/` in the program's folder: throw the folder away and nothing is left. If you have uv already, that one is used, with its own folders.
+
+**In a terminal** (and on Linux), with [uv installed](https://docs.astral.sh/uv/getting-started/installation/):
 
 ```bash
 git clone https://github.com/UncleCJ/synthetic_genealogy.git
 cd synthetic_genealogy
-```
-
-**3. Start.** It asks in Swedish or English where to keep your files, what they are, whose DNA it is and whom the tree should start from; then it builds the pages and opens them. A GEDCOM export of your tree is enough to begin with; add the DNA segment and match lists you have downloaded, zipped or not. Your files are never changed.
-
-```bash
 uv run sg start
 ```
-
-Run the same line again to look at the pages, or when you have new files.
 
 **By hand instead:** `uv run sg intake ../my-family --write` drafts the settings (`family.toml`, `notes/accessions.toml`) with `TODO` where you decide. Then, with `FAMILY_CONFIG=../my-family/family.toml` in the environment, `sg check` says what your files let you see and which one would add the most, `sg pipeline --keep-going` builds, and `sg serve` shows the pages.
 

@@ -42,6 +42,9 @@ class Case(unittest.TestCase):
         opened = mock.patch.object(start, "show_folder")
         self.opened = opened.start()
         self.addCleanup(opened.stop)
+        last = mock.patch.object(start, "LAST", Path(tmp.name) / "last")
+        last.start()
+        self.addCleanup(last.stop)
 
     def bring(self, **files):
         (self.folder / "input").mkdir(parents=True, exist_ok=True)
@@ -191,6 +194,20 @@ class TestFolder(Case):
 
     def test_a_dragged_folder(self):
         self.assertEqual(start.ask_folder(Typed(str(self.folder).replace(" ", "\\ "))), self.folder)
+
+
+    def test_the_folder_from_last_time(self):
+        self.folder.mkdir()
+        with mock.patch.dict(start.os.environ, {"FAMILY_CONFIG": "/nowhere/family.toml"}):
+            start.LAST.write_text(f"{self.folder}\n", encoding="utf-8")
+            self.assertEqual(start.known_folder(), self.folder)
+
+    def test_not_among_the_downloads(self):
+        with mock.patch.object(start.Path, "home", lambda: self.folder):
+            for code, at in ((self.folder / "Downloads" / "sg-main", self.folder / "Documents"),
+                             (self.folder / "Code" / "sg", self.folder / "Code")):
+                with mock.patch.object(start.config, "ROOT", code):
+                    self.assertEqual(start.home(), at)
 
 
 class TestRun(Case):

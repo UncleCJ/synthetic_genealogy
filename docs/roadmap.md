@@ -154,19 +154,19 @@ Also for this waypoint:
 ## Waypoint 4: a genealogist follows one route
 
 - Distribution ([design/distribution.md](design/distribution.md)): a zip
-  per release, a data folder that survives upgrades, a launcher, the
-  `check` verb around check(1); the report's rest (unmatched citations
-  and places as masked values, opt-in examples), a double-click
-  launcher for macOS and Windows around start(1) that fetches uv (next), a run
-  on a real Windows computer, and a first tagged release once two people
-  have come through start(1) unaided; raw kits, shared matches and siblings
-  asked for there; the pages in Swedish. Its open questions are
-  at the design's end. The unlock map left: what enriches a step without
-  being needed (a parent's match list, source citations, network, OCR), which `NEEDS` does not say. Intake left: an xlsx's other
-  sheets, PDFs read, saved pages answered with the export to get instead,
-  one person's kits on two platforms drafted as one subject.
-  Surprises left: questions whose answers write a local rule pack, the
-  assistant prompt, segment rows found in pasted text.
+  per release, a data folder that survives upgrades; the report's rest
+  (unmatched citations and places as masked values, opt-in examples), a
+  start by double-click signed so that the systems don't warn; a first
+  tagged release once two people, one of them on Windows, have come
+  through start(1) unaided; raw kits, shared matches and siblings asked
+  for there; the pages in Swedish. Its open questions are at the
+  design's end. The unlock map left: what enriches a step without being
+  needed (a parent's match list, source citations, network, OCR), which
+  `NEEDS` does not say. Intake left: an xlsx's other sheets, PDFs read,
+  saved pages answered with the export to get instead, one person's kits
+  on two platforms drafted as one subject. Surprises left: questions
+  whose answers write a local rule pack, the assistant prompt, segment
+  rows found in pasted text.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register
