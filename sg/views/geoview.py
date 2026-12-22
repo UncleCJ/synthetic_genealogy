@@ -65,7 +65,7 @@ import sys
 from collections import Counter
 
 from sg.common import identity
-from sg.common import lineage
+from sg.common import lineage, webcache
 from sg.views import viewkit
 from sg.views.viewkit import DATE_JS, NAME_JS, embed, nav
 from sg.common.intervals import YEAR, years as _span
@@ -481,8 +481,8 @@ def _main(argv):
     from sg.common import config
     cfg = config.load()
     people, points, work = collect(cfg)
-    from sg.records import gazetteer as gz, riksarkivet
-    data = pack(people, points, riksarkivet.Riksarkivet(gz.CACHE / "riksarkivet.json"))
+    from sg.records import riksarkivet
+    data = pack(people, points, riksarkivet.Riksarkivet(webcache.path("riksarkivet.json")))
     out = config.path(cfg, "geography.html")
     write(out, data)
     from sg.views import worklistview

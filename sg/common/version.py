@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[2]       # the repository
 REPO = "https://github.com/UncleCJ/synthetic_genealogy"
 
 
-# Tracked caches a run adds answers to (volumes writes Riksarkivet's catalogue
-# answers): changes there are data, not code, and must not make a build dirty.
+# Tracked caches a run adds answers to where there is no shared store
+# (webcache.py): changes there are data, not code, and must not make a build dirty.
 CACHES = ("gazetteer/cache",)
 
 

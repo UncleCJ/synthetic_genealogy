@@ -32,7 +32,6 @@ research work. Results of another session's branch are read from
 - the output folder per branch (config.py routes `output` by branch);
 - `BUILD.json`;
 - serve's index of branch outputs;
-- atomic cache writes;
 - dropping the one-pipeline lock, if nothing else needs it;
 - `.envrc` per worktree setting `FAMILY_CONFIG`.
 

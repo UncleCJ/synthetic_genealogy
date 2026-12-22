@@ -25,9 +25,9 @@ unless it is one of the known notes, store or cache files (`config.py`).
 `family.toml` names files without a folder (`file = "export.ged"`).
 
 New downloads go into `input/`; the next pipeline run picks them up through
-`family.toml`. Public reference data (the gazetteer of places and its
-caches) is not here but in `gazetteer/`, on the public line; the archive
-shelf and other reference files are in the shared store (below).
+`family.toml`. Public reference data (the gazetteer of places)
+is not here but in `gazetteer/`, on the public line; the archive shelf,
+the web caches and other reference files are in the shared store (below).
 
 ## Audiences and the shared store
 
@@ -52,9 +52,12 @@ dir = "../Shared"            # beside the family's folder, in Data/
 |---|---|---|
 | `archive/` | the archive shelf: volumes, images, OCR, `families.txt` (who uses it), the login cookie | shelf(1) and its readers, the views' ⌂ links, snapshots |
 | `reference/` | reference files named in `family.toml` by a relative path, e.g. `[genetic_map] dir = "genetic_map/hapmap2_grch37/autosomes"` | `config.reference`; a path not found there is read from `input/` |
+| `cache/` | the web caches: public answers from Riksarkivet, Wikidata and TORA, GeoNames dumps | `webcache.py`; one copy for every family and worktree, a save keeping what another session added |
 
-Without `[shared]`, both fall back to the data folder (`<data_dir>/archive`,
-`input/`). Families point to the store and never copy it. It is one
+Without `[shared]`, the shelf and reference files fall back to the data
+folder (`<data_dir>/archive`, `input/`), the web caches to the repository's
+`gazetteer/cache/`. The answers committed there are a starting point: read
+until the shared store has the file, and not written once it does. Families point to the store and never copy it. It is one
 machine's folder today; it is the seed of the **commons** (roadmap, direction),
 which a later step may publish.
 

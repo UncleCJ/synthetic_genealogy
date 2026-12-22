@@ -39,9 +39,9 @@ and images); how it works is in `docs/records.md`, "References and volumes".
 
 ## FILES
 
-Answers are cached in `gazetteer/cache/riksarkivet.json` (public), the
+Answers are cached in `riksarkivet.json` (web caches, data.md), the
 cache volumes(1) and residences(1) use, and archive inventories beside it
-as `*_inventory.json` (not committed), so a code already seen needs no
+as `*_inventory.json`, so a code already seen needs no
 request.
 
 ## ENVIRONMENT

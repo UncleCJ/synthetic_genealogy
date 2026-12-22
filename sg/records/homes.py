@@ -8,6 +8,7 @@ the tree cites it). Run through `sg volumes farm|home` (volumes(1)).
 import re
 from collections import Counter, defaultdict
 
+from sg.common import webcache
 from sg.common.intervals import year_span
 from sg.readers import gedcom_io
 from sg.records import riksarkivet
@@ -269,7 +270,7 @@ def print_homes(cfg, rows, pattern="", offline=True):
     from sg.records import gazetteer as gz
     g = cfg.get("gedcom") or {}
     tree = gedcom_io.Tree(config.path(cfg, g["file"]), **gedcom_io.options(cfg))
-    ra = riksarkivet.Riksarkivet(gz.CACHE / "riksarkivet.json")
+    ra = riksarkivet.Riksarkivet(webcache.path("riksarkivet.json"))
     gaz = gz.load(cfg)
 
     parish_of = birth_column_reader(gaz)

@@ -72,8 +72,8 @@ where a check says so.
 - `web.py`: the one web client every fetching module uses: a User-Agent
   naming the project and its version, pacing per host (`PACE`), socket
   and whole-download timeouts, retries with back-off for lost
-  connections, 408, 429 and 5xx; `get`, `get_json`, `sparql`. Caching
-  stays with each caller. It counts requests, retries, bytes and waiting
+  connections, 408, 429 and 5xx; `get`, `get_json`, `sparql`. Public
+  answers are kept by `webcache.py`, one copy in the shared store. It counts requests, retries, bytes and waiting
   per host, and says them as `web: ` lines on stderr when the process
   exits; the pipeline reads them into BUILD.json.
 - `version.py`: which code made a build (commit, branch, tag, dirty,
@@ -248,7 +248,7 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   `finnish().find`), read by `geocode.locality` for Finnish strings.
 - `geonames.py`: villages, houses, and the hills and lakes villages are
   named after, from a GeoNames country dump fetched by hand into
-  `gazetteer/cache/geonames/` (git-ignored; Finland, Sweden, Denmark), searched near
+  the web caches' `geonames/` (Finland, Sweden, Denmark), searched near
   a place already found (`geocode.nearby`).
 - `place_hierarchy.py`: a place string shown with its whole hierarchy
   (detail, parish, town or kommun, landskap, län, a country other than

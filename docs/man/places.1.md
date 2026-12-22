@@ -41,7 +41,7 @@ farm-level places, TORA.
 ## FILES
 
 Reads the GEDCOM named in `family.toml` (`codes`, `volumes` only).
-Reads and writes `gazetteer/cache/wikidata.json` (public). Prints to
+Reads and writes `wikidata.json` among the web caches (data.md). Prints to
 standard output; writes nothing else.
 
 ## ENVIRONMENT

@@ -12,7 +12,7 @@ a parish over time (socken, församling, distrikt): docs/records.md,
 Sketch status (unvalidated): run on one Gramps export. A code can sit on
 several items, so it returns a list. Not handled: county, härad and diocese
 at an event's date, farm-level places, TORA lookups. Wikidata answers are
-cached in gazetteer/cache/wikidata.json (public); the action API and its
+cached in wikidata.json (webcache.py, public); the action API and its
 `haswbstatement` search are used because WDQS is often rate-limited.
 
     sg places codes             # archive codes cited in the tree
@@ -20,14 +20,13 @@ cached in gazetteer/cache/wikidata.json (public); the action API and its
     sg places history Q10717331 # one parish's chain of successors
     sg places name "Norra Ryr"  # candidate parishes for a name
 """
-import json
 import re
 import sys
 import urllib.parse
 from collections import Counter, deque
 from pathlib import Path
 
-from sg.common import atomic, web
+from sg.common import web, webcache
 from sg.readers import references
 
 API = "https://www.wikidata.org/w/api.php"
@@ -57,13 +56,11 @@ ABBREV = [(r"^N\.?\s+", ["Norra "]), (r"^S\.?\s+", ["Södra "]),
 class Wikidata:
     def __init__(self, cache=None):
         self.cache_path = Path(cache) if cache else None
-        self.cache = {}
-        if self.cache_path and self.cache_path.exists():
-            self.cache = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        self.cache = webcache.load(self.cache_path) if self.cache_path else {}
 
     def save(self):
         if self.cache_path:
-            atomic.write(self.cache_path, json.dumps(self.cache, ensure_ascii=False))
+            webcache.save(self.cache_path, self.cache)
 
     def api(self, **params):
         params["format"] = "json"
@@ -268,7 +265,7 @@ def _print_parish(wd, p, indent="  "):
 def _main(argv):
     from sg.common import config
     cfg = config.load()
-    wd = Wikidata(Path(__file__).resolve().parents[2] / "gazetteer" / "cache" / "wikidata.json")
+    wd = Wikidata(webcache.path("wikidata.json"))
     cmd, args = (argv[0], argv[1:]) if argv else ("codes", [])
     try:
         if cmd in ("codes", "volumes"):

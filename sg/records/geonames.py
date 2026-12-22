@@ -4,9 +4,9 @@ GeoNames country dump (CC BY 4.0, https://www.geonames.org), for countries
 whose villages no gazetteer of ours lists: Finland's register villages are
 not on Wikidata, GeoNames has them from the National Land Survey.
 
-The dump is fetched by hand, once, into the git-ignored cache:
+The dump is fetched by hand, once, into geonames/ among the web caches (webcache.py):
 
-    curl -o gazetteer/cache/geonames/FI.zip https://download.geonames.org/export/dump/FI.zip
+    curl -o ../Data/Shared/cache/geonames/FI.zip https://download.geonames.org/export/dump/FI.zip
 
 and read from the zip (no other copy). Without it nothing is found and
 geocode falls back to OpenStreetMap. Each place carries its municipality
@@ -15,9 +15,9 @@ geocode falls back to OpenStreetMap. Each place carries its municipality
 import math
 import zipfile
 
+from sg.common import webcache
 from sg.records import gazetteer as gz
 
-DIR = gz.CACHE / "geonames"
 # feature codes kept, and the level each gives: a populated place is a
 # village, a house (talo) a farm; a hill or lake only names a village near it
 KEEP = {"PPL": "village", "PPLX": "village", "PPLL": "village", "PPLQ": "village", "PPLH": "village",
@@ -43,7 +43,7 @@ class Dump:
         self.admin_name = {}                    # admin3 code -> the municipality's name
         self.points = []                        # (lat, lon, admin3 code) of the places kept
         if lines is None:
-            path = path or DIR / f"{country.upper()}.zip"
+            path = path or webcache.find(webcache.path("geonames")) / f"{country.upper()}.zip"
             if not path.exists():
                 return
             with zipfile.ZipFile(path) as z, z.open(f"{country.upper()}.txt") as f:

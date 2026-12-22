@@ -30,7 +30,7 @@ import re
 import sys
 from pathlib import Path
 
-from sg.common import atomic, textfix, web
+from sg.common import textfix, web, webcache
 from sg.records import gazetteer as gz
 from sg.records import geonames, parish_names
 
@@ -54,11 +54,10 @@ def km(a, b):
 class Cache:
     def __init__(self, path):
         self.path = Path(path)
-        self.d = json.loads(self.path.read_text(encoding="utf-8")) if self.path.exists() else {}
+        self.d = webcache.load(self.path)
 
     def save(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        atomic.write(self.path, json.dumps(self.d, ensure_ascii=False, indent=0, sort_keys=True))
+        webcache.save(self.path, self.d, indent=0, sort_keys=True)
 
 
 def _get(url, params, accept=None):
@@ -609,7 +608,7 @@ def near_anchor(private_cache, plac, anchors, dump_only=False, box_km=NEAR_KM, s
 
 def _main(argv):
     g = gz.Gazetteer()
-    cache = Cache(gz.CACHE / "geocode.json")
+    cache = Cache(webcache.path("geocode.json"))
     cmd = argv[0] if argv else "places"
     try:
         if cmd == "places":

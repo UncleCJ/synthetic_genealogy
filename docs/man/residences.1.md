@@ -39,7 +39,7 @@ nothing.
 Reads what volumes(1) reads. Writes `data/output/residences.csv`
 (columns `mh_id`, `label`, `kin`, `kind`, `start`, `end`, `parish`,
 `place`, `detail`; kinds record, documented, gap, move, not collated).
-Riksarkivet answers cached in `gazetteer/cache/riksarkivet.json`; the
+Riksarkivet answers cached in `riksarkivet.json` (web caches, data.md); the
 volume lookups use the network on a cache miss.
 
 ## ENVIRONMENT

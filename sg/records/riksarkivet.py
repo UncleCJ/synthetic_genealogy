@@ -16,7 +16,7 @@ beside the volume cache (`*_inventory.json`, not committed). Links by
 reference code work only in a browser (captcha): for people, never lookups.
 How it works: docs/records.md, "References and volumes".
 
-Answers are cached (gazetteer/cache/riksarkivet.json, public); a missing
+Answers are cached (webcache.py: riksarkivet.json, public); a missing
 volume is cached as None. A parish's archive code is found by name through
 data.riksarkivet.se/api/records. Sketch: tested on a handful of
 Västergötland and Östergötland codes; series names follow the usual
@@ -32,7 +32,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from sg.common import atomic, web
+from sg.common import web, webcache
 
 OAI = "https://oai-pmh.riksarkivet.se/OAI/"
 API = "https://data.riksarkivet.se/api/records"
@@ -332,19 +332,17 @@ class Riksarkivet:
     def __init__(self, cache=None):
         self.cache_path = Path(cache) if cache else None
         self.cache, self.inv = {}, {}
-        if self.cache_path and self.cache_path.exists():
-            self.cache = json.loads(self.cache_path.read_text(encoding="utf-8"))
+        if self.cache_path:
+            self.cache = webcache.load(self.cache_path)
         self.inv_path = self.cache_path.with_name(self.cache_path.stem + "_inventory.json") \
             if self.cache_path else None
-        if self.inv_path and self.inv_path.exists():
-            self.inv = json.loads(self.inv_path.read_text(encoding="utf-8"))
+        if self.inv_path:
+            self.inv = webcache.load(self.inv_path)
 
     def save(self):
         if self.cache_path:
-            # sorted, so parallel sessions' new entries land apart and merge
-            atomic.write(self.cache_path, json.dumps(self.cache, ensure_ascii=False, indent=0,
-                                                     sort_keys=True))
-            atomic.write(self.inv_path, json.dumps(self.inv, ensure_ascii=False, separators=(",", ":")))
+            webcache.save(self.cache_path, self.cache, indent=0, sort_keys=True)
+            webcache.save(self.inv_path, self.inv, separators=(",", ":"))
 
     def volume(self, code, offline=False):
         """Reference code -> dict(code, years, note, images, viewer,
@@ -601,7 +599,7 @@ def span_text(note):
 if __name__ == "__main__":
     if not sys.argv[1:] or sys.argv[1].startswith("-"):
         raise SystemExit("usage: riksarkivet.py <reference code | parish name> ...")
-    ra = Riksarkivet(Path(__file__).resolve().parents[2] / "gazetteer" / "cache" / "riksarkivet.json")
+    ra = Riksarkivet(webcache.path("riksarkivet.json"))
     for c in sys.argv[1:]:
         if c.startswith("SE/"):
             print(json.dumps(ra.volume(c) or ra.resolve(c), ensure_ascii=False, indent=1))

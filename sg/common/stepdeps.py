@@ -32,7 +32,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NotRequired, TypeAlias, TypedDict
 
-from sg.common import atomic
+from sg.common import atomic, webcache
 from sg.common.config import ROOT, Config
 
 MANIFEST = ".pipeline_steps.json"
@@ -241,7 +241,9 @@ def changed(entry: Step | None, cmd: list[str]) -> str:
 
 
 def roots(cfg: Config) -> list[Path]:
-    return [ROOT, Path(cfg["data_dir"]).resolve(), cfg["config_file"]]
+    """What counts as a step's input: the web caches too, wherever they are."""
+    caches = webcache.folder()
+    return [ROOT, Path(cfg["data_dir"]).resolve(), cfg["config_file"]] + ([caches] if caches != webcache.REPO else [])
 
 
 def fresh(cfg: Config, step: str) -> bool:

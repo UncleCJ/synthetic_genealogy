@@ -20,6 +20,7 @@ import sys
 from collections import defaultdict
 from itertools import groupby
 
+from sg.common import webcache
 from sg.records import riksarkivet
 from sg.common.intervals import YearSpan, runs, year_range as _years, years
 RECORD_TIERS = ("mh-record", "ra-full", "ra-link")
@@ -257,11 +258,10 @@ def _print(P):
 
 def _main(argv):
     from sg.common import config
-    from sg.records import gazetteer as gz
     from sg.records import volumes
     cfg = config.load()
     rows, _, _ = volumes.shared_run(cfg)
-    ra = riksarkivet.Riksarkivet(gz.CACHE / "riksarkivet.json")
+    ra = riksarkivet.Riksarkivet(webcache.path("riksarkivet.json"))
     try:
         res = run(rows, ra, set(argv) if argv else None)
     finally:

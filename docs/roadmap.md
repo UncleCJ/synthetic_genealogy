@@ -75,9 +75,8 @@ state; evidence is assertions of one shape, phasing a belief, not a step
 - A synthetic family the whole pipeline runs on (kits from `vphase
   synth`, a tree and `family.toml` to match), so `sg baseline` can prove
   a tend run's outputs unchanged (working.md, section 5); now unrunnable.
-- Ways of working: one output per branch, one server listing them, the
-  web caches out of the repository into the shared store so worktrees
-  share them, an `.envrc` per worktree
+- Ways of working: one output per branch, one server listing them, an
+  `.envrc` per worktree
   ([design/branch-outputs.md](design/branch-outputs.md)); the first
   Wednesday close and `week/YYYY-Www` tags.
 - vphase ([UncleCJ/vphase](https://github.com/UncleCJ/vphase)): the 15

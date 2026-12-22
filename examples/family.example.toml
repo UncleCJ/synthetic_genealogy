@@ -128,7 +128,8 @@ profile = "Example-1"
 hide_references = ["^Geni\\b", "^FamilySearch\\b", " Web Site$"]
 
 # The shared store (docs/data.md): a folder outside any family's data folder
-# for the archive shelf (archive/) and reference files (reference/), shared
-# by every family on this machine. Without it, both stay in the data folder.
+# for the archive shelf (archive/), reference files (reference/) and web
+# caches (cache/), shared by every family and checkout on this machine.
+# Without it, the first two stay in the data folder, the caches in gazetteer/.
 # [shared]
 # dir = "../Shared"          # read from this file's folder

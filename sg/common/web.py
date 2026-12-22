@@ -24,9 +24,9 @@ ask, how long we wait, and when we try again.
   (`host requests=… retried=… …`); the pipeline reads them into BUILD.json
   (read()), and a tool run by hand shows them.
 
-Caching stays with each caller (its own cache file or folder): what is
-kept, and under which key, is the caller's knowledge. Nothing here
-writes files.
+Caching stays with each caller (public answers in the web caches,
+webcache.py): what is kept, and under which key, is the caller's
+knowledge. Nothing here writes files.
 """
 from __future__ import annotations
 

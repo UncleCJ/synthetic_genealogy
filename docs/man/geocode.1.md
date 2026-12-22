@@ -55,8 +55,8 @@ its last part. A Finnish parish comes from `gazetteer/parish_names_fi.tsv`
 up in a 30 km box around the parish or town found (in a Finnish parish,
 then out to 120 km when the dump has one village of the name there), as a village, house
 (farm), or the hill or lake a village is named after (`nearby()`): first
-in a GeoNames country dump where one is in `gazetteer/cache/geonames/`
-(`geonames.py`; per country `CC`: `curl -o gazetteer/cache/geonames/CC.zip
+in a GeoNames country dump where one is in `geonames/` among the web caches
+(`geonames.py`; per country `CC`: `curl -o ../Data/Shared/cache/geonames/CC.zip
 https://download.geonames.org/export/dump/CC.zip`, CC BY 4.0; FI 14 MB, SE 2.6 MB, DK 0.5 MB), then
 OpenStreetMap; a string left at
 its country is looked up the same way near the tree's three most used
@@ -101,7 +101,7 @@ dump place within 5 km), after the retries near the family, for its label
 ## FILES
 
 Reads and writes `gazetteer/places.toml`; reads `gazetteer/parishes.toml`.
-Cache: `gazetteer/cache/geocode.json`, public like the gazetteer (place
+Cache: `geocode.json` among the web caches (data.md), public like the gazetteer (place
 names and coordinates only).
 
 ## NETWORK

@@ -43,8 +43,8 @@ each court and tax archive and its series that have images at
 Riksarkivet: series code and title, imaged volumes of all, and the years
 the imaged ones span ("`F II` Bouppteckningar och arvskiften: 46/105
 imaged, 1690–1860"). Markdown on standard output; it writes nothing but
-the caches. Inventories are cached in `riksarkivet_inventory.json`
-(git-ignored), series titles in `riksarkivet.json`.
+the caches. Inventories are cached in `riksarkivet_inventory.json`,
+series titles in `riksarkivet.json`.
 
 **show** *regex* prints the places whose id or variants match, and the
 parishes whose name matches, with their fields.
@@ -65,7 +65,7 @@ Without it no requests are made.
 Reads and writes `gazetteer/parishes.toml` and `gazetteer/places.toml`
 (public). Reads `data/plac_map.toml` (private) and the GEDCOM from
 `family.toml`. Writes `data/output/gazetteer_todo.md`. Answers cached in
-`gazetteer/cache/` (public).
+the web caches (public; data.md, The shared store).
 
 ## ENVIRONMENT
 

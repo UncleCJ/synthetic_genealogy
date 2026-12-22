@@ -14,7 +14,7 @@ Files (geography is public knowledge, so the gazetteer is public):
                               item, coordinates, aliases
     gazetteer/places.toml     villages (by), farms and crofts, keyed
                               "Parish/Name": variants, within, kind, ...
-    gazetteer/cache/          Riksarkivet and Wikidata answers (public)
+    gazetteer/cache/          Riksarkivet and Wikidata answers (public), where no shared store holds them
     data/plac_map.toml        private: a raw place string -> a place id,
                               for what the rules get wrong
 
@@ -44,10 +44,9 @@ import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from sg.common import textfix
+from sg.common import textfix, webcache
 
 ROOT = Path(__file__).resolve().parents[2] / "gazetteer"
-CACHE = ROOT / "cache"
 
 
 # -- folding and TOML ---------------------------------------------------------------
@@ -1689,7 +1688,7 @@ def _creators(argv):
     family data."""
     from sg.records import parish_names, riksarkivet
     g = Gazetteer(ROOT)
-    ra = riksarkivet.Riksarkivet(CACHE / "riksarkivet.json")
+    ra = riksarkivet.Riksarkivet(webcache.path("riksarkivet.json"))
     offline = "--offline" in argv
     if "--volumes" in argv:
         names = [a for a in argv if not a.startswith("--")]
@@ -1736,7 +1735,7 @@ def _main(argv):
                 break
         if "--wikidata" in argv:
             from sg.records import places
-            wd = places.Wikidata(CACHE / "wikidata.json")
+            wd = places.Wikidata(webcache.path("wikidata.json"))
             try:
                 wikidata_fill(g, wd)
             finally:

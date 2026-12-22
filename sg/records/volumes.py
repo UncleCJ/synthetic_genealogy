@@ -38,7 +38,7 @@ from sg.records import gazetteer
 from sg.views import archivesview
 from sg.readers import gedcom_io
 from sg.records import homes
-from sg.common import atomic, identity
+from sg.common import atomic, identity, webcache
 from sg.common import lineage
 from sg.records import places
 from sg.readers import references
@@ -1134,7 +1134,7 @@ def write_csv(rows, path):
 def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
     """The whole pipeline on the configured tree: citations -> volumes ->
     Riksarkivet facts -> gazetteer places -> errata. Returns (rows,
-    parishes for display, errata report). Caches are public, in gazetteer/cache/."""
+    parishes for display, errata report). Caches are public (webcache.py)."""
     from sg.common import config
     from sg.records import errata
     from sg.records import gazetteer as gz
@@ -1143,9 +1143,8 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
     tree = gedcom_io.Tree(config.path(cfg, g["file"]), **gedcom_io.options(cfg))
     proband = g.get("proband")
     gaz = gazetteer or gz.load(cfg)
-    gz.CACHE.mkdir(parents=True, exist_ok=True)
-    wd = places.Wikidata(gz.CACHE / "wikidata.json") if wikidata else None
-    ra = riksarkivet.Riksarkivet(gz.CACHE / "riksarkivet.json") if riksarkivet_lookups else None
+    wd = places.Wikidata(webcache.path("wikidata.json")) if wikidata else None
+    ra = riksarkivet.Riksarkivet(webcache.path("riksarkivet.json")) if riksarkivet_lookups else None
     extra = list((cfg.get("volumes") or {}).get("parishes", [])) + list(gaz.parishes)
     for p in gaz.parishes.values():
         extra += p.get("aliases", [])

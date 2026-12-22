@@ -58,7 +58,7 @@ Parishes cited only as places can be named in `family.toml`:
 
 Reads the GEDCOM and `errata.toml` named by `family.toml`, the gazetteer
 (`gazetteer/parishes.toml`, `places.toml`, `data/plac_map.toml`), and the
-caches in `gazetteer/cache/`.
+web caches (data.md, The shared store).
 
 Writes to `data/output/`: `volume_refs.csv` (its fields: volume_refs(5)), `archives.html` (the Archives
 view), `errata_report.md`, `archive_resolution.tsv` (per parish
