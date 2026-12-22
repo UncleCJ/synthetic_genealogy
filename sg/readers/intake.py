@@ -7,6 +7,8 @@ works out what each one is and drafts the wiring, in steps:
 1. unpack: zips, nested ones too, in memory, with each file's origin kept;
 2. sniff by content: encoding, delimiter, header row, xlsx, GEDCOM;
 3. identify through the rule packs' format signatures (rules.py);
+   a file no rule identifies is described by its form, with a guess at
+   what it resembles that the draft never uses (surprises.py);
 4. sort out versions: duplicates by content hash, dates from the content
    or the file name, older exports of a kit as `earlier`, a segment list
    over a panel (MyHeritage's one-to-many download, an FTDNA chromosome-
@@ -43,6 +45,7 @@ from pathlib import Path, PurePosixPath
 from typing import Literal
 
 from sg.common import identity, rules
+from sg.readers import surprises
 from sg.readers.myheritage_io import xlsx_rows
 
 # Unpacking limits: nesting, one member's size and all members together.
@@ -616,6 +619,7 @@ class Draft:
     items: list[Item]
     register: str
     family: str
+    known: list[rules.Rule]          # the formats of the rule packs in use
 
 
 def run(data_dir: Path, today: datetime.date | None = None) -> Draft:
@@ -631,7 +635,7 @@ def run(data_dir: Path, today: datetime.date | None = None) -> Draft:
         items.append(it)
     versions(items)
     place(items)
-    return Draft(items, draft_register(items, today), draft_family(items, today))
+    return Draft(items, draft_register(items, today), draft_family(items, today), packs.rules)
 
 
 def writes(data_dir: Path, draft: Draft) -> list[tuple[Path, bytes]]:
@@ -664,6 +668,7 @@ def report(data_dir: Path, draft: Draft, write: bool) -> str:
                     diff or "  nothing"]
         else:
             out += ["", f"Draft of {rel}:", "", text]
+    out += _unknown(draft)
     return "\n".join(out)
 
 
@@ -687,6 +692,21 @@ def _what(it: Item) -> str:
     role = f"panel {it.panel!r}" if it.partial else it.role
     return (f"{shape}; {it.kind} ({it.rule.id}, {it.score:.0%}); "
             f"{who + ', ' if who else ''}{it.date} from the {it.date_from}; {role}{copy}")
+
+
+def _unknown(draft: Draft) -> list[str]:
+    """What the tables and texts no format identifies look like, their values
+    masked; files of one form together."""
+    forms: dict[tuple[str, ...], list[str]] = defaultdict(list)
+    for it in draft.items:
+        if it.rule is None and it.role != "duplicate" and (it.shape.rows or it.shape.lines):
+            form = surprises.table_lines(surprises.table(it.shape.rows, draft.known)) \
+                if it.shape.rows else surprises.text_lines(it.shape.lines)
+            forms[tuple(form)].append(it.found.origin)
+    out = ["", "Not recognised, and what each looks like:"] if forms else []
+    for form, origins in forms.items():
+        out += ["", *(f"  {o}" for o in origins), *(f"      {ln}" for ln in form)]
+    return out
 
 
 _DELIM = {",": "comma", ";": "semicolon", "\t": "tab"}

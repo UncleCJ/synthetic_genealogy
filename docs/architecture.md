@@ -106,13 +106,13 @@ where a check says so.
   MyHeritage book labels; image links). `volumes` reads them in source
   citations, notes, addresses and event values.
 - `intake.py`: `input/` identified by content; drafts register and family.toml.
+  `surprises.py` describes what no format identifies, values masked.
 - `ftdna_io.py`: FamilyTreeDNA Family Finder match lists and chromosome
   browser exports, and older pastes of the same tables.
 - `myheritage_io.py`: MyHeritage segment lists, bulk and the
   selective one-to-many captures, triangulated rows kept apart.
 - `dnapainter_io.py`: DNA Painter backups as segment-origin assertions.
-- `gedmatch_io.py`: saved GEDmatch one-to-one pages, used to check the
-  phasing.
+- `gedmatch_io.py`: saved GEDmatch one-to-one pages, to check the phasing.
 - `icw_io.py`: shared-match evidence (AutoCluster CSVs, Gephi files, FTDNA
   in-common-with lists) as one table of shared-match links.
 - `gedcom_io.py`: a GEDCOM 5.5.1 tree (Gramps or raw MyHeritage) with

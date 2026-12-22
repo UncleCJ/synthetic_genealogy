@@ -152,12 +152,14 @@ Also for this waypoint:
 
 - Distribution ([design/distribution.md](design/distribution.md)): a zip
   per release, a data folder that survives upgrades, a launcher, the
-  `check` verb around check(1), surprises (next), reports; its open
+  `check` verb around check(1), reports (next); its open
   questions are at the design's end. The unlock map left: what enriches a
   step without being needed (a parent's match list, source citations,
   network, OCR), which `NEEDS` does not say. Intake left: an xlsx's other
   sheets, PDFs read, saved pages answered with the export to get instead,
   one person's kits on two platforms drafted as one subject.
+  Surprises left: questions whose answers write a local rule pack, the
+  assistant prompt, segment rows found in pasted text.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register
