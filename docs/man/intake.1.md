@@ -71,6 +71,6 @@ list, a duplicate and files no format reads.
 
 ## SEE ALSO
 
-rules(5), `examples/accessions.example.toml`,
+check(1), rules(5), `examples/accessions.example.toml`,
 `examples/family.example.toml`, docs/data.md,
 docs/design/distribution.md (section 4).

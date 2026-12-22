@@ -73,6 +73,7 @@ STEPS = [
 # A fixed hash seed makes runs reproducible: several steps iterate sets of
 # names (shared-match graphs), and ties then break the same way every run.
 ENV = dict(os.environ, PYTHONHASHSEED="0")
+UNCHANGED = "inputs unchanged"      # the reason of a step skipped because its output still holds
 NOISE = ("rows,", "shared by all", "exact duplicate", "DtypeWarning", "low_memory")
 
 
@@ -126,25 +127,30 @@ NEEDS = {"phasing": (RAW,), "consistency": (RAW,), "placement2": (RAW,), "gedmat
          "residences": (TREE,), "geography": (TREE,), "family": (TREE,), "genome": (TREE, SEG)}
 
 
+def lacking(name, cfg):
+    """The parts of family.toml a step needs (NEEDS) and `cfg` lacks."""
+    return [k for k in NEEDS.get(name, ()) if not cfg.get(k)]
+
+
 def _missing(name, cfg):
     """Why a step does not apply to this family, or None."""
-    lacking = [k for k in NEEDS.get(name, ()) if not cfg.get(k)]
-    if not lacking:
+    parts = lacking(name, cfg)
+    if not parts:
         return None
-    where = " or notes/accessions.toml" if set(lacking) & set(config.ACCESSIONS) else ""
-    return f"no {', '.join(f'[{k}]' for k in lacking)} in family.toml{where}"
+    where = " or notes/accessions.toml" if set(parts) & set(config.ACCESSIONS) else ""
+    return f"no {', '.join(f'[{k}]' for k in parts)} in family.toml{where}"
 
 
 def _step(name, cmd, env, cfg, manifest, force):
     """Run one step, traced (sg.common.stepdeps), unless it does not apply
     (NEEDS) or nothing it read last time has changed. Returns a StepResult: its
     status (sg.common.status) and why it ran or was skipped."""
-    if lacking := _missing(name, cfg):
-        return StepResult(name, "skipped", reason=lacking)
+    if missing := _missing(name, cfg):
+        return StepResult(name, "skipped", reason=missing)
     last = manifest.get(name) or {}
     why = "asked" if force else stepdeps.changed(manifest.get(name), cmd)
     if not why:
-        reason = "inputs unchanged"
+        reason = UNCHANGED
         if last.get("status") == "warned":
             reason += f"; last run warned: {last.get('warning', '')}"
         return StepResult(name, "skipped", reason=reason)

@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = {
     # running and browsing
     "intake": "sg.readers.intake",
+    "check": "sg.check",
     "pipeline": "sg.pipeline",
     "serve": "sg.serve",
     "backup": "sg.backup",

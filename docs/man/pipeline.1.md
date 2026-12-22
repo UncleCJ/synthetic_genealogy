@@ -59,7 +59,8 @@ without `[raw_kits]` (three siblings' raw kits) `phasing`, `consistency`,
 `placement2` and `gedmatch`, placement then reading an empty painting;
 without segment exports every step that places segments or reads the
 placement; without `[icw]` (shared-match files) `icw`; without a
-`[gedcom]` the tree, records and views.
+`[gedcom]` the tree, records and views. check(1) shows which steps apply
+to a family, and what would add more.
 
 `PYTHONHASHSEED=0` is set for every step so runs are reproducible.
 One run at a time: the lock `output/.pipeline.lock` holds the running pid;
@@ -141,4 +142,4 @@ A second family, whatever fails:
 
 ## SEE ALSO
 
-serve(1), research_log(1), `docs/pipeline.md`, `docs/data.md`
+check(1), serve(1), research_log(1), `docs/pipeline.md`, `docs/data.md`

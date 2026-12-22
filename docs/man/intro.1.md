@@ -24,6 +24,7 @@ layer in `docs/architecture.md`.
 | commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
 | doclint(1) | `sg doclint` | the docs kept to their shape: status, dates, budgets, links |
 | intake(1) | `sg intake` | what is in input/; drafts of the accession register and family.toml |
+| check(1) | `sg check` | the unlock map: what a family's files let it see, and the next file worth getting |
 | rules(5) | `rules/*.toml`, `<data>/rules/` | rule packs: file formats and their column maps |
 | **Research and views** |||
 | research_log(1) | `sg research_log` | research entries: new, index, look up by position |

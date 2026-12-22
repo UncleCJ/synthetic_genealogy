@@ -80,6 +80,9 @@ Every term in full, with the code that holds it and when it was settled.
 - **Readable copy** (2026-12-17): a received file as its reader takes it
   (UTF-8, comma-separated, out of its zip), written by intake to
   `cache/intake/`; the original in `input/` is never changed.
+- **Unlock map** (2026-12-22): which views and pipeline steps a family's
+  files make possible, and which kind of file would add the most
+  (check(1)); read from the pipeline's own requirements (`NEEDS`).
 - **Meiosis and crossover:** each person carries two copies of every
   chromosome, one from each parent. Making an egg or sperm, a parent's two
   copies pair up and swap stretches at a few points, the crossovers, and
