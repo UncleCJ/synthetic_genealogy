@@ -65,13 +65,14 @@ with the reasoning kept. The research log (`research_log.py`,
 [schema](../research/README.md)) holds questions, hypotheses and findings
 as dated entries citing computed output.
 
-### 7. Consent and privacy
+### 7. Consent, privacy and terms
 
 Borrowed data and living relatives need consent that can be withdrawn;
 genetic data is a GDPR special category. Family-specific files live on a
 private line and in a private cloud folder, never on the public line.
 Public screenshots are pseudonymised (`showcase.py`). Health and forensic
-use are out of scope without each person's explicit consent.
+use are out of scope without each person's explicit consent. What we
+fetch, keep and publish from whom: [source-terms.md](source-terms.md).
 
 ## Core terms
 

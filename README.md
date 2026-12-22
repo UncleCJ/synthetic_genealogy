@@ -140,6 +140,7 @@ The screenshots below come from one family's own data, as of December 2026. Plac
 | [docs/data.md](docs/data.md) | The data folder's layers and viewing the results |
 | [docs/myheritage-download.md](docs/myheritage-download.md) | Downloading MyHeritage segments, for donors sharing theirs ([svenska](docs/myheritage-download.sv.md)) |
 | [docs/privacy-workflow.md](docs/privacy-workflow.md) | Where private data lives, the guards, backups |
+| [docs/source-terms.md](docs/source-terms.md) | What we fetch, keep and publish from whom; how tools treat providers |
 | [docs/working.md](docs/working.md) | How we work: kinds of work, branches, commit messages |
 | [docs/roadmap.md](docs/roadmap.md) | What comes next, by waypoint |
 | [docs/design/](docs/design/) | Designs for unbuilt work, each linked from its roadmap item |

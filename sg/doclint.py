@@ -7,9 +7,9 @@ problem printed as `file:line: problem`:
 
 - status words ("not built yet", "proposed", "sketch", "unvalidated", …)
   outside docs/roadmap.md and docs/design/: other docs describe what exists;
-- ISO dates outside CHANGELOG.md, docs/decisions.md, docs/glossary.md,
-  docs/roadmap.md and docs/design/: numbers and dates from runs belong in
-  commit messages;
+- ISO dates outside CHANGELOG.md, docs/decisions.md, docs/source-terms.md,
+  docs/glossary.md, docs/roadmap.md and docs/design/: numbers and dates
+  from runs belong in commit messages;
 - line budgets per doc (BUDGETS), so pruning happens when writing;
 - relative Markdown links whose file does not exist (anchors unchecked).
 
@@ -33,8 +33,8 @@ DATE = re.compile(r"\b(?:19|20)\d\d-[01]\d-[0-3]\d\b")
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
 STATUS_OK = ("docs/roadmap.md", "docs/design/")
-DATES_OK = ("CHANGELOG.md", "docs/decisions.md", "docs/glossary.md",
-            "docs/roadmap.md", "docs/design/")
+DATES_OK = ("CHANGELOG.md", "docs/decisions.md", "docs/source-terms.md",
+            "docs/glossary.md", "docs/roadmap.md", "docs/design/")
 # Line budgets: the docs cleanup's targets, or today's length where a doc is
 # still over its target (a ceiling that only goes down).
 BUDGETS = {

@@ -17,9 +17,9 @@ and docs/) and prints each problem as `file:line: problem` on stderr:
   `unvalidated`, `intention`, `code later`, …) outside docs/roadmap.md
   and docs/design/. Status lives in the roadmap; other docs describe what
   exists, and a known limit is said as one (`Known limit:`, `Untested:`).
-- **ISO dates** outside CHANGELOG.md, decisions.md, glossary.md, the
-  roadmap and docs/design/. Dates and numbers from runs go in commit
-  messages.
+- **ISO dates** outside CHANGELOG.md, decisions.md, source-terms.md,
+  glossary.md, the roadmap and docs/design/. Dates and numbers from runs
+  go in commit messages.
 - **Line budgets** per doc, kept in `BUDGETS` in `sg/doclint.py`: the
   targets of the docs cleanup, or a doc's length when it is still over
   its target. A budget only goes down.
