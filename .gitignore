@@ -24,6 +24,8 @@ segment_placement.py
 # Genetic and personal data never enters git (GDPR special category)
 *.csv
 *.csv.gz
+# simulated DNA sharing by relationship, no family's data (relationship_check.py)
+!sg/genetics/relationship_cm.csv
 *.txt.gz
 PRIVATE_NOTES.md
 CLAUDE.local.md

@@ -169,7 +169,7 @@ where a check says so.
   `contradicted`; `documented_anchors` drops what it contradicts;
   identities may sit `down` generations below a tree person),
   and WATO-style odds per relationship from simulated distributions
-  (`simulate.relationship_cm`, cached in `data/cache/`).
+  (`simulate.relationship_cm`, shipped beside it).
 
 ## Three-sibling phasing (`sg/vphase`)
 

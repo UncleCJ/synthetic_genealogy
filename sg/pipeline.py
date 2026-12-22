@@ -72,7 +72,9 @@ STEPS = [
 ]
 # A fixed hash seed makes runs reproducible: several steps iterate sets of
 # names (shared-match graphs), and ties then break the same way every run.
-ENV = dict(os.environ, PYTHONHASHSEED="0")
+# SG_PIPELINE tells the test that runs a pipeline (test_first_run.py) not to
+# run inside one.
+ENV = dict(os.environ, PYTHONHASHSEED="0", SG_PIPELINE="1")
 UNCHANGED = "inputs unchanged"      # the reason of a step skipped because its output still holds
 NOISE = ("rows,", "shared by all", "exact duplicate", "DtypeWarning", "low_memory")
 
@@ -123,7 +125,7 @@ RAW, SEG, ICW, TREE = "raw_kits", "segment_exports", "icw", "gedcom"
 NEEDS = {"phasing": (RAW,), "consistency": (RAW,), "placement2": (RAW,), "gedmatch": (RAW,),
          "placement": (SEG,), "copymodel": (SEG,), "deep": (SEG,), "icw": (SEG, ICW), "export": (SEG,),
          "graph": (SEG,), "prospects": (SEG,), "store": (SEG,),
-         "relatives": (TREE,), "tree": (TREE,), "volumes": (TREE,), "trees": (TREE,),
+         "relatives": (TREE, SEG), "tree": (TREE,), "volumes": (TREE,), "trees": (TREE,),
          "residences": (TREE,), "geography": (TREE,), "family": (TREE,), "genome": (TREE, SEG)}
 
 
@@ -202,7 +204,8 @@ class StepResult:
 
     def summary(self, what):
         """The line the terminal shows."""
-        said = self.error or (self.reason if self.status in ("skipped", "warned") else "")
+        said = self.error or (self.warnings[0] if self.status == "warned" and self.warnings else
+                              self.reason if self.status == "skipped" else "")
         return f"{self.name:12s} {self.status:8s} {self.seconds:6.0f} s  {said or what}{_asked(self.web)}"
 
     def record(self):

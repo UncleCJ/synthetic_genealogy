@@ -103,7 +103,10 @@ def plain(message: str) -> str:
 
 
 def _short(text: str) -> str:
-    """Masked, with runs as one: a name's length says nothing here."""
+    """Masked, with runs as one: a name's length says nothing here. A path
+    is only `<path>`: how deep it lies differs between computers."""
+    if re.search(r"^\W*(?:[A-Za-z]:)?[/\\]\w|\w[/\\]\w+[/\\]", text) and "://" not in text:
+        return "<path>"
     return re.sub(r"a+", "a", re.sub(r"9+", "9", surprises.mask(text)))
 
 

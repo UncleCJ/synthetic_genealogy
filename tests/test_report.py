@@ -62,6 +62,11 @@ class TestReport(unittest.TestCase):
         self.assertEqual(len(first), 2)
         self.assertEqual(first, prints("b", "other.csv", "Cia Maria", "Y7"))
 
+    def test_a_path_is_the_same_problem_anywhere(self):
+        said = {report.plain(f"FileNotFoundError: no such file: '{p}'") for p in
+                ("/Users/anna/x.ged", "/home/bo/family/data/x.ged", "C:\\Users\\Bo Ek\\x.ged")}
+        self.assertEqual(said, {"FileNotFoundError: no such file: <path>"})
+
     def test_the_subject_names_the_first_problem(self):
         text = report.write(family(self.dir / "f", {"a.csv": UNKNOWN}, []))
         mark = next(ln for ln in text.splitlines() if ln.startswith("  [")).strip()[1:9]

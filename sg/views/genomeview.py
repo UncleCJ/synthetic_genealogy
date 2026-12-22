@@ -394,9 +394,9 @@ def _main(argv):
     mh = {d: (cfg.get("people", {}).get(d) or {}).get("mh") for d in subj}
     why = fit(parents(db), root, mh)
     painted = set(blocks.subject)
-    blocks = blocks[blocks.subject.map(lambda d: why[d] is None)]
+    blocks = blocks[blocks.subject.map(lambda d: why[d] is None).astype(bool)]
     if verdicts is not None:
-        verdicts = verdicts[verdicts.subject.map(lambda d: why.get(d, "") is None)]
+        verdicts = verdicts[verdicts.subject.map(lambda d: why.get(d, "") is None).astype(bool)]
     matches = (dict(outputs.read(D, "copy_model_placed_matches.csv", usecols=["match_key", "match"]).values)
                if outputs.has(D, "copy_model_placed_matches.csv") else None)
     data = collect(blocks, verdicts, anc, {}, matches)

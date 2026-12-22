@@ -726,6 +726,7 @@ def main():
     same models when [placement] method is "copy_model"."""
     from sg.common import config
     from sg.common import outputs
+    from sg.common import status
     cfg = config.load()
     D = cfg["data_dir"]
     gm = iv.GeneticMap.load(cfg, quiet=True)
@@ -735,6 +736,8 @@ def main():
     blocks, verdicts = [], []
     use, kind, claims, J = fit_models(cfg, gm)
     subjects = sorted(claims)
+    if not subjects:
+        status.skip("no donor's DNA is tied to a grandparent yet: that takes a match confirmed as someone in the tree")
     models = {s: ("siblings", m) for s, m in use.items() if kind[s] == "siblings"}
     if J is not None:
         verdicts.append(J.verdicts().assign(model="siblings").merge(

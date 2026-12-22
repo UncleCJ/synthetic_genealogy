@@ -596,19 +596,60 @@ def draft_family(items: Sequence[Item], today: datetime.date) -> str:
     for (platform, _), group in sorted(kits(items).items()):
         if platform in PLATFORM:
             people.setdefault(subject(group), group[0])
+    trees = [it for it in items if it.kind == "tree" and it.role == "newest"]
+    in_tree = _tree_people(trees[0]) if trees else []
     for subj, it in people.items():
         out += ["", f"[people.{subj}]",
-                f"name = {_q(it.donor or subj)}" + ("" if it.donor else "   # TODO: whose kit?"),
+                f"name = {_q(it.donor or subj)}" + ("" if it.donor else "   # TODO: whose kit?")]
+        if xref := _by_name(in_tree, it.donor):
+            out += [f"mh = {_q(xref)}                  # this person in the tree, by name; TODO: check"]
+        out += [
                 '# sex = "F"                    # TODO: "F" or "M"',
                 '# role = "child"               # TODO: "child" (a sibling set) or "mother"; or leave out']
-    trees = [it for it in items if it.kind == "tree" and it.role == "newest"]
     if trees:
         t = trees[0]
         out += ["", "[gedcom]", f"file = {_q(t.target)}" + (f"   # from {t.found.origin}" if t.copy else ""),
-                '# proband = "@I1@"            # TODO: the donor the lineage codes start from']
+                *_proband(in_tree, [it.donor for it in people.values()])]
         older = [it for it in items if it.kind == "tree" and it.role in ("earlier", "older")]
         out += [f"# an older tree, not used: {it.target or it.found.origin} ({it.date})" for it in older]
     return "\n".join(out) + "\n"
+
+
+def _tree_people(tree: Item) -> list[tuple[str, str]]:
+    """The newest tree's people, (id, name) in file order."""
+    text = tree.found.data.decode(tree.shape.encoding or "utf-8", errors="replace")
+    return list(_people(text.splitlines()))
+
+
+def _by_name(people: Sequence[tuple[str, str]], name: str | None) -> str | None:
+    """The id of the one person with this name; None when none or several have it."""
+    ids = [xref for xref, n in people if name and n.casefold() == " ".join(name.split()).casefold()]
+    return ids[0] if len(ids) == 1 else None
+
+
+def _proband(people: Sequence[tuple[str, str]], donors: Iterable[str | None]) -> list[str]:
+    """Whom the tree starts from, a guess to check: the first donor found in
+    it by name, else the first person in the file."""
+    if not people:
+        return ['# proband = "@I1@"            # TODO: whom the tree starts from; no person was found in it']
+    donor = next((x for d in donors if (x := _by_name(people, d))), None)
+    xref = donor or people[0][0]
+    why = "has a donor's name" if donor else "is the first person in the file"
+    return [f"proband = {_q(xref)}             # TODO: check whom the tree starts from, best someone tested;",
+            f"                              # {dict(people)[xref] or 'this one'} {why}"]
+
+
+def _people(lines: Iterable[str]) -> Iterator[tuple[str, str]]:
+    """A GEDCOM's people in file order: (id, first name given)."""
+    xref, name = "", ""
+    for ln in [*lines, "0 TRLR"]:
+        if ln.startswith("0 "):
+            if xref:
+                yield xref, name
+            parts = ln.split()
+            xref, name = (parts[1] if len(parts) > 2 and parts[2] == "INDI" else ""), ""
+        elif xref and not name and ln.startswith("1 NAME "):
+            name = " ".join(ln[7:].replace("/", " ").split())
 
 
 # ---- the run ---------------------------------------------------------------

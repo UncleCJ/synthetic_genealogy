@@ -206,7 +206,7 @@ class TestIntake(unittest.TestCase):
         self.assertEqual(fam["data_dir"], ".")
         self.assertEqual(set(fam["people"]), {"kit-b000001", "anna-example"})
         self.assertEqual(fam["people"]["anna-example"]["name"], "Anna Example")
-        self.assertEqual(fam["gedcom"], {"file": "intake/family.ged"})
+        self.assertEqual(fam["gedcom"], {"file": "intake/family.ged", "proband": "@I1@"})
 
     def test_dry_run_writes_nothing(self):
         before = sorted(p for p in self.data.rglob("*"))

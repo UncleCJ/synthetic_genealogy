@@ -47,7 +47,10 @@ its content and drafts the wiring, in steps:
    kit, with its match list and earlier export; one per panel, in a group
    of its own, its pages as a list of files) and `family.toml` (a
    person per kit, the newest tree). A subject is a guess, named from the
-   donor's name or the kit: the user says whose kit it is. A file the
+   donor's name or the kit: the user says whose kit it is. A donor whose
+   name one person in the tree has is linked to them (`mh`), and the tree
+   starts from the first such donor, else from the first person in the
+   file (`proband`): both are guesses, marked `TODO`. A file the
    readers can't read as it is (not UTF-8, not comma-separated, a header
    below a title, inside a zip) gets a readable copy in `cache/intake/`,
    which the draft names as `intake/<file>` (a file it reads as it is goes

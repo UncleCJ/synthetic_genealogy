@@ -12,17 +12,20 @@ Output: `<data_dir>/output/relationship_check.md`.
 
 How it works: docs/genetics.md, "Relationships".
 """
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
 from sg.common import outputs
 
-from sg.common import config
+from sg.common import config, status
 from sg.readers import gedcom_io
 from sg.genetics import match_graph
 
 GENOME_CM = 6800.0
 SIMS = 500
+SHIPPED = Path(__file__).with_name("relationship_cm.csv")   # distributions() at SIMS, no family's data
 # (up_a, up_b, half): direct line to 2x great-grandparent, aunt-type to 2x
 # great-aunt, cousins to 5C3R; full and half
 CANDIDATES = ([(r, 0, False) for r in range(1, 5)]
@@ -32,14 +35,20 @@ CANDIDATES = ([(r, 0, False) for r in range(1, 5)]
 
 def distributions(cfg, n=SIMS):
     """{(up_a, up_b, half): (simulated totals of listed matches, n simulated)},
-    from the cache, simulated on first use (a few minutes)."""
+    as shipped beside this module; for another n or other CANDIDATES from
+    the family's cache, simulated on first use (a few minutes). After a
+    change to simulate.relationship_cm, delete the shipped file, run this
+    and move the cached one in its place (test_relationships.py compares)."""
     from sg.genetics import simulate
     f = config.path(cfg, "relationship_cm.csv")
-    if f.exists():
+    for f in (SHIPPED, f):
+        if not f.exists():
+            continue
         df = pd.read_csv(f)
         if int(df.n.iloc[0]) == n and len(df.groupby(["up_a", "up_b", "half"])) == len(CANDIDATES):
             return {(int(a), int(b), bool(h)): (g.cM.dropna().to_numpy(), n)
                     for (a, b, h), g in df.groupby(["up_a", "up_b", "half"])}
+    print("simulating the DNA relatives share, once: a few minutes", flush=True)
     rows = []
     for i, (a, b, h) in enumerate(CANDIDATES):
         x = simulate.relationship_cm(a, b, h, n=n, seed=i + 1)
@@ -172,9 +181,11 @@ def likelihood(dist, up_a, up_b, half, cm):
 def main():
     cfg = config.load()
     D = cfg["data_dir"]
+    if not cfg.get("identity"):
+        status.skip("no confirmed relatives to check ([[identity]] in family.toml)")
     tree, proband = gedcom_io.load(cfg)
     twins = {x["a"]: x["b"] for x in cfg.get("mz_twins", [])}
-    donors = {k: p["mh"] for k, p in cfg["people"].items() if p.get("mh")}
+    donors = {k: p["mh"] for k, p in cfg.get("people", {}).items() if p.get("mh")}
     G, *_ = match_graph.build(cfg)
     placed = outputs.read(D, "placed_matches.csv")
     seg_total = placed.groupby([placed.match.map(gedcom_io._norm), "subject"]).shared_cM.max()

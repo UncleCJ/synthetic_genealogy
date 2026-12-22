@@ -265,6 +265,13 @@ class Tree:
             return self.alias[ref]
         raise KeyError(ref)
 
+    def start(self, proband):
+        """The id of the person the tree starts from ([gedcom] proband)."""
+        if not proband:
+            status.fail("family.toml doesn't say whom the tree starts from",
+                        'under [gedcom], set proband = "@I1@", an id from the tree')
+        return self.id(proband)
+
     def label(self, i):
         p = self.people[i]
         b, d = ((p[e] or {}).get("year") for e in ("birth", "death"))

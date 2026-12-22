@@ -14,18 +14,19 @@ from sg.common import status
 def _research_dir():
     """Entries live with the other hand-kept notes, data/notes/research/
     (private, see docs/data.md); research/ in the repo keeps README.md (the
-    format) and is the fallback for a data folder not yet sorted."""
+    format) and is the fallback for a data folder not yet sorted: one with
+    no notes/research/ while entries stand in the repository."""
+    old = Path(__file__).resolve().parents[1] / "research"
     try:
         from sg.common import config
         d = Path(config.load()["data_dir"]) / "notes" / "research"
-        if d.is_dir():
+        if d.is_dir() or not any(p.name not in ("README.md", "INDEX.md") for p in old.glob("*.md")):
             return d
     except SystemExit:
         pass
-    d = Path(__file__).resolve().parents[1] / "research"
-    status.warn(f"research_log: no notes/research/ in the data folder; using {d}"
+    status.warn(f"research_log: no notes/research/ in the data folder; using {old}"
                 " (git-ignored but for README.md)", "make notes/research/ in the data folder")
-    return d
+    return old
 
 
 DIR = _research_dir()
@@ -107,6 +108,7 @@ def write_index(es):
                              f"{h.get('updated', h['created'])} | {' '.join(h.get('lineage', []))} | "
                              f"{_summary(h['_body']).replace('|', '/')} |")
             lines.append("")
+    DIR.mkdir(parents=True, exist_ok=True)
     (DIR / "INDEX.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -115,6 +117,7 @@ def new(kind, title):
         raise SystemExit(f"kind must be one of {', '.join(KINDS)}")
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40]
     i = f"{PREFIX[kind]}-{slug}"
+    DIR.mkdir(parents=True, exist_ok=True)
     p = DIR / f"{i}.md"
     if p.exists():
         raise SystemExit(f"{p} exists")

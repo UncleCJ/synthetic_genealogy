@@ -205,6 +205,14 @@ class Odds(unittest.TestCase):
         self.assertAlmostEqual(rc.odds(dist, 60).p.sum(), 1.0)
         self.assertIsNone(rc.likelihood(dist, 2, 3, False, 400))
 
+    def test_the_shipped_distributions_are_what_the_simulator_gives(self):
+        (a, b, half), n = rc.CANDIDATES[0], rc.SIMS
+        self.assertTrue(rc.SHIPPED.exists())
+        shipped, sims = rc.distributions({"data_dir": Path("nowhere")})[a, b, half]
+        self.assertEqual(sims, n)
+        again = simulate.relationship_cm(a, b, half, n=n, seed=1)
+        np.testing.assert_allclose(shipped, np.round(again, 1))
+
 
 if __name__ == "__main__":
     unittest.main()

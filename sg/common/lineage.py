@@ -169,7 +169,7 @@ def kinship(tree: Tree, proband: str | None) -> dict[str, tuple[Kinship, str, st
     """person -> (class, branch, lineage codes). A relative's branch is the
     deepest ancestor of the proband shared by all their paths, cut to
     grandparent level (a first cousin through a grandparent couple: F)."""
-    P = tree.id(proband)
+    P = tree.start(proband)
     out: dict[str, tuple[Kinship, str, str]] = {}
     anc: dict[str, list[str]] = {}
 

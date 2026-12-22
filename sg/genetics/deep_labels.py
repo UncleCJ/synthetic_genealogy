@@ -44,8 +44,11 @@ def load(cfg=None):
     from sg.common import assertions
     from sg.common import config
     from sg.common import outputs
+    from sg.common import status
     cfg = cfg or config.load()
     D = cfg["data_dir"]
+    if not outputs.has(D, "copy_model_blocks.csv"):
+        status.skip("the copy model has painted no donor")
     b = outputs.read(D, "copy_model_blocks.csv", dtype={"chrom": str})
     v = outputs.read(D, "copy_model_verdicts.csv", dtype={"chrom": str})
     use = b.groupby("subject").model.agg(lambda m: "siblings" if (m == "siblings").any() else "single")
