@@ -21,6 +21,7 @@ layer in `docs/architecture.md`.
 | backup(1) | `sg backup` | hand-kept private files: status and snapshots |
 | site(1) | `sg site` | a build of the views for an audience, as a folder |
 | taint(1) | `sg taint` | private names and kits in unpushed lines |
+| branches(1) | `sg branches` | every branch and worktree: pushed, landed, open, uncommitted |
 | commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
 | doclint(1) | `sg doclint` | the docs kept to their shape: status, dates, budgets, links |
 | start(1) | `sg start` | from a family's files to the pages, by questions in Swedish or English |

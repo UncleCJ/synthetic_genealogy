@@ -9,7 +9,7 @@ How and why: docs/working.md, section 3. This is the checklist; it does
 not repeat the reasons.
 
 Work in the main checkout. List the topic worktrees and branches first
-(`git worktree list`, `git branch -vv`), then draft, in the conversation:
+(`uv run sg branches --fetch`), then draft, in the conversation:
 
 1. **Ready to land:** each finished branch, its squash plan (`git rebase
    -i --autosquash main`) and resulting messages; `uv run sg commits check
