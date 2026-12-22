@@ -25,6 +25,7 @@ Det här är mitt hobbyprojekt för att låta släktträdet, kyrkböckerna, orte
 - Om AI: jag har skrivit mycket av koden med hjälp av AI. Det är bekvämt, men inget du behöver för att använda verktygen.
 - Om integritet: inget laddas upp någonstans. DNA-uppgifter är känsliga enligt GDPR, så allt personligt stannar i en privat mapp.
 - Delar du dina MyHeritage-matchningar med mig: [så laddar du ned segmenten](docs/myheritage-download.sv.md).
+- Vill du prova på egen hand behöver du vara van vid en terminal. Lägg din GEDCOM-fil och eventuella DNA-listor i en egen mapp, `min-familj/input/`, så känner `sg intake` igen dem och `sg pipeline` bygger sidorna. Kommandona står under [Trying it](#trying-it). Går något fel skriver `sg report` en text utan namn och DNA som du kan mejla mig; inget skickas av sig självt.
 - Det här är ett pågående projekt, inte en färdig tjänst. Resten av sidan är på engelska och mer teknisk.
 
 </details>
@@ -75,19 +76,42 @@ The code is public; the family's DNA and research are not. The project treats th
 
 ## Trying it
 
-The easiest way is together with me: get in touch. Alone, you need [uv](https://docs.astral.sh/uv/) (it fetches Python 3.11 or later):
+The easiest way is together with me: get in touch. On your own you need to be at home in a terminal, and [uv](https://docs.astral.sh/uv/), which fetches Python for you. It is run on macOS and tested on Linux; Windows is untried.
+
+**1. Get the code**, by git as here, or with GitHub's *Code → Download ZIP*:
 
 ```bash
 git clone https://github.com/UncleCJ/synthetic_genealogy.git
 cd synthetic_genealogy
-uv sync                                     # .venv; with direnv, `direnv allow` activates it on cd
-uv run python3 -m unittest discover -s tests      # synthetic data only, no private files
-cp examples/family.example.toml family.toml # then describe your own kits, exports and tree
-uv run sg pipeline                          # runs the chain, outputs to data/output/
-uv run sg serve                             # browse the results on http://127.0.0.1:8000
+uv sync
 ```
 
-[docs/pipeline.md](docs/pipeline.md) walks through each step with an anonymised run, and what a run on new data needs. Every tool run by hand is a subcommand of `sg` (`sg` alone lists them) with a man page: [docs/man/intro.1.md](docs/man/intro.1.md). To keep several families or experiments apart, point `FAMILY_CONFIG` at another `family.toml`.
+**2. Put your files in a folder of their own**, outside the code: a GEDCOM export of your tree, and the segment and match lists you have downloaded, zipped or not. A tree alone is enough to begin with.
+
+```bash
+mkdir -p ../my-family/input        # then copy your files into it
+```
+
+**3. Let it work out what they are.** This writes `family.toml` and `notes/accessions.toml` in your folder, and never changes your files. Open them and check the lines marked `TODO`, above all whom the tree starts from (`proband`).
+
+```bash
+uv run sg intake ../my-family --write
+```
+
+**4. Build and look.** `sg check` says what your files let you see, and which one would add the most. The pipeline starts by testing itself and takes from a minute to some ten; the pages end up in `../my-family/output/`.
+
+```bash
+export FAMILY_CONFIG=../my-family/family.toml
+uv run sg check
+uv run sg pipeline --keep-going
+uv run sg serve                    # then open http://127.0.0.1:8000
+```
+
+**If something goes wrong,** or a file isn't recognised, `uv run sg report` writes a text you can email me, with names, kits and values left out. It sends nothing by itself.
+
+**What leaves your computer.** The pipeline asks Riksarkivet about the archive references your tree cites, by their codes, and the map pages fetch their maps from OpenStreetMap when you open them. Some tools you run by hand look up more: places by name, and with `sg other_trees --wikitree` your ancestors born over a century ago, by name and birth year. DNA is never sent.
+
+`sg` alone lists every tool, each with a man page ([docs/man/intro.1.md](docs/man/intro.1.md)); [docs/pipeline.md](docs/pipeline.md) walks through the steps, and `examples/family.example.toml` shows all that `family.toml` can say. For several families, keep one folder each and point `FAMILY_CONFIG` at the one you want.
 
 ## Your own copy, issues and contributions
 

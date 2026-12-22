@@ -156,8 +156,8 @@ Also for this waypoint:
 - Distribution ([design/distribution.md](design/distribution.md)): a zip
   per release, a data folder that survives upgrades, a launcher, the
   `check` verb around check(1); the report's rest (unmatched citations
-  and places as masked values, opt-in examples), then the launcher
-  (next); its open
+  and places as masked values, opt-in examples), then a tagged
+  release for people at home in a terminal (next), and the launcher; its open
   questions are at the design's end. The unlock map left: what enriches a
   step without being needed (a parent's match list, source citations,
   network, OCR), which `NEEDS` does not say. Intake left: an xlsx's other
