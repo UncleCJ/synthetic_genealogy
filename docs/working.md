@@ -15,7 +15,8 @@ A short common core applies always; the rest depends on the kind of work.
    - Which waypoint does it serve?
    - How will we know it's worth keeping? A kill test: what to measure, by
      when.
-3. **Status lives only in the roadmap.** Other docs describe what exists.
+3. **Status lives only in the roadmap.** Other docs describe what exists,
+   the simplest way that works first; alternatives follow it.
 4. **A commit carries its own docs.** That means the man page, the roadmap
    item closed, and the findings in its message (section 6).
 5. **Private stays private.** Nothing from a family's data goes into code,
