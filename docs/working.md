@@ -135,9 +135,8 @@ Wednesday close.
    the roadmap allows).
 6. GitHub URLs written by hand (README, CONTRIBUTING, the roadmap, code)
    pinned through `version.source_url`, or made relative.
-7. Caches per checkout: `gazetteer/cache/` is in the repository, partly
-   ignored, so worktrees run without main's caches. Map what each step
-   reads; moving the caches is the roadmap's (Ways of working).
+7. Caches per checkout: `gazetteer/cache/` is partly ignored, so worktrees
+   run without main's. Map what each step reads; the roadmap has the move.
 
 ## 6. Commit messages
 
