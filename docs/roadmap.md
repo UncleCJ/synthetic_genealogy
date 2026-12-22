@@ -103,6 +103,9 @@ What exists: [views.md](views.md); the designs:
 
 Also for this waypoint:
 
+- The archive shelf as an optional pipeline step: new references found,
+  downloaded and read within a time budget; `register_ocr/` becomes
+  `sg/shelf/` first ([design/shelf-step.md](design/shelf-step.md)).
 - Focus selection's rest: named selections, selections on other pages,
   descent rules, steps summed per parish pair, loose ends in Archives and
   the work list.
@@ -169,6 +172,12 @@ Also for this waypoint:
 - Source links: "how is this computed?" beside numbers and rules; the
   hard-coded GitHub URLs onto `version.source_url`.
 - The web client's per-source opt-in (`[network]`).
+- `sg` as a library (after the report), whole or in parts as vphase is: the
+  built wheel installs and imports, but has neither `rules/` nor the
+  gazetteer, which sit outside the package, and says nothing about it.
+  Then: loaders that take a path instead of `config.load()`, a small
+  documented API, plotting as an extra, a release build, and where to
+  publish. First ask who would use which part.
 - A family's export for its contributor; snapshot deltas; the public
   build on GitHub Pages kept current ([design/views.md](design/views.md)).
 
