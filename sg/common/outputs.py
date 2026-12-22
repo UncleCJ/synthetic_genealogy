@@ -76,12 +76,21 @@ def _restore(df: pd.DataFrame, dtypes: Mapping[str, str]) -> pd.DataFrame:
     return df
 
 
+def _read_back(path: Path, dtype: Mapping[str, type] | None = None) -> pd.DataFrame:
+    """A table as its CSV view holds it. One without columns is only a line
+    end, which is two bytes on Windows: not told by the file's size."""
+    try:
+        return pd.read_csv(path, dtype=dict(dtype or {}), low_memory=False)
+    except pd.errors.EmptyDataError:
+        return pd.DataFrame()
+
+
 def write(data_dir: DataDir, name: str, df: pd.DataFrame, step: str | None = None) -> Path:
     """Write `df` as output/<name> (the view) and as a store table."""
     path = _csv_path(data_dir, name)
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
-    back = pd.read_csv(path, low_memory=False) if path.stat().st_size > 1 else pd.DataFrame()
+    back = _read_back(path)
     db = _db(data_dir)
     try:
         tbl = _table(name)
@@ -105,8 +114,7 @@ def write(data_dir: DataDir, name: str, df: pd.DataFrame, step: str | None = Non
 
 def _refresh_assertions(db: sqlite3.Connection, source: str, path: Path) -> None:
     from sg.common import assertions
-    d = (pd.read_csv(path, dtype={"chrom": str, "lineage": str}, low_memory=False)
-         if path.stat().st_size > 1 else pd.DataFrame())
+    d = _read_back(path, {"chrom": str, "lineage": str})
     n = assertions.normalise(d, source)
     cols = assertions.COLUMNS + ["source_kind"]
     extra = [c for c in n.columns if c not in cols]

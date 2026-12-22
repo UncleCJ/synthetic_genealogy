@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import pandas as pd
 from pandas.testing import assert_frame_equal
@@ -60,6 +61,18 @@ class Store(unittest.TestCase):
         # rewriting one source replaces only its rows
         outputs.write(self.D, assertions.FILES["icw"], icw.iloc[:0])
         self.assertEqual(assertions.read(self.D, ["documented", "icw"]).source_kind.tolist(), ["documented"])
+
+
+
+class TestWindows(unittest.TestCase):
+    def test_a_table_without_columns(self):
+        """Its file is one line end: one byte, or two on Windows."""
+        for end in ("\n", "\r\n"):
+            with tempfile.TemporaryDirectory() as tmp, mock.patch("os.linesep", end):
+                D = config.DataDir(tmp)
+                path = outputs.write(D, "assertions_documented.csv", pd.DataFrame(), step="test")
+                self.assertEqual(path.stat().st_size, len(end))
+                self.assertEqual(len(outputs.read(D, "assertions_documented.csv")), 0)
 
 
 if __name__ == "__main__":
