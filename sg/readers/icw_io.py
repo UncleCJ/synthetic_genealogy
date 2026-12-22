@@ -11,7 +11,7 @@ Sources:
   with `index`, `name`, `cM`, `group`; edges `source,value,target` by index.
 - FTDNA "in common with" match lists: the Family Finder match list
   filtered to one focal match; every row shares with the focal match.
-  Exported, or pasted from the web page (ftdna_io.read_matches).
+  Exported, or an older paste from the web page (ftdna_io.read_matches).
 
 Columns out: subject, platform, a_key, b_key, a, b, source. Keys follow
 the segment readers (`match_key`): MyHeritage "D-<kit>", FTDNA the

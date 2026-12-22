@@ -135,7 +135,9 @@ When a file matches no signature, or matches poorly:
 1. **Salvage what is safe.** Fuzzy matching of headers against the synonyms in the
    column maps ("Start Location", "Start position", "Startposition"…). Pasted or saved
    pages are searched for rows that look like segments (a chromosome, two positions,
-   cM). Anything salvaged is marked low confidence and shown, never used silently.
+   cM), but never asked for: the DNA vendors' terms forbid or limit copying their
+   pages (docs/source-terms.md), so the answer points to the vendor's own export.
+   Anything salvaged is marked low confidence and shown, never used silently.
 2. **Ask the user** in plain words when one answer settles it: "Which column is the
    start position?", showing the headers and two rows of their own data on their own
    screen. The answer is saved as a **local rule pack** in `<data>/rules/`, so the

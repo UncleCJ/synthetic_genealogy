@@ -8,10 +8,11 @@ spacing; the match list has the parts separately. Both are whitespace-
 normalised into `match_key`. Names that occur twice in a match list are
 kept but flagged `ambiguous`, since their segments cannot be told apart.
 
-Both readers also take the tables on FTDNA's web pages, copied into a
-spreadsheet and saved as CSV (one file per tab): a match list (or one
-filtered "in common with" a match) with one "Name" column, and the
-chromosome browser's table. Which header is which column comes from the
+Both readers also take older files where the tables on FTDNA's web pages
+were copied into a spreadsheet and saved as CSV, one file per tab: a match
+list (or one filtered "in common with" a match) with one "Name" column,
+and the chromosome browser's table. For new files use the export: FTDNA's
+terms forbid copying its pages (docs/source-terms.md). Which header is which column comes from the
 rule pack (rules/formats-ftdna.toml: `ftdna-matches`, `ftdna-segments`),
 where the page's headers are synonyms of the export's; `_web_cells` mends
 the page's cell formats, so a pasted file comes out like an exported one,

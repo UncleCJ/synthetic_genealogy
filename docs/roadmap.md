@@ -155,8 +155,8 @@ Also for this waypoint:
   questions are at the design's end. The unlock map left: what enriches a
   step without being needed (a parent's match list, source citations,
   network, OCR), which `NEEDS` does not say. Intake left: an xlsx's other
-  sheets, saved pages and PDFs read, one person's kits on two platforms
-  drafted as one subject.
+  sheets, PDFs read, saved pages answered with the export to get instead,
+  one person's kits on two platforms drafted as one subject.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register

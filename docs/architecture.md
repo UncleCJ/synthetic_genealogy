@@ -107,7 +107,7 @@ where a check says so.
   citations, notes, addresses and event values.
 - `intake.py`: `input/` identified by content; drafts register and family.toml.
 - `ftdna_io.py`: FamilyTreeDNA Family Finder match lists and chromosome
-  browser exports, or the same tables pasted from the web pages.
+  browser exports, and older pastes of the same tables.
 - `myheritage_io.py`: MyHeritage segment lists, bulk and the
   selective one-to-many captures, triangulated rows kept apart.
 - `dnapainter_io.py`: DNA Painter backups as segment-origin assertions.
