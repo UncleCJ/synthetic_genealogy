@@ -1,0 +1,258 @@
+# Every text of `sg start`, in Swedish and English (start(1)). {…} is filled in
+# by the program and must stand in both; tests/test_start.py checks it.
+
+[hello]
+sv = "Hej! Här går vi från dina filer till färdiga sidor. Tryck Enter för det som står inom [ ].\nAllt stannar på din dator. (In English: sg start --lang en)"
+en = "Hello! This takes you from your files to finished pages. Press Enter for what stands in [ ].\nEverything stays on your computer. (På svenska: sg start --lang sv)"
+
+[folder_name]
+sv = "min-familj"
+en = "my-family"
+
+[ask_folder]
+sv = "Vilken mapp ska din familjs filer ligga i?"
+en = "Which folder should your family's files be in?"
+
+[folder_in_code]
+sv = "Den mappen ligger inne i programmets egen. Välj en utanför, så hålls dina uppgifter för sig."
+en = "That folder is inside the program's own. Choose one outside it, so your data stays apart."
+
+[folder_is_file]
+sv = "Det där är en fil, inte en mapp."
+en = "That is a file, not a folder."
+
+[put_files]
+sv = "Lägg dina filer här:\n\n  {path}\n\nEtt släktträd som GEDCOM-fil (.ged) räcker för att börja. Har du listor över DNA-segment\neller DNA-matchningar från MyHeritage eller FamilyTreeDNA, lägg dit dem också, zippade eller inte."
+en = "Put your files here:\n\n  {path}\n\nA family tree as a GEDCOM file (.ged) is enough to begin with. If you have lists of DNA\nsegments or DNA matches from MyHeritage or FamilyTreeDNA, put them there too, zipped or not."
+
+[ask_files_there]
+sv = "Tryck Enter när filerna ligger där, eller q för att sluta"
+en = "Press Enter when the files are there, or q to stop"
+
+[looking]
+sv = "Jag tittar på filerna …"
+en = "Looking at the files …"
+
+[found]
+sv = "Det här hittade jag:"
+en = "This is what I found:"
+
+[nothing_usable]
+sv = "Ingen av filerna är ett släktträd eller en DNA-lista som jag känner igen."
+en = "None of the files is a family tree or a DNA list that I recognise."
+
+[ask_found]
+sv = "Stämmer det? Enter = ja, r = jag har ändrat bland filerna, titta igen, q = sluta"
+en = "Is that right? Enter = yes, r = I have changed the files, look again, q = stop"
+
+[is_tree]
+sv = "släktträd, {n} personer"
+en = "family tree, {n} people"
+
+[is_segments]
+sv = "DNA-segment från {platform}"
+en = "DNA segments from {platform}"
+
+[is_matches]
+sv = "DNA-matchningar från {platform}"
+en = "DNA matches from {platform}"
+
+[for_donor]
+sv = ", för {who}"
+en = ", for {who}"
+
+[is_older]
+sv = " (äldre, används inte)"
+en = " (older, not used)"
+
+[is_earlier]
+sv = " (tidigare hämtning, till jämförelse)"
+en = " (earlier download, for comparison)"
+
+[is_copy]
+sv = "samma innehåll som en annan fil, används inte"
+en = "the same content as another file, not used"
+
+[is_unknown]
+sv = "känner jag inte igen, lämnas orörd"
+en = "not recognised, left alone"
+
+[born]
+sv = "född {year}"
+en = "born {year}"
+
+[nameless]
+sv = "utan namn"
+en = "no name"
+
+[why_dna]
+sv = "har DNA här"
+en = "has DNA here"
+
+[why_first]
+sv = "står först i trädet"
+en = "comes first in the tree"
+
+[why_before]
+sv = "ditt förra svar"
+en = "your last answer"
+
+[ask_start]
+sv = "Vem ska trädet utgå från? Helst någon som har DNA-testat sig, annars du själv."
+en = "Whom should the tree start from? Best someone who has taken a DNA test, else yourself."
+
+[ask_link]
+sv = "{who} har DNA här. Vem i trädet är det?"
+en = "{who} has DNA here. Who is that in the tree?"
+
+[ask_whose]
+sv = "Vems DNA är det i {files}?"
+en = "Whose DNA is in {files}?"
+
+[choose]
+sv = "Skriv en siffra, eller en del av ett namn för att leta"
+en = "Type a number, or part of a name to search"
+
+[type_name]
+sv = "Skriv namnet, eller Enter om du inte vet"
+en = "Type the name, or Enter if you don't know"
+
+[not_in_tree]
+sv = "finns inte i trädet, eller vet inte"
+en = "not in the tree, or don't know"
+
+[no_hit]
+sv = "Ingen i trädet heter så: {text}"
+en = "Nobody in the tree has that name: {text}"
+
+[many_hits]
+sv = "{n} personer passar; här är de första. Skriv mer av namnet, eller födelseåret, för att hitta rätt."
+en = "{n} people fit; here are the first. Type more of the name, or the birth year, to find the right one."
+
+[bad_choice]
+sv = "Det förstod jag inte."
+en = "I didn't understand that."
+
+[ask_use_name]
+sv = "Ska jag kalla personen {text}? Enter = ja, n = nej"
+en = "Shall I call the person {text}? Enter = yes, n = no"
+
+[summary]
+sv = "Så här blir det:"
+en = "This is how it will be:"
+
+[sum_start]
+sv = "Trädet utgår från {who}"
+en = "The tree starts from {who}"
+
+[sum_linked]
+sv = "DNA: {donor}, i trädet {who}"
+en = "DNA: {donor}, in the tree {who}"
+
+[sum_unlinked]
+sv = "DNA: {donor}, inte kopplad till trädet"
+en = "DNA: {donor}, not linked to the tree"
+
+[ask_save]
+sv = "Spara det? Enter = ja, a = svara om, q = sluta utan att spara"
+en = "Save it? Enter = yes, a = answer again, q = stop without saving"
+
+[saved]
+sv = "Sparat i {path}. Dina egna filer är orörda."
+en = "Saved in {path}. Your own files are untouched."
+
+[by_hand]
+sv = "Inställningarna här är skrivna eller ändrade för hand, så jag låter dem vara:\n  {path}\nHar du fått nya filer visar `sg intake` vad som ska läggas till."
+en = "The settings here were written or edited by hand, so I leave them as they are:\n  {path}\nIf you have new files, `sg intake` shows what to add."
+
+[broken]
+sv = "Inställningarna går inte att läsa: {error}"
+en = "The settings can't be read: {error}"
+
+[nothing_new]
+sv = "Samma filer och svar som sist."
+en = "The same files and answers as last time."
+
+[can_see]
+sv = "Med dina filer kan du se:"
+en = "With your files you can see:"
+
+[view_family]
+sv = "en person i taget: anor, närmaste familj, livslinjer"
+en = "one person at a time: pedigree, close family, lifelines"
+
+[view_geography]
+sv = "var släkten har bott, på karta"
+en = "where the family lived, on a map"
+
+[view_archives]
+sv = "arkivböckerna som trädet hänvisar till, socken för socken"
+en = "the record books your tree cites, parish by parish"
+
+[view_genome]
+sv = "DNA-matchningarna och var på kromosomerna de sitter"
+en = "the DNA matches and where on the chromosomes they are"
+
+[view_worklist]
+sv = "vad som är värt att göra härnäst: luckor och lösa trådar"
+en = "what is worth doing next: gaps and loose ends"
+
+[network]
+sv = "Under bygget frågas Riksarkivet om arkivböcker som trädet hänvisar till, med deras koder.\nDNA skickas aldrig."
+en = "While building, Riksarkivet is asked about record books your tree cites, by their codes.\nDNA is never sent."
+
+[ask_build]
+sv = "Bygga sidorna nu? Det tar från en minut till omkring tio. Enter = ja, a = ändra svaren, q = sluta"
+en = "Build the pages now? It takes from a minute to some ten. Enter = yes, a = change the answers, q = stop"
+
+[ask_again]
+sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, q = sluta"
+en = "The pages are there already. Enter = open them, b = build again, a = change the answers, q = stop"
+
+[building]
+sv = "Bygger …"
+en = "Building …"
+
+[progress]
+sv = "  steg {i} av {n}"
+en = "  step {i} of {n}"
+
+[built]
+sv = "Klart."
+en = "Done."
+
+[built_partly]
+sv = "Klart, men {n} av stegen gick inte: {steps}. Resten är byggt."
+en = "Done, but {n} of the steps failed: {steps}. The rest is built."
+
+[not_built]
+sv = "Bygget kom inte igång. Det sista som sades:"
+en = "The build didn't get going. The last it said:"
+
+[strange]
+sv = "De här filerna kände jag inte igen: {files}. En beskrivning av hur de ser ut hjälper en senare version att läsa dem."
+en = "I didn't recognise these files: {files}. A description of what they look like helps a later version read them."
+
+[ask_report]
+sv = "Ska jag skriva en rapport som du kan mejla? Namn, DNA och värden är borttagna, och inget skickas av sig självt.\nEnter = ja, n = nej"
+en = "Shall I write a report you can email? Names, DNA and values are left out, and nothing is sent by itself.\nEnter = yes, n = no"
+
+[reported]
+sv = "Rapporten ligger i {path}\nLäs igenom den och mejla den till {address} (plustecknet hör till adressen)."
+en = "The report is in {path}\nRead it through and email it to {address} (the plus is part of the address)."
+
+[no_pages]
+sv = "Det finns inga sidor att öppna än."
+en = "There are no pages to open yet."
+
+[viewing]
+sv = "Sidorna öppnas i webbläsaren: {url}\nLåt fönstret här vara öppet så länge du tittar. Stäng det, eller tryck Ctrl-C, när du är klar."
+en = "The pages open in your browser: {url}\nKeep this window open while you look. Close it, or press Ctrl-C, when you are done."
+
+[next_time]
+sv = "Kör `sg start` igen när du vill titta, eller när du har fått nya filer."
+en = "Run `sg start` again to look at them, or when you have new files."
+
+[stopped]
+sv = "Avslutat. Kör `sg start` igen när du vill fortsätta."
+en = "Stopped. Run `sg start` again to carry on."

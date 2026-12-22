@@ -40,7 +40,7 @@ The library is the package `sg/`, one subpackage per section below:
 `sg/common`, `sg/readers`, `sg/genetics` (with `simulate`), `sg/records`,
 `sg/store`, `sg/views`, and `sg/vphase`; modules import each other as
 `from sg.records import volumes`. Beside the subpackages sit the runners
-(`pipeline.py`, `check.py`, `report.py`, `serve.py`, `backup.py`, `research_log.py`,
+(`start.py`, `pipeline.py`, `check.py`, `report.py`, `serve.py`, `backup.py`, `research_log.py`,
 `baseline.py`) and `cli.py`, the `sg` command: `sg volumes home …` runs
 `sg/records/volumes.py`, one name per man page (`sg` lists them). `uv
 sync` installs the package editable into `.venv`, so the command and the
@@ -338,7 +338,7 @@ Pages made of lenses on one focus; what each page shows is in
   script, for `register_ocr/`), each run as `python3 -m` would.
 - `pipeline.py`: runs the chain in order (smoke tests first) and logs each
   step, one file per run; `NEEDS` is what each step needs of family.toml.
-- `check.py`: the unlock map (`NEEDS`, the holdings, the last BUILD.json).
+- `start.py`: questions over intake, then the build; `check.py`: the unlock map (`NEEDS`, the holdings, the last BUILD.json).
 - `serve.py`: `data/output` listed (`outputs.html`) with the research
   notes, read-only, on 127.0.0.1, home page at `/` ([data.md](data.md)).
 - `backup.py`: `status` / `mark` for the hand-kept files, `snapshot` for a

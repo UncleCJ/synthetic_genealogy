@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # (register_ocr is a folder of scripts, not a package). Grouped as intro(1).
 TOOLS = {
     # running and browsing
+    "start": "sg.start",
     "intake": "sg.readers.intake",
     "check": "sg.check",
     "report": "sg.report",

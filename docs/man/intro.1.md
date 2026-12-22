@@ -23,6 +23,7 @@ layer in `docs/architecture.md`.
 | taint(1) | `sg taint` | private names and kits in unpushed lines |
 | commits(1) | `sg commits` | commit messages checked; the changelog from their trailers |
 | doclint(1) | `sg doclint` | the docs kept to their shape: status, dates, budgets, links |
+| start(1) | `sg start` | from a family's files to the pages, by questions in Swedish or English |
 | intake(1) | `sg intake` | what is in input/; drafts of the accession register and family.toml |
 | check(1) | `sg check` | the unlock map: what a family's files let it see, and the next file worth getting |
 | report(1) | `sg report` | what went wrong and which files weren't recognised, as a text to email |

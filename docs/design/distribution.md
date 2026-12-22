@@ -45,6 +45,8 @@ running the old one again.
 
 ## 3. The launcher: four verbs
 
+The questions are start(1); what is unbuilt is the double-click start around it.
+
 `sg.cmd` (Windows) and `sg.sh` (macOS, Linux) offer a numbered menu that wraps the
 `sg` commands:
 
@@ -449,7 +451,7 @@ version and a doc without being asked.
    ("support"), or research on someone else's data, which then needs a rule of its own?
 3. Settled 2026-12-22: reports are kept until the problem is fixed, 90 days at most.
 4. Shared OCR cache of public volumes: worth asking Riksarkivet about now?
-5. Which languages: Swedish first, English, or both from the start?
+5. Settled 2026-12-22: Swedish and English from the start, by the computer's language.
 6. Does Windows OCR earn an explore session, or is "OCR needs a Mac, or is slow"
    acceptable for the first waves?
 7. Which formats to collect synthetic samples of before wave 1? Each platform's

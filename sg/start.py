@@ -1,0 +1,517 @@
+"""From a family's files to the pages, by questions in Swedish or English.
+
+    sg start                 # asks for the folder, or takes the one from last time
+    sg start DATA_DIR        # a family's folder
+    sg start --lang en       # or sv; else the computer's own language
+
+For someone who has never seen family.toml: intake says what the files are,
+the questions fill in what only the family knows (whose DNA, whom the tree
+starts from), and the pipeline, serve and report do the rest. What it writes
+carries a checksum: files edited by hand since, or written by hand, are left
+as they are. The texts stand in start.toml. The tool's page: start(1).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import locale
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from pathlib import Path
+from typing import Any, Literal
+
+from sg import check, pipeline, report
+from sg.common import config
+from sg.readers import intake
+from sg.readers.intake import Answers, Item, Person
+
+Lang = Literal["sv", "en"]
+TEXTS: dict[str, dict[str, str]] = tomllib.loads(
+    Path(__file__).with_name("start.toml").read_text(encoding="utf-8"))
+STAMP = re.compile(r"# Written by sg start on \S+; checksum ([0-9a-f]{12})\n")
+SHOWN = 9                            # people listed at a time
+
+
+class Stop(Exception):
+    """The user is done."""
+
+
+class Talk:
+    """The conversation, in one language."""
+
+    def __init__(self, lang: Lang, read: Callable[[str], str] = input,
+                 write: Callable[[str], object] = print) -> None:
+        self.lang, self._read, self._write = lang, read, write
+
+    def text(self, key: str, **filled: object) -> str:
+        return TEXTS[key][self.lang].format(**filled)
+
+    def say(self, key: str, **filled: object) -> None:
+        self._write("\n" + self.text(key, **filled))
+
+    def line(self, text: str) -> None:
+        self._write(text)
+
+    def ask(self, key: str, default: str = "", **filled: Any) -> str:
+        """The answer, or the default at Enter; q stops."""
+        shown = f" [{default}]" if default else ""
+        said = self._read(f"\n{self.text(key, **filled)}{shown}: ").strip() or default
+        if said.casefold() == "q":
+            raise Stop
+        return said
+
+    def letter(self, key: str, allowed: str, **filled: Any) -> str:
+        """One of these letters, or "" at Enter; j and y are Enter's yes."""
+        while True:
+            said = self.ask(key, **filled).casefold()
+            if said in ("", "j", "ja", "y", "yes"):
+                return ""
+            if said[0] in allowed:
+                return said[0]
+            self.say("bad_choice")
+
+
+class Silent(Talk):
+    """Everyone's Enter: what the answers from last time give."""
+
+    def __init__(self, lang: Lang) -> None:
+        super().__init__(lang, lambda _: "", lambda _: None)
+
+
+# ---- the language ----------------------------------------------------------
+
+
+def language() -> Lang:
+    """Swedish when the computer is set to it, else English."""
+    said = next((v for k in ("LC_ALL", "LC_MESSAGES", "LANG") if (v := os.environ.get(k))), "")
+    if sys.platform == "darwin":               # Terminal's LANG follows the region, not the language
+        done = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True)
+        said = next(iter(re.findall(r"[A-Za-z]{2,}", done.stdout)), said)
+    elif os.name == "nt":
+        said = locale.getlocale()[0] or said    # "Swedish_Sweden" or "sv_SE"
+    return "sv" if said.casefold().startswith(("sv", "swedish")) else "en"
+
+
+# ---- the folder ------------------------------------------------------------
+
+
+def known_folder() -> Path | None:
+    """The folder from last time: the configured family's, else one beside
+    the code under either language's suggested name."""
+    set_ = Path(os.environ.get("FAMILY_CONFIG", config.ROOT / "family.toml"))
+    if set_.exists():
+        return set_.resolve().parent
+    beside = (config.ROOT.parent / name for name in TEXTS["folder_name"].values())
+    return next((f for f in beside if f.is_dir()), None)
+
+
+def ask_folder(t: Talk) -> Path:
+    while True:
+        said = t.ask("ask_folder", str(config.ROOT.parent / t.text("folder_name")))
+        # a folder dragged into the terminal comes quoted, or with escaped spaces
+        folder = Path(said.strip("'\"").replace("\\ ", " ")).expanduser().resolve()
+        if folder == config.ROOT or config.ROOT in folder.parents:
+            t.say("folder_in_code")
+        elif folder.is_file():
+            t.say("folder_is_file")
+        else:
+            return folder
+
+
+def show_folder(folder: Path) -> None:
+    """Open the folder in the computer's file manager, where there is one."""
+    if os.name == "nt":
+        os.startfile(folder)
+    else:
+        try:
+            subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(folder)],
+                           capture_output=True, timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
+# ---- the files -------------------------------------------------------------
+
+
+def received(t: Talk, folder: Path) -> intake.Draft:
+    """What is in input/, once there is something to work with and the user
+    agrees that it is all there."""
+    inbox = folder / "input"
+    inbox.mkdir(parents=True, exist_ok=True)
+    while True:
+        while not any(f.is_file() and not f.name.startswith(".") for f in inbox.rglob("*")):
+            t.say("put_files", path=inbox)
+            show_folder(inbox)
+            t.ask("ask_files_there")
+        t.say("looking")
+        draft = intake.run(folder)
+        t.say("found")
+        for it in draft.items:
+            t.line(f"  {it.found.origin.removeprefix('input/')}: {describe(t, it)}")
+        if not any(it.role in ("newest", "partial") for it in draft.items):
+            t.say("nothing_usable")
+            t.say("put_files", path=inbox)
+            t.ask("ask_files_there")
+        elif not t.letter("ask_found", "r"):
+            return draft
+
+
+def describe(t: Talk, it: Item) -> str:
+    """What a file is, in the user's words."""
+    if it.role == "duplicate":
+        return t.text("is_copy")
+    if it.rule is None:
+        return t.text("is_unknown")
+    if it.kind == "tree":
+        said = t.text("is_tree", n=len(intake.tree_people(it)))
+    else:
+        said = t.text("is_segments" if it.kind == "segment list" else "is_matches", platform=it.rule.platform)
+        said += t.text("for_donor", who=it.donor or it.kit) if it.donor or it.kit else ""
+    unused = it.role in ("older", "subset") or (it.role == "earlier" and it.kind != "segment list")
+    return said + (t.text("is_older") if unused else t.text("is_earlier") if it.role == "earlier" else "")
+
+
+# ---- the questions ---------------------------------------------------------
+
+
+class Before:
+    """The answers from last time, read back from what sg start wrote."""
+
+    def __init__(self, folder: Path | None = None) -> None:
+        self.family = _toml(folder / "family.toml") if folder else {}
+        self.register = _toml(folder / "notes" / "accessions.toml") if folder else {}
+
+    def donor(self, group: Sequence[Item]) -> str | None:
+        """The name given for a kit's files, by the kit or a file's name."""
+        people = self.family.get("people", {})
+        for entry in self.register.get("segment_exports", []):
+            files = set(check._named("segment_exports", [entry])) | {entry.get("match_list")}
+            if any(it.kit and it.kit == entry.get("kit") or it.target in files for it in group):
+                name = people.get(entry["subject"], {}).get("name")
+                return name if name != entry["subject"] else None       # a kit nobody was named for
+        return None
+
+    def person(self, donor: str) -> str | None:
+        """The tree id a donor was linked to."""
+        return next((p.get("mh") for p in self.family.get("people", {}).values() if p.get("name") == donor), None)
+
+    @property
+    def proband(self) -> str | None:
+        return self.family.get("gedcom", {}).get("proband")
+
+
+def _toml(path: Path) -> dict[str, Any]:
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def interview(t: Talk, items: Sequence[Item], before: Before) -> Answers:
+    """What only the user knows. A donor's name is set on their files too,
+    so that one person's kits from two companies go together."""
+    tree = intake.newest_tree(items)
+    people = intake.tree_people(tree) if tree else []
+    answers = Answers()
+    name_donors(t, items, people, before, answers)
+    for it in intake.donor_items(items).values():
+        if it.donor and it.donor not in answers.linked:
+            answers.linked[it.donor] = link(t, it.donor, people, before)
+    if people:
+        answers.proband = ask_start(t, people, answers, before).id
+    return answers
+
+
+def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before: Before,
+                answers: Answers) -> None:
+    """Whose DNA it is, for the files that don't say."""
+    for (platform, _), group in sorted(intake.kits(items).items()):
+        if platform not in intake.PLATFORM or any(it.donor for it in group):
+            continue
+        t.say("ask_whose", files=", ".join(it.found.name for it in group))
+        old = before.donor(group)
+        person = next((p for p in people if old and p.id == before.person(old)), None)
+        known = [intake.by_name(people, it.donor) for it in items if it.donor]
+        said = pick(t, people, [(p, "why_dna") for p in known if p], person, old)
+        name = said.name if isinstance(said, Person) else said
+        if not name:
+            continue
+        answers.linked[name] = said if isinstance(said, Person) else None
+        for it in group:
+            it.donor = name
+    _same_kit(items)
+
+
+def _same_kit(items: Sequence[Item]) -> None:
+    """A match list that names no kit joins its donor's, from that company."""
+    kit = {(it.rule.platform, it.donor): it.kit for it in items if it.rule and it.donor and it.kit}
+    for it in items:
+        if it.rule and it.donor and not it.kit:
+            it.kit = kit.get((it.rule.platform, it.donor))
+    intake.versions(items)
+    intake.place(items)
+
+
+def link(t: Talk, donor: str, people: Sequence[Person], before: Before) -> Person | None:
+    """The donor in the tree: by last time's answer or a name only one
+    person has, else asked."""
+    if not people:
+        return None
+    if was := next((p for p in people if p.id == before.person(donor) and p.name), None):
+        return was
+    if one := intake.by_name(people, donor):
+        return one
+    t.say("ask_link", who=donor)
+    said = pick(t, people, [(p, "") for p in search(people, donor)[:SHOWN]], None, None, naming=False)
+    return said if isinstance(said, Person) else None
+
+
+def ask_start(t: Talk, people: Sequence[Person], answers: Answers, before: Before) -> Person:
+    was = next((p for p in people if p.id == before.proband), None)
+    guesses = [(p, "why_dna") for p in answers.linked.values() if p] + [(people[0], "why_first")]
+    t.say("ask_start")
+    while True:
+        said = pick(t, people, guesses, was or guesses[0][0], None, optional=False)
+        if isinstance(said, Person):
+            return said
+
+
+def pick(t: Talk, people: Sequence[Person], guesses: Iterable[tuple[Person, str]], default: Person | None,
+         typed: str | None, optional: bool = True, naming: bool = True) -> Person | str | None:
+    """A person in the tree by number or by searching, or a name that isn't
+    in it (naming), or None. default and typed: last time's answer."""
+    if not people:
+        return t.ask("type_name", typed or "") or None
+    shown = dict(guesses)
+    if default and default not in shown:
+        shown = {default: "why_before", **shown}
+    choices = list(shown)[:SHOWN]
+    while True:
+        for i, p in enumerate(choices, 1):
+            t.line(f"  {i}. {who(t, p)}" + (f"  ({t.text(shown[p])})" if shown.get(p) else ""))
+        if optional:
+            t.line(f"  0. {t.text('not_in_tree')}")
+        at = str(choices.index(default) + 1) if default in choices else typed or ("0" if optional else "")
+        said = t.ask("choose", at)
+        if said == "0" and optional:
+            return None
+        if said.isdigit() and 1 <= int(said) <= len(choices):
+            return choices[int(said) - 1]
+        if typed and said == typed:
+            return typed
+        hits = search(people, said) if said and not (said.isdigit() and len(said) < 4) else []
+        if hits:
+            if len(hits) > SHOWN:
+                t.say("many_hits", n=len(hits))
+            choices, default = hits[:SHOWN], hits[0] if len(hits) == 1 else None
+        elif not said or said.isdigit():
+            t.say("bad_choice")
+        else:
+            t.say("no_hit", text=said)
+            if naming and optional and not t.letter("ask_use_name", "n", text=said):
+                return said
+
+
+def search(people: Iterable[Person], text: str) -> list[Person]:
+    """The people every word fits: the start of one of their names, or the
+    birth year."""
+    words = text.casefold().replace("/", " ").split()
+
+    def fits(p: Person) -> bool:
+        names = p.name.casefold().split()
+        return all(w == p.born or any(n.startswith(w) for n in names) for w in words)
+    return [p for p in people if words and fits(p)]
+
+
+def who(t: Talk, p: Person) -> str:
+    return (p.name or t.text("nameless")) + (f", {t.text('born', year=p.born)}" if p.born else "")
+
+
+# ---- what is written -------------------------------------------------------
+
+
+def drafts(folder: Path, items: Sequence[Item], answers: Answers) -> dict[Path, str]:
+    """The two settings files, by the answers."""
+    today = datetime.date.today()
+    register = "".join(ln for ln in intake.draft_register(items, today).splitlines(keepends=True)
+                       if "drafted by sg intake" not in ln)
+    return {folder / "notes" / "accessions.toml": register,
+            folder / "family.toml": intake.draft_family(items, today, answers)}
+
+
+def ours(path: Path) -> bool:
+    """Whether a file is as sg start wrote it: its checksum fits."""
+    text = path.read_text(encoding="utf-8")
+    m = STAMP.match(text)
+    return m is not None and m[1] == _sum(text[m.end():])
+
+
+def _sum(body: str) -> str:
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()[:12]
+
+
+def save(folder: Path, items: Sequence[Item], files: Mapping[Path, str]) -> None:
+    """The readable copies, then the settings, stamped."""
+    for it in items:
+        if it.copy:
+            (folder / it.copy).parent.mkdir(parents=True, exist_ok=True)
+            (folder / it.copy).write_bytes(intake.readable_copy(it))
+    for path, body in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# Written by sg start on {datetime.date.today()}; checksum {_sum(body)}\n{body}",
+                        encoding="utf-8", newline="\n")
+
+
+def summary(t: Talk, items: Sequence[Item], answers: Answers) -> None:
+    t.say("summary")
+    tree = intake.newest_tree(items)
+    if tree and (p := next((p for p in intake.tree_people(tree) if p.id == answers.proband), None)):
+        t.line("  " + t.text("sum_start", who=who(t, p)))
+    for subj, it in intake.donor_items(items).items():
+        person = answers.linked.get(it.donor or "")
+        t.line("  " + (t.text("sum_linked", donor=it.donor, who=who(t, person)) if person else
+                       t.text("sum_unlinked", donor=it.donor or subj)))
+
+
+def set_up(t: Talk, folder: Path, again: bool = False) -> bool:
+    """The settings, asked for and saved. Whether anything changed: not for
+    a family set up by hand, or with the files and answers of last time."""
+    files = [folder / "family.toml", folder / "notes" / "accessions.toml"]
+    there = [f for f in files if f.exists()]
+    if any(not ours(f) for f in there):
+        t.say("by_hand", path=folder / "family.toml")
+        return False
+    before = Before(folder)
+    if there and not again:
+        t.say("looking")
+        draft = intake.run(folder)
+        same = drafts(folder, draft.items, interview(Silent(t.lang), draft.items, before))
+        if all(f.exists() and STAMP.sub("", f.read_text(encoding="utf-8")) == body for f, body in same.items()):
+            t.say("nothing_new")
+            return False
+    while True:
+        draft = received(t, folder)
+        answers = interview(t, draft.items, before)
+        summary(t, draft.items, answers)
+        if not t.letter("ask_save", "a"):
+            save(folder, draft.items, drafts(folder, draft.items, answers))
+            t.say("saved", path=folder)
+            return True
+
+
+# ---- the pages -------------------------------------------------------------
+
+
+def promise(t: Talk, folder: Path) -> None:
+    """The views these files give."""
+    names = check.steps(check.look(folder).having("wired"))
+    t.say("can_see")
+    for title, (_, page) in check.views(names).items():
+        t.line(f"  {title:10} {t.text('view_' + page.removesuffix('.html'))}")
+
+
+def build(t: Talk, folder: Path, new_files: bool) -> None:
+    """Run the pipeline, without the program's own tests, say how it went,
+    and offer the report when a step failed or a new file is a stranger."""
+    names = [name for name, *_ in pipeline.STEPS if name != "tests"]
+    record = folder / "output" / "BUILD.json"
+    stamp = record.stat().st_mtime_ns if record.exists() else None
+    t.say("network")
+    t.say("building")
+    said = list(_progress(t, _run("sg.pipeline", "--keep-going", "--only", *names, folder=folder), names))
+    if not record.exists() or record.stat().st_mtime_ns == stamp:
+        t.say("not_built")
+        for ln in said[-5:]:
+            t.line(f"  {ln}")
+        return
+    steps = json.loads(record.read_text(encoding="utf-8"))["steps"]
+    failed = [s["name"] for s in steps if s["status"] == "failed"]
+    t.say("built_partly", n=len(failed), steps=", ".join(failed)) if failed else t.say("built")
+    strange = [it.found.name for it in intake.run(folder).items if it.rule is None and it.role != "duplicate"
+               and (it.shape.rows or it.shape.lines)] if new_files else []
+    if strange:
+        t.say("strange", files=", ".join(strange))
+    if (failed or strange) and not t.letter("ask_report", "n"):
+        path = folder / "output" / "report.txt"
+        path.write_text(report.write(folder), encoding="utf-8")
+        t.say("reported", path=path, address=report.ADDRESS)
+
+
+def _run(module: str, *args: str, folder: Path) -> subprocess.Popen[str]:
+    env = dict(os.environ, FAMILY_CONFIG=str(folder / "family.toml"), PYTHONUNBUFFERED="1", PYTHONUTF8="1")
+    return subprocess.Popen([sys.executable, "-m", module, *args], cwd=config.ROOT, env=env, text=True,
+                            encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+
+
+def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iterator[str]:
+    """The run's lines; in a terminal, a counter that stands still."""
+    done = 0
+    assert run.stdout is not None
+    for ln in run.stdout:
+        yield ln.rstrip()
+        if ln.split(" ")[0] in names:
+            done += 1
+            if sys.stdout.isatty():
+                print("\r" + t.text("progress", i=done, n=len(names)), end="", flush=True)
+    run.wait()
+    if done and sys.stdout.isatty():
+        print()
+
+
+def view(t: Talk, folder: Path) -> None:
+    """Serve the pages and open the browser, until the user is done."""
+    if not (folder / "output" / "index.html").exists():
+        t.say("no_pages")
+        return
+    run = _run("sg.serve", folder=folder)
+    assert run.stdout is not None
+    try:
+        for ln in run.stdout:
+            if url := re.search(r"http://127\.0\.0\.1:\d+/", ln):
+                t.say("viewing", url=url[0])
+        run.wait()
+    except KeyboardInterrupt:
+        run.wait()                              # Ctrl-C reached it too
+
+
+# ---- the run ---------------------------------------------------------------
+
+
+def start(t: Talk, folder: Path | None) -> None:
+    t.say("hello")
+    folder = folder or known_folder() or ask_folder(t)
+    changed = set_up(t, folder)
+    while True:
+        try:
+            promise(t, folder)
+        except SystemExit as e:                  # settings edited by hand that don't hold together
+            t.say("broken", error=e)
+            return
+        built = (folder / "output" / "index.html").exists() and not changed
+        said = t.letter("ask_again" if built else "ask_build", "ab" if built else "a")
+        if said != "a":
+            break
+        changed = set_up(t, folder, again=True) or changed
+    if said == "b" or not built:
+        build(t, folder, changed)
+    view(t, folder)
+    t.say("next_time")
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(prog="sg start", description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("data_dir", type=Path, nargs="?", help="the family's folder (default: last time's, else asked for)")
+    ap.add_argument("--lang", choices=("sv", "en"), help="Swedish or English (default: the computer's language)")
+    a = ap.parse_args(argv)
+    t = Talk(a.lang or language())
+    try:
+        start(t, a.data_dir.expanduser().resolve() if a.data_dir else None)
+    except (Stop, EOFError, KeyboardInterrupt):
+        t.say("stopped")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

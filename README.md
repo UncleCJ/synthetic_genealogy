@@ -25,7 +25,7 @@ Det här är mitt hobbyprojekt för att låta släktträdet, kyrkböckerna, orte
 - Om AI: jag har skrivit mycket av koden med hjälp av AI. Det är bekvämt, men inget du behöver för att använda verktygen.
 - Om integritet: inget laddas upp någonstans. DNA-uppgifter är känsliga enligt GDPR, så allt personligt stannar i en privat mapp.
 - Delar du dina MyHeritage-matchningar med mig: [så laddar du ned segmenten](docs/myheritage-download.sv.md).
-- Vill du prova på egen hand behöver du vara van vid en terminal. Lägg din GEDCOM-fil och eventuella DNA-listor i en egen mapp, `min-familj/input/`, så känner `sg intake` igen dem och `sg pipeline` bygger sidorna. Kommandona står under [Trying it](#trying-it). Går något fel skriver `sg report` en text utan namn och DNA som du kan mejla mig; inget skickas av sig självt.
+- Vill du prova på egen hand behöver du öppna en terminal och klistra in några rader; de står under [Trying it](#trying-it). Sedan frågar `sg start` på svenska om det som behövs, bygger sidorna och öppnar dem. Går något fel erbjuds du en rapport utan namn och DNA som du kan mejla mig; inget skickas av sig självt.
 - Det här är ett pågående projekt, inte en färdig tjänst. Resten av sidan är på engelska och mer teknisk.
 
 </details>
@@ -76,38 +76,28 @@ The code is public; the family's DNA and research are not. The project treats th
 
 ## Trying it
 
-The easiest way is together with me: get in touch. On your own you need to be at home in a terminal, and [uv](https://docs.astral.sh/uv/), which fetches Python for you. It is run on macOS and tested on Linux; Windows is untried.
+The easiest way is together with me: get in touch. On your own you need to open a terminal and paste a few lines; the rest is questions. It is run on macOS and tested on Linux; Windows is untried.
 
-**1. Get the code**, by git as here, or with GitHub's *Code → Download ZIP*:
+**1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/)**, which fetches Python and the rest for you.
+
+**2. Get the code**, by git as here, or with GitHub's *Code → Download ZIP*, and go to its folder:
 
 ```bash
 git clone https://github.com/UncleCJ/synthetic_genealogy.git
 cd synthetic_genealogy
-uv sync
 ```
 
-**2. Put your files in a folder of their own**, outside the code: a GEDCOM export of your tree, and the segment and match lists you have downloaded, zipped or not. A tree alone is enough to begin with.
+**3. Start.** It asks in Swedish or English where to keep your files, what they are, whose DNA it is and whom the tree should start from; then it builds the pages and opens them. A GEDCOM export of your tree is enough to begin with; add the DNA segment and match lists you have downloaded, zipped or not. Your files are never changed.
 
 ```bash
-mkdir -p ../my-family/input        # then copy your files into it
+uv run sg start
 ```
 
-**3. Let it work out what they are.** This writes `family.toml` and `notes/accessions.toml` in your folder, and never changes your files. Open them and check the lines marked `TODO`, above all whom the tree starts from (`proband`).
+Run the same line again to look at the pages, or when you have new files.
 
-```bash
-uv run sg intake ../my-family --write
-```
+**By hand instead:** `uv run sg intake ../my-family --write` drafts the settings (`family.toml`, `notes/accessions.toml`) with `TODO` where you decide. Then, with `FAMILY_CONFIG=../my-family/family.toml` in the environment, `sg check` says what your files let you see and which one would add the most, `sg pipeline --keep-going` builds, and `sg serve` shows the pages.
 
-**4. Build and look.** `sg check` says what your files let you see, and which one would add the most. The pipeline starts by testing itself and takes from a minute to some ten; the pages end up in `../my-family/output/`.
-
-```bash
-export FAMILY_CONFIG=../my-family/family.toml
-uv run sg check
-uv run sg pipeline --keep-going
-uv run sg serve                    # then open http://127.0.0.1:8000
-```
-
-**If something goes wrong,** or a file isn't recognised, `uv run sg report` writes a text you can email me, with names, kits and values left out. It sends nothing by itself.
+**If something goes wrong,** or a file isn't recognised, you are offered a report (`uv run sg report`), a text you can email me, with names, kits and values left out. It sends nothing by itself.
 
 **What leaves your computer.** The pipeline asks Riksarkivet about the archive references your tree cites, by their codes, and the map pages fetch their maps from OpenStreetMap when you open them. Some tools you run by hand look up more: places by name, and with `sg other_trees --wikitree` your ancestors born over a century ago, by name and birth year. DNA is never sent.
 

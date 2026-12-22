@@ -1,0 +1,261 @@
+"""sg start: the questions, with typed answers, on made-up files. The build
+itself is test_first_run's; here it is a stand-in."""
+import string
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from sg import start
+from sg.common import config
+
+from test_first_run import SEGMENTS, TREE
+
+FTDNA = ("Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
+         "Erik Example,1,10000000,90000000,80,5000\n")
+
+
+class Typed(start.Talk):
+    """A conversation with its answers given beforehand; what was said is kept."""
+
+    def __init__(self, *answers, lang="en"):
+        self.answers, self.said = list(answers), []
+        super().__init__(lang, self._next, self.said.append)
+
+    def _next(self, prompt):
+        self.said.append(prompt)
+        if not self.answers:
+            raise EOFError
+        return self.answers.pop(0)
+
+    @property
+    def heard(self):
+        return "\n".join(self.said)
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name).resolve() / "my family"
+        opened = mock.patch.object(start, "show_folder")
+        self.opened = opened.start()
+        self.addCleanup(opened.stop)
+
+    def bring(self, **files):
+        (self.folder / "input").mkdir(parents=True, exist_ok=True)
+        for name, text in files.items():
+            (self.folder / "input" / name.replace("_ged", ".ged").replace("_csv", ".csv")).write_text(
+                text, encoding="utf-8")
+
+    def set_up(self, *answers, again=False):
+        t = Typed(*answers)
+        changed = start.set_up(t, self.folder, again)
+        self.assertEqual(t.answers, [], t.heard)
+        return t, changed
+
+    def toml(self, name="family.toml"):
+        return tomllib.loads((self.folder / name).read_text(encoding="utf-8"))
+
+
+class TestTexts(unittest.TestCase):
+    def test_both_languages_with_the_same_blanks(self):
+        def blanks(text):
+            return {f for _, f, _, _ in string.Formatter().parse(text) if f is not None}
+        for key, both in start.TEXTS.items():
+            self.assertEqual(set(both), {"sv", "en"}, key)
+            self.assertEqual(blanks(both["sv"]), blanks(both["en"]), key)
+
+    def test_every_view_has_its_line(self):
+        for page, _ in start.check.viewkit.VIEWS:
+            self.assertIn("view_" + page.removesuffix(".html"), start.TEXTS)
+
+    def test_the_computers_language(self):
+        for said, lang in (("sv_SE.UTF-8", "sv"), ("en_US.UTF-8", "en"), ("C", "en"), ("", "en")):
+            with mock.patch.dict(start.os.environ, {"LC_ALL": said}), mock.patch.object(start.sys, "platform", "linux"):
+                self.assertEqual(start.language(), lang, said)
+
+
+class TestSetUp(Case):
+    def test_enter_all_the_way(self):
+        self.bring(tree_ged=TREE, segments_csv=SEGMENTS)
+        t, changed = self.set_up("", "", "")
+        self.assertTrue(changed)
+        fam = self.toml()
+        self.assertEqual(fam["gedcom"], {"file": "tree.ged", "proband": "@I1@"})
+        self.assertEqual(fam["people"], {"anna-example": {"name": "Anna Example", "mh": "@I1@", "sex": "F"}})
+        self.assertNotIn("TODO", (self.folder / "family.toml").read_text(encoding="utf-8"))
+        self.assertIn("family tree, 8 people", t.heard)
+        self.assertNotIn("@I", t.heard)                 # ids mean nothing to anyone
+
+    def test_a_person_by_part_of_a_name(self):
+        self.bring(tree_ged=TREE)
+        self.set_up("", "zebra", "exam", "erik six", "", "")
+        self.assertEqual(self.toml()["gedcom"]["proband"], "@I2@")
+
+    def test_a_birth_year_narrows(self):
+        self.bring(tree_ged=TREE)
+        self.set_up("", "example 1914", "", "")
+        self.assertEqual(self.toml()["gedcom"]["proband"], "@I7@")
+
+    def test_a_kit_without_a_name(self):
+        self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        t, _ = self.set_up("", "erik", "", "", "")      # whose: search, take it; start from: them
+        fam = self.toml()
+        self.assertEqual(fam["people"]["erik-sixten-example"]["mh"], "@I2@")
+        self.assertEqual(fam["gedcom"]["proband"], "@I2@")
+        self.assertEqual(self.toml("notes/accessions.toml")["segment_exports"][0]["subject"], "erik-sixten-example")
+
+    def test_a_donor_outside_the_tree(self):
+        self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        self.set_up("", "Ulla Utanför", "", "", "")
+        self.assertEqual(self.toml()["people"], {"ulla-utanfor": {"name": "Ulla Utanför"}})
+
+    def test_nobody_knows_whose(self):
+        self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        self.set_up("", "", "", "")
+        self.assertEqual(self.toml()["people"], {"kit-b00001": {"name": "kit-b00001"}})
+
+    def test_answering_again(self):
+        self.bring(tree_ged=TREE)
+        self.set_up("", "bo", "", "a", "", "dag", "", "")
+        self.assertEqual(self.toml()["gedcom"]["proband"], "@I7@")
+
+    def test_an_empty_folder_waits_for_files(self):
+        t = Typed("")
+        with self.assertRaises(EOFError):
+            start.set_up(t, self.folder)
+        self.assertTrue((self.folder / "input").is_dir())
+        self.opened.assert_called_with(self.folder / "input")
+        self.assertFalse((self.folder / "family.toml").exists())
+
+    def test_nothing_recognised(self):
+        self.bring(notes_csv="a,b\n1,2\n")
+        t = Typed("")
+        with self.assertRaises(EOFError):
+            start.set_up(t, self.folder)
+        self.assertIn("not recognised, left alone", t.heard)
+        self.assertIn("None of the files", t.heard)
+
+    def test_q_writes_nothing(self):
+        self.bring(tree_ged=TREE)
+        for answers in (["q"], ["", "q"], ["", "", "q"]):
+            with self.assertRaises(start.Stop):
+                start.set_up(Typed(*answers), self.folder)
+            self.assertEqual([p.name for p in self.folder.iterdir()], ["input"])
+
+
+class TestAgain(Case):
+    def test_the_same_files_ask_nothing(self):
+        self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        self.set_up("", "erik", "", "", "")
+        t, changed = self.set_up()
+        self.assertFalse(changed)
+        self.assertIn("same files and answers", t.heard)
+
+    def test_an_unknown_kit_stays_unknown_without_asking(self):
+        self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        self.set_up("", "", "", "")
+        self.assertFalse(self.set_up()[1])
+
+    def test_a_new_file_keeps_the_old_answers(self):
+        self.bring(tree_ged=TREE)
+        self.set_up("", "bo", "", "")
+        self.bring(segments_csv=SEGMENTS)
+        t, changed = self.set_up("", "", "")
+        self.assertTrue(changed)
+        self.assertEqual(self.toml()["gedcom"]["proband"], "@I5@")
+        self.assertIn("anna-example", self.toml()["people"])
+
+    def test_an_edited_file_is_left_alone(self):
+        self.bring(tree_ged=TREE)
+        self.set_up("", "", "")
+        path = self.folder / "family.toml"
+        path.write_text(path.read_text(encoding="utf-8").replace('owner = ""', 'owner = "Anna"'), encoding="utf-8")
+        edited = path.read_bytes()
+        self.bring(segments_csv=SEGMENTS)
+        t, changed = self.set_up(again=True)
+        self.assertFalse(changed)
+        self.assertIn("by hand", t.heard)
+        self.assertEqual(path.read_bytes(), edited)
+        self.assertFalse((self.folder / "notes" / "accessions.toml").exists() and
+                         "anna-example" in (self.folder / "notes" / "accessions.toml").read_text(encoding="utf-8"))
+
+
+class TestFolder(Case):
+    def test_not_inside_the_code(self):
+        t = Typed(str(config.ROOT / "mine"), f"'{self.folder}'")
+        self.assertEqual(start.ask_folder(t), self.folder)
+        self.assertIn("inside the program", t.heard)
+
+    def test_a_dragged_folder(self):
+        self.assertEqual(start.ask_folder(Typed(str(self.folder).replace(" ", "\\ "))), self.folder)
+
+
+class TestRun(Case):
+    """start() as a whole, with the pipeline and the server stood in for."""
+
+    def run_start(self, *answers, steps=(("tree", "ok"),), record=True):
+        self.ran = []
+
+        def fake(module, *args, folder):
+            self.ran.append(module)
+            out = folder / "output"
+            out.mkdir(exist_ok=True)
+            if module == "sg.pipeline" and record:
+                (out / "index.html").write_text("", encoding="utf-8")
+                (out / "BUILD.json").write_text(start.json.dumps(
+                    {"status": "ok", "steps": [{"name": n, "status": s, "error": "", "warnings": []}
+                                               for n, s in steps]}), encoding="utf-8")
+            said = "serving x at http://127.0.0.1:8001/" if module == "sg.serve" else "tree  ok"
+            return start.subprocess.Popen([start.sys.executable, "-c", f"print({said!r})"],
+                                          stdout=start.subprocess.PIPE, text=True)
+        t = Typed(*answers)
+        with mock.patch.object(start, "_run", fake), mock.patch.object(start.sys.stdout, "isatty", lambda: False):
+            start.start(t, self.folder)
+        self.assertEqual(t.answers, [], t.heard)
+        return t
+
+    def test_first_and_second_time(self):
+        self.bring(tree_ged=TREE)
+        t = self.run_start("", "", "", "")
+        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+        self.assertIn("http://127.0.0.1:8001/", t.heard)
+        self.assertIn("Family", t.heard)
+        self.run_start("")                              # Enter opens what is there
+        self.assertEqual(self.ran, ["sg.serve"])
+        self.run_start("b")
+        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+
+    def test_changing_the_answers_builds(self):
+        self.bring(tree_ged=TREE)
+        self.run_start("", "", "", "")
+        self.run_start("a", "", "bo", "", "", "")
+        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+        self.assertEqual(self.toml()["gedcom"]["proband"], "@I5@")
+
+    def test_a_failed_step_offers_a_report(self):
+        self.bring(tree_ged=TREE)
+        with mock.patch.object(start.report, "write", lambda folder: "what went wrong"):
+            t = self.run_start("", "", "", "", "", steps=[("tree", "ok"), ("family", "failed")])
+        self.assertIn("1 of the steps failed: family", t.heard)
+        self.assertTrue((self.folder / "output" / "report.txt").exists())
+        self.assertIn(start.report.ADDRESS, t.heard)
+
+    def test_a_stranger_among_the_files_is_offered_a_description_once(self):
+        self.bring(tree_ged=TREE, odd_csv="colour,weight\nred,1\nblue,2\n")
+        t = self.run_start("", "", "", "", "n")
+        self.assertIn("didn't recognise these files: odd.csv", t.heard)
+        self.assertFalse((self.folder / "output" / "report.txt").exists())
+        self.run_start("b")
+
+    def test_a_build_that_never_began(self):
+        self.bring(tree_ged=TREE)
+        t = self.run_start("", "", "", "", record=False)
+        self.assertIn("didn't get going", t.heard)
+        self.assertIn("no pages", t.heard)
+
+
+if __name__ == "__main__":
+    unittest.main()

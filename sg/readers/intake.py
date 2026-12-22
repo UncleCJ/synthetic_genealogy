@@ -42,7 +42,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from sg.common import identity, rules
 from sg.readers import surprises
@@ -586,70 +586,109 @@ def _from(it: Item) -> str:
     return f"   # date from the {it.date_from}" if it.date_from != "content" else ""
 
 
-def draft_family(items: Sequence[Item], today: datetime.date) -> str:
+class Person(NamedTuple):
+    """Someone in a GEDCOM file, as far as telling them apart takes."""
+    id: str
+    name: str
+    sex: str = ""
+    born: str = ""                   # the year
+
+
+@dataclass
+class Answers:
+    """What only the user knows, when they were asked (sg start): then the
+    draft has nothing left to fill in."""
+    proband: str | None = None
+    linked: dict[str, Person | None] = field(default_factory=dict)   # donor's name -> in the tree
+
+
+def draft_family(items: Sequence[Item], today: datetime.date, answers: Answers | None = None) -> str:
     """family.toml: the data folder, a person per kit and the newest tree;
-    what only the user knows is marked TODO."""
+    what only the user knows is marked TODO, or is in the answers."""
     out = [f"# family.toml, drafted by sg intake on {today} (intake(1)). Fill in what",
-           "# is marked TODO; examples/family.example.toml explains every section.",
-           'data_dir = "."                 # this folder', 'owner = ""                     # TODO: your name']
-    people: dict[str, Item] = {}
-    for (platform, _), group in sorted(kits(items).items()):
-        if platform in PLATFORM:
-            people.setdefault(subject(group), group[0])
-    trees = [it for it in items if it.kind == "tree" and it.role == "newest"]
-    in_tree = _tree_people(trees[0]) if trees else []
-    for subj, it in people.items():
+           "# is marked TODO; examples/family.example.toml explains every section."] if answers is None else []
+    out += ['data_dir = "."                 # this folder',
+            'owner = ""                     # ' + ("TODO: your name" if answers is None else "your name, if you like")]
+    donors = donor_items(items)
+    tree = newest_tree(items)
+    in_tree = tree_people(tree) if tree else []
+    for subj, it in donors.items():
         out += ["", f"[people.{subj}]",
-                f"name = {_q(it.donor or subj)}" + ("" if it.donor else "   # TODO: whose kit?")]
-        if xref := _by_name(in_tree, it.donor):
-            out += [f"mh = {_q(xref)}                  # this person in the tree, by name; TODO: check"]
-        out += [
-                '# sex = "F"                    # TODO: "F" or "M"',
+                f"name = {_q(it.donor or subj)}" + ("" if it.donor or answers else "   # TODO: whose kit?")]
+        if answers is not None:
+            person = answers.linked.get(it.donor or "")
+            out += [f"mh = {_q(person.id)}                  # {person.name}, in the tree"] if person else []
+            out += [f"sex = {_q(person.sex)}"] if person and person.sex in ("F", "M") else []
+            continue
+        if person := by_name(in_tree, it.donor):
+            out += [f"mh = {_q(person.id)}                  # this person in the tree, by name; TODO: check"]
+        out += ['# sex = "F"                    # TODO: "F" or "M"',
                 '# role = "child"               # TODO: "child" (a sibling set) or "mother"; or leave out']
-    if trees:
-        t = trees[0]
-        out += ["", "[gedcom]", f"file = {_q(t.target)}" + (f"   # from {t.found.origin}" if t.copy else ""),
-                *_proband(in_tree, [it.donor for it in people.values()])]
+    if tree:
+        out += ["", "[gedcom]", f"file = {_q(tree.target)}" + (f"   # from {tree.found.origin}" if tree.copy else "")]
+        out += _proband(in_tree, [it.donor for it in donors.values()]) if answers is None else \
+            [f"proband = {_q(answers.proband)}"] if answers.proband else []
         older = [it for it in items if it.kind == "tree" and it.role in ("earlier", "older")]
         out += [f"# an older tree, not used: {it.target or it.found.origin} ({it.date})" for it in older]
     return "\n".join(out) + "\n"
 
 
-def _tree_people(tree: Item) -> list[tuple[str, str]]:
-    """The newest tree's people, (id, name) in file order."""
+def donor_items(items: Sequence[Item]) -> dict[str, Item]:
+    """The people whose DNA is here: subject id -> one of their files."""
+    out: dict[str, Item] = {}
+    for (platform, _), group in sorted(kits(items).items()):
+        if platform in PLATFORM:
+            out.setdefault(subject(group), next((it for it in group if it.donor), group[0]))
+    return out
+
+
+def newest_tree(items: Iterable[Item]) -> Item | None:
+    return next((it for it in items if it.kind == "tree" and it.role == "newest"), None)
+
+
+def tree_people(tree: Item) -> list[Person]:
+    """A tree's people in file order."""
     text = tree.found.data.decode(tree.shape.encoding or "utf-8", errors="replace")
     return list(_people(text.splitlines()))
 
 
-def _by_name(people: Sequence[tuple[str, str]], name: str | None) -> str | None:
-    """The id of the one person with this name; None when none or several have it."""
-    ids = [xref for xref, n in people if name and n.casefold() == " ".join(name.split()).casefold()]
-    return ids[0] if len(ids) == 1 else None
+def by_name(people: Sequence[Person], name: str | None) -> Person | None:
+    """The one person with this name; None when none or several have it."""
+    hits = [p for p in people if name and p.name.casefold() == " ".join(name.split()).casefold()]
+    return hits[0] if len(hits) == 1 else None
 
 
-def _proband(people: Sequence[tuple[str, str]], donors: Iterable[str | None]) -> list[str]:
+def _proband(people: Sequence[Person], donors: Iterable[str | None]) -> list[str]:
     """Whom the tree starts from, a guess to check: the first donor found in
     it by name, else the first person in the file."""
     if not people:
         return ['# proband = "@I1@"            # TODO: whom the tree starts from; no person was found in it']
-    donor = next((x for d in donors if (x := _by_name(people, d))), None)
-    xref = donor or people[0][0]
+    donor = next((p for d in donors if (p := by_name(people, d))), None)
+    who = donor or people[0]
     why = "has a donor's name" if donor else "is the first person in the file"
-    return [f"proband = {_q(xref)}             # TODO: check whom the tree starts from, best someone tested;",
-            f"                              # {dict(people)[xref] or 'this one'} {why}"]
+    return [f"proband = {_q(who.id)}             # TODO: check whom the tree starts from, best someone tested;",
+            f"                              # {who.name or 'this one'} {why}"]
 
 
-def _people(lines: Iterable[str]) -> Iterator[tuple[str, str]]:
-    """A GEDCOM's people in file order: (id, first name given)."""
-    xref, name = "", ""
+def _people(lines: Iterable[str]) -> Iterator[Person]:
+    """A GEDCOM's people in file order, by the first name, sex and birth given."""
+    who, event = None, ""
     for ln in [*lines, "0 TRLR"]:
-        if ln.startswith("0 "):
-            if xref:
-                yield xref, name
-            parts = ln.split()
-            xref, name = (parts[1] if len(parts) > 2 and parts[2] == "INDI" else ""), ""
-        elif xref and not name and ln.startswith("1 NAME "):
-            name = " ".join(ln[7:].replace("/", " ").split())
+        level, _, rest = ln.strip().partition(" ")
+        tag, _, value = rest.partition(" ")
+        if level == "0":
+            if who:
+                yield who
+            who, event = Person(tag, "") if value.strip() == "INDI" else None, ""
+        elif who and level == "1":
+            event = tag
+            if tag == "NAME" and not who.name:
+                who = who._replace(name=" ".join(value.replace("/", " ").split()))
+            elif tag == "SEX" and not who.sex:
+                who = who._replace(sex=value.strip())
+        elif who and level == "2" and event == "BIRT" and tag == "DATE" and not who.born:
+            year = re.search(r"\b\d{4}\b", value)
+            who = who._replace(born=year[0] if year else "")
 
 
 # ---- the run ---------------------------------------------------------------

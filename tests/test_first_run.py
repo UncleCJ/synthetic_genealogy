@@ -1,6 +1,6 @@
 """A newcomer's first run: a made-up family's files through intake and the
-whole pipeline (without its tests step), as `sg intake --write` and `sg
-pipeline` run them. Nothing may fail, and nothing may ask the network."""
+whole pipeline (without its tests step), as `sg intake --write`, `sg start`
+and `sg pipeline` run them. Nothing may fail, and nothing may ask the network."""
 import json
 import os
 import subprocess
@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sg import pipeline
+from sg import pipeline, start
 from sg.readers import gedcom_io, intake
 
 STEPS = [name for name, *_ in pipeline.STEPS if name != "tests"]
@@ -55,7 +55,16 @@ def bring(folder, files):
     return folder
 
 
-def start(folder):
+def asked(folder, files):
+    """The same through sg start, Enter at every question."""
+    (folder / "input").mkdir(parents=True)
+    for name, text in files.items():
+        (folder / "input" / name).write_text(text, encoding="utf-8")
+    start.set_up(start.Silent("sv"), folder)
+    return folder
+
+
+def build(folder):
     return subprocess.Popen([sys.executable, "-m", "sg.pipeline", "--keep-going", "--only", *STEPS],
                             env=dict(os.environ, FAMILY_CONFIG=str(folder / "family.toml")),
                             cwd=pipeline.config.ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -69,10 +78,10 @@ class TestFirstRun(unittest.TestCase):
         cls.addClassCleanup(tmp.cleanup)
         cls.folders = {
             "tree": bring(Path(tmp.name) / "tree", {"tree.ged": TREE}),
-            "both": bring(Path(tmp.name) / "both", {"tree.ged": TREE, "segments.csv": SEGMENTS}),
+            "both": asked(Path(tmp.name) / "both", {"tree.ged": TREE, "segments.csv": SEGMENTS}),
             "few": bring(Path(tmp.name) / "few", {
                 "tree.ged": TREE, "segments.csv": "\n".join(SEGMENTS.splitlines()[::3]) + "\n"})}
-        runs = {k: start(f) for k, f in cls.folders.items()}         # side by side
+        runs = {k: build(f) for k, f in cls.folders.items()}         # side by side
         cls.said = {k: p.communicate()[0] for k, p in runs.items()}
         cls.build = {k: json.loads((f / "output" / "BUILD.json").read_text(encoding="utf-8"))
                      for k, f in cls.folders.items()}

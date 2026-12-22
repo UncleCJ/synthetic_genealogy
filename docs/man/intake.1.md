@@ -104,6 +104,6 @@ list, a duplicate and files no format reads.
 
 ## SEE ALSO
 
-check(1), rules(5), `examples/accessions.example.toml`,
+start(1), check(1), rules(5), `examples/accessions.example.toml`,
 `examples/family.example.toml`, docs/data.md,
 docs/design/distribution.md (section 4).
