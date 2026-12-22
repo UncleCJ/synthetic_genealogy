@@ -69,6 +69,8 @@ class Version:
 
 
 def _git(*args: str, root: Path = ROOT) -> str | None:
+    if not (root / ".git").exists():         # no history: and on a new Mac, asking git opens an install dialog
+        return None
     try:
         p = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, timeout=20)
     except (OSError, subprocess.TimeoutExpired):

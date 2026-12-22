@@ -80,6 +80,9 @@ NOISE = ("rows,", "shared by all", "exact duplicate", "DtypeWarning", "low_memor
 
 
 def _alive(pid):
+    if os.name == "nt":                 # there os.kill(pid, 0) is a Ctrl-C to it
+        done = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True)
+        return str(pid) in done.stdout.split()
     try:
         os.kill(pid, 0)
         return True
