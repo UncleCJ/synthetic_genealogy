@@ -339,15 +339,15 @@ Pages made of lenses on one focus; what each page shows is in
 - `pipeline.py`: runs the chain in order (smoke tests first) and logs each
   step, one file per run; `NEEDS` is what each step needs of family.toml.
 - `check.py`: the unlock map (`NEEDS`, the holdings, the last BUILD.json).
-- `serve.py`: a list of `data/output` (`outputs.html`, plus the research
-  notes, read-only), served on 127.0.0.1 with the home page at `/`
-  ([data.md](data.md)).
+- `serve.py`: `data/output` listed (`outputs.html`) with the research
+  notes, read-only, on 127.0.0.1, home page at `/` ([data.md](data.md)).
 - `backup.py`: `status` / `mark` for the hand-kept files, `snapshot` for a
   data export, a dated zip of the contributor's build ([privacy-workflow.md](privacy-workflow.md)).
 - `public.py`: the public build's rule over the views' data: open
   people, placeholders (siblings, the proband's chain), later years
   dropped (the archives by each field's kind, `archivesview.FIELDS`),
   and `verify`; pure functions, applied by site.py.
+- `bookmarklet.py`: Page Notes and a rule (docs/*.js) as one bookmark.
 - `taint.py`: tainted words (the families' names and kits) in lines added
   to the repository; run before committing and by the pre-push hook.
 - `commits.py`: commit messages against the project's form (subject,

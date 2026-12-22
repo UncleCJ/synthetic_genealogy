@@ -52,6 +52,26 @@ class MatchEntries(unittest.TestCase):
         self.assertTrue(r.has_tree)
         self.assertEqual((r.tree_size, r.tree_url, r.source), (65, "https://example.org/tree", "list.xlsx"))
 
+    def test_myheritage_cards(self):
+        """Cards saved from the browser: snake_case headers, cells as shown."""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "myheritage_dna_matches_2026-01-02.csv"
+            p.write_text("\ufeffpage,match_id,name,age,location,managed_by,relationship_type,relationship,"
+                         "shared_percent,shared_cm,shared_segments,largest_segment,notes\r\n"
+                         f"1,dnamatch-{DONOR}-{MATCH},Anna Example,60-årsåldern,Sverige,,Uppskattat släktskap,"
+                         "Tremänning,\"0,9%\",\"1 060,8 cM\",4,\"25,1 cM\",Visas i ett släktträd\r\n",
+                         encoding="utf-8")
+            best = rules.best_of(rules.identify(headers=p.read_text(encoding="utf-8-sig").splitlines()[0].split(",")))
+            self.assertEqual(best and best.id, "myheritage-match-list")
+            r = mh.read_match_list(p, "a").iloc[0]
+        self.assertEqual((r.match_key, r.match, r.country, r.relationship_range), (MATCH, "Anna Example", "Sverige", "Tremänning"))
+        self.assertEqual((r.shared_pct, r.shared_cM, r.n_segments, r.longest_cM), (0.9, 1060.8, 4, 25.1))
+
+    def test_myheritage_card_numbers(self):
+        """Card cells from the Swedish and the English site."""
+        cells = pd.Series(["0,9%", "1 060,8 cM", "25,1 cM", "0.9%", "1,060.8 cM", "3,400 cM", "28.0"])
+        self.assertEqual(list(mh._num(cells)), [0.9, 1060.8, 25.1, 0.9, 1060.8, 3400.0, 28.0])
+
     def test_not_a_match_list(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "x.xlsx"

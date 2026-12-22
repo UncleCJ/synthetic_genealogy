@@ -1,12 +1,14 @@
 # MyHeritage DNA: the shared segments export and the match list
 # (myheritage_io.py). The site's language decides the headers; the
 # Swedish ones are those seen, the English ones partly guesses (below).
-# Examples are headers only, as the files have them.
+# Examples are headers only, as the files have them. The match cards
+# saved from the browser (myheritage-js-extractor.md) have snake_case
+# headers and cells as the page shows them ("60,8 cM", "dnamatch-D-…").
 
 [pack]
 id = "formats-myheritage"
 kind = "format"
-version = 2
+version = 3
 requires = ">= week/2026-W52"
 
 # "Shared DNA segments" (Swedish UI: "Gemensamma DNA-matchningssegment"),
@@ -70,6 +72,10 @@ examples = [
                "Kontakta släkträdsansvarig", "Antal Smart Matches",
                "Gemensamma fäderneärvda efternamn", "Alla fäderneärvda efternamn",
                "Anteckningar", "Har Theory of Family Relativity™"] },
+  # Match cards saved from the browser (myheritage-js-extractor.js)
+  { headers = ["page", "match_id", "name", "age", "location", "managed_by",
+               "relationship_type", "relationship", "shared_percent", "shared_cm",
+               "shared_segments", "largest_segment", "notes"] },
   # English (guessed)
   { headers = ["DNA Match ID", "Full Name", "Match Date", "Age", "Country", "Shared cM",
                "Shared DNA", "Shared segments", "Longest Block", "Has family tree",
@@ -77,21 +83,21 @@ examples = [
 ]
 
 [rule.columns]
-pair_id = ["DNA-matchnings-ID", "DNA Match ID"]
-match = ["Full Name", "Namn"]
+pair_id = ["DNA-matchnings-ID", "DNA Match ID", "match_id"]
+match = ["Full Name", "Namn", "name"]
 match_date = ["Match Date"]
-age = ["Ålder", "Age"]
-country = ["Land", "Country"]
+age = ["Ålder", "Age", "age"]
+country = ["Land", "Country", "location"]
 contact_url = ["Kontakta DNA-matchning", "Contact DNA Match"]
-managed_by = ["DNA hanterat av", "DNA managed by"]
+managed_by = ["DNA hanterat av", "DNA managed by", "managed_by"]
 manager_contact_url = ["Kontakta DNA-chef", "Contact DNA manager"]
 status = ["Status"]
-relationship_range = ["Relationship Range", "Uppskattat släktskap", "Möjliga släktskap"]
+relationship_range = ["Relationship Range", "Uppskattat släktskap", "Möjliga släktskap", "relationship"]
 suggested_relationship = ["Suggested Relationship"]
-shared_cM = ["Shared cM", "Totalt cM gemensamt"]
-shared_pct = ["Andel gemensamt DNA", "Shared DNA"]
-n_segments = ["Antal gemensamma segment", "Shared segments"]
-longest_cM = ["Longest Block", "Störst segment (cM)"]
+shared_cM = ["Shared cM", "Totalt cM gemensamt", "shared_cm"]
+shared_pct = ["Andel gemensamt DNA", "Shared DNA", "shared_percent"]
+n_segments = ["Antal gemensamma segment", "Shared segments", "shared_segments"]
+longest_cM = ["Longest Block", "Störst segment (cM)", "largest_segment"]
 linked_relationship = ["Linked Relationship"]
 match_url = ["Granska DNA-matchningssida", "Review DNA Match"]
 has_tree = ["Har släktträd", "Has family tree"]
@@ -105,6 +111,6 @@ shared_surnames = ["Gemensamma fäderneärvda efternamn", "Shared ancestral surn
 ancestral_surnames = ["Ancestral Surnames", "Alla fäderneärvda efternamn"]
 y_haplogroup = ["Y-DNA Haplogroup"]
 mt_haplogroup = ["mtDNA Haplogroup"]
-notes = ["Notes", "Anteckningar"]
+notes = ["Notes", "Anteckningar", "notes"]
 tofr = ["Har Theory of Family Relativity™", "Has Theory of Family Relativity™"]
 bucket = ["Matching Bucket"]

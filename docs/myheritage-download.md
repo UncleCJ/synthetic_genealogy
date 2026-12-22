@@ -5,6 +5,8 @@
 A cheat sheet for anyone sharing their MyHeritage DNA matches with the
 project. MyHeritage no longer exports all matches at once, so segments come
 from the one-to-many chromosome browser, a few chosen matches at a time.
+The match list itself, without segments, can be saved from the browser
+console ([myheritage-js-extractor.md](myheritage-js-extractor.md)).
 
 ## The usual way
 

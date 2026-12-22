@@ -33,7 +33,8 @@ T = TypeVar("T")
 
 _WS = re.compile(r"\s+")
 # kit IDs are UUID-shaped, but not always hex (letters beyond F occur)
-MH_PAIR = re.compile(r"^(D-[0-9A-Z-]{36})-(D-[0-9A-Z-]{36})$", re.I)
+# A DNA Match ID; the match cards saved from the browser prefix it "dnamatch-"
+MH_PAIR = re.compile(r"^(?:dnamatch-)?(D-[0-9A-Z-]{36})-(D-[0-9A-Z-]{36})$", re.I)
 MH_PAIR_IN = re.compile(r"D-[0-9A-Z-]{36}-(D-[0-9A-Z-]{36})", re.I)   # inside a URL or text
 
 

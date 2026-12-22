@@ -62,8 +62,11 @@ YES = {"ja", "yes", "true", "1"}
 
 
 def _num(s):
-    """"2 031,3" (Swedish thousands and decimals) or "28.0" -> float."""
-    return pd.to_numeric(s.astype("string").str.replace(r"[\s\u00a0]", "", regex=True)
+    """"2 031,3" (Swedish thousands and decimals), "28.0", or a card's
+    "60,8 cM", "0,9%" or "1,031.3 cM" -> float. A comma before exactly
+    three digits groups thousands (English); any other is a decimal comma."""
+    return pd.to_numeric(s.astype("string").str.replace(r"[\s\u00a0%]|cM$", "", regex=True)
+                         .str.replace(r",(?=\d{3}(?!\d))", "", regex=True)
                          .str.replace(",", ".", regex=False), errors="coerce")
 
 
