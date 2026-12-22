@@ -347,7 +347,6 @@ Pages made of lenses on one focus; what each page shows is in
   people, placeholders (siblings, the proband's chain), later years
   dropped (the archives by each field's kind, `archivesview.FIELDS`),
   and `verify`; pure functions, applied by site.py.
-- `bookmarklet.py`: Page Notes and a rule (docs/*.js) as one bookmark.
 - `taint.py`: tainted words (the families' names and kits) in lines added
   to the repository; run before committing and by the pre-push hook.
 - `commits.py`: commit messages against the project's form (subject,

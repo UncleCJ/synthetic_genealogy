@@ -1,9 +1,10 @@
 # MyHeritage DNA: the shared segments export and the match list
 # (myheritage_io.py). The site's language decides the headers; the
 # Swedish ones are those seen, the English ones partly guesses (below).
-# Examples are headers only, as the files have them. The match cards
-# saved from the browser (myheritage-js-extractor.md) have snake_case
-# headers and cells as the page shows them ("60,8 cM", "dnamatch-D-…").
+# Examples are headers only, as the files have them. Match cards
+# saved as CSV have snake_case headers and cells as the page shows them
+# ("60,8 cM", "dnamatch-D-…"); such files are read, not made, here
+# (docs/source-terms.md).
 
 [pack]
 id = "formats-myheritage"
@@ -72,7 +73,7 @@ examples = [
                "Kontakta släkträdsansvarig", "Antal Smart Matches",
                "Gemensamma fäderneärvda efternamn", "Alla fäderneärvda efternamn",
                "Anteckningar", "Har Theory of Family Relativity™"] },
-  # Match cards saved from the browser (myheritage-js-extractor.js)
+  # Match cards saved as CSV
   { headers = ["page", "match_id", "name", "age", "location", "managed_by",
                "relationship_type", "relationship", "shared_percent", "shared_cm",
                "shared_segments", "largest_segment", "notes"] },

@@ -6,8 +6,9 @@ En lathund för dig som delar dina DNA-matchningar på MyHeritage med
 projektet. MyHeritage exporterar inte längre alla matchningar på en gång, så
 segmenten hämtas från kromosomläsaren (en-till-många), några valda
 matchningar i taget.
-Själva matchningslistan, utan segment, kan sparas från webbläsarens
-konsol ([myheritage-js-extractor.sv.md](myheritage-js-extractor.sv.md)).
+Använd bara webbplatsens egna nedladdningar: MyHeritages villkor förbjuder
+att sidorna kopieras, med skript eller på annat sätt
+([source-terms.md](source-terms.md), på engelska).
 
 ## Så här brukar det gå till
 
