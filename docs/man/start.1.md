@@ -31,7 +31,11 @@ answers are confirmed.
 5. **Save, build, look.** Writes the settings, says which views the files
    give, runs pipeline(1) without the program's own tests, and opens the
    pages with serve(1). When a step failed, or a new file isn't
-   recognised, it offers report(1).
+   recognised, it offers report(1). The step under way is shown with its
+   minutes. A large tree's first build can take over half an hour in the
+   step `places`: each place the gazetteer lacks is looked up at
+   OpenStreetMap, one a second. The answers are saved along the way, so a
+   stopped build goes on from there.
 
 Run again, it asks nothing when the files are the same: Enter opens the
 pages. With new files it asks again, last time's answers suggested.

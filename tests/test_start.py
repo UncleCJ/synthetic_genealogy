@@ -1,5 +1,6 @@
 """sg start: the questions, with typed answers, on made-up files. The build
 itself is test_first_run's; here it is a stand-in."""
+import io
 import string
 import tempfile
 import tomllib
@@ -253,6 +254,16 @@ class TestRun(Case):
         self.assertEqual(self.ran, ["sg.serve"])
         self.run_start("b")
         self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+
+    def test_the_step_under_way_is_shown(self):
+        said = "import time; time.sleep(1); print('tree ok', flush=True); time.sleep(1); print('places ok')"
+        run = start.subprocess.Popen([start.sys.executable, "-c", said], stdout=start.subprocess.PIPE, text=True)
+        out = io.StringIO()
+        with mock.patch.object(out, "isatty", lambda: True), mock.patch.object(start.sys, "stdout", out):
+            lines = list(start._progress(Typed(), run, ["tree", "places"]))
+        self.assertEqual(lines, ["tree ok", "places ok"])
+        self.assertIn("step 1 of 2: tree, 0 min", out.getvalue())
+        self.assertIn("step 2 of 2: places, 0 min", out.getvalue())
 
     def test_changing_the_answers_builds(self):
         self.bring(tree_ged=TREE)

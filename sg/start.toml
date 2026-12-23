@@ -198,12 +198,12 @@ sv = "vad som är värt att göra härnäst: luckor och lösa trådar"
 en = "what is worth doing next: gaps and loose ends"
 
 [network]
-sv = "Under bygget frågas Riksarkivet om arkivböcker som trädet hänvisar till, med deras koder.\nDNA skickas aldrig."
-en = "While building, Riksarkivet is asked about record books your tree cites, by their codes.\nDNA is never sent."
+sv = "Under bygget frågas Riksarkivet om arkivböcker som trädet hänvisar till, med deras koder,\noch OpenStreetMap om orter i trädet som programmet inte känner till, utan gatuadresser.\nDNA skickas aldrig."
+en = "While building, Riksarkivet is asked about record books your tree cites, by their codes,\nand OpenStreetMap about places in the tree the program doesn't know, without street addresses.\nDNA is never sent."
 
 [ask_build]
-sv = "Bygga sidorna nu? Det tar från en minut till omkring tio. Enter = ja, a = ändra svaren, q = sluta"
-en = "Build the pages now? It takes from a minute to some ten. Enter = yes, a = change the answers, q = stop"
+sv = "Bygga sidorna nu? Det tar från en minut till omkring tio, första gången längre för ett stort träd:\norter slås upp en i sekunden. Enter = ja, a = ändra svaren, q = sluta"
+en = "Build the pages now? It takes from a minute to some ten, longer the first time for a large tree:\nplaces are looked up one a second. Enter = yes, a = change the answers, q = stop"
 
 [ask_again]
 sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, q = sluta"
@@ -214,8 +214,8 @@ sv = "Bygger …"
 en = "Building …"
 
 [progress]
-sv = "  steg {i} av {n}"
-en = "  step {i} of {n}"
+sv = "  steg {i} av {n}: {name}, {min} min"
+en = "  step {i} of {n}: {name}, {min} min"
 
 [built]
 sv = "Klart."

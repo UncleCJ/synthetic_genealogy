@@ -22,6 +22,8 @@ import re
 import signal
 import subprocess
 import sys
+import threading
+import time
 import tomllib
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
@@ -484,18 +486,36 @@ def _run(module: str, *args: str, folder: Path) -> subprocess.Popen[str]:
 
 
 def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iterator[str]:
-    """The run's lines; in a terminal, a counter that stands still."""
-    done = 0
+    """The run's lines; in a terminal, the step under way and its minutes,
+    since one that asks the web may take long."""
+    done, since = 0, time.monotonic()           # a line comes when a step is done
+    over = threading.Event()
+
+    def show() -> None:
+        shown = ""
+        while not over.wait(0.5):
+            text = t.text("progress", i=done + 1, n=len(names), name=names[done],
+                          min=int(time.monotonic() - since) // 60) if done < len(names) else shown
+            if text != shown:                   # padded over the longer one before
+                print("\r" + text.ljust(len(shown)), end="", flush=True)
+                shown = text
+        if shown:
+            print()
+
     assert run.stdout is not None
-    with run:
-        for ln in run.stdout:
-            yield ln.rstrip()
-            if ln.split(" ")[0] in names:
-                done += 1
-                if sys.stdout.isatty():
-                    print("\r" + t.text("progress", i=done, n=len(names)), end="", flush=True)
-    if done and sys.stdout.isatty():
-        print()
+    shower = threading.Thread(target=show, daemon=True)
+    if sys.stdout.isatty():
+        shower.start()
+    try:
+        with run:
+            for ln in run.stdout:
+                yield ln.rstrip()
+                if ln.split(" ")[0] in names:
+                    done, since = done + 1, time.monotonic()
+    finally:
+        over.set()
+        if shower.ident:
+            shower.join()
 
 
 def view(t: Talk, folder: Path) -> None:

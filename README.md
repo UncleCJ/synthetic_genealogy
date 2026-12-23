@@ -100,7 +100,7 @@ uv run sg start
 
 **If something goes wrong,** or a file isn't recognised, you are offered a report (`uv run sg report`), a text you can email me, with names, kits and values left out. It sends nothing by itself.
 
-**What leaves your computer.** The pipeline asks Riksarkivet about the archive references your tree cites, by their codes, and the map pages fetch their maps from OpenStreetMap when you open them. Some tools you run by hand look up more: places by name, and with `sg other_trees --wikitree` your ancestors born over a century ago, by name and birth year. DNA is never sent.
+**What leaves your computer.** The pipeline asks Riksarkivet about the archive references your tree cites, by their codes, and OpenStreetMap about places in your tree that the program doesn't know, by name, without parts that hold a street or a number. The map pages fetch their maps from OpenStreetMap when you open them. Some tools you run by hand look up more: places at Wikidata and Riksarkivet's TORA, and with `sg other_trees --wikitree` your ancestors born over a century ago, by name and birth year. DNA is never sent.
 
 `sg` alone lists every tool, each with a man page ([docs/man/intro.1.md](docs/man/intro.1.md)); [docs/pipeline.md](docs/pipeline.md) walks through the steps, and `examples/family.example.toml` shows all that `family.toml` can say. For several families, keep one folder each and point `FAMILY_CONFIG` at the one you want.
 
