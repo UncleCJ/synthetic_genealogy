@@ -25,7 +25,8 @@ answers are confirmed.
 3. **Whose DNA.** For a kit whose file names no one: a person in the tree,
    found by part of a name or birth year, or a name typed in. A donor the
    file does name is found in the tree by name, and asked about only when
-   none or several there have it.
+   none or several there have it. Names linked to one person in the tree
+   (married in one file, maiden in another) become one donor.
 4. **Whom the tree starts from.** First suggestion: someone with DNA here.
 5. **Save, build, look.** Writes the settings, says which views the files
    give, runs pipeline(1) without the program's own tests, and opens the

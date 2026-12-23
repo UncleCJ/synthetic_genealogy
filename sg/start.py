@@ -229,10 +229,12 @@ def interview(t: Talk, items: Sequence[Item], before: Before) -> Answers:
     tree = intake.newest_tree(items)
     people = intake.tree_people(tree) if tree else []
     answers = Answers()
+    in_files = [it.donor for it in items if it.donor]
     name_donors(t, items, people, before, answers)
     for it in intake.donor_items(items).values():
         if it.donor and it.donor not in answers.linked:
-            answers.linked[it.donor] = link(t, it.donor, people, before)
+            answers.linked[it.donor] = link(t, it, people, before)
+    one_name_each(items, answers, in_files)
     if people:
         answers.proband = ask_start(t, people, answers, before).id
     return answers
@@ -258,6 +260,25 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
     _same_kit(items)
 
 
+def one_name_each(items: Sequence[Item], answers: Answers, in_files: Sequence[str]) -> None:
+    """Donors linked to one person in the tree are one donor, whose files
+    say a married name here and a maiden name there: under the first name
+    the files give, else the first given."""
+    names: dict[str, list[str]] = {}
+    for name, person in answers.linked.items():
+        if person:
+            names.setdefault(person.id, []).append(name)
+    for same in names.values():
+        name = next((n for n in in_files if n in same), same[0])
+        for it in items:
+            if it.donor in same:
+                it.donor = name
+        for other in same:
+            if other != name:
+                del answers.linked[other]
+    _same_kit(items)
+
+
 def _same_kit(items: Sequence[Item]) -> None:
     """A match list that names no kit joins its donor's, from that company."""
     kit = {(it.rule.platform, it.donor): it.kit for it in items if it.rule and it.donor and it.kit}
@@ -268,12 +289,15 @@ def _same_kit(items: Sequence[Item]) -> None:
     intake.place(items)
 
 
-def link(t: Talk, donor: str, people: Sequence[Person], before: Before) -> Person | None:
-    """The donor in the tree: by last time's answer or a name only one
-    person has, else asked."""
+def link(t: Talk, it: Item, people: Sequence[Person], before: Before) -> Person | None:
+    """A file's donor in the tree: by last time's answer, for the name or
+    for the kit under another name, or by a name only one person has, else
+    asked."""
+    donor = it.donor or ""
     if not people:
         return None
-    if was := next((p for p in people if p.id == before.person(donor) and p.name), None):
+    last = before.person(donor) or before.person(before.donor([it]) or "")
+    if was := next((p for p in people if p.id == last and p.name), None):
         return was
     if one := intake.by_name(people, donor):
         return one

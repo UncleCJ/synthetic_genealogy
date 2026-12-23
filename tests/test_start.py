@@ -110,6 +110,15 @@ class TestSetUp(Case):
         self.assertEqual(fam["gedcom"]["proband"], "@I2@")
         self.assertEqual(self.toml("notes/accessions.toml")["segment_exports"][0]["subject"], "erik-sixten-example")
 
+    def test_one_person_under_two_names(self):
+        """A married name in one company's file, the tree's name for the other's kit."""
+        self.bring(tree_ged=TREE, segments_csv=SEGMENTS.replace("Anna Example", "Anna Gift"),
+                   B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
+        t, _ = self.set_up("", "anna", "", "anna", "", "", "")
+        self.assertEqual(self.toml()["people"], {"anna-gift": {"name": "Anna Gift", "mh": "@I1@", "sex": "F"}})
+        self.assertEqual({e["subject"] for e in self.toml("notes/accessions.toml")["segment_exports"]}, {"anna-gift"})
+        self.assertFalse(self.set_up()[1])              # and nothing is asked the next time
+
     def test_a_donor_outside_the_tree(self):
         self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
         self.set_up("", "Ulla Utanför", "", "", "")
