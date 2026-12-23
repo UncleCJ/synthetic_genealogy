@@ -77,8 +77,7 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   a tend run's outputs unchanged (working.md, section 5); now unrunnable.
 - Ways of working: one output per branch, one server listing them, an
   `.envrc` per worktree
-  ([design/branch-outputs.md](design/branch-outputs.md)); the first
-  Wednesday close and `week/YYYY-Www` tags.
+  ([design/branch-outputs.md](design/branch-outputs.md)).
 - vphase ([UncleCJ/vphase](https://github.com/UncleCJ/vphase)): the 15
   tree-linked relatives who disagree with the others' painting, to
   review; which painting is right where only the mother's kit would

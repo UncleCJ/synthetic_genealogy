@@ -5,6 +5,23 @@ the commits' `Changelog:` trailers (`sg commits changelog`) and appended at
 each Wednesday close. Never amended: the detail, the numbers and the why are
 in `git log`; what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-W52
+
+- `sg start` asks, in Swedish or English, what it needs to know about a family's files, builds the pages and opens them
+- Start by double-click: `Start.command` (Mac) and `Start.cmd` (Windows) fetch uv and Python themselves
+- A first run on a small family works, and steps without enough data say so
+- `sg intake` says what each received file is, drafts the accession register and family.toml, and describes files it doesn't recognise with values masked
+- `sg intake` drafts FTDNA chromosome-browser downloads as panels, their pages together
+- `sg check` says which views and steps a family's files unlock, and the next file worth getting
+- `sg report` writes what went wrong as a text to email, without names or values
+- New header spellings can be added in a rule pack, without a code change
+- MyHeritage match lists in the Swedish site's later spelling are read
+- FTDNA files with a comma in a match's name are read instead of refused
+- What each DNA vendor lets out, and what is left where none does
+- `sg doclint` checks the docs for status words, stray dates, line budgets and broken links
+- Web caches are shared by every worktree and family
+- `sg branches` shows every branch and worktree: pushed, landed, open or uncommitted
+
 ## 2026-W51
 
 - The work list can be ordered by generation, each ancestor's tasks under a heading, research-log entries included
