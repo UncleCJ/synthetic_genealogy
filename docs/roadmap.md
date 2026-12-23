@@ -108,6 +108,11 @@ Also for this waypoint:
 - The archive shelf as an optional pipeline step: new references found,
   downloaded and read within a time budget; `register_ocr/` becomes
   `sg/shelf/` first ([design/shelf-step.md](design/shelf-step.md)).
+- The pages conceptually aligned: go over what is only listed on the
+  index page (`outputs.html`: research notes, the DNA Painter exports,
+  reports, tables) against what has a proper page, and decide for each:
+  a page, a place in an existing one, or a listed file
+  ([design/distribution.md](design/distribution.md), "One home model").
 - Focus selection's rest: named selections, selections on other pages,
   descent rules, steps summed per parish pair, loose ends in Archives and
   the work list.
