@@ -52,12 +52,24 @@ def km(a, b):
 
 
 class Cache:
+    KEEP = 25                  # answers fetched before they are saved: what an interrupted run loses
+
     def __init__(self, path):
         self.path = Path(path)
         self.d = webcache.load(self.path)
+        self.unsaved = 0
+
+    def add(self, key, answer):
+        """A fetched answer: at one a second a first run takes long, and may
+        be stopped, so they are saved along the way."""
+        self.d[key] = answer
+        self.unsaved += 1
+        if self.unsaved >= self.KEEP:
+            self.save()
 
     def save(self):
         webcache.save(self.path, self.d, indent=0, sort_keys=True)
+        self.unsaved = 0
 
 
 def _get(url, params, accept=None):
@@ -176,12 +188,12 @@ def nominatim(cache, q, around=None, box_km=15, country="se", refresh=False):
         params.update(viewbox=f"{around[1] - dlon},{around[0] + dlat},{around[1] + dlon},{around[0] - dlat}",
                       bounded=1)
     out = json.loads(_get(NOMINATIM, params))      # one a second at most: web.PACE
-    cache.d[key] = [dict(name=x.get("name", ""), type=x.get("addresstype") or x.get("type"),
+    cache.add(key, [dict(name=x.get("name", ""), type=x.get("addresstype") or x.get("type"),
                          lat=float(x["lat"]), lon=float(x["lon"]),
                          osm=f"{x.get('osm_type')}/{x.get('osm_id')}",
                          names=sorted({v for k, v in (x.get("namedetails") or {}).items()
                                        if _NAME_TAG.match(k)}))
-                    for x in out]
+                    for x in out])
     return cache.d[key]
 
 

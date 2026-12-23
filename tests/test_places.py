@@ -11,6 +11,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -350,6 +351,17 @@ class Abroad(unittest.TestCase):
         # a variant naming the prefixless farm keeps it whole
         self.assertIn(("Bergby", True), names(name="St. Bergby", variants=["Bergby"]))
         self.assertIn(("Uppby", False), names(name="Uppby Nygård"))
+
+    def test_geocode_answers_are_saved_along_the_way(self):
+        from sg.records import geocode
+        path = Path(tempfile.mkdtemp()) / "geocode.json"
+        cache = geocode.Cache(path)
+        with mock.patch.object(geocode, "_get", lambda *a, **k: "[]"), \
+                mock.patch.object(geocode, "OFFLINE", [False]):
+            for i in range(cache.KEEP + 1):
+                self.assertEqual(path.exists(), i >= cache.KEEP)
+                geocode.nominatim(cache, f"Exempelby {i}")
+        self.assertEqual(len(geocode.Cache(path).d), cache.KEEP)        # the last one waits for its turn
 
     def test_geocode_offline(self):
         from sg.records import geocode
