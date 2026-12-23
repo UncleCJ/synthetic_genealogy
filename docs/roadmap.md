@@ -165,14 +165,22 @@ Also for this waypoint:
   start by double-click signed so that the systems don't warn; a first
   tagged release once two people, one of them on Windows, have come
   through start(1) unaided; raw kits, shared matches and siblings asked
-  for there; the pages in Swedish. Its open questions are at the
+  for there. Its open questions are at the
   design's end. The unlock map left: what enriches a step without being
   needed (a parent's match list, source citations, network, OCR), which
   `NEEDS` does not say. Intake left: an xlsx's other sheets, PDFs read,
   saved pages answered with the export to get instead, one person's kits
-  on two platforms drafted as one subject. Surprises left: questions
+  on two platforms drafted as one subject without start(1)'s questions,
+  a kit with a match list alone kept in the register, so that start(1)
+  doesn't ask whose it is each time. Surprises left: questions
   whose answers write a local rule pack, the assistant prompt, segment
   rows found in pasted text.
+- Swedish and English, basic but working, where people look first: the
+  home page, the family page and the views' titles, menus and filters, by
+  one table of texts as start(1) has. English by default, Swedish on a
+  Swedish computer, by one rule for the terminal and the pages; first
+  settle a computer with English first and Swedish further down its list
+  (start(1) now says English), and a choice in the page that is kept.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register
