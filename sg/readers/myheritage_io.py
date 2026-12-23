@@ -13,6 +13,7 @@ The match ID "D-<donor kit>-D-<match kit>" gives `match_key` ("D-<match
 kit>"); without an ID column it is "name:<normalised match name>", which does
 not join with ID keys.
 """
+import io
 from pathlib import Path
 
 import pandas as pd
@@ -25,8 +26,16 @@ from sg.common import textfix
 PAIR = identity.MH_PAIR      # "D-<donor kit>-D-<match kit>"
 
 
+def _csv(path: str | Path) -> pd.DataFrame:
+    """An export as strings. MyHeritage writes a quote inside a field as \\",
+    where CSV doubles it; read as it stands, the field ends there and the
+    row gets a field too many."""
+    text = Path(path).read_text(encoding="utf-8-sig")
+    return pd.read_csv(io.StringIO(text.replace('\\"', '""')), dtype=str)
+
+
 def read_segments(path, subject):
-    s = textfix.fix_frame(pd.read_csv(path, encoding="utf-8-sig", dtype=str)).rename(
+    s = textfix.fix_frame(_csv(path)).rename(
         columns=rules.renamer("myheritage-segments"))
     # hand-merged downloads can repeat the header row mid-file
     s = s[pd.to_numeric(s.start, errors="coerce").notna()]
@@ -81,7 +90,7 @@ def read_match_list(path, subject):
         d = pd.DataFrame(rows[1:], columns=[str(c).strip() for c in rows[0]] + [
             f"_{i}" for i in range(len(rows[0]), max(map(len, rows)))]) if rows else pd.DataFrame()
     else:
-        d = pd.read_csv(path, encoding="utf-8-sig", dtype=str)
+        d = _csv(path)
     d = textfix.fix_frame(d.astype("string")).rename(columns=rules.renamer("myheritage-match-list"))
     d = d.loc[:, [c for c in rules.rule("myheritage-match-list").fields if c in d]]
     ids = d.pair_id.astype("string").str.strip().str.extract(PAIR) if "pair_id" in d else None
@@ -139,7 +148,7 @@ def xlsx_rows(path, sheet=1):
 def read_triangulated(path):
     """Segments a one-to-many download lists as shared by the donor and
     every selected match (MyHeritage's triangulation), as chrom/start/end/cM."""
-    s = textfix.fix_frame(pd.read_csv(path, encoding="utf-8-sig", dtype=str)).rename(
+    s = textfix.fix_frame(_csv(path)).rename(
         columns=rules.renamer("myheritage-segments"))
     s = s[s["match"].str.strip() == TRIANGULATED]
     return pd.DataFrame(dict(chrom=s.chrom.str.strip(), start=pd.to_numeric(s.start),

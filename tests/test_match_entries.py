@@ -72,6 +72,15 @@ class MatchEntries(unittest.TestCase):
         cells = pd.Series(["0,9%", "1 060,8 cM", "25,1 cM", "0.9%", "1,060.8 cM", "3,400 cM", "28.0"])
         self.assertEqual(list(mh._num(cells)), [0.9, 1060.8, 25.1, 0.9, 1060.8, 3400.0, 28.0])
 
+    def test_a_quote_inside_a_field(self):
+        """MyHeritage writes it as \\", also before a comma."""
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "list.csv"
+            p.write_text("DNA-matchnings-ID,Namn,Alla fäderneärvda efternamn,Anteckningar\n"
+                         f'{DONOR}-{MATCH},"Anna \\"Ann\\" Example","exempel,\\"prov\\",test",\n', encoding="utf-8")
+            r = mh.read_match_list(p, "a").iloc[0]
+        self.assertEqual((r.match, r.ancestral_surnames), ('Anna "Ann" Example', 'exempel,"prov",test'))
+
     def test_not_a_match_list(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "x.xlsx"
