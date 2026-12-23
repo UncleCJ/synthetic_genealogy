@@ -172,7 +172,12 @@ Also for this waypoint:
   saved pages answered with the export to get instead, one person's kits
   on two platforms drafted as one subject without start(1)'s questions,
   a kit with a match list alone kept in the register, so that start(1)
-  doesn't ask whose it is each time. Surprises left: questions
+  doesn't ask whose it is each time; AutoCluster tables, which `icw_io`
+  reads, recognised in their zips and connected to their donor. Report
+  left: JSON (a DNA Painter backup) named as such, not taken for a table
+  of thousands of columns; the commit written into GitHub's zip
+  (`export-subst`), since a download's report now says "code: unknown".
+  Surprises left: questions
   whose answers write a local rule pack, the assistant prompt, segment
   rows found in pasted text.
 - Swedish and English, basic but working, where people look first: the
