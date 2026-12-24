@@ -26,13 +26,15 @@ from sg.vphase.validate import _inside, gedmatch_agreement as agreement  # noqa:
 
 
 if __name__ == "__main__":
-    from sg.common import config
+    from sg.common import config, status
     from sg.genetics import sibling_consistency as sc
     from sg.vphase import model as vp
     cfg = config.load()
     D = cfg["data_dir"]
     comps = [dict(a=p["a"], b=p["b"], ibd=read_one_to_one(D / p["ibd"]), fir=read_one_to_one(D / p["fir"]))
              for p in cfg.get("gedmatch_pair", [])]
+    if not comps:
+        status.skip("no [[gedmatch_pair]] in notes/accessions.toml: no saved comparisons to check against")
     kits = {k: D / f for k, f in cfg["raw_kits"]["children"].items()}
     mum = vp.load_raw(D / cfg["raw_kits"]["mother"], "mum")
     segs = outputs.read(D, "placed_segments.csv", dtype={"chrom": str})

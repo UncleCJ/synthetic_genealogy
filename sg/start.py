@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 import tomllib
+from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
@@ -177,7 +178,7 @@ def received(t: Talk, folder: Path) -> intake.Draft:
             return draft
 
 
-KIND_TEXT = {"segment list": "is_segments", "shared matches": "is_shared"}
+KIND_TEXT = {"segment list": "is_segments", "raw kit": "is_raw", "shared matches": "is_shared"}
 
 
 def describe(t: Talk, it: Item) -> str:
@@ -210,12 +211,26 @@ class Before:
     def donor(self, group: Sequence[Item]) -> str | None:
         """The name given for a kit's files, by the kit or a file's name."""
         people = self.family.get("people", {})
+        for subj, name in self._raw():
+            if any(it.kind == "raw kit" and it.target == name for it in group):
+                return people.get(subj, {}).get("name")
         for entry in [*self.register.get("segment_exports", []), *self.register.get("icw", [])]:
             files = set(check._named("segment_exports", [entry])) | {entry.get("match_list")}
             if any(it.kit and it.kit == entry.get("kit") or it.target in files for it in group):
                 name = people.get(entry["subject"], {}).get("name")
                 return name if name != entry["subject"] else None       # a kit nobody was named for
         return None
+
+    def _raw(self) -> Iterator[tuple[str, str]]:
+        """Whose raw kit each file is: those phasing uses, then the others."""
+        kits, people = self.family.get("raw_kits", {}), self.family.get("people", {})
+        yield from kits.get("children", {}).items()
+        yield from ((s, kits["mother"]) for s, p in people.items() if "mother" in kits and p.get("role") == "mother")
+        yield from ((s, p["raw_kit"]) for s, p in people.items() if "raw_kit" in p)
+
+    def unnamed(self, group: Sequence[Item]) -> bool:
+        """Whether nobody was named for these files last time."""
+        return intake.subject(group) in self.family.get("people", {})
 
     def person(self, donor: str) -> str | None:
         """The tree id a donor was linked to."""
@@ -244,7 +259,7 @@ def interview(t: Talk, items: Sequence[Item], before: Before, again: bool = Fals
     name_donors(t, items, people, before, answers, again)
     one_name_each(items, answers, in_files)
     if people:
-        answers.proband = ask_start(t, people, answers, before).id
+        answers.start = ask_start(t, people, answers, before)
     return answers
 
 
@@ -252,8 +267,8 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
                 answers: Answers, again: bool) -> None:
     """Whose DNA it is, for the files that don't say: by last time's answer
     or the file's own name, else asked."""
-    for (platform, _), group in sorted(intake.kits(items).items()):
-        if platform not in intake.PLATFORM or any(it.donor for it in group):
+    for group in intake.donor_groups(items):
+        if any(it.donor for it in group):
             continue
         files = ", ".join(it.found.name for it in group)
         old = before.donor(group)
@@ -266,6 +281,8 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
                 for it in group:
                     it.donor = old
                 continue
+        if not old and not before.unnamed(group):
+            person = by_initial(group, answers)
         t.say("ask_whose", files=files)
         said = pick(t, people, [(p, "why_dna") for p in answers.linked.values() if p], person, old)
         name = said.name if isinstance(said, Person) else said
@@ -281,7 +298,7 @@ def in_file_name(group: Sequence[Item], answers: Answers,
                  people: Sequence[Person]) -> tuple[str, Person | None] | None:
     """The one donor known so far, else the one person in the tree, whose
     full name stands in a file's name."""
-    names = [f"-{intake.slug(PurePosixPath(it.found.name).stem)}-" for it in group]
+    names = _file_names(group)
 
     def there(name: str) -> bool:
         said = intake.slug(name)
@@ -289,6 +306,25 @@ def in_file_name(group: Sequence[Item], answers: Answers,
     donors = [(d, p) for d, p in answers.linked.items() if there(d)]
     hits = donors or [(p.name, p) for p in people if there(p.name)]
     return hits[0] if len(hits) == 1 else None
+
+
+def _file_names(group: Sequence[Item]) -> list[str]:
+    """The files' names as slugs, without whom a kit was sent care of
+    ("37_D_Example c_o Anna Example_Chrom_…")."""
+    return [f"-{intake.slug(PurePosixPath(it.found.name).stem)}-".split("-c-o-")[0] + "-" for it in group]
+
+
+def by_initial(group: Sequence[Item], answers: Answers) -> Person | None:
+    """A guess to ask about: the one donor in the tree whose initial and a
+    later name stand in a file's name, as FamilyTreeDNA names raw kits
+    ("37_D_Example_Chrom_…")."""
+    names = _file_names(group)
+
+    def there(donor: str) -> bool:
+        first, *later = intake.slug(donor).split("-")
+        return any(f"-{first[0]}-{name}-" in n for name in later for n in names)
+    hits = {p for d, p in answers.linked.items() if p and there(d)}
+    return hits.pop() if len(hits) == 1 else None
 
 
 def one_name_each(items: Sequence[Item], answers: Answers, in_files: Sequence[str]) -> None:
@@ -339,7 +375,10 @@ def link(t: Talk, it: Item, people: Sequence[Person], before: Before) -> Person 
 
 def ask_start(t: Talk, people: Sequence[Person], answers: Answers, before: Before) -> Person:
     was = next((p for p in people if p.id == before.proband), None)
-    guesses = [(p, "why_dna") for p in answers.linked.values() if p] + [(people[0], "why_first")]
+    donors = [p for p in answers.linked.values() if p]
+    born = Counter(p.child_in for p in donors if p.child_in)         # most tested siblings first
+    donors.sort(key=lambda p: -born[p.child_in])
+    guesses = [(p, "why_dna") for p in donors] + [(people[0], "why_first")]
     t.say("ask_start")
     while True:
         said = pick(t, people, guesses, was or guesses[0][0], None, optional=False)
@@ -435,13 +474,19 @@ def save(folder: Path, items: Sequence[Item], files: Mapping[Path, str]) -> None
 
 def summary(t: Talk, items: Sequence[Item], answers: Answers) -> None:
     t.say("summary")
-    tree = intake.newest_tree(items)
-    if tree and (p := next((p for p in intake.tree_people(tree) if p.id == answers.proband), None)):
-        t.line("  " + t.text("sum_start", who=who(t, p)))
+    if answers.start:
+        t.line("  " + t.text("sum_start", who=who(t, answers.start)))
     for subj, it in intake.donor_items(items).items():
         person = answers.linked.get(it.donor or "")
         t.line("  " + (t.text("sum_linked", donor=it.donor, who=who(t, person)) if person else
                        t.text("sum_unlinked", donor=it.donor or subj)))
+    roles = intake.family_roles(intake.donor_items(items), answers)
+    children, mother = intake.sibling_kits(items, roles)
+    if children:
+        t.line("  " + t.text("sum_phasing", who=", ".join(it.donor or "" for it in [*children.values(),
+                                                                                    *([mother] if mother else [])])))
+    elif any(it.kind == "raw kit" for it in items):
+        t.line("  " + t.text("sum_no_phasing"))
 
 
 def set_up(t: Talk, folder: Path, again: bool = False) -> bool:

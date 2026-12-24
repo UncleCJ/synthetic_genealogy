@@ -164,8 +164,8 @@ Also for this waypoint:
   (unmatched citations and places as masked values, opt-in examples), a
   start by double-click signed so that the systems don't warn; a first
   tagged release once two people, one of them on Windows, have come
-  through start(1) unaided; raw kits, shared matches and siblings asked
-  for there. Its open questions are at the
+  through start(1) unaided; the files a family lacks (raw kits, shared
+  matches) asked for there. Its open questions are at the
   design's end. The unlock map left: what enriches a step without being
   needed (a parent's match list, source citations, network, OCR), which
   `NEEDS` does not say. Intake left: an xlsx's other sheets, PDFs read,

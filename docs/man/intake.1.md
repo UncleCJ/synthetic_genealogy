@@ -16,7 +16,8 @@ its content and drafts the wiring, in steps:
 
 1. **Unpack:** zips are opened, nested ones too (to depth 3), with each
    file's origin kept (`input/export.zip / tree/family.ged`). Hidden
-   files and `__MACOSX/` are left out; a member whose path leaves the
+   files and `__MACOSX/` are left out; a `.gz` is read as the file it
+   holds, unless damaged; a member whose path leaves the
    folder, or one larger than 200 MB, stops the run.
 2. **Sniff:** encoding (UTF-8, with or without a BOM; UTF-16, Excel's
    "Unicode text"; else cp1252), delimiter (comma, semicolon or tab), an
@@ -27,6 +28,8 @@ its content and drafts the wiring, in steps:
    is skipped: the header is the first of the first ten rows a rule
    identifies. Each file shows the rule and its score, or the nearest
    rule when none identifies it; such a file is also described (below).
+   A raw DNA kit is known by its header line; its rows are not read, and
+   nothing in it says whose it is.
 4. **Versions:** identical files are found by content hash (the original
    is the one in `input/` itself with the shortest name). A file's date
    comes from its content (a GEDCOM head's `DATE`, a match list's latest
@@ -63,7 +66,8 @@ its content and drafts the wiring, in steps:
    which the draft names as `intake/<file>` (a file it reads as it is goes
    by its path in `input/`, subfolder included): UTF-8, comma-separated, and
    decimal commas with one or two decimals (Excel in a Swedish locale)
-   as points.
+   as points. Raw kits are listed in a comment: `[raw_kits]` takes
+   knowing whose each is, which start(1) asks.
 
 Intake never changes `input/`. Without `--write` it writes nothing: it
 prints what each file is, what `--write` would write, and the drafts.

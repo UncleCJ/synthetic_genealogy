@@ -2,6 +2,7 @@
 sniffed and identified, versions sorted out, and the drafts read back by
 the readers they wire up."""
 import datetime
+import gzip
 import io
 import os
 import tempfile
@@ -295,6 +296,21 @@ def runs(folder: Path, identifier: str = MATCH[0][2:]) -> None:
     old = table.replace(",", ";").replace("50.5", "50,5").replace("\n\n", "\n;;;;;;;;\n")
     (inp / "unpacked" / (name + "July 23 2023.csv")).write_text(old, encoding="utf-8")
     (inp / "unpacked" / (name + "July 23 2023.html")).write_bytes(page + b" ")
+
+
+class TestGzip(unittest.TestCase):
+    def test_a_gz_is_read_and_a_damaged_one_left(self):
+        raw = b"# a comment, with a comma\nrsid\tchromosome\tposition\tgenotype\nrs1\t1\t1000\tAG\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            inp = Path(tmp) / "input"
+            inp.mkdir()
+            for name, data in {"raw.txt.gz": gzip.compress(raw), "segments.csv.gz": gzip.compress(FTDNA_SEGMENTS.encode()),
+                               "broken.gz": gzip.compress(raw)[:20], "zipped.zip": _zip({"r.txt": raw + b"rs2\t1\t2000\tAA\n"})}.items():
+                (inp / name).write_bytes(data)
+            got = {it.found.name: (it.kind, it.target) for it in intake.run(Path(tmp), TODAY).items}
+        self.assertEqual(got, {"raw.txt.gz": ("raw kit", "raw.txt.gz"), "broken.gz": (None, ""),
+                               "r.txt": ("raw kit", "intake/r.csv"),
+                               "segments.csv.gz": ("segment list", "intake/segments.csv")})
 
 
 class TestAutoClusters(unittest.TestCase):

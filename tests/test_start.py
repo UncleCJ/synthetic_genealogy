@@ -1,5 +1,6 @@
 """sg start: the questions, with typed answers, on made-up files. The build
 itself is test_first_run's; here it is a stand-in."""
+import gzip
 import io
 import string
 import tempfile
@@ -11,10 +12,21 @@ from unittest import mock
 from sg import start
 from sg.common import config
 
-from test_first_run import SEGMENTS, TREE
+from test_first_run import SEGMENTS, TREE, _couple, _person
 
 FTDNA = ("Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
          "Erik Example,1,10000000,90000000,80,5000\n")
+
+RAW = "RSID,CHROMOSOME,POSITION,RESULT\nrs1000001,1,1000001,{}\n"
+# Anna, Bertil and Cecilia Gift; their mother Cia took the name; Dag is Bo's brother
+SIBLINGS = ("0 HEAD\n1 SOUR EXAMPLE\n1 CHAR UTF-8\n1 GEDC\n2 VERS 5.5.1\n"
+            + _person(1, "Anna /Gift/", "F", "1 JAN 1940", ("FAMC", 1))
+            + _person(2, "Bertil /Gift/", "M", "1 JAN 1942", ("FAMC", 1))
+            + _person(3, "Cecilia /Gift/", "F", "1 JAN 1944", ("FAMC", 1))
+            + _person(4, "Bo /Gift/", "M", "1 JAN 1910", ("FAMC", 2), ("FAMS", 1))
+            + _person(5, "Gun /Provdotter/", "F", "1 JAN 1912", ("FAMS", 1))
+            + _person(6, "Dag /Gift/", "M", "1 JAN 1914", ("FAMC", 2))
+            + _couple(1, 4, 5, 1, 2, 3) + "0 TRLR\n")
 
 
 class Typed(start.Talk):
@@ -88,7 +100,7 @@ class TestSetUp(Case):
         self.assertTrue(changed)
         fam = self.toml()
         self.assertEqual(fam["gedcom"], {"file": "tree.ged", "proband": "@I1@"})
-        self.assertEqual(fam["people"], {"anna-example": {"name": "Anna Example", "mh": "@I1@", "sex": "F"}})
+        self.assertEqual(fam["people"], {"anna-example": {"name": "Anna Example", "mh": "@I1@", "sex": "F", "role": "child"}})
         self.assertNotIn("TODO", (self.folder / "family.toml").read_text(encoding="utf-8"))
         self.assertIn("family tree, 8 people", t.heard)
         self.assertNotIn("@I", t.heard)                 # ids mean nothing to anyone
@@ -116,7 +128,7 @@ class TestSetUp(Case):
         self.bring(tree_ged=TREE, segments_csv=SEGMENTS.replace("Anna Example", "Anna Gift"),
                    B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
         t, _ = self.set_up("", "anna", "", "anna", "", "", "")
-        self.assertEqual(self.toml()["people"], {"anna-gift": {"name": "Anna Gift", "mh": "@I1@", "sex": "F"}})
+        self.assertEqual(self.toml()["people"], {"anna-gift": {"name": "Anna Gift", "mh": "@I1@", "sex": "F", "role": "child"}})
         self.assertEqual({e["subject"] for e in self.toml("notes/accessions.toml")["segment_exports"]}, {"anna-gift"})
         self.assertFalse(self.set_up()[1])              # and nothing is asked the next time
 
@@ -186,6 +198,55 @@ class TestSetUp(Case):
             with self.assertRaises(start.Stop):
                 start.set_up(Typed(*answers), self.folder)
             self.assertEqual([p.name for p in self.folder.iterdir()], ["input"])
+
+
+class TestRawKits(Case):
+    def raw(self, *names):
+        """Raw kits as FamilyTreeDNA names and packs them, each its own content."""
+        (self.folder / "input" / "kits").mkdir(parents=True, exist_ok=True)
+        for name, call in zip(names, ("AA", "AC", "AG", "AT")):
+            (self.folder / "input" / "kits" / f"{name}.csv.gz").write_bytes(gzip.compress(RAW.format(call).encode()))
+
+    def test_three_siblings_and_their_mother(self):
+        self.bring(tree_ged=SIBLINGS)
+        self.raw("Anna Gift B00001_Autosomal_o37_Results_20260108", "Bertil Gift B00002_Autosomal_o37_Results_20260108",
+                 "37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108", "37_G_Provdotter_Chrom_Autoso_20260108")
+        t, _ = self.set_up("", "cecilia", "", "gun", "", "bertil", "", "")
+        fam = self.toml()
+        self.assertEqual({s: p["role"] for s, p in fam["people"].items()},
+                         {"anna-gift": "child", "bertil-gift": "child", "cecilia-gift": "child",
+                          "gun-provdotter": "mother"})
+        self.assertEqual(fam["raw_kits"], {
+            "mother": "kits/37_G_Provdotter_Chrom_Autoso_20260108.csv.gz",
+            "children": {"bertil-gift": "kits/Bertil Gift B00002_Autosomal_o37_Results_20260108.csv.gz",
+                         "anna-gift": "kits/Anna Gift B00001_Autosomal_o37_Results_20260108.csv.gz",
+                         "cecilia-gift": "kits/37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108.csv.gz"}})
+        self.assertIn("divided by grandparent", t.heard)
+        self.assertFalse(self.set_up()[1])              # and nothing is asked the next time
+
+    def test_an_initial_is_a_guess_to_confirm(self):
+        self.bring(tree_ged=SIBLINGS, segments_csv=SEGMENTS.replace("Anna Example", "Cecilia Gift"))
+        self.raw("37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108")
+        t, _ = self.set_up("", "", "", "")              # the files; whose: Cecilia, as guessed; start; save
+        self.assertIn("Whose DNA", t.heard)
+        self.assertEqual(self.toml()["people"]["cecilia-gift"]["raw_kit"],
+                         "kits/37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108.csv.gz")
+        self.assertNotIn("raw_kits", self.toml())       # one sibling is not enough
+        self.assertIn("three full siblings", t.heard)
+        self.assertFalse(self.set_up()[1])
+
+    def test_a_tree_from_another_family_names_no_siblings(self):
+        self.bring(tree_ged=SIBLINGS)
+        self.raw("Anna Gift 1", "Bertil Gift 2", "Cecilia Gift 3")
+        self.set_up("", "dag", "", "")
+        self.assertNotIn("raw_kits", self.toml())
+        self.assertFalse(any("role" in p for p in self.toml()["people"].values()))
+
+    def test_a_raw_kit_left_unnamed(self):
+        self.bring(tree_ged=SIBLINGS, segments_csv=SEGMENTS.replace("Anna Example", "Cecilia Gift"))
+        self.raw("37_C_Gift_Chrom_Autoso_20260108")
+        self.set_up("", "0", "", "")
+        self.assertFalse(self.set_up()[1])
 
 
 class TestAgain(Case):

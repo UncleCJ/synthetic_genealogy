@@ -4,7 +4,7 @@ Users bring files in every form: renamed, re-saved by Excel, saved as
 "Unicode text", zipped (docs/design/distribution.md, section 4). Intake
 works out what each one is and drafts the wiring, in steps:
 
-1. unpack: zips, nested ones too, in memory, with each file's origin kept;
+1. unpack: zips, nested ones too, and .gz, in memory, with each file's origin kept;
 2. sniff by content: encoding, delimiter, header row, xlsx, GEDCOM;
 3. identify through the rule packs' format signatures (rules.py);
    a file no rule identifies is described by its form, with a guess at
@@ -32,6 +32,7 @@ import codecs
 import csv
 import datetime
 import difflib
+import gzip
 import hashlib
 import io
 import json
@@ -39,9 +40,10 @@ import re
 import sys
 import unicodedata
 import zipfile
+import zlib
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Iterator, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import Literal, NamedTuple
 
@@ -157,7 +159,7 @@ class Item:
 
 
 def unpack(input_dir: Path) -> Iterator[Found]:
-    """Every file under input/, zips opened (nested ones too), in name order;
+    """Every file under input/, zips (nested ones too) and .gz opened, in name order;
     hidden files and macOS's __MACOSX folders left out."""
     total = 0
     for p in sorted(input_dir.rglob("*")):
@@ -175,7 +177,10 @@ def unpack(input_dir: Path) -> Iterator[Found]:
 
 
 def _open(found: Found, depth: int) -> Iterator[Found]:
-    """A file, or the files of a zip (not an xlsx) within the limits."""
+    """A file, a .gz's content, or the files of a zip (not an xlsx) within the limits."""
+    if found.data[:2] == b"\x1f\x8b":
+        yield _gunzip(found)
+        return
     if not zipfile.is_zipfile(io.BytesIO(found.data)) or _is_xlsx(found.data):
         yield found
         return
@@ -197,6 +202,18 @@ def _open(found: Found, depth: int) -> Iterator[Found]:
             yield from _open(member, depth + 1)
 
 
+def _gunzip(found: Found) -> Found:
+    """The file with its content unpacked, under its own name; as it is when damaged."""
+    try:
+        with gzip.open(io.BytesIO(found.data)) as f:
+            data = f.read(MAX_MEMBER + 1)
+    except (OSError, EOFError, zlib.error):
+        return found
+    if len(data) > MAX_MEMBER:
+        raise SystemExit(f"intake: {found.origin}: larger than {MAX_MEMBER >> 20} MB")
+    return replace(found, data=data)
+
+
 def _hidden(parts: Sequence[str]) -> bool:
     return any(p.startswith(".") or p == "__MACOSX" for p in parts)
 
@@ -209,9 +226,11 @@ def _is_xlsx(data: bytes) -> bool:
 # ---- 2. sniff --------------------------------------------------------------
 
 
-def sniff(data: bytes) -> Shape:
+def sniff(data: bytes, known: Callable[[list[str]], bool] = lambda head: False) -> Shape:
     """A file's shape from its content: an xlsx's first sheet, a text's
-    encoding, and a table's delimiter and rows."""
+    encoding, and a table's delimiter and rows. known: whether a text's
+    first lines say what it is, so that its rows aren't read (a raw kit's
+    are over half a million)."""
     if data[:4] == b"PK\x03\x04" and _is_xlsx(data):
         return Shape("xlsx", rows=[[c.strip() for c in r] for r in xlsx_rows(io.BytesIO(data))])
     if data[:5] == b"%PDF-":
@@ -228,7 +247,8 @@ def sniff(data: bytes) -> Shape:
     if head.startswith(("<!doctype html", "<html")) or "mime-version:" in head[:200]:
         return Shape("html", encoding)
     shape = Shape("text", encoding, damaged=damaged, lines=lines[:_HEAD_LINES])
-    if any(ln.strip() for ln in lines[:1]) and not lines[0].lstrip("﻿").startswith("0 HEAD"):
+    if any(ln.strip() for ln in lines[:1]) and not lines[0].lstrip("﻿").startswith("0 HEAD") \
+            and not known(shape.lines):
         shape.delimiter = _delimiter(lines[:_HEADER_ROWS])
         if shape.delimiter:
             try:
@@ -426,7 +446,7 @@ def versions(items: Sequence[Item]) -> None:
                 it.role, it.copy_of = "duplicate", first.found.origin
     for group in kits(items).values():
         _subsets([it for it in group if it.kind == "match list"])
-        for kind in ("segment list", "match list", "tree"):
+        for kind in ("segment list", "match list", "tree", "raw kit"):
             line = sorted((it for it in group if it.kind == kind and not it.partial
                            and it.role != "subset"),
                           key=lambda it: it.date or datetime.date.min, reverse=True)
@@ -487,7 +507,7 @@ def place(items: Sequence[Item]) -> None:
             it.target = it.found.path
             continue
         suffix = ".ged" if it.kind == "tree" else ".csv"
-        stem, n = PurePosixPath(it.found.name).stem, 1
+        stem, n = PurePosixPath(re.sub(r"(?i)\.gz$", "", it.found.name)).stem, 1
         name = stem + suffix
         while name in taken:
             n += 1
@@ -502,9 +522,13 @@ def _readable(it: Item) -> bool:
     separated from the first line, or an xlsx its reader reads."""
     s, rule = it.shape, it.rule
     assert rule is not None
+    utf8 = s.encoding in ("utf-8", "utf-8-sig")
+    if rule.data_kind == "raw kit":
+        return utf8                    # load_raw takes any separator, comments and .gz
+    if it.found.name.lower().endswith(".gz"):
+        return False
     if s.sort == "xlsx":
         return rule.id in XLSX_READ and s.header_row == 0
-    utf8 = s.encoding in ("utf-8", "utf-8-sig")
     if rule.data_kind == "tree":
         return utf8                    # gedcom_io keeps bytes that don't decode
     return utf8 and not s.damaged and s.delimiter == "," and s.header_row == 0 and it.found.name.lower().endswith(".csv")
@@ -655,18 +679,21 @@ def _from(it: Item) -> str:
 
 
 class Person(NamedTuple):
-    """Someone in a GEDCOM file, as far as telling them apart takes."""
+    """Someone in a GEDCOM file, as far as telling them apart and finding
+    their mother and full siblings takes."""
     id: str
     name: str
     sex: str = ""
     born: str = ""                   # the year
+    child_in: str = ""               # the family they were born in
+    spouse_in: tuple[str, ...] = ()
 
 
 @dataclass
 class Answers:
     """What only the user knows, when they were asked (sg start): then the
     draft has nothing left to fill in."""
-    proband: str | None = None
+    start: Person | None = None                                      # whom the tree starts from
     linked: dict[str, Person | None] = field(default_factory=dict)   # donor's name -> in the tree
 
 
@@ -678,6 +705,8 @@ def draft_family(items: Sequence[Item], today: datetime.date, answers: Answers |
     out += ['data_dir = "."                 # this folder',
             'owner = ""                     # ' + ("TODO: your name" if answers is None else "your name, if you like")]
     donors = donor_items(items)
+    roles = family_roles(donors, answers) if answers else {}
+    children, mother = sibling_kits(items, roles)
     tree = newest_tree(items)
     in_tree = tree_people(tree) if tree else []
     for subj, it in donors.items():
@@ -687,6 +716,10 @@ def draft_family(items: Sequence[Item], today: datetime.date, answers: Answers |
             person = answers.linked.get(it.donor or "")
             out += [f"mh = {_q(person.id)}                  # {person.name}, in the tree"] if person else []
             out += [f"sex = {_q(person.sex)}"] if person and person.sex in ("F", "M") else []
+            out += [f"role = {_q(roles[subj])}"] if subj in roles else []
+            raw = raw_kit(items, subj)
+            if raw and raw is not mother and raw not in children.values():
+                out += [f"raw_kit = {_q(raw.target)}   # not used: phasing takes three full siblings, and their mother"]
             continue
         if person := by_name(in_tree, it.donor):
             out += [f"mh = {_q(person.id)}                  # this person in the tree, by name; TODO: check"]
@@ -695,19 +728,62 @@ def draft_family(items: Sequence[Item], today: datetime.date, answers: Answers |
     if tree:
         out += ["", "[gedcom]", f"file = {_q(tree.target)}" + (f"   # from {tree.found.origin}" if tree.copy else "")]
         out += _proband(in_tree, [it.donor for it in donors.values()]) if answers is None else \
-            [f"proband = {_q(answers.proband)}"] if answers.proband else []
+            [f"proband = {_q(answers.start.id)}"] if answers.start else []
         older = [it for it in items if it.kind == "tree" and it.role in ("earlier", "older")]
         out += [f"# an older tree, not used: {it.target or it.found.origin} ({it.date})" for it in older]
+    if children:
+        out += ["", "[raw_kits]"] + ([f"mother = {_q(mother.target)}"] if mother else [])
+        out += ["[raw_kits.children]"] + [f"{subj} = {_q(it.target)}" for subj, it in children.items()]
+    elif answers is None and (raw := [it for it in items if it.kind == "raw kit" and it.role == "newest"]):
+        out += ["", "# TODO: with raw kits of three full siblings, [raw_kits] says whose each is"]
+        out += [f"# {it.target}" for it in raw]
     return "\n".join(out) + "\n"
+
+
+def family_roles(donors: Iterable[str], answers: Answers) -> dict[str, str]:
+    """Which donors are the full siblings the tree starts from ("child",
+    the one it starts from first) and their mother, by the tree: subject id
+    -> role. None when the tree starts from someone else's family, since
+    the grandparents are named from its start."""
+    people = {slug(name): p for name, p in answers.linked.items() if p}
+    start = answers.start
+    if start is None or not start.child_in:
+        return {}
+    kids = [s for s in donors if s in people and people[s].child_in == start.child_in]
+    mothers = [s for s in donors if s in people and people[s].sex == "F" and start.child_in in people[s].spouse_in]
+    kids.sort(key=lambda s: people[s].id != start.id)
+    return dict.fromkeys(kids, "child") | dict.fromkeys(mothers[:1], "mother")
+
+
+def raw_kit(items: Iterable[Item], subj: str) -> Item | None:
+    """A donor's newest raw kit."""
+    return next((it for it in items if it.kind == "raw kit" and it.role == "newest" and subject([it]) == subj), None)
+
+
+def sibling_kits(items: Sequence[Item], roles: Mapping[str, str]) -> tuple[dict[str, Item], Item | None]:
+    """What phasing takes: three full siblings' raw kits (the first three,
+    as the model is made for three) and their mother's, if she has one;
+    nothing with fewer siblings."""
+    raw = {s: it for s in roles if (it := raw_kit(items, s))}
+    kids = [s for s in raw if roles[s] == "child"][:3]
+    if len(kids) < 3:
+        return {}, None
+    return {s: raw[s] for s in kids}, next((it for s, it in raw.items() if roles[s] == "mother"), None)
 
 
 def donor_items(items: Sequence[Item]) -> dict[str, Item]:
     """The people whose DNA is here: subject id -> one of their files."""
     out: dict[str, Item] = {}
-    for (platform, _), group in sorted(kits(items).items()):
-        if platform in PLATFORM:
-            out.setdefault(subject(group), next((it for it in group if it.donor), group[0]))
+    for group in donor_groups(items):
+        out.setdefault(subject(group), next((it for it in group if it.donor), group[0]))
     return out
+
+
+def donor_groups(items: Iterable[Item]) -> list[list[Item]]:
+    """One tested person's files from one company, or their raw kits, which
+    come last: a raw file says nothing of whose it is."""
+    groups = sorted(kits(items).items(), key=lambda g: (g[1][0].kind == "raw kit", g[0]))
+    return [group for (platform, _), group in groups if platform in PLATFORM or group[0].kind == "raw kit"]
 
 
 def newest_tree(items: Iterable[Item]) -> Item | None:
@@ -739,7 +815,8 @@ def _proband(people: Sequence[Person], donors: Iterable[str | None]) -> list[str
 
 
 def _people(lines: Iterable[str]) -> Iterator[Person]:
-    """A GEDCOM's people in file order, by the first name, sex and birth given."""
+    """A GEDCOM's people in file order, by the first name, sex, birth and
+    family of birth given (an adoptive or foster family is none)."""
     who, event = None, ""
     for ln in [*lines, "0 TRLR"]:
         level, _, rest = ln.strip().partition(" ")
@@ -754,6 +831,13 @@ def _people(lines: Iterable[str]) -> Iterator[Person]:
                 who = who._replace(name=" ".join(value.replace("/", " ").split()))
             elif tag == "SEX" and not who.sex:
                 who = who._replace(sex=value.strip())
+            elif tag == "FAMC":
+                event = "" if who.child_in else tag
+                who = who._replace(child_in=who.child_in or value.strip())
+            elif tag == "FAMS":
+                who = who._replace(spouse_in=(*who.spouse_in, value.strip()))
+        elif who and level == "2" and event == "FAMC" and tag == "PEDI" and value.strip().lower() in ("adopted", "foster"):
+            who = who._replace(child_in="")
         elif who and level == "2" and event == "BIRT" and tag == "DATE" and not who.born:
             year = re.search(r"\b\d{4}\b", value)
             who = who._replace(born=year[0] if year else "")
@@ -775,9 +859,12 @@ def run(data_dir: Path, today: datetime.date | None = None) -> Draft:
     placed, and the two drafts. Writes nothing."""
     today = today or datetime.date.today()
     packs = rules.load([("shipped", rules.SHIPPED), ("local", data_dir / "rules")])
+
+    def by_lines(head: list[str]) -> bool:
+        return rules.best_of(packs.identify(lines=head)) is not None
     items = []
     for f in unpack(data_dir / "input"):
-        it = Item(f, sniff(f.data), hashlib.sha256(f.data).hexdigest())
+        it = Item(f, sniff(f.data, by_lines), hashlib.sha256(f.data).hexdigest())
         identify(it, packs)
         describe(it)
         items.append(it)

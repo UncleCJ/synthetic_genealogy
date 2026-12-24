@@ -29,7 +29,17 @@ answers are confirmed.
    answering again asks. Else it asks: a person in the tree, found by part
    of a name or birth year, or a name typed in. Names linked to one person
    in the tree (married in one file, maiden in another) become one donor.
-4. **Whom the tree starts from.** First suggestion: someone with DNA here.
+   A raw kit named by initial and surname, as FamilyTreeDNA names them
+   (`37_A_Example_Chrom_…`), gives a suggestion to confirm; whom it was
+   sent care of (`c_o …`) is passed over.
+4. **Whom the tree starts from.** First suggestion: someone with DNA here,
+   with the most tested siblings. By the tree, the donors who are that
+   person and their full siblings get `role = "child"`, their mother
+   `role = "mother"`. Raw kits of three such siblings, and their
+   mother's, become `[raw_kits]`, which turns on the phasing; the summary
+   says so, or what is missing. Of more than three, the first three. A
+   raw kit not used is kept as the person's `raw_kit`, so that it isn't
+   asked about again.
 5. **Save, build, look.** Writes the settings, says which views the files
    give, runs pipeline(1) without the program's own tests, and opens the
    pages with serve(1). When a step failed, or a new file isn't

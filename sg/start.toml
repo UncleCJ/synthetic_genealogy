@@ -22,8 +22,8 @@ sv = "Det där är en fil, inte en mapp."
 en = "That is a file, not a folder."
 
 [put_files]
-sv = "Lägg dina filer här:\n\n  {path}\n\nEtt släktträd som GEDCOM-fil (.ged) räcker för att börja. Har du listor över DNA-segment\neller DNA-matchningar från MyHeritage eller FamilyTreeDNA, lägg dit dem också, zippade eller inte."
-en = "Put your files here:\n\n  {path}\n\nA family tree as a GEDCOM file (.ged) is enough to begin with. If you have lists of DNA\nsegments or DNA matches from MyHeritage or FamilyTreeDNA, put them there too, zipped or not."
+sv = "Lägg dina filer här:\n\n  {path}\n\nEtt släktträd som GEDCOM-fil (.ged) räcker för att börja. Har du listor över DNA-segment\neller DNA-matchningar från MyHeritage eller FamilyTreeDNA, lägg dit dem också, zippade eller inte. Rådata från DNA-test hjälper när tre helsyskon har testat sig."
+en = "Put your files here:\n\n  {path}\n\nA family tree as a GEDCOM file (.ged) is enough to begin with. If you have lists of DNA\nsegments or DNA matches from MyHeritage or FamilyTreeDNA, put them there too, zipped or not. Raw data of DNA tests helps when three full siblings have tested."
 
 [ask_files_there]
 sv = "Tryck Enter när filerna ligger där, eller q för att sluta"
@@ -56,6 +56,10 @@ en = "DNA segments from {platform}"
 [is_matches]
 sv = "DNA-matchningar från {platform}"
 en = "DNA matches from {platform}"
+
+[is_raw]
+sv = "rådata från ett DNA-test"
+en = "raw data of a DNA test"
 
 [is_shared]
 sv = "gemensamma matchningar (AutoCluster) från {platform}"
@@ -164,6 +168,14 @@ en = "DNA: {donor}, in the tree {who}"
 [sum_unlinked]
 sv = "DNA: {donor}, inte kopplad till trädet"
 en = "DNA: {donor}, not linked to the tree"
+
+[sum_phasing]
+sv = "DNA:t delas upp på mor- och farföräldrar, med rådata från {who}"
+en = "The DNA is divided by grandparent, with raw data from {who}"
+
+[sum_no_phasing]
+sv = "Rådata används inte än: det krävs tre helsyskon, och att trädet utgår från ett av dem"
+en = "Raw data isn't used yet: it takes three full siblings, and a tree that starts from one of them"
 
 [ask_save]
 sv = "Spara det? Enter = ja, a = svara om, q = sluta utan att spara"

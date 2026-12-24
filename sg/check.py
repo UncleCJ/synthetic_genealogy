@@ -97,6 +97,9 @@ def look(data_dir: Path | None) -> Folder:
         for k, h in holdings.items():
             if h.state == "none" and drafted.get(k):
                 holdings[k] = Holding("received", list(_named(k, drafted[k])))
+        raw = [it.target for it in draft.items if it.kind == "raw kit" and it.role == "newest"]
+        if len(raw) >= 3 and holdings[pipeline.RAW].state == "none":      # whose they are, only the user knows
+            holdings[pipeline.RAW] = Holding("received", raw)
     return Folder(folder, holdings, _build(folder), unknown)
 
 
@@ -184,8 +187,7 @@ def _holdings(f: Folder) -> list[str]:
                 "lost": f"named in {_register(key)}, but not found: {_some(h.files)}"}[h.state]
         out.append(f"  {KINDS[key].what:15} {said}")
     if f.unknown:
-        out += ["", f"  {f.unknown} more in input/ not recognised: `sg intake` says which. It does not know raw",
-                "  DNA kits or shared matches yet; name those in family.toml by hand."]
+        out += ["", f"  {f.unknown} more in input/ not recognised: `sg intake` says which."]
     return out
 
 
