@@ -480,11 +480,11 @@ def subject(group: Sequence[Item]) -> str:
     donor = next((it.donor for it in group if it.donor), None)
     kit = next((it.kit for it in group if it.kit), None)
     if donor:
-        return _slug(donor)
-    return _slug(f"kit-{kit}") if kit else _slug(PurePosixPath(group[0].found.name).stem)
+        return slug(donor)
+    return slug(f"kit-{kit}") if kit else slug(PurePosixPath(group[0].found.name).stem)
 
 
-def _slug(text: str) -> str:
+def slug(text: str) -> str:
     ascii_ = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
     return re.sub(r"[^A-Za-z0-9]+", "-", ascii_).strip("-").lower() or "unknown"
 

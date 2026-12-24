@@ -120,6 +120,24 @@ class TestSetUp(Case):
         self.assertEqual({e["subject"] for e in self.toml("notes/accessions.toml")["segment_exports"]}, {"anna-gift"})
         self.assertFalse(self.set_up()[1])              # and nothing is asked the next time
 
+    def test_a_name_in_the_files_name_is_not_asked_about(self):
+        """Not for a donor named in another file, nor for someone in the tree."""
+        ftdna = {"Anna_ Gift 2026-01-08 B00001_Chromosome_Browser_Results_csv": FTDNA,
+                 "Erik Sixten Example B00002_Chromosome_Browser_Results_csv": FTDNA.replace("80", "81")}
+        self.bring(tree_ged=TREE, segments_csv=SEGMENTS.replace("Anna Example", "Anna* Gift"), **ftdna)
+        t, _ = self.set_up("", "anna", "", "", "", )            # who Anna Gift is; start from; save
+        self.assertNotIn("Whose DNA", t.heard)
+        self.assertEqual({k: p["mh"] for k, p in self.toml()["people"].items()},
+                         {"anna-gift": "@I1@", "erik-sixten-example": "@I2@"})
+        self.assertFalse(self.set_up()[1])
+
+    def test_a_files_name_can_be_corrected(self):
+        self.bring(tree_ged=TREE, **{"Anna Example B00001_Chromosome_Browser_Results_csv": FTDNA})
+        t, _ = self.set_up("", "", "a", "", "erik", "", "", "")
+        self.assertIn("Whose DNA", t.heard)
+        self.assertEqual(list(self.toml()["people"]), ["erik-sixten-example"])
+        self.assertFalse(self.set_up()[1])
+
     def test_a_donor_outside_the_tree(self):
         self.bring(tree_ged=TREE, B00001_Chromosome_Browser_Results_20260108_csv=FTDNA)
         self.set_up("", "Ulla Utanför", "", "", "")

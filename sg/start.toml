@@ -105,6 +105,10 @@ en = "Whom should the tree start from? Best someone who has taken a DNA test, el
 sv = "{who} har DNA här. Vem i trädet är det?"
 en = "{who} has DNA here. Who is that in the tree?"
 
+[by_file_name]
+sv = "{files}: {who}, efter filens namn."
+en = "{files}: {who}, by the file's name."
+
 [ask_whose]
 sv = "Vems DNA är det i {files}?"
 en = "Whose DNA is in {files}?"

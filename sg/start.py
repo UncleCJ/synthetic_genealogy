@@ -26,7 +26,7 @@ import threading
 import time
 import tomllib
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from sg import check, pipeline, report
@@ -225,17 +225,18 @@ def _toml(path: Path) -> dict[str, Any]:
     return tomllib.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
-def interview(t: Talk, items: Sequence[Item], before: Before) -> Answers:
+def interview(t: Talk, items: Sequence[Item], before: Before, again: bool = False) -> Answers:
     """What only the user knows. A donor's name is set on their files too,
-    so that one person's kits from two companies go together."""
+    so that one person's kits from two companies go together. again: ask
+    also what the files' names tell."""
     tree = intake.newest_tree(items)
     people = intake.tree_people(tree) if tree else []
     answers = Answers()
     in_files = [it.donor for it in items if it.donor]
-    name_donors(t, items, people, before, answers)
     for it in intake.donor_items(items).values():
-        if it.donor and it.donor not in answers.linked:
+        if it.donor:
             answers.linked[it.donor] = link(t, it, people, before)
+    name_donors(t, items, people, before, answers, again)
     one_name_each(items, answers, in_files)
     if people:
         answers.proband = ask_start(t, people, answers, before).id
@@ -243,16 +244,25 @@ def interview(t: Talk, items: Sequence[Item], before: Before) -> Answers:
 
 
 def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before: Before,
-                answers: Answers) -> None:
-    """Whose DNA it is, for the files that don't say."""
+                answers: Answers, again: bool) -> None:
+    """Whose DNA it is, for the files that don't say: by last time's answer
+    or the file's own name, else asked."""
     for (platform, _), group in sorted(intake.kits(items).items()):
         if platform not in intake.PLATFORM or any(it.donor for it in group):
             continue
-        t.say("ask_whose", files=", ".join(it.found.name for it in group))
+        files = ", ".join(it.found.name for it in group)
         old = before.donor(group)
         person = next((p for p in people if old and p.id == before.person(old)), None)
-        known = [intake.by_name(people, it.donor) for it in items if it.donor]
-        said = pick(t, people, [(p, "why_dna") for p in known if p], person, old)
+        if not old and (told := in_file_name(group, answers, people)):
+            old, person = told
+            if not again:
+                t.say("by_file_name", files=files, who=old)
+                answers.linked.setdefault(old, person)
+                for it in group:
+                    it.donor = old
+                continue
+        t.say("ask_whose", files=files)
+        said = pick(t, people, [(p, "why_dna") for p in answers.linked.values() if p], person, old)
         name = said.name if isinstance(said, Person) else said
         if not name:
             continue
@@ -260,6 +270,20 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
         for it in group:
             it.donor = name
     _same_kit(items)
+
+
+def in_file_name(group: Sequence[Item], answers: Answers,
+                 people: Sequence[Person]) -> tuple[str, Person | None] | None:
+    """The one donor known so far, else the one person in the tree, whose
+    full name stands in a file's name."""
+    names = [f"-{intake.slug(PurePosixPath(it.found.name).stem)}-" for it in group]
+
+    def there(name: str) -> bool:
+        said = intake.slug(name)
+        return "-" in said and any(f"-{said}-" in n for n in names)
+    donors = [(d, p) for d, p in answers.linked.items() if there(d)]
+    hits = donors or [(p.name, p) for p in people if there(p.name)]
+    return hits[0] if len(hits) == 1 else None
 
 
 def one_name_each(items: Sequence[Item], answers: Answers, in_files: Sequence[str]) -> None:
@@ -433,12 +457,13 @@ def set_up(t: Talk, folder: Path, again: bool = False) -> bool:
             return False
     while True:
         draft = received(t, folder)
-        answers = interview(t, draft.items, before)
+        answers = interview(t, draft.items, before, again)
         summary(t, draft.items, answers)
         if not t.letter("ask_save", "a"):
             save(folder, draft.items, drafts(folder, draft.items, answers))
             t.say("saved", path=folder)
             return True
+        again = True
 
 
 # ---- the pages -------------------------------------------------------------
