@@ -43,7 +43,8 @@ SEGMENTS = ("DNA Match ID,Name,Match name,Chromosome,Start Location,End Location
                       for kit, who, ch, start, end, cm in (
                           ("B1", "Erik Sixten Example", 1, 10_000_000, 90_000_000, 80),
                           ("B1", "Erik Sixten Example", 5, 20_000_000, 90_000_000, 65),
-                          ("B2", "Someone Unknown", 7, 20_000_000, 40_000_000, 21))))
+                          ("B2", "Someone Unknown", 7, 20_000_000, 40_000_000, 21),
+                          ("B3", "Close Unknown", 9, 20_000_000, 95_000_000, 70))))
 
 
 def bring(folder, files):
@@ -107,6 +108,10 @@ class TestFirstRun(unittest.TestCase):
                          "few": ["family", "genome"]}.items():
             for page in pages:
                 self.assertTrue((self.folders[k] / "output" / f"{page}.html").exists(), f"{k}: {page}")
+
+    def test_a_close_match_outside_the_tree_is_a_prospect(self):
+        found = (self.folders["both"] / "output" / "prospects.md").read_text(encoding="utf-8")
+        self.assertIn("| Close Unknown | 70 |", found)          # under the donor anna-example
 
     def test_no_web_request(self):
         for k, b in self.build.items():

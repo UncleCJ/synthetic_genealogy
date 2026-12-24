@@ -137,9 +137,10 @@ def main():
           "|---|" + "---|" * len(donors) + "---|---|---|---|---|---|"]
     maybe = df[df.maybe_in_tree != ""]
     df = df[df.maybe_in_tree == ""]
-    for r in df.itertuples():
+    # itertuples renames a column like anna-example, so the donors' cM go beside it
+    for r, cms in zip(df.itertuples(), df[donors].itertuples(index=False, name=None)):
         t = f"[{r.tree_persons}]({r.tree})" if r.tree else ""
-        md.append(f"| {r.match} | " + " | ".join(str(getattr(r, s)) or "" for s in donors)
+        md.append(f"| {r.match} | " + " | ".join(map(str, cms))
                   + f" | {r.side} | {r.neighbours} | {r.in_tree_neighbours} | {r.guess} | {t} | {r.new} |")
     md += ["", "## Probably in the tree under a fuller or variant name", "",
            "| match | tree person [lineage code] | best cM |", "|---|---|---|"]
