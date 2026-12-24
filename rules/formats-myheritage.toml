@@ -9,7 +9,7 @@
 [pack]
 id = "formats-myheritage"
 kind = "format"
-version = 3
+version = 4
 requires = ">= week/2026-W52"
 
 # "Shared DNA segments" (Swedish UI: "Gemensamma DNA-matchningssegment"),
@@ -115,3 +115,27 @@ mt_haplogroup = ["mtDNA Haplogroup"]
 notes = ["Notes", "Anteckningar", "notes"]
 tofr = ["Har Theory of Family Relativity™", "Has Theory of Family Relativity™"]
 bucket = ["Matching Bucket"]
+
+# Genetic Affairs' AutoCluster table, from the zip MyHeritage sends
+# ("<donor> AutoClusters - <kit> - <Month DD YYYY>.csv"; icw_io.py). A
+# column per match follows ("1_Anna Example"), which the rule doesn't
+# know, so its score is low. Runs for other companies may have the same
+# headers: intake takes only a table whose identifiers are MyHeritage's.
+[[rule]]
+id = "autocluster"
+data_kind = "shared matches"
+platform = "MyHeritage"
+required = ["match_id", "match", "shared_cM", "cluster"]
+examples = [
+  { headers = ["Identifier", "Name", "total shared cM", "Tree", "Tree Person Count", "Notes",
+               "Cluster", "1_Anna Example", "2_Bo Example"] },
+]
+
+[rule.columns]
+match_id = ["Identifier"]
+match = ["Name"]
+shared_cM = ["total shared cM"]
+tree_url = ["Tree"]
+tree_size = ["Tree Person Count"]
+notes = ["Notes"]
+cluster = ["Cluster"]

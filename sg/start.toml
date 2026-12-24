@@ -57,6 +57,14 @@ en = "DNA segments from {platform}"
 sv = "DNA-matchningar från {platform}"
 en = "DNA matches from {platform}"
 
+[is_shared]
+sv = "gemensamma matchningar (AutoCluster) från {platform}"
+en = "shared matches (AutoCluster) from {platform}"
+
+[is_beside]
+sv = "hör till AutoCluster-tabellen, som räcker"
+en = "comes with the AutoCluster table, which is enough"
+
 [for_donor]
 sv = ", för {who}"
 en = ", for {who}"

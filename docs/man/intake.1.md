@@ -42,10 +42,17 @@ its content and drafts the wiring, in steps:
    ` 3`) are the pages of one panel. A match list at most half the size
    of another from the same day's download (the day in its name, else its
    file time), with nine in ten of its matches in it, is a `subset`, a
-   filtered view such as FTDNA's paternal side, and is left out.
+   filtered view such as FTDNA's paternal side, and is left out. An
+   AutoCluster table (Genetic Affairs' zip from MyHeritage) goes with the
+   kit whose files name the same donor as its own name does (`Anna Example
+   AutoClusters - MH-AB1234 - March 05 2026.csv`), and every run is used.
+   The table is enough: the web page that came with it is only read for
+   the cM limits of the run, and the PDF not at all. A run whose matches
+   have no MyHeritage IDs is not recognised.
 5. **Draft:** `notes/accessions.toml` (one `[[segment_exports]]` per
    kit, with its match list and earlier export; one per panel, in a group
-   of its own, its pages as a list of files) and `family.toml` (a
+   of its own, its pages as a list of files; one `[[icw]]` per
+   AutoCluster run) and `family.toml` (a
    person per kit, the newest tree). A subject is a guess, named from the
    donor's name or the kit: the user says whose kit it is. A donor whose
    name one person in the tree has is linked to them (`mh`), and the tree

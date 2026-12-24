@@ -92,7 +92,7 @@ def look(data_dir: Path | None) -> Folder:
     unknown = 0
     if any(h.state == "none" for h in holdings.values()) and (folder / "input").is_dir():
         draft = intake.run(folder)
-        unknown = sum(it.rule is None and it.role != "duplicate" for it in draft.items)
+        unknown = sum(it.rule is None and it.role == "unread" for it in draft.items)
         drafted = tomllib.loads(draft.family) | tomllib.loads(draft.register)
         for k, h in holdings.items():
             if h.state == "none" and drafted.get(k):

@@ -172,8 +172,7 @@ Also for this waypoint:
   saved pages answered with the export to get instead, one person's kits
   on two platforms drafted as one subject without start(1)'s questions,
   a kit with a match list alone kept in the register, so that start(1)
-  doesn't ask whose it is each time, when its file's name doesn't say; AutoCluster tables, which `icw_io`
-  reads, recognised in their zips and connected to their donor. Report
+  doesn't ask whose it is each time, when its file's name doesn't say. Report
   left: JSON (a DNA Painter backup) named as such, not taken for a table
   of thousands of columns; the commit written into GitHub's zip
   (`export-subst`), since a download's report now says "code: unknown".

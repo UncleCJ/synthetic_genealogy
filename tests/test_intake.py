@@ -276,6 +276,69 @@ FTDNA_MATCHES = ("Full Name,Match Date,Relationship Range,Shared DNA,Longest Blo
                  "Bo Example,11/2/2025,4th Cousin - Remote Cousin,20,8,\n")
 
 
+def runs(folder: Path, identifier: str = MATCH[0][2:]) -> None:
+    """A MyHeritage segment list and its donor's two AutoCluster runs: one
+    in the zip it came in, one unpacked and saved again by Excel."""
+    inp = folder / "input"
+    (inp / "unpacked").mkdir(parents=True)
+    (inp / "segments.csv").write_text(
+        _text(_mh_rows(EN_HEADERS), ",").replace("Anna Example", "Anna* Example"), encoding="utf-8")
+    table = ("Identifier,Name,total shared cM,Tree,Tree Person Count,Notes,Cluster,1_Bo Example,2_Cia Example\n"
+             f"{identifier},Bo Example,50.5,,,,1,1,2\n"
+             f"{MATCH[1][2:]},Cia Example,45,,12,,1,2,1\n"
+             "\n# The following matches have been left out:\n"
+             + ", ".join(f"Dag Example {i}" for i in range(20)) + "\n")
+    page = b"<html>globalInfo = {min_cm: 35, max_cm: 400}</html>"
+    name = "Anna Example AutoClusters - MH-AB1234 - "
+    (inp / "run.zip").write_bytes(_zip({name + "March 05 2026.csv": table.encode("utf-8-sig"),
+                                        name + "March 05 2026.html": page, "ReadMe.pdf": b"%PDF-1.4\n"}))
+    old = table.replace(",", ";").replace("50.5", "50,5").replace("\n\n", "\n;;;;;;;;\n")
+    (inp / "unpacked" / (name + "July 23 2023.csv")).write_text(old, encoding="utf-8")
+    (inp / "unpacked" / (name + "July 23 2023.html")).write_bytes(page + b" ")
+
+
+class TestAutoClusters(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = Path(tmp.name) / "family"
+
+    def test_each_run_is_wired_to_its_donor_and_read(self):
+        from sg.common import config, kits
+        from sg.readers import icw_io
+        runs(self.data)
+        draft = intake.run(self.data, TODAY)
+        intake.write_out(self.data, draft)
+        cfg = config.load(self.data / "family.toml")
+        self.assertEqual(list(cfg["people"]), ["anna-example"])
+        self.assertEqual([(x["kind"], x["platform"], x["subject"], x["file"]) for x in cfg["icw"]],
+                         [("autocluster", "MyHeritage", "anna-example",
+                           f"intake/Anna Example AutoClusters - MH-AB1234 - {day}.csv")
+                          for day in ("July 23 2023", "March 05 2026")])
+        nodes, edges = icw_io.load(cfg)
+        self.assertEqual((len(nodes), len(edges)), (4, 2))
+        self.assertEqual(set(nodes.match_key), set(MATCH))
+        self.assertEqual(set(nodes.cM), {50.5, 45.0})
+        for x in cfg["icw"]:
+            _, names, low, high = icw_io.autocluster_window(cfg["data_dir"] / x["file"])
+            self.assertEqual((len(names), low, high), (22, 35.0, 400.0))
+        self.assertEqual(str(kits.match_entries(cfg).list_date.max().date()), "2026-03-05")
+
+    def test_what_came_with_it_is_no_stranger(self):
+        runs(self.data)
+        by = {Path(it.found.origin).suffix: it for it in intake.run(self.data, TODAY).items if "run.zip" in it.found.origin}
+        self.assertEqual((by[".html"].role, by[".html"].copy_of), ("beside", by[".csv"].found.origin))
+        self.assertEqual((by[".pdf"].role, by[".pdf"].copy), ("beside", None))
+        self.assertEqual(str(by[".csv"].date), "2026-03-05")
+
+    def test_another_companys_run_is_not_taken_for_myheritages(self):
+        runs(self.data, identifier="B000002")
+        draft = intake.run(self.data, TODAY)
+        self.assertNotIn("icw", tomllib.loads(draft.register))
+        self.assertEqual({it.nearest for it in draft.items if "AutoClusters" in it.found.name
+                          and it.shape.rows}, {"autocluster"})
+
+
 def panels(folder: Path) -> None:
     """A batch in a subfolder of input/: an FTDNA kit's full match list, a
     filtered copy of it (the paternal side) and a panel over two

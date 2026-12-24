@@ -158,7 +158,7 @@ def file_problems(items: Iterable[intake.Item], known: Sequence[rules.Rule],
 
 
 def _unknown(items: Iterable[intake.Item]) -> Iterator[intake.Item]:
-    return (it for it in items if it.rule is None and it.role != "duplicate"
+    return (it for it in items if it.rule is None and it.role == "unread"
             and (it.shape.rows or it.shape.lines))
 
 
@@ -193,7 +193,7 @@ def received(items: Sequence[intake.Item]) -> list[str]:
     known = Counter(it.rule.id if it.rule.id in shipped else "a rule pack of your own"
                     for it in items if it.rule)
     other = Counter(_suffix(it.found.name) for it in items
-                    if it.rule is None and it.role != "duplicate" and not (it.shape.rows or it.shape.lines))
+                    if it.rule is None and it.role == "unread" and not (it.shape.rows or it.shape.lines))
     return [f"{rule}: {n}" for rule, n in known.most_common()] + \
            [f"not looked into, {suffix}: {n}" for suffix, n in other.most_common()]
 

@@ -131,6 +131,17 @@ class TestSetUp(Case):
                          {"anna-gift": "@I1@", "erik-sixten-example": "@I2@"})
         self.assertFalse(self.set_up()[1])
 
+    def test_an_autocluster_run_asks_nothing_more(self):
+        """The run's file spells the donor's name without the call-name star."""
+        table = ("Identifier,Name,total shared cM,Tree,Tree Person Count,Notes,Cluster,1_Bo Example\n"
+                 "00000000-0000-0000-0000-0000000000B1,Bo Example,50,,,,1,1\n")
+        self.bring(tree_ged=TREE, segments_csv=SEGMENTS.replace("Anna Example", "Anna* Gift"),
+                   **{"Anna Gift AutoClusters - MH-AB1234 - March 05 2026_csv": table})
+        t, _ = self.set_up("", "anna", "", "", "")              # who Anna Gift is; start from; save
+        self.assertIn("shared matches (AutoCluster) from MyHeritage, for Anna* Gift", t.heard)
+        self.assertEqual([x["subject"] for x in self.toml("notes/accessions.toml")["icw"]], ["anna-gift"])
+        self.assertFalse(self.set_up()[1])
+
     def test_a_files_name_can_be_corrected(self):
         self.bring(tree_ged=TREE, **{"Anna Example B00001_Chromosome_Browser_Results_csv": FTDNA})
         t, _ = self.set_up("", "", "a", "", "erik", "", "", "")

@@ -177,16 +177,21 @@ def received(t: Talk, folder: Path) -> intake.Draft:
             return draft
 
 
+KIND_TEXT = {"segment list": "is_segments", "shared matches": "is_shared"}
+
+
 def describe(t: Talk, it: Item) -> str:
     """What a file is, in the user's words."""
     if it.role == "duplicate":
         return t.text("is_copy")
+    if it.role == "beside":
+        return t.text("is_beside")
     if it.rule is None:
         return t.text("is_unknown")
     if it.kind == "tree":
         said = t.text("is_tree", n=len(intake.tree_people(it)))
     else:
-        said = t.text("is_segments" if it.kind == "segment list" else "is_matches", platform=it.rule.platform)
+        said = t.text(KIND_TEXT.get(it.kind or "", "is_matches"), platform=it.rule.platform)
         said += t.text("for_donor", who=it.donor or it.kit) if it.donor or it.kit else ""
     unused = it.role in ("older", "subset") or (it.role == "earlier" and it.kind != "segment list")
     return said + (t.text("is_older") if unused else t.text("is_earlier") if it.role == "earlier" else "")
@@ -205,7 +210,7 @@ class Before:
     def donor(self, group: Sequence[Item]) -> str | None:
         """The name given for a kit's files, by the kit or a file's name."""
         people = self.family.get("people", {})
-        for entry in self.register.get("segment_exports", []):
+        for entry in [*self.register.get("segment_exports", []), *self.register.get("icw", [])]:
             files = set(check._named("segment_exports", [entry])) | {entry.get("match_list")}
             if any(it.kit and it.kit == entry.get("kit") or it.target in files for it in group):
                 name = people.get(entry["subject"], {}).get("name")
@@ -494,7 +499,7 @@ def build(t: Talk, folder: Path, new_files: bool) -> None:
     steps = json.loads(record.read_text(encoding="utf-8"))["steps"]
     failed = [s["name"] for s in steps if s["status"] == "failed"]
     t.say("built_partly", n=len(failed), steps=", ".join(failed)) if failed else t.say("built")
-    strange = [it.found.name for it in intake.run(folder).items if it.rule is None and it.role != "duplicate"
+    strange = [it.found.name for it in intake.run(folder).items if it.rule is None and it.role == "unread"
                and (it.shape.rows or it.shape.lines)] if new_files else []
     if strange:
         t.say("strange", files=", ".join(strange))

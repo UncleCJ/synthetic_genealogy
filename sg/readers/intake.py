@@ -13,6 +13,7 @@ works out what each one is and drafts the wiring, in steps:
    or the file name, older exports of a kit as `earlier`, a segment list
    over a panel (MyHeritage's one-to-many download, an FTDNA chromosome-
    browser file named with a label) as `partial`, a filtered match list as `subset`;
+   every AutoCluster run is used, its web page kept `beside` it;
 5. draft notes/accessions.toml and family.toml, and the readable copies
    (UTF-8, comma-separated) of files the readers can't read as they are.
 
@@ -63,11 +64,14 @@ _FTDNA_NAME = re.compile(r"^([^_\s]+)_(Chromosome_Browser_Results|Family_Finder_
 # "B000001_Chromosome_Browser_Results_20260108 - paternal - 3"
 _FTDNA_PANEL = re.compile(r"^[^_\s]+_Chromosome_Browser_Results_\d{8}\s+-\s+(.+)$")
 _PAGE = re.compile(r"(?:\s+-)?\s+\d{1,3}$")     # "... - 3", "... 6": one page of a panel
+# "Anna Example AutoClusters - MH-AB1234 - March 05 2026": the donor, the day
+_AUTOCLUSTER = re.compile(r"^(.+?) AutoClusters?\b(?:.* - (\w+ \d\d? \d{4})\b)?")
+_MH_ID = re.compile(r"[0-9A-Z-]{36}", re.I)     # a match in an AutoCluster table (identity.MH_PAIR, less "D-")
 _NAME_DATE = re.compile(r"(?<!\d)(20\d\d)-?(\d\d)-?(\d\d)(?!\d)")
 _DECIMAL_COMMA = re.compile(r"^-?\d+,\d{1,2}$")    # "12,5"; "1,234" may be thousands
 
 Sort = Literal["text", "xlsx", "pdf", "html", "binary"]
-Role = Literal["newest", "earlier", "older", "partial", "subset", "duplicate", "unread"]
+Role = Literal["newest", "earlier", "older", "partial", "subset", "duplicate", "beside", "unread"]
 
 
 @dataclass
@@ -116,7 +120,8 @@ class Item:
     date: datetime.date | None = None
     date_from: str = ""
     role: Role = "unread"
-    copy_of: str | None = None       # the duplicate's original, or the subset's whole list
+    copy_of: str | None = None       # the duplicate's original, the subset's whole list, or
+                                     # the run a page lies beside
     target: str = ""                 # the name the draft uses, in the data folder
     copy: str | None = None          # cache/intake/<name>, when the reader needs a copy
 
@@ -293,10 +298,19 @@ def identify(item: Item, packs: rules.Packs) -> None:
 
 def _take(item: Item, ms: Sequence[rules.Match]) -> None:
     rule = rules.best_of(ms)
-    if rule:
+    if rule and rule.id == "autocluster" and not _myheritage_run(item.shape.rows):
+        item.nearest, item.score = rule.id, ms[0].score
+    elif rule:
         item.rule, item.score = rule, ms[0].score
     elif ms:
         item.nearest, item.score = ms[0].rule.id, ms[0].score
+
+
+def _myheritage_run(rows: Sequence[Sequence[str]]) -> bool:
+    """Whether an AutoCluster table's first match has a MyHeritage ID:
+    another company's run may have the same headers."""
+    at = [h.casefold() for h in rows[0]].index("identifier")
+    return len(rows) > 1 and at < len(rows[1]) and _MH_ID.fullmatch(rows[1][at]) is not None
 
 
 # ---- 4. versions -----------------------------------------------------------
@@ -320,6 +334,8 @@ def describe(item: Item) -> None:
         item.kit = Counter(ids).most_common(1)[0][0]
     if names := values("name"):
         item.donor = Counter(names).most_common(1)[0][0]
+    if rule.id == "autocluster" and (m := _AUTOCLUSTER.match(item.found.name)):
+        item.donor = m.group(1)
     for when, where in ((_content_date(item, values), "content"),
                         (_name_date(item.found.name), "file name"),
                         (item.found.time, "file time")):
@@ -343,7 +359,7 @@ def _content_date(item: Item, values) -> datetime.date | None:
 
 def _day(text: str) -> datetime.date | None:
     text = text.strip()
-    for fmt in ("%Y-%m-%d", "%d %b %Y", "%m/%d/%Y", "%d.%m.%Y", "%Y-%m-%d %H:%M:%S"):
+    for fmt in ("%Y-%m-%d", "%d %b %Y", "%m/%d/%Y", "%d.%m.%Y", "%Y-%m-%d %H:%M:%S", "%B %d %Y"):
         try:
             return datetime.datetime.strptime(text, fmt).date()
         except ValueError:
@@ -352,6 +368,8 @@ def _day(text: str) -> datetime.date | None:
 
 
 def _name_date(name: str) -> datetime.date | None:
+    if (run := _AUTOCLUSTER.match(name)) and run.group(2):
+        return _day(run.group(2))
     m = _NAME_DATE.search(name)
     try:
         return datetime.date(*map(int, m.groups())) if m else None
@@ -359,12 +377,44 @@ def _name_date(name: str) -> datetime.date | None:
         return None
 
 
+def join_runs(items: Sequence[Item]) -> None:
+    """An AutoCluster run says its donor in the file's name only: it goes
+    with the one MyHeritage kit whose files name the same donor, under the
+    name they give ("Anna* Example")."""
+    named: dict[str, dict[str, str]] = defaultdict(dict)      # name -> kit -> the name as given
+    for it in items:
+        if it.rule and it.rule.platform == "MyHeritage" and it.kit and it.donor:
+            named[slug(it.donor)][it.kit] = it.donor
+    for it in items:
+        if it.kind == "shared matches" and it.donor and len(kit := named[slug(it.donor)]) == 1:
+            it.kit, it.donor = next(iter(kit.items()))
+
+
+def _pages(items: Sequence[Item]) -> None:
+    """What came with each AutoCluster run, whose table is enough: its web
+    page, by the same name, read only for which cM the run took in
+    (icw_io.autocluster_window), and its ReadMe.pdf, not read."""
+    runs = {str(PurePosixPath(it.found.origin).with_suffix("")): it for it in items
+            if it.kind == "shared matches" and it.role != "duplicate"}
+    for it in items:
+        run = runs.get(str(PurePosixPath(it.found.origin).with_suffix("")))
+        if run and it.shape.sort == "html" and it.role != "duplicate":
+            it.role, it.copy_of = "beside", run.found.origin
+            it.copy = str(PurePosixPath(run.copy).with_suffix(".html")) if run.copy else None
+    folders = {str(PurePosixPath(stem).parent): run for stem, run in runs.items()}
+    for it in items:
+        path = PurePosixPath(it.found.origin)
+        if it.found.name.lower() == "readme.pdf" and str(path.parent) in folders and it.role != "duplicate":
+            it.role, it.copy_of = "beside", folders[str(path.parent)].found.origin
+
+
 def versions(items: Sequence[Item]) -> None:
     """Duplicates by content hash; then, per kit and kind of data, the
     newest export and the ones before it. One-to-many downloads are
     `partial`: each panel an accession of its own. A filtered view of a
     match list downloaded the same day is a `subset` (FTDNA's paternal
-    side). Of identical files, the one in
+    side). Every AutoCluster run counts: the match graph weighs what one
+    reports against what the others could see. Of identical files, the one in
     input/ itself with the shortest name is the original."""
     same: dict[str, list[Item]] = defaultdict(list)
     for it in items:
@@ -385,6 +435,8 @@ def versions(items: Sequence[Item]) -> None:
         for it in group:
             if it.partial:
                 it.role = "partial"
+            elif it.kind == "shared matches":
+                it.role = "newest"
 
 
 def _subsets(lists: Sequence[Item]) -> None:
@@ -442,6 +494,7 @@ def place(items: Sequence[Item]) -> None:
             name = f"{stem}-{n}{suffix}"
         taken.add(name)
         it.copy, it.target = f"cache/intake/{name}", f"intake/{name}"
+    _pages(items)
 
 
 def _readable(it: Item) -> bool:
@@ -459,18 +512,22 @@ def _readable(it: Item) -> bool:
 
 def readable_copy(it: Item) -> bytes:
     """The file as its reader wants it: UTF-8; a table comma-separated from
-    its header on, the header as wide as its widest row; where commas don't separate, decimal commas (Excel in
+    its header on, the header as wide as its widest row (but an AutoCluster
+    table's own: the names listed below it are no columns); where commas don't separate, decimal commas (Excel in
     a Swedish locale) with one or two decimals as points."""
     s = it.shape
+    if it.role == "beside":
+        return it.found.data
     if s.sort == "text" and not s.delimiter:
         return it.found.data.decode(s.encoding or "utf-8", errors="replace").lstrip("﻿").encode("utf-8")
     point = s.delimiter != ","
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
-    width = max(map(len, s.rows), default=0)        # rows wider than the header (a stray
+    table = s.rows[:1] if it.kind == "shared matches" else s.rows
+    width = max(map(len, table), default=0)         # rows wider than the header (a stray
     header = s.rows[0] + [""] * (width - len(s.rows[0])) if s.rows else []   # field) get blank headers
     for row in [header, *s.rows[1:]]:
-        w.writerow([c.replace(",", ".") if point and _DECIMAL_COMMA.match(c) else c for c in row])
+        w.writerow([] if not any(row) else [c.replace(",", ".") if point and _DECIMAL_COMMA.match(c) else c for c in row])
     return out.getvalue().encode("utf-8")
 
 
@@ -497,11 +554,12 @@ def _q(value: str) -> str:
 def draft_register(items: Sequence[Item], today: datetime.date) -> str:
     """notes/accessions.toml: one [[segment_exports]] per kit's newest
     segment list (its match list and earlier export beside it), and one per
-    panel, its pages as a list of files."""
+    panel, its pages as a list of files; one [[icw]] per AutoCluster run."""
     out = [f"# The accession register, drafted by sg intake on {today} (intake(1)).",
            "# Review it: each subject is a guess, named from the file; say whose kit",
            "# it is in family.toml's [people]."]
     partial: list[str] = []
+    runs: list[str] = []
     for (platform, _), group in sorted(kits(items).items()):
         if platform not in PLATFORM:
             continue
@@ -517,13 +575,23 @@ def draft_register(items: Sequence[Item], today: datetime.date) -> str:
                     "# the register lists a match list with its segment list (match_list = ...)."]
         out += [f"# not used: {it.found.origin}, part of {it.copy_of} (the same day's download)"
                 for it in group if it.role == "subset"]
+        for it in sorted((it for it in group if it.kind == "shared matches"),
+                         key=lambda it: it.date or datetime.date.min):
+            runs += ["", *_run(platform, subj, it)]
         panels: dict[str, list[Item]] = defaultdict(list)
         for it in group:
             if it.partial:
                 panels[it.panel].append(it)
         for name, pages in panels.items():
             partial += ["", *_panel(platform, subj, name, pages)]
-    return "\n".join(out + partial) + "\n"
+    return "\n".join(out + partial + runs) + "\n"
+
+
+def _run(platform: str, subj: str, it: Item) -> list[str]:
+    """One AutoCluster run's entry; its day is in the file's name (kits.py)."""
+    return ["[[icw]]", 'kind = "autocluster"', f"platform = {_q(PLATFORM[platform])}",
+            f"subject = {_q(subj)}", f"file = {_q(it.target)}",
+            *([f"# from {it.found.origin}"] if it.copy else [])]
 
 
 def _panel(platform: str, subj: str, name: str, pages: Sequence[Item]) -> list[str]:
@@ -713,6 +781,7 @@ def run(data_dir: Path, today: datetime.date | None = None) -> Draft:
         identify(it, packs)
         describe(it)
         items.append(it)
+    join_runs(items)
     versions(items)
     place(items)
     return Draft(items, draft_register(items, today), draft_family(items, today), packs.rules)
@@ -764,6 +833,8 @@ def _what(it: Item) -> str:
         return f"{shape}; the same file as {it.copy_of}"
     if it.role == "subset":
         return f"{shape}; {it.kind}, part of {it.copy_of} (the same day's download); not used"
+    if it.role == "beside":
+        return f"{shape}; came with {it.copy_of}, whose table is enough" + (f"; copied to {it.copy}" if it.copy else "")
     if it.rule is None:
         near = f"; nearest {it.nearest} ({it.score:.0%})" if it.nearest and it.score else ""
         return f"{shape}; not recognised{near}"
@@ -779,7 +850,7 @@ def _unknown(draft: Draft) -> list[str]:
     masked; files of one form together."""
     forms: dict[tuple[str, ...], list[str]] = defaultdict(list)
     for it in draft.items:
-        if it.rule is None and it.role != "duplicate" and (it.shape.rows or it.shape.lines):
+        if it.rule is None and it.role == "unread" and (it.shape.rows or it.shape.lines):
             form = surprises.table_lines(surprises.table(it.shape.rows, draft.known)) \
                 if it.shape.rows else surprises.text_lines(it.shape.lines)
             forms[tuple(form)].append(it.found.origin)
