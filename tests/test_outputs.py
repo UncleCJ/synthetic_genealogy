@@ -58,6 +58,12 @@ class Store(unittest.TestCase):
         self.assertEqual(got.kind.tolist(), ["lineage", "descent"])
         self.assertEqual(got.loc[0, "rule"], "child shares it")              # own columns kept
         self.assertTrue(pd.isna(got.loc[1, "start"]))                        # no interval
+        # no anchors written by hand: positions are still numbers
+        outputs.write(self.D, assertions.FILES["tree"], doc.assign(assertion_id="tree:1"))
+        outputs.write(self.D, assertions.FILES["documented"], pd.DataFrame())
+        tree = assertions.read(self.D, ["documented", "tree"])
+        self.assertTrue(pd.api.types.is_numeric_dtype(tree.start) and pd.api.types.is_numeric_dtype(tree.end))
+        outputs.write(self.D, assertions.FILES["documented"], doc)
         # rewriting one source replaces only its rows
         outputs.write(self.D, assertions.FILES["icw"], icw.iloc[:0])
         self.assertEqual(assertions.read(self.D, ["documented", "icw"]).source_kind.tolist(), ["documented"])

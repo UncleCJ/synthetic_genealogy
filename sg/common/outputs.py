@@ -213,8 +213,9 @@ def read_assertions(data_dir: DataDir, sources: Sequence[str]) -> pd.DataFrame |
         rank = {s: i for i, s in enumerate(sources)}
         df = (df.assign(_rank=df.source_kind.map(rank)).sort_values(["_rank", "_row"], kind="stable")
               .drop(columns=["_rank", "_row"]).reset_index(drop=True))
+        # the types of the first source with rows: an empty table has none
         dt = db.execute("select dtypes from artifact where name = ?",
-                        ("assertion:" + sources[0],)).fetchone() if sources else None
+                        ("assertion:" + df.source_kind[0],)).fetchone() if len(df) else None
     finally:
         db.close()
     if not len(df):
