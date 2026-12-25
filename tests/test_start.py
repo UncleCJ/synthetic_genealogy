@@ -168,7 +168,7 @@ class TestSetUp(Case):
                  "Erik Sixten Example B00002_Chromosome_Browser_Results_csv": FTDNA.replace("80", "81")}
         self.bring(tree_ged=TREE, segments_csv=SEGMENTS.replace("Anna Example", "Anna* Gift"), **ftdna)
         t, _ = self.set_up("", "anna", "", "", "", )            # who Anna Gift is; start from; save
-        self.assertNotIn("Whose DNA", t.heard)
+        self.assertNotRegex(t.heard, "Whose matches|Who took")
         self.assertEqual({k: p["mh"] for k, p in self.toml()["people"].items()},
                          {"anna-gift": "@I1@", "erik-sixten-example": "@I2@"})
         self.assertFalse(self.set_up()[1])
@@ -184,10 +184,21 @@ class TestSetUp(Case):
         self.assertEqual([x["subject"] for x in self.toml("notes/accessions.toml")["icw"]], ["anna-gift"])
         self.assertFalse(self.set_up()[1])
 
+    def test_many_files_of_one_kit_are_asked_about_briefly(self):
+        """Bo Example, a match and in the tree, stands in some of the names."""
+        self.bring(tree_ged=TREE)
+        for n in range(5):
+            name = f"B00001_Chromosome_Browser_Results_2026010{n + 1}{' - with Bo Example' * (n > 2)}.csv"
+            (self.folder / "input" / name).write_text(FTDNA.replace("80,5000", f"{80 + n},5000"), encoding="utf-8")
+        t, _ = self.set_up("", "anna", "", "", "")
+        self.assertRegex(t.heard, r"Whose matches are in B00001_\S+ and 4 more files\?\nThe one who took the test")
+        self.assertIn("one test, kit B00001", t.heard)
+        self.assertNotIn("by the file's name", t.heard)
+
     def test_a_files_name_can_be_corrected(self):
         self.bring(tree_ged=TREE, **{"Anna Example B00001_Chromosome_Browser_Results_csv": FTDNA})
         t, _ = self.set_up("", "", "a", "", "erik", "", "", "")
-        self.assertIn("Whose DNA", t.heard)
+        self.assertIn("Whose matches", t.heard)
         self.assertEqual(list(self.toml()["people"]), ["erik-sixten-example"])
         self.assertFalse(self.set_up()[1])
 
@@ -258,7 +269,7 @@ class TestRawKits(Case):
         self.bring(tree_ged=SIBLINGS, segments_csv=SEGMENTS.replace("Anna Example", "Cecilia Gift"))
         self.raw("37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108")
         t, _ = self.set_up("", "", "", "")              # the files; whose: Cecilia, as guessed; start; save
-        self.assertIn("Whose DNA", t.heard)
+        self.assertIn("Who took the DNA test", t.heard)
         self.assertEqual(self.toml()["people"]["cecilia-gift"]["raw_kit"],
                          "kits/37_C_Gift c_o Anna Gift_Chrom_Autoso_20260108.csv.gz")
         self.assertNotIn("raw_kits", self.toml())       # one sibling is not enough
@@ -284,7 +295,9 @@ class TestRawKits(Case):
         self.bring(tree_ged=SIBLINGS)
         self.zipped(bertil="AC", cecilia_gift="AG")
         t, _ = self.set_up("", "bertil", "", "", "", "")    # Cecilia, as the zip's name suggests
-        self.assertIn("Whose DNA is in bertil_dna-data-2026-01-08.zip / AncestryDNA.txt?", t.heard)
+        self.assertIn("Who took the DNA test in bertil_dna-data-2026-01-08.zip / AncestryDNA.txt?", t.heard)
+        self.assertIn("1. Cecilia Gift, born 1944  (by the file's name)", t.heard)
+        self.assertNotIn("your last answer", t.heard)
         people = self.toml()["people"]
         self.assertEqual({s: p["raw_kit"] for s, p in people.items()},
                          {"bertil-gift": "intake/bertil_dna-data-2026-01-08 AncestryDNA.csv",

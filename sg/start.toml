@@ -109,6 +109,10 @@ en = "has DNA here"
 sv = "står först i trädet"
 en = "comes first in the tree"
 
+[why_name]
+sv = "efter filens namn"
+en = "by the file's name"
+
 [why_before]
 sv = "ditt förra svar"
 en = "your last answer"
@@ -125,9 +129,21 @@ en = "{who} has DNA here. Who is that in the tree?"
 sv = "{files}: {who}, efter filens namn."
 en = "{files}: {who}, by the file's name."
 
-[ask_whose]
-sv = "Vems DNA är det i {files}?"
-en = "Whose DNA is in {files}?"
+[ask_whose_test]
+sv = "Vem har gjort DNA-testet i {files}?"
+en = "Who took the DNA test in {files}?"
+
+[ask_whose_matches]
+sv = "Vems matchningar är det i {files}?\nDen som har testat sig, inte de släktingar som räknas upp."
+en = "Whose matches are in {files}?\nThe one who took the test, not the relatives listed."
+
+[same_kit]
+sv = "Filerna kommer från samma test, kit {kit}."
+en = "The files come from one test, kit {kit}."
+
+[and_more]
+sv = "{first} och {n} filer till"
+en = "{first} and {n} more files"
 
 [choose]
 sv = "Skriv en siffra, eller en del av ett namn för att leta"

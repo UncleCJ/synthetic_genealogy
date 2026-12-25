@@ -291,7 +291,7 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
     for group in intake.donor_groups(items):
         if any(it.donor for it in group):
             continue
-        files = ", ".join(it.found.label for it in group)
+        files = listed(t, [it.found.label for it in group])
         old = before.donor(group)
         person = next((p for p in people if old and p.id == before.person(old)), None)
         if not old and (told := in_file_name(group, answers, people)):
@@ -304,8 +304,14 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
                 continue
         if not old and not before.unnamed(group):
             person = by_initial(group, answers) or by_part_of_name(group, people)
-        t.say("ask_whose", files=files)
-        said = pick(t, people, [(p, "why_dna") for p in answers.linked.values() if p], person, old)
+        if group[0].kind == "raw kit":
+            t.say("ask_whose_test", files=files)
+        else:                                   # the list is full of others' names and DNA
+            t.say("ask_whose_matches", files=files)
+            if kit := next((it.kit for it in group if it.kit), None):
+                t.line(t.text("same_kit", kit=kit))
+        by_name = [(person, "why_name")] if person and not old else []
+        said = pick(t, people, by_name + [(p, "why_dna") for p in answers.linked.values() if p], person, old)
         name = said.name if isinstance(said, Person) else said
         if not name:
             continue
@@ -318,12 +324,13 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
 def in_file_name(group: Sequence[Item], answers: Answers,
                  people: Sequence[Person]) -> tuple[str, Person | None] | None:
     """The one donor known so far, else the one person in the tree, whose
-    full name stands in a file's name."""
+    full name stands in every file's name: in some only, it may be a match's
+    ("in common with ...")."""
     names = _file_names(group)
 
     def there(name: str) -> bool:
         said = intake.slug(name)
-        return "-" in said and any(f"-{said}-" in n for n in names)
+        return "-" in said and all(f"-{said}-" in n for n in names)
     donors = [(d, p) for d, p in answers.linked.items() if there(d)]
     hits = donors or [(p.name, p) for p in people if there(p.name)]
     return hits[0] if len(hits) == 1 else None
@@ -350,21 +357,22 @@ def by_initial(group: Sequence[Item], answers: Answers) -> Person | None:
 
 def by_part_of_name(group: Sequence[Item], people: Sequence[Person]) -> Person | None:
     """A guess to ask about: the one person in the tree whose full name
-    stands in the name of a file, or of the folder or zip it lies in; else
+    stands in every file's name, or its folder's or zip's; else
     the one whose first or call name and another name do, since a tree has
     middle and maiden names that a file leaves out."""
-    named = _file_names(group) + [f"-{intake.slug(it.found.around[-1])}-" for it in group if it.found.around]
-    words = [set(n.split("-")) for n in named]
+    named = [name + (f"/-{intake.slug(it.found.around[-1])}-" if it.found.around else "")
+             for name, it in zip(_file_names(group), group)]
+    words = [[set(part.split("-")) for part in n.split("/")] for n in named]
 
     def full(p: Person) -> bool:
         name = intake.slug(p.name)
-        return "-" in name and any(f"-{name}-" in n for n in named)
+        return "-" in name and all(f"-{name}-" in n for n in named)
 
     def part(p: Person) -> bool:
         names = p.name.split()
         called = {intake.slug(n) for i, n in enumerate(names) if i == 0 or n.endswith("*")}
         every = {w for n in names for w in intake.slug(n).split("-") if len(w) > 1}
-        return any(called & w and len(every & w) > 1 for w in words)
+        return all(any(called & w and len(every & w) > 1 for w in parts) for parts in words)
     for fits in (full, part):
         if hits := [p for p in people if p.name and fits(p)]:
             return hits[0] if len(hits) == 1 else None
@@ -428,6 +436,11 @@ def ask_start(t: Talk, people: Sequence[Person], answers: Answers, before: Befor
         said = pick(t, people, guesses, was or guesses[0][0], None, optional=False)
         if isinstance(said, Person):
             return said
+
+
+def listed(t: Talk, names: Sequence[str]) -> str:
+    """A few files by name; of many, the first and how many more."""
+    return ", ".join(names) if len(names) <= 3 else t.text("and_more", first=names[0], n=len(names) - 1)
 
 
 def pick(t: Talk, people: Sequence[Person], guesses: Iterable[tuple[Person, str]], default: Person | None,
@@ -604,7 +617,7 @@ def build(t: Talk, folder: Path, new_files: bool) -> None:
     strange = [it.found.label for it in intake.run(folder).items if it.rule is None and it.role == "unread"
                and (it.shape.rows or it.shape.lines)] if new_files else []
     if strange:
-        t.say("strange", files=", ".join(strange))
+        t.say("strange", files=listed(t, strange))
     path = folder / "output" / "report.txt"      # always: the user may see what the program doesn't
     path.write_text(report.write(folder), encoding="utf-8")
     t.say("reported" if failed or strange else "report_there", path=path, address=report.ADDRESS)

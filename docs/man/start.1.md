@@ -26,9 +26,11 @@ and keeps the answer; `l` at the question about building changes it.
 2. **Files.** What intake(1) makes of each file, to agree with or to look
    again after changing the files.
 3. **Whose DNA.** A donor a file names is found in the tree by name, and
-   asked about only when none or several there have it. A kit whose file
+   asked about only when none or several there have it. A list of matches
+   is asked about as the matches of the one tested, with the kit; of more
+   than three files, the first is named. A kit whose file
    names no one goes by the file's own name, when the full name of one such
-   donor, or of one person in the tree, stands in it; it says so, and
+   donor, or of one person in the tree, stands in each of its files' names; it says so, and
    answering again asks. Else it asks: a person in the tree, found by part
    of a name or birth year, or a name typed in. Names linked to one person
    in the tree (married in one file, maiden in another) become one donor.
