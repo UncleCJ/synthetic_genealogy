@@ -46,7 +46,7 @@ and keeps the answer; `l` at the question about building changes it.
    raw kit not used is kept as the person's `raw_kit`, so that it isn't
    asked about again.
 5. **Save, build, look.** Writes the settings, says which views the files
-   give, runs pipeline(1) without the program's own tests, and opens the
+   give and what the others lack, runs pipeline(1) without the program's own tests, and opens the
    pages with serve(1). Each build writes report(1)'s
    text, `output/report.txt`; when a step failed, or a new file isn't
    recognised, it says so. The home page links to it, under "Something

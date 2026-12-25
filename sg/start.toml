@@ -205,6 +205,18 @@ en = "The same files and answers as last time."
 sv = "Med dina filer kan du se:"
 en = "With your files you can see:"
 
+[cannot_see]
+sv = "Det här saknas det filer för:"
+en = "These lack files so far:"
+
+[need_tree]
+sv = "kräver ett släktträd (GEDCOM-fil)"
+en = "takes a family tree (a GEDCOM file)"
+
+[need_segments]
+sv = "kräver en lista över DNA-segment som någon delar med sina matchningar,\n             från MyHeritage eller FamilyTreeDNA (rådata räcker inte)"
+en = "takes a list of the DNA segments someone shares with their matches,\n             from MyHeritage or FamilyTreeDNA (raw data is not enough)"
+
 [view_family]
 sv = "en person i taget: anor, närmaste familj, livslinjer"
 en = "one person at a time: pedigree, close family, lifelines"

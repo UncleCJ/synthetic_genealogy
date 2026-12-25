@@ -89,6 +89,11 @@ class TestTexts(unittest.TestCase):
         for page, _ in start.check.viewkit.VIEWS:
             self.assertIn("view_" + page.removesuffix(".html"), start.TEXTS)
 
+    def test_whatever_a_view_can_lack_has_its_words(self):
+        for step, _ in start.check.views(start.pipeline.NEEDS).values():
+            for part in start.pipeline.NEEDS[step]:
+                self.assertIn(start.NEED_TEXT[part], start.TEXTS)
+
     def test_the_computers_language(self):
         for said, lang in (("sv_SE.UTF-8", "sv"), ("en_US.UTF-8", "en"), ("C", "en"), ("", "en")):
             with mock.patch.dict(start.os.environ, {"LC_ALL": said}), mock.patch.object(start.sys, "platform", "linux"):
@@ -392,6 +397,12 @@ class TestRun(Case):
         self.assertEqual(self.ran, ["sg.serve"])
         self.run_start("b")
         self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+
+    def test_a_view_without_its_files_says_what_it_takes(self):
+        self.bring(tree_ged=TREE)
+        self.assertRegex(self.run_start("", "", "", "").heard, r"lack files so far:\n  Genome +takes a list of the DNA segments")
+        self.bring(segments_csv=SEGMENTS)
+        self.assertNotIn("lack files", self.run_start("", "", "", "").heard)
 
     def test_the_step_under_way_is_shown(self):
         said = "import time; time.sleep(1); print('tree ok', flush=True); time.sleep(1); print('places ok')"

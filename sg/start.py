@@ -546,12 +546,21 @@ def set_up(t: Talk, folder: Path, again: bool = False) -> bool:
 # ---- the pages -------------------------------------------------------------
 
 
+NEED_TEXT = {pipeline.TREE: "need_tree", pipeline.SEG: "need_segments"}      # what a view can lack
+
+
 def promise(t: Talk, folder: Path) -> None:
-    """The views these files give."""
-    names = check.steps(check.look(folder).having("wired"))
+    """The views these files give, and what the others would take."""
+    have = check.look(folder).having("wired")
+    given = check.views(check.steps(have))
     t.say("can_see")
-    for title, (_, page) in check.views(names).items():
+    for title, (_, page) in given.items():
         t.line(f"  {title:10} {t.text('view_' + page.removesuffix('.html'))}")
+    others = {title: step for title, (step, _) in check.views(pipeline.NEEDS).items() if title not in given}
+    if others:
+        t.say("cannot_see")
+    for title, step in others.items():
+        t.line(f"  {title:10} " + "; ".join(t.text(NEED_TEXT[k]) for k in pipeline.NEEDS[step] if k not in have))
 
 
 def build(t: Talk, folder: Path, new_files: bool) -> None:
