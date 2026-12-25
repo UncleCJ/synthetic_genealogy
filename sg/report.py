@@ -38,6 +38,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from sg import pipeline
 from sg.common import config, rules, version
 from sg.readers import intake, surprises
 
@@ -46,6 +47,9 @@ DESCRIBED = 15            # forms of unknown file described; the rest by fingerp
 _WORD = re.compile(r"[a-z][a-z._-]*[a-z]")
 _ERROR = re.compile(r"[A-Z][A-Za-z]*(?:Error|Exception|Interrupt|Exit)")
 _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"|`[^`]*`|«[^»]*»")
+# a file or folder of the program's own, named in its messages: "family.toml",
+# "notes/accessions.toml", "cache/intake/". Never deep, never absolute.
+_OURS = re.compile(r"(?:[a-z][a-z_]*/){0,2}[a-z][a-z_]*(?:\.(?:toml|json|csv|tsv|md|html|ged|txt)|/)")
 
 
 @dataclass(frozen=True)
@@ -70,16 +74,31 @@ def fingerprint(*parts: str) -> str:
 
 @cache
 def vocabulary() -> frozenset[str]:
-    """The lower-case words of the messages the code raises or gives as a
-    status, and of the system's own errors. Not of every string in the code:
-    it holds tables of first names and places."""
-    said = [os.strerror(n) for n in errno.errorcode]
+    """The lower-case words of what the code says of itself (_said)."""
+    return frozenset(w for text in _said() for t in text.split() if _WORD.fullmatch(w := _bare(t)))
+
+
+@cache
+def _said() -> tuple[str, ...]:
+    """What the code says of itself: the messages it raises or gives as a
+    status, the system's errors, and the parts of family.toml a step needs.
+    Not every string in the code: it holds tables of first names and places."""
+    said = [os.strerror(n) for n in errno.errorcode] + list(pipeline.NEEDS) + \
+        [p for parts in pipeline.NEEDS.values() for p in parts]
     for path in sorted((version.ROOT / "sg").rglob("*.py")):
         for n in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(n, ast.Raise) or isinstance(n, ast.Call) and _is_status(n.func):
                 said += [c.value for c in ast.walk(n)
                          if isinstance(c, ast.Constant) and isinstance(c.value, str)]
-    return frozenset(w for text in said for t in text.split() if _WORD.fullmatch(w := _bare(t)))
+    return tuple(said)
+
+
+@cache
+def our_files() -> frozenset[str]:
+    """The program's own files and folders as its messages name them, which
+    say nothing of the family: `family.toml`, `notes/accessions.toml`."""
+    return frozenset(w for text in _said() for t in text.split()
+                     if _OURS.fullmatch(w := _bare(t)))
 
 
 def _is_status(func: ast.expr) -> bool:
@@ -97,7 +116,8 @@ def plain(message: str) -> str:
     number and anything quoted are masked."""
     def one(m: re.Match[str]) -> str:
         bare = _bare(m[0])
-        ours = _ERROR.fullmatch(bare) or (_WORD.fullmatch(bare) and bare in vocabulary())
+        ours = _ERROR.fullmatch(bare) or (_WORD.fullmatch(bare) and bare in vocabulary()) \
+            or (_OURS.fullmatch(bare) and bare in our_files())
         return m[0] if ours else _short(m[0])
     return re.sub(r"\S+", one, _QUOTED.sub(lambda m: re.sub(r"\s+", "_", _short(m[0])), message))
 
@@ -218,7 +238,7 @@ def write(folder: Path, headers: bool = False) -> str:
     files = file_problems(items, draft.known if draft else (), headers)
     subject = _subject(build, [*steps, *files])
     parts = [_head(subject), _built(build), _section("Steps", _step_lines(build, steps)),
-             _section("Files received", received(items)),
+             _section("Files received", received(items) + _wired(folder)),
              _section("Files not recognised", _file_lines(files))]
     return "\n\n".join("\n".join(p) for p in parts) + "\n"
 
@@ -243,8 +263,25 @@ def _built(build: Mapping[str, Any]) -> list[str]:
     now = {"os": platform.platform(), "python": platform.python_version()}
     system = build.get("system", now)
     code = build["code"] if build else version.current().as_dict()
+    when = [f"  built: {build['started']} in {build.get('seconds', 0)} s"] if build.get("started") else []
+    if build.get("status") == "running":
+        when += ["  the build did not finish: it was stopped, or it is still going"]
     return ["Version", "", f"  code: {code['label']}" + ("" if code["pinned"] else " (not on GitHub)"),
-            *(f"  {k}: {v}" for k, v in system.items())]
+            *(f"  {k}: {v}" for k, v in system.items()), *when]
+
+
+def _wired(folder: Path) -> list[str]:
+    """What the family has of each kind of data, which says why steps were
+    skipped: how many files family.toml names, or that they are only
+    received or not there. No name of a file: that is the family's."""
+    from sg import check
+    out = []
+    for key, holding in check.look(folder).holdings.items():
+        said = {"wired": f"{len(holding.files)} wired", "none": "none",
+                "received": f"{len(holding.files)} received, not wired yet",
+                "lost": f"{len(holding.files)} named in the settings, not found"}[holding.state]
+        out.append(f"{check.KINDS[key].what}: {said}")
+    return out
 
 
 def _section(title: str, lines: Sequence[str]) -> list[str]:
@@ -258,7 +295,27 @@ def _step_lines(build: Mapping[str, Any], problems: Sequence[Problem]) -> list[s
     for s in build["steps"]:
         by[s["status"]].append(s["name"])
     return [f"{status}: {', '.join(names)}" for status, names in by.items()] + \
+           _why_skipped(build) + \
            [f"[{p.fingerprint}] {p.what}" for p in problems]
+
+
+def _skipped(build: Mapping[str, Any]) -> dict[str, list[str]]:
+    """The steps skipped for want of something, by the reason each gives: a
+    step's own words (status.skip) or the pipeline's, both the code's, so
+    they are kept as they are but for a name or a number in them (plain).
+    Those skipped because their output still holds say nothing here."""
+    out: dict[str, list[str]] = defaultdict(list)
+    for s in build["steps"]:
+        said = s.get("reason", "")
+        if s["status"] == "skipped" and said and not said.startswith(pipeline.UNCHANGED):
+            out[plain(said).rstrip(".")].append(s["name"])
+    return out
+
+
+def _why_skipped(build: Mapping[str, Any]) -> list[str]:
+    """Why each step was skipped: what it lacks, not only that it did not
+    run. Nothing for those skipped because their output still holds."""
+    return [f"  {', '.join(names)}: {why}" for why, names in _skipped(build).items()]
 
 
 def _file_lines(problems: Sequence[Problem]) -> list[str]:

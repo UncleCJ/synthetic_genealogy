@@ -24,11 +24,14 @@ once its problem is fixed, and after 90 days at most.
 It holds:
 
 1. **Version:** the code that made the last build, the system, Python and
-   locale.
-2. **Steps:** how each pipeline step ended (`BUILD.json`, pipeline(1)), and
-   each error and warning.
-3. **Files received:** how many files each format identified, and how many
-   of each other type were not looked into (images, PDFs, saved pages).
+   locale, when it ran and how long it took, and whether it finished.
+2. **Steps:** how each pipeline step ended (`BUILD.json`, pipeline(1)), why
+   each one that was skipped lacks what it needs, and each error and
+   warning.
+3. **Files received:** how many files each format identified, how many of
+   each other type were not looked into (images, PDFs, saved pages), and
+   how much of each kind of data the settings wire up (check(1)), which
+   says why a step was skipped.
 4. **Files not recognised:** the tables and texts no format identifies,
    files of one form together: type, encoding, columns, masked values and
    the known format they resemble (intake(1)). The first 15 forms are

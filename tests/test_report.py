@@ -46,6 +46,45 @@ class TestReport(unittest.TestCase):
         self.assertIn("such file or directory", text)
         self.assertIn("Start aaaaaaaa: 9", text)
 
+    def test_what_the_family_has_of_each_kind(self):
+        text = report.write(family(self.dir / "f", {"tree.ged": "0 HEAD\n1 CHAR UTF-8\n0 TRLR\n"}))
+        self.assertIn("a family tree: 1 received, not wired yet", text)
+        self.assertIn("a segment list: none", text)
+        self.assertIn("raw DNA kits: none", text)
+
+    def test_when_the_build_ran_and_whether_it_finished(self):
+        steps = [{"name": "tree", "status": "ok"}]
+        here = family(self.dir / "f", {}, steps)
+        build = here / "output" / "BUILD.json"
+        build.write_text(json.dumps({"status": "running", "started": "2026-12-25T18:00:00", "seconds": 61,
+                                     "code": CODE, "system": {}, "steps": steps}))
+        text = report.write(here)
+        self.assertIn("built: 2026-12-25T18:00:00 in 61 s", text)
+        self.assertIn("did not finish", text)
+
+    def test_why_a_step_was_skipped(self):
+        steps = [{"name": "relatives", "status": "skipped",
+                  "reason": "no confirmed relatives to check ([[identity]] in family.toml)"},
+                 {"name": "prospects", "status": "skipped",
+                  "reason": "no match of 60 cM or more outside the tree"},
+                 {"name": "icw", "status": "skipped",
+                  "reason": "no [icw] in family.toml or notes/accessions.toml"},
+                 {"name": "home", "status": "skipped", "reason": "inputs unchanged"}]
+        text = report.write(family(self.dir / "f", {}, steps))
+        self.assertIn("skipped: relatives, prospects, icw, home", text)
+        self.assertIn("  relatives: no confirmed relatives to check ([[identity]] in family.toml)", text)
+        self.assertIn("  prospects: no match of 9 a or more outside the tree", text)   # the cM masked
+        self.assertIn("  icw: no [icw] in family.toml or notes/accessions.toml", text)   # our own files stay
+        self.assertNotIn("unchanged", text)                 # it says nothing about the family's files
+
+    def test_a_skipped_steps_reason_keeps_nothing_of_the_family(self):
+        steps = [{"name": "placement", "status": "skipped",
+                  "reason": "no kit X12345 for Anna Lindgren in /Users/anna/my family"}]
+        text = report.write(family(self.dir / "g", {}, steps))
+        for word in ("Anna", "Lindgren", "12345", "/Users"):
+            self.assertNotIn(word, text)
+        self.assertIn("placement: no kit", text)
+
     def test_the_address_and_its_plus(self):
         text = report.write(family(self.dir / "f", {}))
         self.assertIn(f"To: {report.ADDRESS}", text)
