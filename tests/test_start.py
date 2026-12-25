@@ -90,6 +90,16 @@ class TestTexts(unittest.TestCase):
         for page, _ in start.check.viewkit.VIEWS:
             self.assertIn("view_" + page.removesuffix(".html"), start.TEXTS)
 
+    def test_the_reports_heading_is_the_home_pages(self):
+        pages = Path(start.__file__).parent / "views" / "pages"
+        english = "Something wrong or missing?"
+        swedish = next(ln.split(" = ")[1].strip('"') for ln in (pages / "texts.toml").read_text(encoding="utf-8").splitlines()
+                       if ln.startswith(f'"{english}"'))
+        self.assertIn(f"<h2>{english}</h2>", (pages / "home.html").read_text(encoding="utf-8"))
+        for key in ("reported", "report_there"):
+            self.assertIn(f'"{english}"', start.TEXTS[key]["en"])
+            self.assertIn(f'"{swedish}"', start.TEXTS[key]["sv"])
+
     def test_whatever_a_view_can_lack_has_its_words(self):
         for step, _ in start.check.views(start.pipeline.NEEDS).values():
             for part in start.pipeline.NEEDS[step]:
