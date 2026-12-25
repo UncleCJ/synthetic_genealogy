@@ -50,6 +50,22 @@ _QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"|`[^`]*`|«[^»]*»")
 # a file or folder of the program's own, named in its messages: "family.toml",
 # "notes/accessions.toml", "cache/intake/". Never deep, never absolute.
 _OURS = re.compile(r"(?:[a-z][a-z_]*/){0,2}[a-z][a-z_]*(?:\.(?:toml|json|csv|tsv|md|html|ged|txt)|/)")
+# A count, not an identity: up to three digits, so a year, a kit and a
+# segment's position are masked while "12 places" and "60 cM" are read.
+_COUNT = re.compile(r"\d{1,3}")
+# Ordinary words that carry no one's data, so that a message reads as a
+# sentence; the code's own vocabulary holds the rest. Not names: no word
+# here is a name, a place or anything a family writes in a file.
+_ORDINARY = frozenset("""
+a an the this that these those and or but nor if then else when while for of in on at to from by with
+without within into out over under after before between about against during until since than as is are was
+were be been being am do does did done has have had having can could may might must shall should will would
+not no none nothing any some all both each every other another same such only just also too very more most
+less least few many much any_more here there where which who whom whose what why how it its they them their
+one two three four five six seven eight nine ten first second third last next new old same again still yet
+left right up down near far long short big small high low same_as per cm mb kb gb ms sec min hour day week
+month year years row rows line lines file files folder folders page pages name names number numbers
+""".split())
 
 
 @dataclass(frozen=True)
@@ -112,11 +128,15 @@ def _bare(token: str) -> str:
 
 
 def plain(message: str) -> str:
-    """A message with only the code's own words left: a name, a path, a
-    number and anything quoted are masked."""
+    """A message with only the code's own words, ordinary words and counts
+    left: a name, a path, a number of four digits or more and anything
+    quoted are masked. The user reads the report before sending it, so a
+    message that reads as a sentence is worth more than masking words that
+    say nothing of them; what identifies anyone is still masked."""
     def one(m: re.Match[str]) -> str:
         bare = _bare(m[0])
-        ours = _ERROR.fullmatch(bare) or (_WORD.fullmatch(bare) and bare in vocabulary()) \
+        ours = _ERROR.fullmatch(bare) or _COUNT.fullmatch(bare) or bare.casefold() in _ORDINARY \
+            or (_WORD.fullmatch(bare) and bare in vocabulary()) \
             or (_OURS.fullmatch(bare) and bare in our_files())
         return m[0] if ours else _short(m[0])
     return re.sub(r"\S+", one, _QUOTED.sub(lambda m: re.sub(r"\s+", "_", _short(m[0])), message))

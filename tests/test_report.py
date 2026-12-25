@@ -46,6 +46,16 @@ class TestReport(unittest.TestCase):
         self.assertIn("such file or directory", text)
         self.assertIn("Start aaaaaaaa: 9", text)
 
+    def test_ordinary_words_and_counts_are_read(self):
+        """The reader must be able to read the message; what says who
+        someone is, or when, is still masked (a name capitalised as a code
+        word is the known exception, "Example" here)."""
+        said = ("12 places have no point on the map; Anna Lindgren born 1890 "
+                "has no kit X12345 in /Users/anna/f, 80.5 cM")
+        self.assertEqual(report.plain(said),
+                         "12 places have no point on the map; a a a 9 "
+                         "has no kit a9 in <path> 9.9 cM")
+
     def test_what_the_family_has_of_each_kind(self):
         text = report.write(family(self.dir / "f", {"tree.ged": "0 HEAD\n1 CHAR UTF-8\n0 TRLR\n"}))
         self.assertIn("a family tree: 1 received, not wired yet", text)
@@ -73,7 +83,7 @@ class TestReport(unittest.TestCase):
         text = report.write(family(self.dir / "f", {}, steps))
         self.assertIn("skipped: relatives, prospects, icw, home", text)
         self.assertIn("  relatives: no confirmed relatives to check ([[identity]] in family.toml)", text)
-        self.assertIn("  prospects: no match of 9 a or more outside the tree", text)   # the cM masked
+        self.assertIn("  prospects: no match of 60 cM or more outside the tree", text)
         self.assertIn("  icw: no [icw] in family.toml or notes/accessions.toml", text)   # our own files stay
         self.assertNotIn("unchanged", text)                 # it says nothing about the family's files
 

@@ -43,10 +43,12 @@ file's type and its set of masked column headers. Everyone with the same
 problem gets the same one, so reports can be counted by it.
 
 **What is left out.** Letters shown as `a` and digits as `9` stand for
-something of yours. A word of an error is kept only when it is one of the
-code's own messages'; a word of a column header only when a shipped rule
-pack has it (rules(5)). File names, paths, names, kits and values are
-never in it.
+something of yours. A word of an error is kept when it is one of the
+code's own messages', an ordinary English word, or a count of up to three
+digits, so that a message still reads as a sentence; a word of a column
+header only when a shipped rule pack has it (rules(5)). File names,
+paths, names, kits, years and values are never in it. You read the report
+before sending it, so read it through.
 
 start(1) writes the file after every build, and the home page links to it.
 intake(1) and pipeline(1) mention `sg report` when they meet something
