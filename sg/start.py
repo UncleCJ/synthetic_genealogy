@@ -270,7 +270,7 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
     for group in intake.donor_groups(items):
         if any(it.donor for it in group):
             continue
-        files = ", ".join(it.found.name for it in group)
+        files = ", ".join(it.found.label for it in group)
         old = before.donor(group)
         person = next((p for p in people if old and p.id == before.person(old)), None)
         if not old and (told := in_file_name(group, answers, people)):
@@ -282,7 +282,7 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
                     it.donor = old
                 continue
         if not old and not before.unnamed(group):
-            person = by_initial(group, answers)
+            person = by_initial(group, answers) or by_folder(group, people)
         t.say("ask_whose", files=files)
         said = pick(t, people, [(p, "why_dna") for p in answers.linked.values() if p], person, old)
         name = said.name if isinstance(said, Person) else said
@@ -325,6 +325,15 @@ def by_initial(group: Sequence[Item], answers: Answers) -> Person | None:
         return any(f"-{first[0]}-{name}-" in n for name in later for n in names)
     hits = {p for d, p in answers.linked.items() if p and there(d)}
     return hits.pop() if len(hits) == 1 else None
+
+
+def by_folder(group: Sequence[Item], people: Sequence[Person]) -> Person | None:
+    """A guess to ask about: the one person in the tree whose full name
+    stands in the name of the folder or zip the files lie in. Only a guess,
+    since a folder may hold others' files too."""
+    near = [f"-{intake.slug(it.found.around[-1])}-" for it in group if it.found.around]
+    hits = [p for p in people if "-" in (name := intake.slug(p.name)) and any(f"-{name}-" in n for n in near)]
+    return hits[0] if len(hits) == 1 else None
 
 
 def one_name_each(items: Sequence[Item], answers: Answers, in_files: Sequence[str]) -> None:
@@ -544,7 +553,7 @@ def build(t: Talk, folder: Path, new_files: bool) -> None:
     steps = json.loads(record.read_text(encoding="utf-8"))["steps"]
     failed = [s["name"] for s in steps if s["status"] == "failed"]
     t.say("built_partly", n=len(failed), steps=", ".join(failed)) if failed else t.say("built")
-    strange = [it.found.name for it in intake.run(folder).items if it.rule is None and it.role == "unread"
+    strange = [it.found.label for it in intake.run(folder).items if it.rule is None and it.role == "unread"
                and (it.shape.rows or it.shape.lines)] if new_files else []
     if strange:
         t.say("strange", files=", ".join(strange))

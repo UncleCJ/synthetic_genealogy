@@ -64,7 +64,8 @@ its content and drafts the wiring, in steps:
    readers can't read as it is (not UTF-8, not comma-separated, a header
    below a title, inside a zip) gets a readable copy in `cache/intake/`,
    which the draft names as `intake/<file>` (a file it reads as it is goes
-   by its path in `input/`, subfolder included): UTF-8, comma-separated, and
+   by its path in `input/`, subfolder included; a raw kit's copy is named
+   after its zip too): UTF-8, comma-separated, and
    decimal commas with one or two decimals (Excel in a Swedish locale)
    as points. Raw kits are listed in a comment: `[raw_kits]` takes
    knowing whose each is, which start(1) asks.

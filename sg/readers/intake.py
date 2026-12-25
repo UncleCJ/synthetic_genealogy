@@ -53,6 +53,7 @@ from sg.readers.myheritage_io import xlsx_rows
 
 # Unpacking limits: nesting, one member's size and all members together.
 MAX_DEPTH = 3
+LABEL = 40                           # characters of a folder's or zip's name shown
 MAX_MEMBER = 200 * 2**20
 MAX_TOTAL = 1024 * 2**20
 _HEADER_ROWS = 10           # a header is looked for among a table's first rows
@@ -90,6 +91,23 @@ class Found:
         """Its path in input/, by which a reader can name it; None inside a zip."""
         rel = self.origin.removeprefix("input/")
         return None if " / " in rel else rel
+
+    @property
+    def around(self) -> list[str]:
+        """The folders and zips it lies in, outermost first."""
+        *zips, last = self.origin.removeprefix("input/").split(" / ")
+        return [part for z in zips for part in PurePosixPath(z).parts] + list(PurePosixPath(last).parts[:-1])
+
+    @property
+    def label(self) -> str:
+        """Its name after the folder or zip it lies in, which may be all that
+        tells it from another ("anna.zip / AncestryDNA.txt"); a long one cut
+        in the middle, … for those further out."""
+        if not self.around:
+            return self.name
+        *outer, near = self.around
+        near = near if len(near) <= LABEL else f"{near[:LABEL // 2]}…{near[-LABEL // 2 + 1:]}"
+        return f"{'… / ' if outer else ''}{near} / {self.name}"
 
 
 @dataclass
@@ -508,6 +526,8 @@ def place(items: Sequence[Item]) -> None:
             continue
         suffix = ".ged" if it.kind == "tree" else ".csv"
         stem, n = PurePosixPath(re.sub(r"(?i)\.gz$", "", it.found.name)).stem, 1
+        if it.kind == "raw kit":       # by its zip too: a number would move when another zip comes
+            stem = _raw_stem(it)
         name = stem + suffix
         while name in taken:
             n += 1
@@ -515,6 +535,13 @@ def place(items: Sequence[Item]) -> None:
         taken.add(name)
         it.copy, it.target = f"cache/intake/{name}", f"intake/{name}"
     _pages(items)
+
+
+def _raw_stem(it: Item) -> str:
+    """A raw kit's name without endings, after its zip's or folder's:
+    AncestryDNA calls every kit AncestryDNA.txt."""
+    parts = [*it.found.around[-1:], re.sub(r"(?i)\.gz$", "", it.found.name)]
+    return " ".join(re.sub(r"(?i)\.(zip|txt|csv)$", "", p) for p in parts)
 
 
 def _readable(it: Item) -> bool:
@@ -562,7 +589,10 @@ def subject(group: Sequence[Item]) -> str:
     kit = next((it.kit for it in group if it.kit), None)
     if donor:
         return slug(donor)
-    return slug(f"kit-{kit}") if kit else slug(PurePosixPath(group[0].found.name).stem)
+    if kit:
+        return slug(f"kit-{kit}")
+    first = group[0]
+    return slug(_raw_stem(first) if first.kind == "raw kit" else PurePosixPath(first.found.name).stem)
 
 
 def slug(text: str) -> str:

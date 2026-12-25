@@ -309,7 +309,7 @@ class TestGzip(unittest.TestCase):
                 (inp / name).write_bytes(data)
             got = {it.found.name: (it.kind, it.target) for it in intake.run(Path(tmp), TODAY).items}
         self.assertEqual(got, {"raw.txt.gz": ("raw kit", "raw.txt.gz"), "broken.gz": (None, ""),
-                               "r.txt": ("raw kit", "intake/r.csv"),
+                               "r.txt": ("raw kit", "intake/zipped r.csv"),
                                "segments.csv.gz": ("segment list", "intake/segments.csv")})
 
 

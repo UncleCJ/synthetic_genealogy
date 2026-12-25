@@ -31,7 +31,9 @@ answers are confirmed.
    in the tree (married in one file, maiden in another) become one donor.
    A raw kit named by initial and surname, as FamilyTreeDNA names them
    (`37_A_Example_Chrom_…`), gives a suggestion to confirm; whom it was
-   sent care of (`c_o …`) is passed over.
+   sent care of (`c_o …`) is passed over. A file in a folder or a zip is
+   asked about with that name first (`anna.zip / AncestryDNA.txt`), since
+   AncestryDNA calls every kit the same; a full name in it is suggested.
 4. **Whom the tree starts from.** First suggestion: someone with DNA here,
    with the most tested siblings. By the tree, the donors who are that
    person and their full siblings get `role = "child"`, their mother
@@ -89,9 +91,6 @@ README says how to go on.
 - `.last-folder` beside the code: the folder from last time.
 - `cache/intake/`: readable copies, as intake(1) makes them.
 - `sg/start.toml`: every text it says, in both languages.
-
-It asks nothing about raw DNA kits, shared-match exports or siblings:
-those are set up by hand (`examples/family.example.toml`).
 
 ## SEE ALSO
 

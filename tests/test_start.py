@@ -6,6 +6,7 @@ import string
 import tempfile
 import tomllib
 import unittest
+import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -241,6 +242,35 @@ class TestRawKits(Case):
         self.set_up("", "dag", "", "")
         self.assertNotIn("raw_kits", self.toml())
         self.assertFalse(any("role" in p for p in self.toml()["people"].values()))
+
+    def zipped(self, **calls):
+        """Raw kits as AncestryDNA packs them: every file has the same name."""
+        (self.folder / "input").mkdir(parents=True, exist_ok=True)
+        for name, call in calls.items():
+            with zipfile.ZipFile(self.folder / "input" / f"{name}_dna-data-2026-01-08.zip", "w") as z:
+                z.writestr("AncestryDNA.txt", "#AncestryDNA raw data download\nrsid\tchromosome\tposition\tallele1\tallele2\n"
+                                              f"rs1000001\t1\t1000001\t{call[0]}\t{call[1]}\n")
+
+    def test_kits_of_one_name_are_told_apart_by_their_zips(self):
+        self.bring(tree_ged=SIBLINGS)
+        self.zipped(bertil="AC", cecilia_gift="AG")
+        t, _ = self.set_up("", "bertil", "", "", "", "")    # Cecilia, as the zip's name suggests
+        self.assertIn("Whose DNA is in bertil_dna-data-2026-01-08.zip / AncestryDNA.txt?", t.heard)
+        people = self.toml()["people"]
+        self.assertEqual({s: p["raw_kit"] for s, p in people.items()},
+                         {"bertil-gift": "intake/bertil_dna-data-2026-01-08 AncestryDNA.csv",
+                          "cecilia-gift": "intake/cecilia_gift_dna-data-2026-01-08 AncestryDNA.csv"})
+        self.zipped(anna="AA")                          # comes first, and moves nobody's answer
+        self.set_up("", "anna", "", "", "", "", "")
+        self.assertEqual({s: p["mh"] for s, p in self.toml()["people"].items()},
+                         {"anna-gift": "@I1@", "bertil-gift": "@I2@", "cecilia-gift": "@I3@"})
+
+    def test_kits_of_one_name_left_unnamed_stay_two(self):
+        self.bring(tree_ged=SIBLINGS)
+        self.zipped(x="AC", y="AG")
+        self.set_up("", "", "", "", "")
+        self.assertEqual(len(self.toml()["people"]), 2)
+        self.assertFalse(self.set_up()[1])
 
     def test_a_raw_kit_left_unnamed(self):
         self.bring(tree_ged=SIBLINGS, segments_csv=SEGMENTS.replace("Anna Example", "Cecilia Gift"))
