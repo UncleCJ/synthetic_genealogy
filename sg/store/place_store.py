@@ -33,13 +33,26 @@ class Clock:
     the rest go into the step's counts and so into its log."""
 
     def __init__(self):
-        self.t = time.monotonic()
+        self.t = self.last = time.monotonic()
         self.phases = {}
+
+    SAY = 30                  # seconds between lines while a phase is slow
+
+    def tick(self, done, total, what):
+        """A line while a phase runs long, with what is left to do and how
+        long it looks like taking: a step that prints nothing for 40
+        minutes is read as a hang, and was."""
+        now = time.monotonic()
+        if now - self.last < self.SAY or not done:
+            return
+        self.last = now
+        left = (total - done) * (now - self.t) / done
+        print(f"  {what}: {done} of {total}, about {round(left / 60)} min left", flush=True)
 
     def mark(self, phase):
         now = time.monotonic()
         self.phases[phase] = round(now - self.t, 1)
-        self.t = now
+        self.t = self.last = now
 
     def said(self):
         return {f"seconds, {k}": v for k, v in self.phases.items() if v >= 1}
@@ -81,7 +94,37 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
     stats, cache, towns = {}, {}, {}
     events = db.execute("select n, place, extra from event where origin not like 'edit:%' "
                         "and (place <> '' or extra like '%\"ADDR\"%')").fetchall()
-    for n, text, extra in events:
+    _link_events(db, gaz, events, cache, towns, private, stats, clock)
+    clock.mark("link events")
+    _near_anchors(db, private, cache, towns, stats)
+    clock.mark("look near the family's towns")
+    _same_name(db, gaz, cache, towns, stats)
+    clock.mark("names written bare")
+    _municipalities(cache, towns)
+    private.save()
+    clock.mark("municipalities")
+    _outside_the_gazetteer(db, towns, origin, stats)
+    _near_own(db, private, origin, stats)
+    db.commit()
+    clock.mark("look near their own places")
+    stats.update(clock.said())
+    located = db.execute("select count(*) from event e join place p on p.id = e.place_id "
+                         "where p.lat is not null and p.kind <> 'parish'").fetchone()[0]
+    store.note("import", f"places from the gazetteer as '{label}': {len(gaz.parishes)} parishes, "
+                         f"{len(gaz.places)} places; events linked: "
+                         + ", ".join(f"{k} {v}" for k, v in sorted(stats.items()))
+                         + f"; {located} at a farm, village or town of their own (not just the parish)")
+    return dict(parishes=len(gaz.parishes), places=len(gaz.places), located=located, **stats)
+
+
+def _link_events(db, gaz, events, cache, towns, private, stats, clock):
+    """Each event's place string to a place id: the gazetteer, then a
+    lookup of the town's name. The slow part of a first run, since every
+    string the caches don't hold is a request a second apart, so it says
+    how far it has come while it waits."""
+    from sg.records import geocode
+    for done, (n, text, extra) in enumerate(events):
+        clock.tick(done, len(events), "places looked up")
         via = "plac"
         if not text:
             text, via = addr_text(extra), "addr"
@@ -114,26 +157,6 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
         stats[key] = stats.get(key, 0) + 1
         if via == "addr":
             stats["from address"] = stats.get("from address", 0) + 1
-    clock.mark("link events")
-    _near_anchors(db, private, cache, towns, stats)
-    clock.mark("look near the family's towns")
-    _same_name(db, gaz, cache, towns, stats)
-    clock.mark("names written bare")
-    _municipalities(cache, towns)
-    private.save()
-    clock.mark("municipalities")
-    _outside_the_gazetteer(db, towns, origin, stats)
-    _near_own(db, private, origin, stats)
-    db.commit()
-    clock.mark("look near their own places")
-    stats.update(clock.said())
-    located = db.execute("select count(*) from event e join place p on p.id = e.place_id "
-                         "where p.lat is not null and p.kind <> 'parish'").fetchone()[0]
-    store.note("import", f"places from the gazetteer as '{label}': {len(gaz.parishes)} parishes, "
-                         f"{len(gaz.places)} places; events linked: "
-                         + ", ".join(f"{k} {v}" for k, v in sorted(stats.items()))
-                         + f"; {located} at a farm, village or town of their own (not just the parish)")
-    return dict(parishes=len(gaz.parishes), places=len(gaz.places), located=located, **stats)
 
 
 def _near_anchors(db, private, cache, towns, stats, top=3):
