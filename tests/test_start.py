@@ -56,9 +56,10 @@ class Case(unittest.TestCase):
         opened = mock.patch.object(start, "show_folder")
         self.opened = opened.start()
         self.addCleanup(opened.stop)
-        last = mock.patch.object(start, "LAST", Path(tmp.name) / "last")
-        last.start()
-        self.addCleanup(last.stop)
+        for name in ("LAST", "LANGUAGE"):
+            kept = mock.patch.object(start, name, Path(tmp.name) / name)
+            kept.start()
+            self.addCleanup(kept.stop)
 
     def bring(self, **files):
         (self.folder / "input").mkdir(parents=True, exist_ok=True)
@@ -92,6 +93,21 @@ class TestTexts(unittest.TestCase):
         for said, lang in (("sv_SE.UTF-8", "sv"), ("en_US.UTF-8", "en"), ("C", "en"), ("", "en")):
             with mock.patch.dict(start.os.environ, {"LC_ALL": said}), mock.patch.object(start.sys, "platform", "linux"):
                 self.assertEqual(start.language(), lang, said)
+
+
+class TestLanguage(Case):
+    def test_asked_once_and_kept(self):
+        t = Typed("s")
+        start.ask_language(t)
+        self.assertEqual(t.lang, "sv")
+        t = Typed()                                     # nothing is asked the next time
+        start.ask_language(t)
+        self.assertEqual(t.lang, "sv")
+
+    def test_enter_keeps_the_computers(self):
+        t = Typed("", lang="sv")
+        start.ask_language(t)
+        self.assertEqual((t.lang, start.LANGUAGE.read_text(encoding="utf-8")), ("sv", "sv\n"))
 
 
 class TestSetUp(Case):
@@ -393,6 +409,11 @@ class TestRun(Case):
         self.run_start("a", "", "bo", "", "", "")
         self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
         self.assertEqual(self.toml()["gedcom"]["proband"], "@I5@")
+
+    def test_the_language_changed_on_the_way(self):
+        self.bring(tree_ged=TREE)
+        t = self.run_start("", "", "", "l", "")
+        self.assertIn("Bygger", t.heard)
 
     def test_a_failed_step_offers_a_report(self):
         self.bring(tree_ged=TREE)

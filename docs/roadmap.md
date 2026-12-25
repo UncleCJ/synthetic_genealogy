@@ -184,7 +184,8 @@ Also for this waypoint:
   one table of texts as start(1) has. English by default, Swedish on a
   Swedish computer, by one rule for the terminal and the pages; first
   settle a computer with English first and Swedish further down its list
-  (start(1) now says English), and a choice in the page that is kept.
+  (start(1) suggests English), and a choice in the page that is kept, as
+  start(1) keeps its own.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register

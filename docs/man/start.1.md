@@ -15,6 +15,9 @@ For someone who has never seen `family.toml`. It asks, and Enter takes the
 suggestion within brackets; `q` stops, and nothing is written before the
 answers are confirmed.
 
+It first asks for Swedish or English, the computer's language suggested,
+and keeps the answer; `l` at the question about building changes it.
+
 1. **Folder.** *DATA_DIR*, else the configured family's, else last time's,
    else `min-familj/` or `my-family/` beside the code (in the user's
    Documents when the code is among the downloads). Else it asks. Never inside
@@ -82,15 +85,17 @@ README says how to go on.
 ## OPTIONS
 
 `--lang sv|en`
-:   The language of the questions. Default: the computer's, Swedish or
-    else English. The pages themselves are in English.
+:   The language of the questions, without asking and for this run only.
+    The pages themselves are in English.
 
 ## FILES
 
 - `family.toml`, `notes/accessions.toml` in the data folder: written with a
   checksum in the first line. Once edited by hand they are the user's, and
   `sg start` leaves both alone; intake(1) then shows what a new file adds.
-- `.last-folder` beside the code: the folder from last time.
+- `.last-folder`, `.last-language` beside the code: the folder and the
+  language from last time.
+- `output/report.txt`: the report to email, new at each build.
 - `cache/intake/`: readable copies, as intake(1) makes them.
 - `sg/start.toml`: every text it says, in both languages.
 

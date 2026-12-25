@@ -34,6 +34,7 @@ CLAUDE.local.md
 .uv/
 # where sg start was last
 .last-folder
+.last-language
 SYNC_BACK.md
 .sync_incoming/
 

@@ -1,9 +1,13 @@
 # Every text of `sg start`, in Swedish and English (start(1)). {…} is filled in
 # by the program and must stand in both; tests/test_start.py checks it.
 
+[ask_language]
+sv = "Svenska eller engelska? / Swedish or English?\nEnter = svenska, e = English"
+en = "Swedish or English? / Svenska eller engelska?\nEnter = English, s = svenska"
+
 [hello]
-sv = "Hej! Här går vi från dina filer till färdiga sidor. Tryck Enter för det som står inom [ ].\nAllt stannar på din dator. (In English: sg start --lang en)"
-en = "Hello! This takes you from your files to finished pages. Press Enter for what stands in [ ].\nEverything stays on your computer. (På svenska: sg start --lang sv)"
+sv = "Hej! Här går vi från dina filer till färdiga sidor. Tryck Enter för det som står inom [ ].\nAllt stannar på din dator."
+en = "Hello! This takes you from your files to finished pages. Press Enter for what stands in [ ].\nEverything stays on your computer."
 
 [folder_name]
 sv = "min-familj"
@@ -226,12 +230,12 @@ sv = "Under bygget frågas Riksarkivet om arkivböcker som trädet hänvisar til
 en = "While building, Riksarkivet is asked about record books your tree cites, by their codes,\nand OpenStreetMap about places in the tree the program doesn't know, without street addresses.\nDNA is never sent."
 
 [ask_build]
-sv = "Bygga sidorna nu? Det tar från en minut till omkring tio, första gången längre för ett stort träd:\norter slås upp en i sekunden. Enter = ja, a = ändra svaren, q = sluta"
-en = "Build the pages now? It takes from a minute to some ten, longer the first time for a large tree:\nplaces are looked up one a second. Enter = yes, a = change the answers, q = stop"
+sv = "Bygga sidorna nu? Det tar från en minut till omkring tio, första gången längre för ett stort träd:\norter slås upp en i sekunden. Enter = ja, a = ändra svaren, l = in English, q = sluta"
+en = "Build the pages now? It takes from a minute to some ten, longer the first time for a large tree:\nplaces are looked up one a second. Enter = yes, a = change the answers, l = på svenska, q = stop"
 
 [ask_again]
-sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, q = sluta"
-en = "The pages are there already. Enter = open them, b = build again, a = change the answers, q = stop"
+sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, l = in English, q = sluta"
+en = "The pages are there already. Enter = open them, b = build again, a = change the answers, l = på svenska, q = stop"
 
 [building]
 sv = "Bygger …"

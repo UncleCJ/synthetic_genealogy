@@ -28,7 +28,7 @@ import tomllib
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal
+from typing import Any, Literal, cast
 
 from sg import check, pipeline, report
 from sg.common import config
@@ -38,6 +38,7 @@ from sg.readers.intake import Answers, Item, Person
 Lang = Literal["sv", "en"]
 TEXTS: dict[str, dict[str, str]] = tomllib.loads(
     Path(__file__).with_name("start.toml").read_text(encoding="utf-8"))
+LANGUAGE = config.ROOT / ".last-language"    # git-ignored: the language chosen
 STAMP = re.compile(r"# Written by sg start on \S+; checksum ([0-9a-f]{12})\n")
 SHOWN = 9                            # people listed at a time
 
@@ -100,6 +101,23 @@ def language() -> Lang:
     elif os.name == "nt":
         said = locale.getlocale()[0] or said    # "Swedish_Sweden" or "sv_SE"
     return "sv" if said.casefold().startswith(("sv", "swedish")) else "en"
+
+
+def ask_language(t: Talk) -> None:
+    """The language chosen last time, else the computer's to confirm or change."""
+    kept = LANGUAGE.read_text(encoding="utf-8").strip() if LANGUAGE.exists() else ""
+    if kept in ("sv", "en"):
+        t.lang = cast(Lang, kept)
+    elif t.letter("ask_language", "se"):
+        switch(t)
+    else:
+        LANGUAGE.write_text(f"{t.lang}\n", encoding="utf-8")
+
+
+def switch(t: Talk) -> None:
+    """The other language, from here on and the next time."""
+    t.lang = "en" if t.lang == "sv" else "sv"
+    LANGUAGE.write_text(f"{t.lang}\n", encoding="utf-8")
 
 
 # ---- the folder ------------------------------------------------------------
@@ -639,7 +657,10 @@ def start(t: Talk, folder: Path | None) -> None:
             t.say("broken", error=e)
             return
         built = (folder / "output" / "index.html").exists() and not changed
-        said = t.letter("ask_again" if built else "ask_build", "ab" if built else "a")
+        said = t.letter("ask_again" if built else "ask_build", "abl" if built else "al")
+        if said == "l":
+            switch(t)
+            continue
         if said != "a":
             break
         changed = set_up(t, folder, again=True) or changed
@@ -656,6 +677,8 @@ def main(argv: list[str] | None = None) -> None:
     a = ap.parse_args(argv)
     t = Talk(a.lang or language())
     try:
+        if not a.lang:
+            ask_language(t)
         start(t, a.data_dir.expanduser().resolve() if a.data_dir else None)
     except (Stop, EOFError, KeyboardInterrupt):
         done_asking()
