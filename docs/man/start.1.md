@@ -88,7 +88,8 @@ README says how to go on.
 
 `--lang sv|en`
 :   The language of the questions, without asking and for this run only.
-    The pages themselves are in English.
+    The pages choose from the browser's list, and have a switch in their
+    menu.
 
 ## FILES
 

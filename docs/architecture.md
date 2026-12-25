@@ -322,7 +322,8 @@ Pages made of lenses on one focus; what each page shows is in
   `/review/`).
 - `viewkit.py`: what every page shares: nav row, data embedding,
   templates (`pages/<page>.html` and `.js`), and `pages/shared/` (dates,
-  names, search folding, `links.js`). Imports no page writer.
+  names, search folding, `links.js`; `texts.js`, `slakt.js` and
+  `pages/texts.toml` for the language). Imports no page writer.
 - `maplayers.py`, `mapmatch.py`: old maps and aerial photos placed under
   the geography view, and the deterministic half of matching an old map
   (maplayers(1)).

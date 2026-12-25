@@ -1,6 +1,6 @@
 const nm=s=>esc(s).replace(/(\S+)\*/g,'<u>$1</u>');
-const pname=(s,unk='')=>!s?'<i class="unk">name unknown</i>':(unk.includes('g')?'<i class="unk">…</i> ':'')+nm(s);
-const plainName=s=>s?String(s).replace(/\*/g,''):'name unknown';
+const pname=(s,unk='')=>!s?'<i class="unk">'+tx('name unknown')+'</i>':(unk.includes('g')?'<i class="unk">…</i> ':'')+nm(s);
+const plainName=s=>s?String(s).replace(/\*/g,''):tx('name unknown');
 // what a person was called: a starred name in brackets (a nickname, "(Betty*)"),
 // else the starred given names, else all given names; other brackets are spellings.
 // gl: the given names' length where the page knows it (a double surname); else

@@ -395,6 +395,7 @@ def proband_id(cfg):
 def write(path, data):
     path.write_text(viewkit.embed(HTML.replace("__NAV__", viewkit.nav("family.html"))
                                   .replace("__DATEJS__", viewkit.DATE_JS + "\n" + viewkit.NAME_JS)
+                                  .replace("__SLAKTJS__", viewkit.SLAKT_JS)
                                   .replace("__FOLDJS__", viewkit.FOLD_JS + viewkit.OFFLINE_JS), data),
                     encoding="utf-8")
 

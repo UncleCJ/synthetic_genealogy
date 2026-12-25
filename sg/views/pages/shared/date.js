@@ -14,5 +14,5 @@ const fmtDate=s=>s?String(s).split(/;\s*/).map(one).join('; '):'';
 // vaguer than a day, where whole years say it
 function shortSpan(a,b){const d=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(fmtDate(String(x||'')).split('–')[0]);return m&&m.slice(1).map(Number)};
  const p=d(a),q=d(b);if(!p||!q)return '';const n=Math.round((Date.UTC(q[0],q[1]-1,q[2])-Date.UTC(p[0],p[1]-1,p[2]))/864e5);if(n<0)return '';
- if(n<=1)return 'barely a day';if(n<31)return n+' days';const mo=(q[0]-p[0])*12+q[1]-p[1]-(q[2]<p[2]?1:0);
- return mo<24?(mo===1?'a month':mo+' months'):''}
+ if(n<=1)return tx('barely a day');if(n<31)return tx('{n} days',{n});const mo=(q[0]-p[0])*12+q[1]-p[1]-(q[2]<p[2]?1:0);
+ return mo<24?txn(mo,'a month','{n} months'):''}

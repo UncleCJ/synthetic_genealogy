@@ -7,7 +7,7 @@ const coll=new Intl.Collator('sv');
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function color(r){if(r.kin==='self')return 'var(--anc)';if(r.kin==='unlinked')return 'var(--un)';
  if(r.kin==='spouse of relative')return 'var(--sp)';const b=(r.branch||'').split(' ')[0];return BR[b]||'var(--anc)'}
-document.getElementById('legend').innerHTML=['FF','FM','MF','MM'].map(k=>`<span style="--c:var(--${k})">${k}</span>`).join('')+'<span style="--c:var(--sp)">spouse of relative</span><span style="--c:var(--un)">unlinked</span>';
+document.getElementById('legend').innerHTML=['FF','FM','MF','MM'].map(k=>`<span style="--c:var(--${k})">${k}</span>`).join('')+`<span style="--c:var(--sp)">${tx('spouse of relative')}</span><span style="--c:var(--un)">${tx('unlinked')}</span>`;
 // series in the order the books were kept, with plain names where Riksarkivet gives none
 const SERIES=['A I','A II a','A II','B','B I','B II','C','C I','E','E I','F','F I'];
 const SNAME={'A I':'Household examinations','A II a':'Parish books','A II':'Parish books','B':'Moving in and out','B I':'Moving in','B II':'Moving out',
@@ -16,7 +16,7 @@ let cur=null;
 const $=id=>document.getElementById(id);
 let PERSON=null;   // person=<store id>: one person's citations (names are not identities)
 function chip(){const r=PERSON&&D.rows.find(x=>x.mh_id===PERSON);   // mh_id: the store id, the xref without a MyHeritage id
-$('pchip').innerHTML=PERSON?` <span class="tag" style="cursor:pointer" title="Show everyone again">${(r?r.label:PERSON).replace(/[&<>]/g,'')} ×</span>`:''}
+$('pchip').innerHTML=PERSON?` <span class="tag" style="cursor:pointer" title="${tx('Show everyone again')}">${(r?r.label:PERSON).replace(/[&<>]/g,'')} ×</span>`:''}
 // the search folds accents and spelling variants (viewkit.name_fold): Qvarnby = Kvarnby, Oscar = Oskar
 __FOLDJS__
 function filtered(){const q=fold($('q').value),k=$('kin').value,np=$('noplac').checked;
@@ -27,13 +27,13 @@ function plist(by){const pq=$('pq').value.toLowerCase();
  const names=Object.keys(by).filter(n=>!pq||n.toLowerCase().includes(pq)||n===cur).sort((a,b)=>by[b].length-by[a].length||coll.compare(a,b));
  $('plist').innerHTML=names.map(n=>{const c={};by[n].forEach(r=>c[r.tier]=(c[r.tier]||0)+1);const tot=by[n].length;const p=D.parishes[n]||{};
   return `<div class="par ${n===cur?'on':''}" data-p="${esc(n)}"><div><b>${esc(n)}</b> <small>${esc(p.code||'')}</small>
-  <div class="bar">${TIERS.filter(t=>c[t]).map(t=>`<div class="t-${t}" style="width:${100*c[t]/tot}%" title="${t}: ${c[t]}"></div>`).join('')}</div></div><span class="n">${tot}</span></div>`}).join('')||'<p class="meta">No parish matches.</p>'}
+  <div class="bar">${TIERS.filter(t=>c[t]).map(t=>`<div class="t-${t}" style="width:${100*c[t]/tot}%" title="${t}: ${c[t]}"></div>`).join('')}</div></div><span class="n">${tot}</span></div>`}).join('')||`<p class="meta">${tx('No parish matches.')}</p>`}
 $('plist').addEventListener('click',e=>{const p=e.target.closest('.par');if(p)pick(p.dataset.p===cur?null:p.dataset.p)});
 // map: one circle per parish, sized by its citations
 const map=L.map('map',{zoomControl:false,attributionControl:false});
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:15}).addTo(map);
 if(location.protocol==='file:'){const c=L.control({position:'bottomleft'});c.onAdd=()=>{const d=L.DomUtil.create('div','meta');
- d.style.cssText='background:var(--card);padding:3px 8px;border-radius:6px';d.textContent='No map tiles when opened as a file: run sg serve';return d};c.addTo(map)}
+ d.style.cssText='background:var(--card);padding:3px 8px;border-radius:6px';d.textContent=tx('No map tiles when opened as a file: run sg serve');return d};c.addTo(map)}
 const dots=L.layerGroup().addTo(map);let FITKEY='',VOL=null;
 // page position in a volume as a colour: first page blue, last red
 const pageCol=f=>`hsl(${220-200*f},70%,${45-5*Math.sin(Math.PI*f)}%)`;
@@ -51,16 +51,17 @@ function drawMap(by){dots.clearLayers();const pts=[];const acc=css('--acc')||'#2
    const fill=VOL?(lo!=null?pageCol(((lo+hi)/2)/mx):'#999'):acc;pts.push([r0.lat,r0.lon]);
    const vols=[...new Set(fr.map(r=>r.volume).filter(Boolean))];
    L.circleMarker([r0.lat,r0.lon],{radius:4+Math.sqrt(fr.length),weight:1,color:'#fff',fillColor:fill,fillOpacity:.9})
-    .bindTooltip(`<b>${esc(r0.place||r0.farm)}</b> <span style="opacity:.7">(${esc(r0.lv)})</span><br>${fr.length} citation${fr.length===1?'':'s'}`+
-     (VOL?(lo!=null?`, ${lo===hi?'p. '+lo:'pp. '+lo+'–'+hi}`:''):(vols.length?`<br>${vols.length} volume${vols.length===1?'':'s'}`:'')))
+    .bindTooltip(`<b>${esc(r0.place||r0.farm)}</b> <span style="opacity:.7">(${esc(r0.lv)})</span><br>${txn(fr.length,'{n} citation','{n} citations')}`+
+     (VOL?(lo!=null?`, ${pp(lo,hi)}`:''):(vols.length?`<br>${txn(vols.length,'{n} volume','{n} volumes')}`:'')))
     .on('click',()=>{$('q').value=r0.place||r0.farm;VOL=null;go()}).addTo(dots)});
   if(!pts.length){const p=D.parishes[cur];if(p&&p.lat!=null)pts.push([p.lat,p.lon])}
-  note=(VOL?`<b>${esc(VOL)}</b>: page <span class="grad"></span> first → last · <a href="#" id="novol">all volumes</a>`:`Farms and villages of ${esc(cur)}, sized by citations; click one to filter`)+
-   (centre?`<br>${centre} without a point of their own (at the parish only)`:'')}
+  note=(VOL?`<b>${esc(VOL)}</b>: ${tx('page {scale} first → last',{scale:'<span class="grad"></span>'})} · <a href="#" id="novol">${tx('all volumes')}</a>`:tx('Farms and villages of {name}, sized by citations; click one to filter',{name:esc(cur)}))+
+   (centre?'<br>'+tx('{n} without a point of their own (at the parish only)',{n:centre}):'')}
  $('mapnote').innerHTML=note;const nv=$('novol');if(nv)nv.onclick=e=>{e.preventDefault();VOL=null;go()};
  const key=cur+'|'+VOL+'|'+pts.map(String).join(';');
  if(key!==FITKEY&&pts.length){FITKEY=key;map.invalidateSize();map.fitBounds(pts,{padding:[18,18],maxZoom:cur?13:10})}}
-function who(r){return `<span class="who k-${r.kin.replace(/ /g,'-')}" title="${esc(r.kin)} ${esc(r.lineage||r.branch)} · ${esc(r.event)} ${esc(r.event_date)} · ${esc(r.tier)}${r.resourced?' (re-sourced)':''}"><span class="dot" style="background:${color(r)}"></span>${r.mh_id||r.person?`<a class="fam" href="family.html#p=${enc(r.mh_id||r.person)}" title="family">${esc(r.label)}</a>`:esc(r.label)}${r.row?` <span class="tag">rad ${esc(r.row)}</span>`:''}${imglink(r)}${r.url?` <a class="${/riksarkivet\.se/.test(r.url)?'':'pay'}" href="${esc(r.url)}" target="_blank" rel="noopener" title="${/riksarkivet\.se/.test(r.url)?'Riksarkivet':/myheritage/i.test(r.url)?'MyHeritage (subscription)':/arkivdigital/i.test(r.url)?'Arkiv Digital (subscription)':'the citation\'s link'}">↗</a>`:''}${r.notes?` <span class="tag note" title="${esc(r.notes)}">note</span>`:''}${r.errata?` <span class="tag note" title="${esc(r.errata)}">corrected</span>`:''}</span>`}
+function who(r){return `<span class="who k-${r.kin.replace(/ /g,'-')}" title="${esc(tx(r.kin))} ${esc(r.lineage||r.branch)} · ${esc(tx(r.event))} ${esc(r.event_date)} · ${esc(r.tier)}${r.resourced?' '+tx('(re-sourced)'):''}"><span class="dot" style="background:${color(r)}"></span>${r.mh_id||r.person?`<a class="fam" href="family.html#p=${enc(r.mh_id||r.person)}" title="${tx('family')}">${esc(r.label)}</a>`:esc(r.label)}${r.row?` <span class="tag">rad ${esc(r.row)}</span>`:''}${imglink(r)}${r.url?` <a class="${/riksarkivet\.se/.test(r.url)?'':'pay'}" href="${esc(r.url)}" target="_blank" rel="noopener" title="${/riksarkivet\.se/.test(r.url)?'Riksarkivet':/myheritage/i.test(r.url)?tx('MyHeritage (subscription)'):/arkivdigital/i.test(r.url)?tx('Arkiv Digital (subscription)'):tx('the citation\'s link')}">↗</a>`:''}${r.notes?` <span class="tag note" title="${esc(r.notes)}">${tx('note')}</span>`:''}${r.errata?` <span class="tag note" title="${esc(r.errata)}">${tx('corrected')}</span>`:''}</span>`}
+const pp=(a,b)=>a===b?tx('p. ')+a:tx('pp. ')+a+'–'+b;
 const BILD=(id,n)=>`https://sok.riksarkivet.se/bildvisning/${id}_${String(n).padStart(5,'0')}`;
 function span(r){const m=/^(\d+)-(\d+)(?: (\w+))?/.exec(r.ra_pages||'');return m?{a:+m[1],b:+m[2],unit:m[3]||'page'}:null}
 // the image a page is likely on, from its place in the page span: a guess, shown with ≈
@@ -78,7 +79,7 @@ function nolink(r){const why=r.ra_status&&r.ra_status!=='found'?r.ra_status
  :!span(r)?'no page labels at Riksarkivet, none read on the shelf'
  :+r.page>span(r).b?'page past the volume\'s last label'
  :'page outside the volume\'s known pages';
- return why?` <span class="tag nolink" title="no image link: ${esc(why)}">${esc(why)}</span>`:''}
+ return why?` <span class="tag nolink" title="${tx('no image link:')} ${esc(tx(why))}">${esc(tx(why))}</span>`:''}
 // the image a citation is known to be on: its own bildid in this series, or the
 // shelf's image for its page (Riksarkivet's label or the number on the page)
 const known=r=>r.image_no&&r.image_id===r.ra_images?+r.image_no:+r.shelf_image||0;
@@ -92,64 +93,64 @@ function strip(rows){const ra=rows.find(r=>r.ra_status==='found')||{},s=span(ra)
  const at=byImg?r=>known(r)<=n?known(r):0:r=>+r.page||0;
  const pg=rows.map(at).filter(x=>x>0);if(!pg.length)return '';const hi=Math.max(...pg),W=900,H=46;
  const lo=byImg?1:s&&s.a<=Math.min(...pg)?s.a:1,mx=byImg?n:s&&s.b>=hi?s.b:Math.max(hi,n);
- const end=byImg?`${n} images`:s&&s.b>=hi?`${mx}${s.unit==='page'?'':' ('+s.unit+')'}`:n>hi?`~${n} images`:`≥ ${hi} (highest cited)`;
+ const end=byImg?tx('{n} images',{n}):s&&s.b>=hi?`${mx}${s.unit==='page'?'':' ('+s.unit+')'}`:n>hi?'~'+tx('{n} images',{n}):`≥ ${hi} ${tx('(highest cited)')}`;
  const left=byImg?rows.filter(r=>+r.page>0&&!at(r)).length:0;
- const unit=v=>byImg?'bild '+v:'p. '+v;
+ const unit=v=>byImg?'bild '+v:tx('p. ')+v;
  const farms={};rows.forEach(r=>{const fn=r.place||r.farm,v=at(r);if(v>0&&fn){const f=farms[fn]=farms[fn]||[1e9,0];f[0]=Math.min(f[0],v);f[1]=Math.max(f[1],v)}});
  const x=p=>8+(W-16)*(p-lo)/Math.max(1,mx-lo);
  return `<svg viewBox="0 0 ${W} ${H+14*Object.keys(farms).length}" width="100%"><line x1="8" x2="${W-8}" y1="20" y2="20" stroke="var(--line)" stroke-width="6"/>
- ${rows.filter(r=>at(r)>0).map(r=>`<line x1="${x(at(r))}" x2="${x(at(r))}" y1="10" y2="30" stroke="${color(r)}" stroke-width="2"><title>${r.page?'p. '+esc(r.page)+' · ':''}${known(r)?'bild '+known(r)+': ':''}${esc(r.label)}${r.place||r.farm?' ('+esc(r.place||r.farm)+')':''}</title></line>`).join('')}
- <text x="8" y="44">${byImg?'bild 1':lo}</text><text x="${W/2}" y="44" text-anchor="middle" class="meta">${left?`${left} cited page${left===1?'':'s'} not yet matched to an image`:''}</text><text x="${W-8}" y="44" text-anchor="end">${esc(end)}</text>
- ${Object.entries(farms).sort((a,b)=>a[1][0]-b[1][0]).map(([f,[a,b]],i)=>`<rect x="${x(a)-2}" y="${50+14*i}" width="${Math.max(4,x(b)-x(a)+4)}" height="9" rx="2" fill="#7a8fa8" fill-opacity=".45"/><text x="${x(b)+6}" y="${58+14*i}">${esc(f)} ${a===b?unit(a):(byImg?'bild ':'pp. ')+a+'–'+b}</text>`).join('')}</svg>`}
+ ${rows.filter(r=>at(r)>0).map(r=>`<line x1="${x(at(r))}" x2="${x(at(r))}" y1="10" y2="30" stroke="${color(r)}" stroke-width="2"><title>${r.page?tx('p. ')+esc(r.page)+' · ':''}${known(r)?'bild '+known(r)+': ':''}${esc(r.label)}${r.place||r.farm?' ('+esc(r.place||r.farm)+')':''}</title></line>`).join('')}
+ <text x="8" y="44">${byImg?'bild 1':lo}</text><text x="${W/2}" y="44" text-anchor="middle" class="meta">${left?txn(left,'{n} cited page not yet matched to an image','{n} cited pages not yet matched to an image'):''}</text><text x="${W-8}" y="44" text-anchor="end">${esc(end)}</text>
+ ${Object.entries(farms).sort((a,b)=>a[1][0]-b[1][0]).map(([f,[a,b]],i)=>`<rect x="${x(a)-2}" y="${50+14*i}" width="${Math.max(4,x(b)-x(a)+4)}" height="9" rx="2" fill="#7a8fa8" fill-opacity=".45"/><text x="${x(b)+6}" y="${58+14*i}">${esc(f)} ${a===b?unit(a):(byImg?'bild ':tx('pp. '))+a+'–'+b}</text>`).join('')}</svg>`}
 function volhead(v,rs,yrs){const r=rs.find(x=>x.ra_code)||rs[0];
  if(!r.series||v.startsWith('—'))return `<h3>${esc(v)}</h3>`;
  const ra=rs.find(x=>x.ra_status==='found');const ry=ra?ra.ra_years:'';
  const mhy=[...new Set(rs.filter(x=>x.tier==='mh-record'&&x.years).map(x=>x.years.replace('-','–')))];
  const conf=[...new Set(rs.map(x=>x.conflict).filter(Boolean))];const vn=[...new Set(rs.map(x=>x.notes).filter(Boolean))];
- return `<h3><span class="volno">${esc(r.series)}/${esc(r.vol)}</span> · ${esc(ry||yrs.replace('-','–'))}${cur?`<a class="btn" href="#" data-vol="${esc(v)}" title="Its farms on the map beside, coloured by page">map</a>`:''}<a class="btn" href="geography.html#q=${enc(v)}&layer=record&kin=all" target="geography">geography</a></h3>
- <div class="meta">${r.ra_code?(ra&&ra.ra_viewer?`<a href="${esc(ra.ra_viewer)}" target="_blank" rel="noopener">${esc(r.ra_code)}</a> (opens the volume at Riksarkivet; code from ${esc(r.code_from)})${OFF(esc(ra.ra_images||''))}`:esc(r.ra_code)+' · '+esc(r.ra_status||'not looked up'))+(ra&&ra.ra_nad?` · <a href="${esc(ra.ra_nad)}" target="_blank" rel="noopener" title="the volume's page in Riksarkivet's catalogue (NAD)">catalogue</a>`:'')+(ra&&(ra.ra_pages||ra.ra_image_count)?` · ${ra.ra_pages?(span(ra).unit==='page'?'pp. ':span(ra).unit+' ')+esc(ra.ra_pages.split(' ')[0].replace('-','–')):''}${ra.ra_pages&&ra.ra_image_count?', ':''}${ra.ra_image_count?esc(ra.ra_image_count)+' images':''}`:''):'archive code unknown: no tidied citation or unique Wikidata match for this parish'}
- ${ra&&ra.ra_note?`<br>Riksarkivet note: <i>${esc(ra.ra_note)}</i>`:''}
- ${mhy.length&&ry&&mhy.some(y=>y!==ry)?`<br>MyHeritage label years: ${esc(mhy.join(', '))}`:''}
- ${conf.length?`<br><b style="color:var(--FM)">Check: ${esc(conf.join('; '))}</b>`:''}${vn.length?`<br>Notes: ${esc(vn.join(' | '))}`:''}</div>`}
+ return `<h3><span class="volno">${esc(r.series)}/${esc(r.vol)}</span> · ${esc(ry||yrs.replace('-','–'))}${cur?`<a class="btn" href="#" data-vol="${esc(v)}" title="${tx('Its farms on the map beside, coloured by page')}">${tx('map')}</a>`:''}<a class="btn" href="geography.html#q=${enc(v)}&layer=record&kin=all" target="geography">${tx('geography')}</a></h3>
+ <div class="meta">${r.ra_code?(ra&&ra.ra_viewer?`<a href="${esc(ra.ra_viewer)}" target="_blank" rel="noopener">${esc(r.ra_code)}</a> ${tx('(opens the volume at Riksarkivet; code from {source})',{source:esc(r.code_from)})}${OFF(esc(ra.ra_images||''))}`:esc(r.ra_code)+' · '+esc(tx(r.ra_status||'not looked up')))+(ra&&ra.ra_nad?` · <a href="${esc(ra.ra_nad)}" target="_blank" rel="noopener" title="${tx('the volume\'s page in Riksarkivet\'s catalogue (NAD)')}">${tx('catalogue')}</a>`:'')+(ra&&(ra.ra_pages||ra.ra_image_count)?` · ${ra.ra_pages?(span(ra).unit==='page'?tx('pp. '):span(ra).unit+' ')+esc(ra.ra_pages.split(' ')[0].replace('-','–')):''}${ra.ra_pages&&ra.ra_image_count?', ':''}${ra.ra_image_count?tx('{n} images',{n:esc(ra.ra_image_count)}):''}`:''):tx('archive code unknown: no tidied citation or unique Wikidata match for this parish')}
+ ${ra&&ra.ra_note?`<br>${tx('Riksarkivet note:')} <i>${esc(ra.ra_note)}</i>`:''}
+ ${mhy.length&&ry&&mhy.some(y=>y!==ry)?`<br>${tx('MyHeritage label years:')} ${esc(mhy.join(', '))}`:''}
+ ${conf.length?`<br><b style="color:var(--FM)">${tx('Check:')} ${esc(conf.join('; '))}</b>`:''}${vn.length?`<br>${tx('Notes:')} ${esc(vn.join(' | '))}`:''}</div>`}
 function volume(v,rs){const pages={};rs.forEach(r=>{const k=r.page||'';(pages[k]=pages[k]||[]).push(r)});
  const keys=Object.keys(pages).sort((a,b)=>(+a||1e9)-(+b||1e9));const yrs=(rs.find(r=>r.years)||{}).years||'';
  const fam=rs.filter(r=>['ancestor','relative','self'].includes(r.kin)).length;const people=new Set(rs.map(r=>r.person)).size;
  const table=`<table class="pages">${keys.map(k=>{const fs=[...new Set(pages[k].map(r=>r.place&&r.place!==r.farm?r.place+(r.farm?' ('+r.farm+')':''):r.farm).filter(Boolean))];const seen=new Set();
-  return `<tr><td>${k?'p. '+esc(k):(pages[k][0].image_no?'img '+esc(pages[k][0].image_no):'')}</td><td>${fs.length?`<b>${esc(fs.join(' / '))}</b><br>`:''}${pages[k].filter(r=>{const s=r.person+r.event;if(seen.has(s))return false;seen.add(s);return true}).map(who).join('')}</td></tr>`}).join('')}</table>`;
+  return `<tr><td>${k?tx('p. ')+esc(k):(pages[k][0].image_no?tx('img ')+esc(pages[k][0].image_no):'')}</td><td>${fs.length?`<b>${esc(fs.join(' / '))}</b><br>`:''}${pages[k].filter(r=>{const s=r.person+r.event;if(seen.has(s))return false;seen.add(s);return true}).map(who).join('')}</td></tr>`}).join('')}</table>`;
  const open=keys.length<=12||$('q').value;
- return `<div class="vol${v===VOL?' on':''}">${volhead(v,rs,yrs)}<div class="meta">${rs.length} citation${rs.length===1?'':'s'} of ${people} ${people===1?'person':'people'}, ${fam} of the family</div>${strip(rs)}
- <details ${open?'open':''}><summary>${keys.length} page${keys.length===1?'':'s'}</summary>${table}</details></div>`}
+ return `<div class="vol${v===VOL?' on':''}">${volhead(v,rs,yrs)}<div class="meta">${txn(rs.length,'{n} citation','{n} citations')} ${txn(people,'of {n} person','of {n} people')}, ${tx('{n} of the family',{n:fam})}</div>${strip(rs)}
+ <details ${open?'open':''}><summary>${txn(keys.length,'{n} page','{n} pages')}</summary>${table}</details></div>`}
 function render(){const rows=filtered(),by=byParish(rows);plist(by);drawMap(by);const M=$('main');
  if(!cur&&!$('q').value&&!PERSON){M.innerHTML=overview(rows,by);return}
  const sel=rows.filter(r=>!cur||r.parish===cur);
- const vols={};sel.forEach(r=>{const v=r.volume||(r.tier==='plac-only'?'— places without a citation':'— records without a volume');(vols[v]=vols[v]||[]).push(r)});
+ const vols={};sel.forEach(r=>{const v=r.volume||'— '+tx(r.tier==='plac-only'?'places without a citation':'records without a volume');(vols[v]=vols[v]||[]).push(r)});
  const yr=v=>+((vols[v].find(r=>r.years)||{}).years||'9999').slice(0,4);
  const ser=v=>{const s=(vols[v][0]||{}).series||'';const i=SERIES.indexOf(s);return v.startsWith('—')?999:i<0?500:i};
  const order=Object.keys(vols).sort((a,b)=>ser(a)-ser(b)||coll.compare(vols[a][0].parish||'',vols[b][0].parish||'')||yr(a)-yr(b)||coll.compare(a,b));
  const p=D.parishes[cur]||{};let h='',last=null;
- if(cur)h+=`<h2>${esc(cur)}<a class="btn" href="geography.html#parish=${enc(cur)}&kin=all" target="geography">geography</a> <small class="meta" style="font-weight:400">${esc(p.code||'')} ${p.qid?`<a href="https://www.wikidata.org/wiki/${p.qid}" target="_blank" rel="noopener">${p.qid}</a> ${esc(p.label)}`:''} ${esc(p.harad||'')} ${p.status?'· '+esc(p.status):''}</small></h2>`;
- else h+=`<h2>${PERSON?esc((rows[0]||{}).label||PERSON)+($('q').value?' · ':''):'Filtered: '}${$('q').value?'“'+esc($('q').value)+'”':''}</h2>`;
- h+=`<p class="meta">${Object.keys(vols).filter(v=>!v.startsWith('—')).length} volumes, ${sel.length} citations.</p>`;
+ if(cur)h+=`<h2>${esc(cur)}<a class="btn" href="geography.html#parish=${enc(cur)}&kin=all" target="geography">${tx('geography')}</a> <small class="meta" style="font-weight:400">${esc(p.code||'')} ${p.qid?`<a href="https://www.wikidata.org/wiki/${p.qid}" target="_blank" rel="noopener">${p.qid}</a> ${esc(p.label)}`:''} ${esc(p.harad||'')} ${p.status?'· '+esc(p.status):''}</small></h2>`;
+ else h+=`<h2>${PERSON?esc((rows[0]||{}).label||PERSON)+($('q').value?' · ':''):tx('Filtered:')+' '}${$('q').value?'“'+esc($('q').value)+'”':''}</h2>`;
+ h+=`<p class="meta">${tx('{v} volumes, {n} citations.',{v:Object.keys(vols).filter(v=>!v.startsWith('—')).length,n:sel.length})}</p>`;
  order.forEach(v=>{const rs=vols[v];const s=v.startsWith('—')?'—':(rs[0].series||'');const g=cur?s:s+'|'+rs[0].parish;
-  if(g!==last){last=g;h+=v.startsWith('—')?'<h4>Without a volume</h4>':`<h4>${cur?'':esc(rs[0].parish)+' · '}${esc(s)} · ${esc(rs[0].series_name||SNAME[s]||'')}</h4>`}
+  if(g!==last){last=g;h+=v.startsWith('—')?`<h4>${tx('Without a volume')}</h4>`:`<h4>${cur?'':esc(rs[0].parish)+' · '}${esc(s)} · ${esc(rs[0].series_name||tx(SNAME[s]||''))}</h4>`}
   h+=volume(v,rs)});
  M.innerHTML=h}
 function overview(rows,by){const vols=new Set(rows.filter(r=>r.volume).map(r=>r.volume));const t={};rows.forEach(r=>t[r.tier]=(t[r.tier]||0)+1);
  const coded=Object.keys(by).filter(n=>(D.parishes[n]||{}).code).length;
- return `<div class="sum"><div><b>${Object.keys(by).length}</b>parishes (${coded} with an archive code)</div><div><b>${vols.size}</b>volumes cited</div><div><b>${rows.length}</b>citations and places</div>
- <div><b>${t['ra-full']||0}</b>tidy Riksarkivet citations</div></div>
- <p class="meta">Pick a parish on the map or in the list for its volumes by series, page by page. Filter by a farm, a person or a volume to see it across every parish.</p>`+farmsAll(rows)+booksAll(rows)}
+ return `<div class="sum"><div><b>${Object.keys(by).length}</b>${tx('parishes ({n} with an archive code)',{n:coded})}</div><div><b>${vols.size}</b>${tx('volumes cited')}</div><div><b>${rows.length}</b>${tx('citations and places')}</div>
+ <div><b>${t['ra-full']||0}</b>${tx('tidy Riksarkivet citations')}</div></div>
+ <p class="meta">${tx('Pick a parish on the map or in the list for its volumes by series, page by page. Filter by a farm, a person or a volume to see it across every parish.')}</p>`+farmsAll(rows)+booksAll(rows)}
 // the volumes themselves: all there is for a tree whose citations name no farm (Arkiv Digital's)
 function booksAll(rows){const V={};rows.forEach(r=>{if(r.volume&&r.parish)(V[r.volume]=V[r.volume]||[]).push(r)});
  const ks=Object.keys(V).sort((a,b)=>V[b].length-V[a].length||coll.compare(a,b)).slice(0,80);if(!ks.length)return '';
- return `<h2>Volumes, most cited first</h2><table class="farms">${ks.map(v=>{const rs=V[v],r=rs[0],pg=[...new Set(rs.map(x=>x.page).filter(Boolean))].sort((a,b)=>a-b);
+ return `<h2>${tx('Volumes, most cited first')}</h2><table class="farms">${ks.map(v=>{const rs=V[v],r=rs[0],pg=[...new Set(rs.map(x=>x.page).filter(Boolean))].sort((a,b)=>a-b);
  const yr=(rs.find(x=>x.ra_years)||{}).ra_years||(rs.find(x=>x.years)||{}).years||'';
- return `<tr><td><b>${esc(r.series)}/${esc(r.vol)}</b>, <a href="#parish=${enc(r.parish)}" data-p="${esc(r.parish)}">${esc(r.parish)}</a></td><td class="n">${rs.length}</td><td>${esc(r.series_name||SNAME[r.series]||'')} ${esc(yr.replace('-','–'))}${pg.length?' <span class="meta">p. '+pg.slice(0,12).map(esc).join(', ')+(pg.length>12?' …':'')+'</span>':''}</td></tr>`}).join('')}</table>`}
+ return `<tr><td><b>${esc(r.series)}/${esc(r.vol)}</b>, <a href="#parish=${enc(r.parish)}" data-p="${esc(r.parish)}">${esc(r.parish)}</a></td><td class="n">${rs.length}</td><td>${esc(r.series_name||tx(SNAME[r.series]||''))} ${esc(yr.replace('-','–'))}${pg.length?' <span class="meta">'+tx('p. ')+pg.slice(0,12).map(esc).join(', ')+(pg.length>12?' …':'')+'</span>':''}</td></tr>`}).join('')}</table>`}
 function farmsAll(rows){const F={};rows.forEach(r=>{const fn=r.place||r.farm;if(!fn||!r.parish||r.cited_as)return;const k=fn+'\u0000'+r.parish;(F[k]=F[k]||[]).push(r)});
  const ks=Object.keys(F).sort((a,b)=>F[b].length-F[a].length).slice(0,80);if(!ks.length)return '';
- return `<h2>Farms and villages, most cited first</h2><table class="farms">${ks.map(k=>{const [fn,par]=k.split('\u0000');const vs={};F[k].forEach(r=>{const v=r.volume||'(no volume)';(vs[v]=vs[v]||new Set()).add(r.page)});
+ return `<h2>${tx('Farms and villages, most cited first')}</h2><table class="farms">${ks.map(k=>{const [fn,par]=k.split('\u0000');const vs={};F[k].forEach(r=>{const v=r.volume||'(no volume)';(vs[v]=vs[v]||new Set()).add(r.page)});
  const yr=v=>+((F[k].find(r=>(r.volume||'(no volume)')===v&&r.years)||{}).years||'9999').slice(0,4);
- return `<tr><td><b>${esc(fn)}</b>, <a href="#parish=${enc(par)}" data-p="${esc(par)}">${esc(par)}</a></td><td class="n">${F[k].length}</td><td>${Object.entries(vs).sort((a,b)=>yr(a[0])-yr(b[0])).map(([v,s])=>esc(v)+(([...s].filter(Boolean).length)?' p. '+[...s].filter(Boolean).sort((a,b)=>a-b).join(', '):'')).join('<br>')}</td></tr>`}).join('')}</table>`}
+ return `<tr><td><b>${esc(fn)}</b>, <a href="#parish=${enc(par)}" data-p="${esc(par)}">${esc(par)}</a></td><td class="n">${F[k].length}</td><td>${Object.entries(vs).sort((a,b)=>yr(a[0])-yr(b[0])).map(([v,s])=>esc(tx(v))+(([...s].filter(Boolean).length)?tx(' p. ')+[...s].filter(Boolean).sort((a,b)=>a-b).join(', '):'')).join('<br>')}</td></tr>`}).join('')}</table>`}
 $('main').addEventListener('click',e=>{const a=e.target.closest('a[data-p]');if(a){e.preventDefault();pick(a.dataset.p);return}
  const b=e.target.closest('a[data-vol]');if(b){e.preventDefault();VOL=VOL===b.dataset.vol?null:b.dataset.vol;const y=$('main').scrollTop;go();$('main').scrollTop=y}});
 function pick(p){cur=p;VOL=null;go();$('main').scrollTop=0}

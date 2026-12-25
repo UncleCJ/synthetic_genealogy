@@ -2,10 +2,10 @@ const D=DATA;const DARK=matchMedia('(prefers-color-scheme:dark)').matches;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const col=c=>(D.col[c]||['#8f8a80','#8f8a80'])[DARK?1:0];
 const pct=x=>(100*x).toFixed(x<0.1?1:0)+'%';
-const num=x=>x==null?'':Number(x).toLocaleString('en');
+const num=x=>x==null?'':Number(x).toLocaleString(LANG);
 // a life as ✻ born and † died, as on the family page
 const yrs=a=>a?[a[2]&&'✻ '+a[2],a[3]&&'† '+a[3]].filter(Boolean).join(' '):'';
-const who=c=>{const a=D.anc[c];return a?(esc(a[1])||'<i>unnamed</i>'):'<i>no one in the tree</i>'};
+const who=c=>{const a=D.anc[c];return a?(esc(a[1])||`<i>${tx('unnamed')}</i>`):`<i>${tx('no one in the tree')}</i>`};
 const chipc=c=>c?`<span class="chip" style="background:${col(c.slice(0,2))}"></span><span class="code">${esc(c)}</span>`:'';
 const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const PL=D.P||[],MT=D.M||[],TP=D.tp||{},RS=D.R||[],SIDE={F:'paternal',M:'maternal'};
@@ -48,7 +48,7 @@ const TH={code:'Lineage code: the path from the proband up to an ancestor, F for
  spaint:'The grandparent the copy model\'s painting has under the segment, with its probability, where the side is known and it is at least 90% sure. With no side, both readings: what the segment would be on the paternal copy, and on the maternal (? where the painting is unsure there). This is how a match nobody has placed gets an ancestor: from where their segments fall.',
  sver:'The copy model\'s verdict on that assertion, judged without it.',
  sup:'The model\'s belief, computed without this assertion, that the segment\'s copy is under its code. Against the prior (a coin toss between the codes): well above it agrees, well below it dissents.'};
-const th=(k,t,n)=>`<th class="help${n?' n':''}" title="${esc(TH[k])}">${t}</th>`;
+const th=(k,t,n)=>`<th class="help${n?' n':''}" title="${esc(TH[k])}">${tx(t)}</th>`;
 const DONORS=[...new Set([...Object.keys(D.blocks||{}),...Object.keys(D.S||{}),...Object.keys(D.G||{})])].sort((a,b)=>(b===D.first)-(a===D.first)||(!D.blocks[a])-(!D.blocks[b])||a.localeCompare(b));
 const dn=d=>(D.names||{})[d]||d;
 // ---- state in the hash
@@ -62,7 +62,7 @@ function setH(ch,push){const h=H();for(const [k,v] of Object.entries(ch)){if(v==
  if(push)location.hash='#'+h;else{history.replaceState(null,'','#'+h);render()}}
 function link(k,v){const h=H();if(v==null)h.delete(k);else h.set(k,v);return '#'+h}
 function seg(id,opts,cur,k,push,title){document.getElementById(id).innerHTML=opts.map(([v,t,dis])=>
- `<button data-v="${esc(v)}" class="${v===cur?'on':''}"${dis?' disabled':''} title="${esc(title||'')}">${esc(t)}</button>`).join('');
+ `<button data-v="${esc(v)}" class="${v===cur?'on':''}"${dis?' disabled':''} title="${esc(tx(title||''))}">${esc(tx(t))}</button>`).join('');
  document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setH(k==='d'?{d:b.dataset.v,s:null}:{[k]:b.dataset.v},push)}}
 // ---- tables with filters in the column heads, as in a spreadsheet: words (-word excludes, "a phrase"), a range, ticked values
 function terms(q){const o=[];for(const m of String(q).matchAll(/(-?)"([^"]*)"|(\S+)/g)){if(m[3]!=null){const n=m[3].length>1&&m[3][0]==='-';o.push([n,fold(n?m[3].slice(1):m[3])])}else o.push([!!m[1],fold(m[2])])}return o.filter(t=>t[1])}
@@ -86,13 +86,13 @@ function setFilter(T,k,f){const s=state(),F={...(s.f[T.key]||{})};delete f._t;fo
  if(active(f))F[k]=f;else delete F[k];for(const x in F)delete F[x]._t;T.limit=T.page;setH({f:{...s.f,[T.key]:F}})}
 function setSort(T,o){const s=state();setH({o:{...s.o,[T.key]:o}})}
 function drawTable(T,extra){const el=document.getElementById(T.id),sk=T.sort.replace(/^-/,''),desc=T.sort[0]==='-';
- const head=T.cols.map(c=>{const on=active(T.F[c.k]);return `<th class="${c.num?'n':''}${on?' fon':''}"><span class="help st" data-k="${c.k}" title="${esc(c.help||'')}">${c.t}${sk===c.k?(desc?' ▼':' ▲'):''}</span><button class="fb${on?' on':''}" data-k="${c.k}" title="Filter and sort">▾</button></th>`}).join('');
+ const head=T.cols.map(c=>{const on=active(T.F[c.k]);return `<th class="${c.num?'n':''}${on?' fon':''}"><span class="help st" data-k="${c.k}" title="${esc(c.help||'')}">${tx(c.t)}${sk===c.k?(desc?' ▼':' ▲'):''}</span><button class="fb${on?' on':''}" data-k="${c.k}" title="${tx('Filter and sort')}">▾</button></th>`}).join('');
  const rows=T.view.slice(0,T.limit).map(r=>`<tr${T.attr?T.attr(r):''}>${T.cols.map(c=>`<td class="${c.num?'n':''}">${c.html?c.html(r):esc(c.num?num(c.v(r)):c.v(r))}</td>`).join('')}</tr>`).join('');
  const on=T.cols.filter(c=>active(T.F[c.k]));
- const chips=on.map(c=>`<span class="fchip"><b>${c.t}</b> ${describe(T.F[c.k])}<a data-clear="${c.k}" title="Clear this filter">✕</a></span>`).join('')+(on.length>1?'<a data-clear="*">clear all</a>':'');
+ const chips=on.map(c=>`<span class="fchip"><b>${tx(c.t)}</b> ${describe(T.F[c.k])}<a data-clear="${c.k}" title="${tx('Clear this filter')}">✕</a></span>`).join('')+(on.length>1?`<a data-clear="*">${tx('clear all')}</a>`:'');
  const left=T.view.length-T.limit;
  el.innerHTML=(extra||'')+(chips?`<div class="bar">${chips}</div>`:'')+(T.view.length?`<div class="tw"><table class="ft"><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`+
-  (left>0?`<p class="meta">Showing ${num(T.limit)} of ${num(T.view.length)}. <a data-more="${T.page}">${num(Math.min(T.page,left))} more</a>${T.view.length<=5000?' · <a data-more="all">all</a>':''}</p>`:''):`<table class="ft"><thead><tr>${head}</tr></thead></table><p class="meta">No rows pass the filters.</p>`);
+  (left>0?`<p class="meta">${tx('Showing {k} of {n}.',{k:num(T.limit),n:num(T.view.length)})} <a data-more="${T.page}">${tx('{n} more',{n:num(Math.min(T.page,left))})}</a>${T.view.length<=5000?` · <a data-more="all">${tx('all')}</a>`:''}</p>`:''):`<table class="ft"><thead><tr>${head}</tr></thead></table><p class="meta">${tx('No rows pass the filters.')}</p>`);
  el.onclick=e=>{const t=e.target;
   if(t.classList.contains('fb'))return openPop(T,t.dataset.k,t);
   if(t.classList.contains('st')){const c=colOf(T,t.dataset.k);return setSort(T,sk===c.k?(desc?c.k:'-'+c.k):(c.num?'-':'')+c.k)}
@@ -108,16 +108,16 @@ function openPop(T,k,btn){popAt={T,k};const r=btn.getBoundingClientRect();POP.st
 function closePop(){popAt=null;POP.style.display='none'}
 const curF=()=>({...((state().f[popAt.T.key]||{})[popAt.k]||{})});
 function drawPop(first){const {T,k}=popAt,c=colOf(T,k),f=curF();
- let h=`<div class="pr"><b>${c.t}</b><span><button data-s="${c.k}">${c.num?'1→9':'A→Z'}</button> <button data-s="-${c.k}">${c.num?'9→1':'Z→A'}</button></span></div>`;
+ let h=`<div class="pr"><b>${tx(c.t)}</b><span><button data-s="${c.k}">${c.num?'1→9':'A→Z'}</button> <button data-s="-${c.k}">${c.num?'9→1':'Z→A'}</button></span></div>`;
  h+=c.num?`<div class="pr"><input data-n="lo" type="number" step="any" placeholder="min" value="${f.lo??''}"> – <input data-n="hi" type="number" step="any" placeholder="max" value="${f.hi??''}"></div>`
-  :`<div class="pr"><input data-q type="search" placeholder="words… (-word excludes)" value="${esc(f.q||'')}"></div>`;
- if(c.cat)h+=`<div class="pr"><span class="meta">Values</span><span><a data-all>all</a> · <a data-none>none</a> · <a data-inv>invert</a></span></div><div class="opts"></div>`;
- h+=`<div class="pr"><span class="meta">${c.num?'Blank rows drop out under a range.':'All words must appear; -word must not; "two words" as one.'}</span><button data-clr>Clear</button></div>`;
+  :`<div class="pr"><input data-q type="search" placeholder="${tx('words… (-word excludes)')}" value="${esc(f.q||'')}"></div>`;
+ if(c.cat)h+=`<div class="pr"><span class="meta">${tx('Values')}</span><span><a data-all>${tx('all')}</a> · <a data-none>${tx('none')}</a> · <a data-inv>${tx('invert')}</a></span></div><div class="opts"></div>`;
+ h+=`<div class="pr"><span class="meta">${tx(c.num?'Blank rows drop out under a range.':'All words must appear; -word must not; "two words" as one.')}</span><button data-clr>${tx('Clear')}</button></div>`;
  POP.innerHTML=h;if(c.cat)drawOpts();const i=POP.querySelector('input');if(i&&first)i.focus()}
 function optsOf(){const {T,k}=popAt,c=colOf(T,k),n=new Map();for(const r of T.rows)if(passes(T,T.F,r,k))for(const v of catOf(c,r))n.set(v,(n.get(v)||0)+1);
  const f=curF();for(const v of [...(f.i||[]),...(f.x||[])])if(!n.has(v))n.set(v,0);return [...n.entries()].sort((a,b)=>(a[0]==='(none)')-(b[0]==='(none)')||(c.order?c.order(a[0],b[0]):b[1]-a[1])||cmp(a[0],b[0]))}
 function drawOpts(){const {T,k}=popAt,c=colOf(T,k),f=curF(),on=v=>f.i?f.i.includes(v):!(f.x||[]).includes(v),o=optsOf();
- POP.querySelector('.opts').innerHTML=o.slice(0,400).map(([v,m])=>`<label><input type="checkbox" data-v="${esc(v)}"${on(v)?' checked':''}> ${c.lab?c.lab(v):esc(v)} <span class="meta">${num(m)}</span></label>`).join('')+(o.length>400?`<p class="meta">and ${o.length-400} more: use the words above</p>`:'')}
+ POP.querySelector('.opts').innerHTML=o.slice(0,400).map(([v,m])=>`<label><input type="checkbox" data-v="${esc(v)}"${on(v)?' checked':''}> ${c.lab?c.lab(v):esc(tx(v))} <span class="meta">${num(m)}</span></label>`).join('')+(o.length>400?`<p class="meta">${tx('and {n} more: use the words above',{n:o.length-400})}</p>`:'')}
 // typing filters once it pauses (HOLD ms) or on Enter, not on every letter
 const HOLD=400;
 function typed(now){if(!popAt)return;const {T,k}=popAt,f=curF();
@@ -154,19 +154,19 @@ function matchRows(s){const key='m|'+s.d+'|'+s.m;if(memo[key])return memo[key];c
   r.surns=[r.e&&r.e.shared_surnames,r.surn].filter(Boolean).join(' · ');
   r.clash=!!(r.path&&r.cm&&(r.cm==='F+M'||(!r.cm.startsWith(r.path.slice(0,2))&&!r.path.startsWith(r.cm))));
   r.kind=lk?(lk[0]==='confirmed'?'confirmed':lk[1].length>1?'name join, ambiguous':'name join'):r.vrel?'vendor tree only':'';return r})}
-const person=i=>{const p=TP[i]||[i,i];return `<a href="family.html#p=${encodeURIComponent(p[0])}" title="The family page on them">${esc(p[1])}</a> <span class="meta">${esc(yrs(p))}</span>`};
-function treeHtml(r){if(!r.kind)return '';const k=`<span class="k ${r.kind==='confirmed'?'confirmed':r.kind==='vendor tree only'?'vendor':''}" title="${esc(KIND[r.kind])}"></span>`;
- if(r.kind==='vendor tree only')return k+`<span class="meta">${esc(r.plat.split(' ')[0])} tree:</span> ${esc(r.vrel)}`;
- const ps=r.link[1];return k+(ps.length>1?`<span class="meta">${ps.length} candidates:</span> `+ps.slice(0,3).map(person).join(', '):person(ps[0])+(r.rel?` · ${esc(r.rel)}`:''))}
+const person=i=>{const p=TP[i]||[i,i];return `<a href="family.html#p=${encodeURIComponent(p[0])}" title="${tx('The family page on them')}">${esc(p[1])}</a> <span class="meta">${esc(yrs(p))}</span>`};
+function treeHtml(r){if(!r.kind)return '';const k=`<span class="k ${r.kind==='confirmed'?'confirmed':r.kind==='vendor tree only'?'vendor':''}" title="${esc(tx(KIND[r.kind]))}"></span>`;
+ if(r.kind==='vendor tree only')return k+`<span class="meta">${tx('{vendor} tree:',{vendor:esc(r.plat.split(' ')[0])})}</span> ${esc(r.vrel)}`;
+ const ps=r.link[1];return k+(ps.length>1?`<span class="meta">${tx('{n} candidates:',{n:ps.length})}</span> `+ps.slice(0,3).map(person).join(', '):person(ps[0])+(r.rel?` · ${esc(r.rel)}`:''))}
 const treeTxt=r=>r.kind?[r.kind,...(r.link?r.link[1].map(i=>(TP[i]||[0,i])[1]):[]),r.rel,r.vrel].join(' '):'';
-const verHtml=r=>r.ver?[['agrees','✓'],['unclear','?'],['dissents','✗']].filter(([k])=>r.ver[k]).map(([k,g])=>`<span class="${k==='dissents'?'bad':''}" title="${r.ver[k]} ${VER[k]}">${r.ver[k]}${g}</span>`).join(' '):'';
+const verHtml=r=>r.ver?[['agrees','✓'],['unclear','?'],['dissents','✗']].filter(([k])=>r.ver[k]).map(([k,g])=>`<span class="${k==='dissents'?'bad':''}" title="${r.ver[k]} ${tx(VER[k])}">${r.ver[k]}${g}</span>`).join(' '):'';
 const MT_=mkTable('matches','m',[
  {k:'name',t:'Match',v:r=>r.name,help:TH.match},
  {k:'tree',t:'In the tree',v:r=>r.kind?KR[r.kind]:null,txt:treeTxt,html:treeHtml,cat:r=>r.kind,order:(a,b)=>(KR[a]??9)-(KR[b]??9),help:TH.tree},
  {k:'path',t:'Path',v:r=>r.path||null,html:r=>chipc(r.path),cat:r=>r.path.slice(0,2),order:(a,b)=>a.localeCompare(b),help:TH.path},
  {k:'place',t:'Placed',v:r=>r.place||null,html:r=>chipc(r.place)+(r.split&&r.split.includes('·')?` <span class="meta">${esc(r.split)}</span>`:''),cat:r=>r.place,order:(a,b)=>a.localeCompare(b),help:TH.place},
  {k:'paint',t:'Painting puts',v:r=>r.cm||null,txt:r=>r.cm+(r.clash?' ≠ tree':''),
-  html:r=>chipc(r.cm)+(r.csplit&&r.csplit.includes('·')?` <span class="meta">${esc(r.csplit)}</span>`:'')+(r.clash?' <span class="bad" title="The tree\'s path names another grandparent">≠ tree</span>':''),
+  html:r=>chipc(r.cm)+(r.csplit&&r.csplit.includes('·')?` <span class="meta">${esc(r.csplit)}</span>`:'')+(r.clash?' <span class="bad" title="'+tx('The tree\'s path names another grandparent')+'">'+tx('≠ tree')+'</span>':''),
   cat:r=>[r.cm,r.clash?'≠ tree':''],order:(a,b)=>(a==='≠ tree')-(b==='≠ tree')||a.localeCompare(b),help:TH.paint},
  {k:'ver',t:'Verdicts',v:r=>r.ver?VR[r.ver.worst]:null,txt:r=>r.ver?r.ver.worst:'',html:verHtml,cat:r=>r.ver?r.ver.worst:'',order:(a,b)=>VR[a]-VR[b],help:TH.ver},
  {k:'shared',t:'cM',num:1,v:r=>r.shared,help:TH.shared},
@@ -176,11 +176,11 @@ const MT_=mkTable('matches','m',[
  {k:'plat',t:'Platform',v:r=>r.plat,cat:r=>r.plat,help:TH.plat},
  {k:'vendor',t:'Vendor says',v:r=>[r.bucket,r.range].filter(Boolean).join(' · ')||null,txt:r=>[r.bucket,r.range,r.vrel].join(' '),
   html:r=>[r.bucket&&esc(r.bucket),r.range&&`<span class="meta">${esc(r.range)}</span>`].filter(Boolean).join(' · '),cat:r=>r.bucket,help:TH.vendor},
- {k:'tsize',t:'Their tree',num:1,v:r=>r.e?r.e.tree_size??null:null,html:r=>{const e=r.e;if(!e)return '';const n=e.tree_size!=null?num(e.tree_size):e.has_tree===false?'none':e.has_tree?'yes':'';
-  return n+(e.tree_url?` <a href="${esc(e.tree_url)}" target="_blank" rel="noopener" title="Their tree at the vendor">↗</a>`:'')},help:TH.tsize},
+ {k:'tsize',t:'Their tree',num:1,v:r=>r.e?r.e.tree_size??null:null,html:r=>{const e=r.e;if(!e)return '';const n=e.tree_size!=null?num(e.tree_size):e.has_tree===false?tx('none'):e.has_tree?tx('yes'):'';
+  return n+(e.tree_url?` <a href="${esc(e.tree_url)}" target="_blank" rel="noopener" title="${tx('Their tree at the vendor')}">↗</a>`:'')},help:TH.tsize},
  {k:'seen',t:'Matched',v:r=>r.e?r.e.match_date||null:null,cat:r=>r.e&&r.e.match_date?r.e.match_date.slice(0,4):'',order:(a,b)=>b.localeCompare(a),help:TH.seen},
  {k:'surn',t:'Surnames',v:r=>r.surns||null,html:r=>r.surns?`<span class="trunc" title="${esc(r.surns)}">${r.e&&r.e.shared_surnames?`<b>${esc(r.e.shared_surnames)}</b>`+(r.surn?' · ':''):''}${esc(r.surn)}</span>`:'',help:TH.surn},
- {k:'from',t:'From',v:r=>r.from,html:r=>`<span class="meta">${r.from}</span>`,cat:r=>r.from,help:TH.from}],'-shared',100);
+ {k:'from',t:'From',v:r=>r.from,html:r=>`<span class="meta">${tx(r.from)}</span>`,cat:r=>r.from,help:TH.from}],'-shared',100);
 MT_.attr=r=>` data-m="${r.mi}" class="${r.kind&&r.kind!=='vendor tree only'?'lk':''}${state().sel.includes(r.mi)?' on':''}"`;
 MT_.row=(mi,e)=>{const s=state();let sel=s.sel;if(e.metaKey||e.ctrlKey||e.shiftKey)sel=sel.includes(mi)?sel.filter(x=>x!==mi):[...sel,mi];else sel=sel.length===1&&sel[0]===mi?[]:[mi];SEGS.limit=SEGS.page;setH({s:sel.join(',')})};
 MT_.hover=mi=>{for(const b of document.querySelectorAll('#chroms b.hl'))b.classList.remove('hl');if(mi!=null)for(const b of document.querySelectorAll(`#chroms b[data-m="${mi}"]`))b.classList.add('hl')};
@@ -190,14 +190,14 @@ MT_.toggle=q=>{const [k,f]=QUICK[q];setFilter(MT_,k,JSON.stringify(MT_.F[k]||{})
 function mkTable(id,key,cols,sort0,page){return {id,key,cols,sort0,page,limit:page,rows:[],view:[],F:{},sort:sort0}}
 // a card per selected match: what the match list says (grouped as kits.ENTRY), and what we have
 const GROUPS={match:'The match',dna:'Shared DNA',person:'The person',contact:'Contact',tree:'Their tree'};
-function fval(f,v){if(typeof v==='boolean')return v?'yes':'no';if(/_url$/.test(f))return `<a href="${esc(v)}" target="_blank" rel="noopener">open ↗</a>`;
+function fval(f,v){if(typeof v==='boolean')return tx(v?'yes':'no');if(/_url$/.test(f))return `<a href="${esc(v)}" target="_blank" rel="noopener">${tx('open')} ↗</a>`;
  if(f==='email')return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;return esc(typeof v==='number'?num(v):v)}
-function card(r,mi){const m=MT[mi];if(!r)return `<div class="card"><h3>${esc(m[2])}</h3><p class="meta">Not a match of ${esc(dn(state().d))}.</p></div>`;
+function card(r,mi){const m=MT[mi];if(!r)return `<div class="card"><h3>${esc(m[2])}</h3><p class="meta">${tx('Not a match of {name}.',{name:esc(dn(state().d))})}</p></div>`;
  const e=r.e,h=[`<h3>${esc(r.name)} <span class="meta">${esc(r.plat)}</span></h3>`];
- h.push(`<p class="meta">${e?`Match list: ${esc(e.sources)}${e.list_date?' ('+esc(e.list_date)+')':''}.`:'No match-list entry: known from segments only.'} ${r.nseg?`${r.nseg} segment${r.nseg>1?'s':''} exported.`:'No segments exported: nothing to draw.'}</p>`);
- if(e){let g='';const dl=[];for(const [f,lab,grp,help] of D.EF||[]){if(e[f]==null||e[f]==='')continue;if(grp!==g){dl.push(`<div class="g">${GROUPS[grp]||grp}</div>`);g=grp}
-   dl.push(`<dt title="${esc(help)}">${esc(lab)}</dt><dd>${fval(f,e[f])}</dd>`)}
-  if(r.surn)dl.push(`<dt>Ancestral surnames</dt><dd>${esc(r.surn)}</dd>`);h.push(`<dl>${dl.join('')}</dl>`)}
+ h.push(`<p class="meta">${e?`${tx('Match list:')} ${esc(e.sources)}${e.list_date?' ('+esc(e.list_date)+')':''}.`:tx('No match-list entry: known from segments only.')} ${r.nseg?txn(r.nseg,'{n} segment exported.','{n} segments exported.'):tx('No segments exported: nothing to draw.')}</p>`);
+ if(e){let g='';const dl=[];for(const [f,lab,grp,help] of D.EF||[]){if(e[f]==null||e[f]==='')continue;if(grp!==g){dl.push(`<div class="g">${tx(GROUPS[grp]||grp)}</div>`);g=grp}
+   dl.push(`<dt title="${esc(help)}">${esc(tx(lab))}</dt><dd>${fval(f,e[f])}</dd>`)}
+  if(r.surn)dl.push(`<dt>${tx('Ancestral surnames')}</dt><dd>${esc(r.surn)}</dd>`);h.push(`<dl>${dl.join('')}</dl>`)}
  return `<div class="card">${h.join('')}</div>`}
 // ---- the segment list: the segments of the matches the list shows (or of the selected ones)
 const SEGS=mkTable('segs','g',[
@@ -205,25 +205,25 @@ const SEGS=mkTable('segs','g',[
  {k:'chr',t:'Chr',v:r=>+r.chrom||23,txt:r=>r.chrom,html:r=>esc(r.chrom),cat:r=>r.chrom,order:(a,b)=>(+a||23)-(+b||23),help:TH.chr},
  {k:'s',t:'Start Mb',num:1,v:r=>r.s,help:TH.mb},{k:'e',t:'End Mb',num:1,v:r=>r.e,help:TH.mb},
  {k:'cM',t:'cM',num:1,v:r=>r.cM,help:TH.cm},
- {k:'side',t:'Side',v:r=>r.par||null,html:r=>r.par?chipc(r.par)+`<span class="meta">${SIDE[r.par]||''}</span>`:'',cat:r=>r.par,lab:v=>esc(SIDE[v]?v+' '+SIDE[v]:v),help:TH.side},
+ {k:'side',t:'Side',v:r=>r.par||null,html:r=>r.par?chipc(r.par)+`<span class="meta">${tx(SIDE[r.par]||'')}</span>`:'',cat:r=>r.par,lab:v=>esc(SIDE[v]?v+' '+tx(SIDE[v]):tx(v)),help:TH.side},
  {k:'gp',t:'Grandparent',v:r=>r.gp||null,html:r=>chipc(r.gp),cat:r=>r.gp,order:(a,b)=>a.localeCompare(b),help:TH.gp},
  {k:'why',t:'No side, because',v:r=>r.why||null,html:r=>`<span class="meta">${esc(r.why)}</span>`,cat:r=>r.why,help:TH.why},
  {k:'paint',t:'Painting says',v:r=>r.cm||(r.iff||r.ifm?'~'+r.iff+r.ifm:null),txt:r=>[r.cm,r.iff,r.ifm].join(' '),
   html:r=>r.cm?chipc(r.cm)+(r.cmp!=null?` <span class="meta">${r.cmp.toFixed(2)}</span>`:''):r.iff||r.ifm?`<span class="meta">F:</span> ${r.iff?chipc(r.iff):'?'} <span class="meta">M:</span> ${r.ifm?chipc(r.ifm):'?'}`:'',
   cat:r=>r.cm||(r.iff||r.ifm?`${r.iff||'?'} or ${r.ifm||'?'}`:''),order:(a,b)=>a.length-b.length||a.localeCompare(b),help:TH.spaint},
  {k:'as',t:'Asserted',v:r=>r.v?r.v.code:null,txt:r=>r.vl.map(v=>v.code+' '+v.src).join(' '),html:r=>r.vl.map(v=>chipc(v.code)+` <span class="meta">${esc(v.src)}</span>`).join('<br>'),cat:r=>r.vl.map(v=>v.code.slice(0,2)),order:(a,b)=>a.localeCompare(b),help:TH.as},
- {k:'sver',t:'Verdict',v:r=>r.v?VR[r.v.ver]:null,html:r=>r.vl.map(v=>`<span class="${v.ver==='dissents'?'bad':''}">${esc(v.ver)}</span>`).join('<br>'),cat:r=>r.vl.map(v=>v.ver),order:(a,b)=>VR[a]-VR[b],help:TH.sver},
+ {k:'sver',t:'Verdict',v:r=>r.v?VR[r.v.ver]:null,html:r=>r.vl.map(v=>`<span class="${v.ver==='dissents'?'bad':''}">${esc(tx(v.ver))}</span>`).join('<br>'),cat:r=>r.vl.map(v=>v.ver),order:(a,b)=>VR[a]-VR[b],help:TH.sver},
  {k:'sup',t:'Support',num:1,v:r=>r.v?r.v.sup:null,html:r=>r.vl.map(v=>`<span class="${v.ver==='dissents'?'bad':''}">${v.sup.toFixed(2)}</span>`).join('<br>'),help:TH.sup}],'chr',200);
 SEGS.attr=r=>` data-m="${r.mi}"`;SEGS.row=(mi,e)=>MT_.row(mi,e);SEGS.hover=MT_.hover;
 // ---- painting helpers
 function render(){const tip=document.getElementById('tip');tip.style.display='none';
- if(!DONORS.length){document.querySelector('main').innerHTML=`<section><h2>Nothing to show</h2><p>${esc(D.none||'No segment lists and no painting.')}</p></section>`;return}
+ if(!DONORS.length){document.querySelector('main').innerHTML=`<section><h2>${tx('Nothing to show')}</h2><p>${esc(tx(D.none||'No segment lists and no painting.'))}</p></section>`;return}
  const s=state();navFocus({code:s.c});const P=D.blocks[s.d],bl=P&&s.m?P[s.m][s.l]:null,L=+s.l,prior=1/2**(L-1),why=(D.donors||{})[s.d];
  seg('donors',DONORS.map(d=>[d,dn(d)]),s.d,'d',true,'The donor in focus');
  seg('levels',P?[['2','grandparents',!P[s.m]['2']],['3','great-grandparents',!P[s.m]['3']]]:[],s.l,'l',false,'How far back the codes go');
  // single donor always applies; the siblings model only with phased full siblings, and is then the default
  seg('models',P?['single','siblings'].map(m=>[m,m==='siblings'?'siblings model':'single donor',!s.ms.includes(m)]):[],s.m,'m',false,'Which copy model painted the blocks: this donor alone, or the siblings modelled together through their shared phasing (needs raw kits for full siblings; preferred when there)');
- const F=document.getElementById('focus');F.innerHTML=P&&s.c?`<span class="chip" style="background:${col(s.c)}"></span><span class="code">${s.c}</span> ${who(s.c)} <span class="meta">${esc(yrs(D.anc[s.c]))}</span><a title="Show every ancestor">✕</a>`:'';
+ const F=document.getElementById('focus');F.innerHTML=P&&s.c?`<span class="chip" style="background:${col(s.c)}"></span><span class="code">${s.c}</span> ${who(s.c)} <span class="meta">${esc(yrs(D.anc[s.c]))}</span><a title="${tx('Show every ancestor')}">✕</a>`:'';
  if(P&&s.c)F.querySelector('a').onclick=()=>setH({c:null},true);
  // the match list
  MT_.rows=matchRows(s);compute(MT_,s);
@@ -231,19 +231,19 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
  const byP={};for(const r of R)byP[r.plat]=(byP[r.plat]||0)+1;
  const qOn=q=>JSON.stringify(MT_.F[QUICK[q][0]]||{})===JSON.stringify(QUICK[q][1]);
  MT_.limit=Math.max(MT_.limit,0);
- drawTable(MT_,`<h2>Matches of ${esc(dn(s.d))} <span class="meta">${Object.entries(byP).map(([p,n])=>`${num(n)} on ${esc(p)}`).join(', ')}</span></h2>`+
-  `<div class="bar"><button class="tog${qOn('tree')?' on':''}" data-tog="tree" title="Only matches the tree links to a person (by hand or by name)">In the tree: ${num(nl)} confirmed, ${num(nn)} by name</button>`+
-  (nd?`<button class="tog${qOn('dis')?' on':''}" data-tog="dis" title="Only matches with an assertion the copy model dissents from: the work to do">${num(nd)} with dissents</button>`:'')+
-  `<span class="meta">${num(MT_.view.length)} listed${MT_.view.length<R.length?` of ${num(R.length)}`:''}</span>`+
-  (s.sel.length?`<span class="fchip">${s.sel.length} selected <a data-sel title="Let go of the selection">✕</a></span>`:'')+`</div>`);
- if(s.sel.length){const byMi=new Map(R.map(r=>[r.mi,r]));document.getElementById('matches').insertAdjacentHTML('beforeend',`<div class="cards">${s.sel.slice(0,4).map(mi=>card(byMi.get(mi),mi)).join('')}</div>`+(s.sel.length>4?`<p class="meta">and ${s.sel.length-4} more selected</p>`:''))}
+ drawTable(MT_,`<h2>${tx('Matches of {name}',{name:esc(dn(s.d))})} <span class="meta">${Object.entries(byP).map(([p,n])=>tx('{n} on {platform}',{n:num(n),platform:esc(p)})).join(', ')}</span></h2>`+
+  `<div class="bar"><button class="tog${qOn('tree')?' on':''}" data-tog="tree" title="${tx('Only matches the tree links to a person (by hand or by name)')}">${tx('In the tree: {a} confirmed, {b} by name',{a:num(nl),b:num(nn)})}</button>`+
+  (nd?`<button class="tog${qOn('dis')?' on':''}" data-tog="dis" title="${tx('Only matches with an assertion the copy model dissents from: the work to do')}">${tx('{n} with dissents',{n:num(nd)})}</button>`:'')+
+  `<span class="meta">${tx(MT_.view.length<R.length?'{k} listed of {n}':'{k} listed',{k:num(MT_.view.length),n:num(R.length)})}</span>`+
+  (s.sel.length?`<span class="fchip">${tx('{n} selected',{n:s.sel.length})} <a data-sel title="${tx('Let go of the selection')}">✕</a></span>`:'')+`</div>`);
+ if(s.sel.length){const byMi=new Map(R.map(r=>[r.mi,r]));document.getElementById('matches').insertAdjacentHTML('beforeend',`<div class="cards">${s.sel.slice(0,4).map(mi=>card(byMi.get(mi),mi)).join('')}</div>`+(s.sel.length>4?`<p class="meta">${tx('and {n} more selected',{n:s.sel.length-4})}</p>`:''))}
  const ms=document.querySelector('#matches [data-sel]');if(ms)ms.onclick=e=>{e.stopPropagation();setH({s:null})};
  // the segments of the matches shown (or selected)
  const sel=new Set(s.sel.length?s.sel:MT_.view.slice(0,MT_.limit).map(r=>r.mi)),G=(D.G||{})[s.d]||[],vs=verdicts(s);
  SEGS.rows=[];G.forEach((g,i)=>{if(sel.has(g[0]))SEGS.rows.push({i,mi:g[0],name:MT[g[0]][2],chrom:g[1],a:g[2],b:g[3],s:g[4],e:g[5],cM:g[6],par:g[7],gp:g[8],why:RS[g[9]]||'',cm:g[10]||'',cmp:g[11],iff:g[12]||'',ifm:g[13]||'',vl:vs.seg.get(i)||[],v:(vs.seg.get(i)||[])[0]})});
  compute(SEGS,s);
- const whose=s.sel.length?`the ${s.sel.length} selected match${s.sel.length>1?'es':''}`:`the ${num(sel.size)} match${sel.size===1?'':'es'} listed above`;
- drawTable(SEGS,`<h2>Segments <span class="meta">of ${whose}: ${num(SEGS.view.length)}${SEGS.view.length<SEGS.rows.length?` of ${num(SEGS.rows.length)}`:''}; the filters here narrow the drawing too</span></h2>`);
+ const whose=s.sel.length?txn(s.sel.length,'the {n} selected match','the {n} selected matches'):tx(sel.size===1?'the {n} match listed above':'the {n} matches listed above',{n:num(sel.size)});
+ drawTable(SEGS,`<h2>${tx('Segments')} <span class="meta">${tx('of {what}:',{what:whose})} ${SEGS.view.length<SEGS.rows.length?tx('{k} of {n}',{k:num(SEGS.view.length),n:num(SEGS.rows.length)}):num(SEGS.view.length)}; ${tx('the filters here narrow the drawing too')}</span></h2>`);
  // chromosomes
  const chroms=Object.keys(D.lengths).sort((a,b)=>(+a||99)-(+b||99)),mx=Math.max(...Object.values(D.lengths));
  const held=code=>!s.c||code.startsWith(s.c)||s.c.startsWith(code);
@@ -262,21 +262,21 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
    h+=`<b data-g="${g.i}" data-m="${g.mi}" class="${g.v&&g.v.ver==='dissents'?'dis':''}" style="top:${k*5}px;left:${100*g.a/len}%;width:${100*(g.b-g.a)/len}%;background:${scol(g)};opacity:${g.par||g.gp?1:0.7}"></b>`}
   return ends.length?`<div class="ln${sd==='?'?' unk':''}" style="width:${w}%;height:${ends.length*5}px">${h}</div>`:''};
  const SG=new Map(SEGS.rows.map(r=>[r.i,r]));
- document.getElementById('chroms').innerHTML=`<h2>Chromosomes <span class="meta">${P?'paternal copy':'paternal side'} and its segments, then the maternal, then segments with no side (dashed); width by <span class="help" title="${esc(TH.cm)}">cM</span>; the segments listed below${SEGS.view.length>DRAW.length?` (the first ${num(DRAW.length)})`:''}</span> <span class="seg" style="margin-left:6px"><button data-fold="all" title="Stack every chromosome's segments, one row per overlap">Unfold all</button><button data-fold="" title="Each side's segments on one thin line">Fold all</button></span></h2>`+
+ document.getElementById('chroms').innerHTML=`<h2>${tx('Chromosomes')} <span class="meta">${tx(P?'paternal copy and its segments, then the maternal, then segments with no side (dashed); width by {cM}; the segments listed below':'paternal side and its segments, then the maternal, then segments with no side (dashed); width by {cM}; the segments listed below',{cM:`<span class="help" title="${esc(TH.cm)}">cM</span>`})}${SEGS.view.length>DRAW.length?' '+tx('(the first {n})',{n:num(DRAW.length)}):''}</span> <span class="seg" style="margin-left:6px"><button data-fold="all" title="${tx('Stack every chromosome\'s segments, one row per overlap')}">${tx('Unfold all')}</button><button data-fold="" title="${tx('Each side\'s segments on one thin line')}">${tx('Fold all')}</button></span></h2>`+
   (P?'':`<p class="meta">No painting for ${esc(dn(s.d))}: ${esc(why||'the copy model has no blocks for them')}. The copies are drawn bare.</p>`)+chroms.map(ch=>{
   const w=100*D.lengths[ch]/mx,len=D.lengths[ch];
   const track=sd=>`<div class="tr" style="width:${w}%">`+(bl||[]).map((b,i)=>b[0]===ch&&b[1]===sd?`<i data-i="${i}" style="left:${100*b[2]/len}%;width:${Math.max(0.3,100*(b[3]-b[2])/len)}%;background:${col(b[6])};opacity:${op(b[7],b[6])}"></i>`:'').join('')+'</div>'+lane(ch,sd,len,w);
-  return `<div class="cr"><span><button class="fold" data-fold-ch="${ch}" title="${unf.has(ch)?'Fold: one line per side':'Unfold: stack the segments, one row per overlap'}">${unf.has(ch)?'▾':'▸'}</button>${ch}</span><div>${track('F')}${track('M')}${lane(ch,'?',len,w)}</div></div>`}).join('')+
+  return `<div class="cr"><span><button class="fold" data-fold-ch="${ch}" title="${tx(unf.has(ch)?'Fold: one line per side':'Unfold: stack the segments, one row per overlap')}">${unf.has(ch)?'▾':'▸'}</button>${ch}</span><div>${track('F')}${track('M')}${lane(ch,'?',len,w)}</div></div>`}).join('')+
   `<p class="legend"><span>A segment takes its grandparent's colour where placement has one, its parent's where it has only the side; with no side, the colour of its match's tree path (in the no-side lane: the tree says so, not placement); grey: neither. Red outline: an assertion the model dissents from.</span>${P?'<span>A block fades from its prior (unsure) to sure.</span>':''}<span>Click a segment to select its match.</span></p>`;
  // the painting's key: counts per code
  const C=document.getElementById('counts');
- if(!P){C.innerHTML=`<h2>Painting</h2><p class="meta">None for ${esc(dn(s.d))}: ${esc(why||'no copy-model blocks')}.</p>`}
+ if(!P){C.innerHTML=`<h2>${tx('Painting')}</h2><p class="meta">None for ${esc(dn(s.d))}: ${esc(why||'no copy-model blocks')}.</p>`}
  else{const V=D.verdicts.filter(v=>v[0]===s.d&&v[1]===s.m).map(v=>({code:v[6],ver:v[8]}));
   const tot={F:0,M:0},by={};for(const b of bl){const w=b[3]-b[2];tot[b[1]]+=w;const o=by[b[6]]??={cm:0,sure:0};o.cm+=w;if(b[7]>=D.sure)o.sure+=w}
   const codes=Object.keys(D.col).filter(c=>c.length===L).sort();
-  C.innerHTML=`<h2>Painting: ${esc(dn(s.d))}'s share of each copy by ${L===2?'grandparent':'great-grandparent'} (${s.m==='siblings'?'siblings model':'single donor'})</h2><table><tr>${th('code','Code')}${th('anc','Ancestor')}${th('bar','Share of the copy')}${th('share','Share',1)}${th('sure','Sure',1)}${th('agree','Assertions agree',1)}${th('conf','dissent',1)}</tr>`+
+  C.innerHTML=`<h2>${tx(L===2?'Painting: {whose} share of each copy by grandparent':'Painting: {whose} share of each copy by great-grandparent',{whose:esc(ofName(dn(s.d)))})} (${tx(s.m==='siblings'?'siblings model':'single donor')})</h2><table><tr>${th('code','Code')}${th('anc','Ancestor')}${th('bar','Share of the copy')}${th('share','Share',1)}${th('sure','Sure',1)}${th('agree','Assertions agree',1)}${th('conf','dissent',1)}</tr>`+
   codes.map(c=>{const o=by[c]||{cm:0,sure:0},t=tot[c[0]]||1,a=D.anc[c],vs=V.filter(v=>v.code.startsWith(c)),ag=vs.filter(v=>v.ver==='agrees').length,cf=vs.filter(v=>v.ver==='dissents').length;
-   return `<tr${s.c&&c.startsWith(s.c)?' class="on"':''}><td><span class="chip" style="background:${col(c)}"></span><a class="code" href="${link('c',c)}" title="Hold out this ancestor">${c}</a></td><td>${a?`<a href="family.html#p=${encodeURIComponent(a[0])}">${who(c)}</a> <span class="meta">${esc(yrs(a))}</span>`:who(c)}</td>`+
+   return `<tr${s.c&&c.startsWith(s.c)?' class="on"':''}><td><span class="chip" style="background:${col(c)}"></span><a class="code" href="${link('c',c)}" title="${tx('Hold out this ancestor')}">${c}</a></td><td>${a?`<a href="family.html#p=${encodeURIComponent(a[0])}">${who(c)}</a> <span class="meta">${esc(yrs(a))}</span>`:who(c)}</td>`+
     `<td><div class="share" title="Expected ${pct(prior)}"><i style="width:${100*o.cm/t}%;background:${col(c)}"></i><b style="left:${100*prior}%"></b></div></td>`+
     `<td class="n">${pct(o.cm/t)}</td><td class="n">${pct(o.sure/t)}</td><td class="n">${ag}</td><td class="n${cf?' bad':''}">${cf}</td></tr>`}).join('')+'</table>'+
   `<p class="legend"><span>Bar: the code's share of its copy; tick: the expected ${pct(prior)}.</span></p>`}

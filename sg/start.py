@@ -34,6 +34,7 @@ from sg import check, pipeline, report
 from sg.common import config
 from sg.readers import intake
 from sg.readers.intake import Answers, Item, Person
+from sg.views import viewkit
 
 Lang = Literal["sv", "en"]
 TEXTS: dict[str, dict[str, str]] = tomllib.loads(
@@ -93,11 +94,13 @@ class Silent(Talk):
 
 
 def language() -> Lang:
-    """Swedish when the computer is set to it, else English."""
+    """The first of Swedish and English in the computer's list, else English:
+    the pages' rule too (views/pages/shared/texts.js)."""
     said = next((v for k in ("LC_ALL", "LC_MESSAGES", "LANG") if (v := os.environ.get(k))), "")
     if sys.platform == "darwin":               # Terminal's LANG follows the region, not the language
         done = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True, text=True)
-        said = next(iter(re.findall(r"[A-Za-z]{2,}", done.stdout)), said)
+        listed = re.findall(r"[A-Za-z]{2,}(?:-\w+)*", done.stdout)
+        said = next((x for x in listed if x.split("-")[0].lower() in ("sv", "en")), listed[0] if listed else said)
     elif os.name == "nt":
         said = locale.getlocale()[0] or said    # "Swedish_Sweden" or "sv_SE"
     return "sv" if said.casefold().startswith(("sv", "swedish")) else "en"
@@ -568,13 +571,16 @@ def promise(t: Talk, folder: Path) -> None:
     have = check.look(folder).having("wired")
     given = check.views(check.steps(have))
     t.say("can_see")
+    def shown(title: str) -> str:                          # as the pages' menu says it
+        return viewkit.TEXTS["shared"][title] if t.lang == "sv" else title
+
     for title, (_, page) in given.items():
-        t.line(f"  {title:10} {t.text('view_' + page.removesuffix('.html'))}")
+        t.line(f"  {shown(title):11} {t.text('view_' + page.removesuffix('.html'))}")
     others = {title: step for title, (step, _) in check.views(pipeline.NEEDS).items() if title not in given}
     if others:
         t.say("cannot_see")
     for title, step in others.items():
-        t.line(f"  {title:10} " + "; ".join(t.text(NEED_TEXT[k]) for k in pipeline.NEEDS[step] if k not in have))
+        t.line(f"  {shown(title):11} " + "; ".join(t.text(NEED_TEXT[k]) for k in pipeline.NEEDS[step] if k not in have))
 
 
 def build(t: Talk, folder: Path, new_files: bool) -> None:

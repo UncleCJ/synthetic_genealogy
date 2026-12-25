@@ -3,7 +3,8 @@ What every view page shares: the nav row between the views, the data
 embedding (gzipped JSON the page unpacks), and the JS used on several
 pages: GEDCOM dates shortened (DATE_JS), names drawn (NAME_JS), search
 folding of Swedish spellings (FOLD_JS, with name_fold its tested Python
-reference), and the offline-copy links (OFFLINE_JS).
+reference), the offline-copy links (OFFLINE_JS), and the page's language
+(texts.js in the nav row, its Swedish texts from pages/texts.toml).
 
 Each page's nav row ends with a link to the code that wrote it, at the
 version that made it (source_link).
@@ -15,6 +16,7 @@ import base64
 import gzip
 import json
 import re
+import tomllib
 import unicodedata
 from pathlib import Path
 
@@ -77,6 +79,7 @@ NAV_CSS = ("nav.views{display:flex;gap:2px;margin-right:6px}nav.views a{padding:
            "border-radius:6px;text-decoration:none;color:var(--fg);background:var(--card);font-size:13px}"
            "nav.views a.on{background:var(--sel);font-weight:600}nav.views a:hover{border-color:var(--mut)}"
            "nav.views a.home{color:var(--mut)}"
+           "nav.views button.lang{font:inherit;font-size:12px;border:none;background:none;color:var(--mut);cursor:pointer}"
            "nav.views a.src{border:none;background:none;color:var(--mut);font-size:11px;align-self:center}")
 
 # The code that writes each page, linked from its nav row at the version
@@ -100,6 +103,17 @@ def source_link(page):
 
 
 LINKS_JS = _read("shared/links.js")   # the nav bar carries the focus: navFocus, linkTo
+SLAKT_JS = _read("shared/slakt.js")   # a blood relation in Swedish
+
+# English text -> Swedish, by page; [shared] is on every one.
+TEXTS: dict[str, dict[str, str]] = tomllib.loads(_read("texts.toml"))
+
+
+def texts_js(page: str) -> str:
+    """The page's language and its Swedish texts (tx, txn, ofName)."""
+    own = TEXTS.get({"index.html": "home"}.get(page, page.removesuffix(".html")), {})
+    held = json.dumps(TEXTS["shared"] | own, ensure_ascii=False, separators=(",", ":"))
+    return _read("shared/texts.js").replace("__TEXTS__", held.replace("</", "<\\/"))
 
 
 def nav(current):
@@ -107,7 +121,7 @@ def nav(current):
     links = "".join(f'<a href="{f}"' + (' class="on"' if f == current else "") + f">{t}</a>"
                     for f, t in VIEWS)
     return (f'<style>{NAV_CSS}</style><nav class="views"><a class="home" href="index.html" title="Home: search, views, files">⌂</a>{links}'
-            f"{source_link(current)}</nav><script>{LINKS_JS}</script>")
+            f'<button class="lang"></button>{source_link(current)}</nav><script>{texts_js(current)}\n{LINKS_JS}</script>')
 
 
 # The data a view carries, gzipped and base64-encoded (about 18 times smaller
@@ -117,11 +131,12 @@ def nav(current):
 # opened as files; one that needs a web server says why in <body
 # data-serve="...">, and opened as a file shows that and a link instead.
 DATA_TAG = '<script id="view-data" type="application/octet-stream">'
-LOAD_JS = ("<script>(async()=>{const n=document.body.dataset.serve;if(n&&location.protocol==='file:'){"
+LOAD_JS = ("<script>(async()=>{document.documentElement.lang=LANG;document.title=tx(document.title);txPage(document.body);"
+           "const n=tx(document.body.dataset.serve||'');if(n&&location.protocol==='file:'){"
            "const u='http://127.0.0.1:8000/'+location.pathname.split('/').pop()+location.hash;"
            "document.body.innerHTML=`<p style=\"max-width:40em;margin:3em auto;font:15px/1.5 system-ui,sans-serif\">${n} "
-           "Run <code>sg serve</code> in the project (in an unzipped snapshot, <code>python3 serve.py --dir FOLDER</code>), "
-           "then <a href=\"${u}\">open this view there</a>.</p>`;return}"
+           "${tx('Run {serve} in the project (in an unzipped snapshot, {snapshot}), then {link}open this view there</a>.',"
+           "{serve:'<code>sg serve</code>',snapshot:'<code>python3 serve.py --dir FOLDER</code>',link:`<a href=\"${u}\">`})}</p>`;return}"
            "const b=Uint8Array.from(atob(document.getElementById('view-data').textContent),c=>c.charCodeAt(0));"
            "window.DATA=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).json();"
            "const s=document.createElement('script');s.textContent=document.getElementById('view-js').textContent;"

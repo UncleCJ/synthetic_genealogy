@@ -179,13 +179,12 @@ Also for this waypoint:
   Surprises left: questions
   whose answers write a local rule pack, the assistant prompt, segment
   rows found in pasted text.
-- Swedish and English, basic but working, where people look first: the
-  home page, the family page and the views' titles, menus and filters, by
-  one table of texts as start(1) has. English by default, Swedish on a
-  Swedish computer, by one rule for the terminal and the pages; first
-  settle a computer with English first and Swedish further down its list
-  (start(1) suggests English), and a choice in the page that is kept, as
-  start(1) keeps its own.
+- Swedish in the views ([views.md](views.md), "Language"), what is still
+  English: the genome page's column help and drawing key, Geography's rule
+  syntax and its errors, sentences the Python side writes into the data
+  (the work list's tasks, why a segment has no side), and the pages
+  outside the menu (outputs, review, match report, locus, place rules).
+  The language answered in start(1) is not carried over to the pages.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register

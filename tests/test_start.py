@@ -100,6 +100,13 @@ class TestTexts(unittest.TestCase):
             with mock.patch.dict(start.os.environ, {"LC_ALL": said}), mock.patch.object(start.sys, "platform", "linux"):
                 self.assertEqual(start.language(), lang, said)
 
+    def test_the_first_of_the_two_in_a_macs_list(self):
+        for listed, lang in ((["en-US", "en-SE", "sv-SE"], "en"), (["de-DE", "sv-SE", "en-SE"], "sv"),
+                             (["es-SV"], "en"), (["sv"], "sv")):
+            said = mock.Mock(stdout="(\n" + ",\n".join(f'    "{x}"' if "-" in x else f"    {x}" for x in listed) + "\n)\n")
+            with mock.patch.object(start.sys, "platform", "darwin"), mock.patch.object(start.subprocess, "run", return_value=said):
+                self.assertEqual(start.language(), lang, listed)
+
 
 class TestLanguage(Case):
     def test_asked_once_and_kept(self):

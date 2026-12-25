@@ -39,6 +39,24 @@ UML picks a diagram type: ancestors form a regular doubling graph,
 descendants an irregular one, and mixing them gives an hourglass that
 reads well only near its centre.
 
+## Language
+
+The views in the menu are in Swedish or English. A page takes the first of
+the two in the browser's list, else English: the same rule start(1) uses
+on the computer's list. The menu's switch (`Svenska`, `English`) overrides
+it, kept in the browser (`sg.lang`) for every view.
+
+The English texts stand where they are used and are the keys to the
+Swedish ones in `sg/views/pages/texts.toml`; a text without an entry shows
+in English. In a script, `tx('… {n} …',{n})` gives a text with its blanks
+filled in, `txn(n,one,many)` picks by number and `ofName` makes a
+genitive; what stands in a template's markup, tooltips and placeholders
+too, is swapped by itself. Data values stay English in the data, the
+address and the filters, and are put in Swedish where they are shown.
+Relations are named the Swedish way (`shared/slakt.js`: farbror, syssling),
+not translated word by word. `tests/test_texts.py` finds missing texts and
+entries left over.
+
 ## The pages
 
 | Page | Focus | Lenses on it |
