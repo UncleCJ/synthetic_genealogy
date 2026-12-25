@@ -101,6 +101,7 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
     # gazetteer's
     db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    listed_parishes(db, origin))
+    stats["parish point from the list"] = point_from_list(db)
     # towns and regions outside the gazetteer: private, so only in the store
     db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                    [_town_row(pid, name, h, origin) for pid, (name, h) in towns.items()])
@@ -394,6 +395,28 @@ def listed_parishes(db, origin):
                      json.dumps({"label": item["label"], "from": "parish list"}, ensure_ascii=False),
                      origin))
     return rows
+
+
+def point_from_list(db):
+    """Give a parish row the national list's point, where the gazetteer
+    holds the parish but no coordinates: a town's congregations are in
+    parishes.toml for their archive codes, with nothing to put on the map,
+    and every event in them then counts as "not on the map". Only a null
+    is filled, so anything placed by hand stands. Returns how many."""
+    from sg.records import parish_names
+    names = parish_names.load()
+    want = [r[0] for r in db.execute(
+        "select p.id from place p join event e on e.place_id = p.id "
+        "where p.kind = 'parish' and p.lat is null group by p.id")]
+    done = 0
+    for pid in want:
+        point = names.coords(pid[len("parish:"):])
+        if point:
+            db.execute("update place set lat=?, lon=?, geo_level='parish', "
+                       "geo_source='wikidata parish list' where id=? and lat is null",
+                       (point[0], point[1], pid))
+            done += 1
+    return done
 
 
 def addr_text(extra):

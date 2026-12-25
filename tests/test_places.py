@@ -653,6 +653,35 @@ class PlaceStore(unittest.TestCase):
         mapped = {row[2]: row[8:10] for row in place_store.events_with_coords(s)}
         self.assertEqual(mapped["DEAT"], (55.6, 13.1))     # the list's point, via its own place row
 
+    def test_a_parish_the_gazetteer_holds_without_a_point(self):
+        """A town's congregation is in parishes.toml for its archive code,
+        with no coordinates: the list's point fills it, so its events are
+        not all "not on the map"."""
+        from sg.store import place_store, tree_store
+        d = Path(tempfile.mkdtemp())
+        (d / "family.toml").write_text(f'data_dir = "{d}"\n', encoding="utf-8")
+        old = os.environ.get("FAMILY_CONFIG")
+        os.environ["FAMILY_CONFIG"] = str(d / "family.toml")
+        self.addCleanup(lambda: os.environ.__setitem__("FAMILY_CONFIG", old) if old is not None
+                        else os.environ.pop("FAMILY_CONFIG", None))
+        g = Path(tempfile.mkdtemp())
+        (g / "parishes.toml").write_text('["Burlöv"]\narchive = "SE/XXXA/00002"\n', encoding="utf-8")
+        (g / "places.toml").write_text("", encoding="utf-8")
+        s = tree_store.Store(d / "tree.sqlite")
+        self.addCleanup(s.db.close)
+        s.db.execute("insert into event (owner, tag, date, place, extra, origin) values "
+                     "('I1','BIRT','1900','Burlövs församling, Skåne län','[]','import:t')")
+        s.db.commit()
+        from sg.records import geocode, parish_names
+        from tests.test_parish_names import names
+        saved, parish_names._DEFAULT = parish_names._DEFAULT, names()
+        self.addCleanup(lambda: setattr(parish_names, "_DEFAULT", saved))
+        geocode.OFFLINE[0] = True
+        r = place_store.import_places(s, "test", gaz=gz.Gazetteer(g), offline=True)
+        self.assertEqual(r["parish point from the list"], 1)
+        mapped = {row[2]: row[8:10] for row in place_store.events_with_coords(s)}
+        self.assertEqual(mapped["BIRT"], (55.6, 13.1))
+
     def test_near_the_peoples_own_places(self):
         """A village name left at a region is looked up near the other places of
         the people who wrote it: the same name, two families, two villages."""
