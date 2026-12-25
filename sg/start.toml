@@ -257,13 +257,13 @@ en = "The build didn't get going. The last it said:"
 sv = "De här filerna kände jag inte igen: {files}. En beskrivning av hur de ser ut hjälper en senare version att läsa dem."
 en = "I didn't recognise these files: {files}. A description of what they look like helps a later version read them."
 
-[ask_report]
-sv = "Ska jag skriva en rapport som du kan mejla? Namn, DNA och värden är borttagna, och inget skickas av sig självt.\nEnter = ja, n = nej"
-en = "Shall I write a report you can email? Names, DNA and values are left out, and nothing is sent by itself.\nEnter = yes, n = no"
-
 [reported]
-sv = "Rapporten ligger i {path}\nLäs igenom den och mejla den till {address} (plustecknet hör till adressen)."
-en = "The report is in {path}\nRead it through and email it to {address} (the plus is part of the address)."
+sv = "Jag har skrivit en rapport om det, som du kan mejla. Den heter report.txt och ligger här:\n  {path}\nDu öppnar den också från startsidan, under \"Something wrong or missing?\". Namn, DNA och värden är\nborttagna, och inget skickas av sig självt. Läs igenom den och mejla den till {address}\n(plustecknet hör till adressen)."
+en = "I have written a report about it that you can email. It is called report.txt and is here:\n  {path}\nThe first page opens it too, under \"Something wrong or missing?\". Names, DNA and values are left\nout, and nothing is sent by itself. Read it through and email it to {address}\n(the plus is part of the address)."
+
+[report_there]
+sv = "Ser något konstigt eller tomt ut på sidorna? Mejla då report.txt till {address}.\nStartsidan öppnar den, under \"Something wrong or missing?\"."
+en = "Does something look wrong or empty on the pages? Then email report.txt to {address}.\nThe first page opens it, under \"Something wrong or missing?\"."
 
 [no_pages]
 sv = "Det finns inga sidor att öppna än."

@@ -538,7 +538,8 @@ def promise(t: Talk, folder: Path) -> None:
 
 def build(t: Talk, folder: Path, new_files: bool) -> None:
     """Run the pipeline, without the program's own tests, say how it went,
-    and offer the report when a step failed or a new file is a stranger."""
+    and write the report, asked for when a step failed or a new file is a
+    stranger."""
     names = [name for name, *_ in pipeline.STEPS if name != "tests"]
     record = folder / "output" / "BUILD.json"
     stamp = record.stat().st_mtime_ns if record.exists() else None
@@ -557,10 +558,9 @@ def build(t: Talk, folder: Path, new_files: bool) -> None:
                and (it.shape.rows or it.shape.lines)] if new_files else []
     if strange:
         t.say("strange", files=", ".join(strange))
-    if (failed or strange) and not t.letter("ask_report", "n"):
-        path = folder / "output" / "report.txt"
-        path.write_text(report.write(folder), encoding="utf-8")
-        t.say("reported", path=path, address=report.ADDRESS)
+    path = folder / "output" / "report.txt"      # always: the user may see what the program doesn't
+    path.write_text(report.write(folder), encoding="utf-8")
+    t.say("reported" if failed or strange else "report_there", path=path, address=report.ADDRESS)
 
 
 def _run(module: str, *args: str, folder: Path) -> subprocess.Popen[str]:

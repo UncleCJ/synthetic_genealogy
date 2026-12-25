@@ -98,7 +98,7 @@ uv run sg start
 
 **By hand instead:** `uv run sg intake ../my-family --write` drafts the settings (`family.toml`, `notes/accessions.toml`) with `TODO` where you decide. Then, with `FAMILY_CONFIG=../my-family/family.toml` in the environment, `sg check` says what your files let you see and which one would add the most, `sg pipeline --keep-going` builds, and `sg serve` shows the pages.
 
-**If something goes wrong,** or a file isn't recognised, you are offered a report (`uv run sg report`), a text you can email me, with names, kits and values left out. It sends nothing by itself.
+**If something goes wrong,** or a file isn't recognised, there is a report for me, linked from the first page (`output/report.txt`, written at each build; `uv run sg report` writes it anew), a text you can email me, with names, kits and values left out. It sends nothing by itself.
 
 **What leaves your computer.** The pipeline asks Riksarkivet about the archive references your tree cites, by their codes, and OpenStreetMap about places in your tree that the program doesn't know, by name, without parts that hold a street or a number. The map pages fetch their maps from OpenStreetMap when you open them. Some tools you run by hand look up more: places at Wikidata and Riksarkivet's TORA, and with `sg other_trees --wikitree` your ancestors born over a century ago, by name and birth year. DNA is never sent.
 

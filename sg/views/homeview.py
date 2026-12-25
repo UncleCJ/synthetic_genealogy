@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from sg.common import config
+from sg.report import ADDRESS
 from sg.views import viewkit
 
 # What each view is for, one line, in the nav's order (viewkit.VIEWS).
@@ -78,7 +79,7 @@ def collect(cfg, out: Path) -> dict[str, Any]:
 
 
 def page(data: dict[str, Any]) -> str:
-    return viewkit.embed(HTML.replace("__NAV__", viewkit.nav("index.html"))
+    return viewkit.embed(HTML.replace("__NAV__", viewkit.nav("index.html")).replace("__ADDRESS__", ADDRESS)
                          .replace("__FOLDJS__", viewkit.FOLD_JS), data)
 
 

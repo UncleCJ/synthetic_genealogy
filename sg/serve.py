@@ -43,6 +43,8 @@ KNOWN = {
     "places_rules.html": "Place recognition: how a place string becomes a parish, village or farm, and which rule resolved each",
     "gazetteer_todo.md": "Place-name variants to review, place strings with no parish",
     "errata_report.md": "Status of corrections and notes kept beside the MyHeritage tree",
+    "report.txt": "What went wrong and which files weren't recognised, for the program's author: "
+                  "names, DNA and values left out",
     "pipeline_log.md": "What each pipeline step did, per run",
 }
 
@@ -52,7 +54,7 @@ def _known(name):
     if name.startswith("report_") and name.endswith(".html"):
         return "Match-centred chromosome browser and research report"
     return KNOWN.get(name)
-GROUPS = [("Views", (".html",)), ("Reports", (".md",)), ("Tables", (".csv", ".gexf")),
+GROUPS = [("The report to email", ("report.txt",)), ("Views", (".html",)), ("Summaries", (".md",)), ("Tables", (".csv", ".gexf")),
           ("Images", (".png", ".svg")), ("Other", ())]
 
 
@@ -92,7 +94,7 @@ def write_index(out, notes=None):
     sections = []
     used = set()
     for name, exts in GROUPS:
-        group = [p for p in files if p not in used and (not exts or p.suffix in exts)]
+        group = [p for p in files if p not in used and (not exts or p.suffix in exts or p.name in exts)]
         used.update(group)
         if not group:
             continue
@@ -194,7 +196,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     changes, e.g. the pipeline log during a run) and CSV (a sortable,
     filterable table). Add ?raw=1 for the file itself."""
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
-                      ".md": "text/plain; charset=utf-8", ".csv": "text/plain; charset=utf-8",
+                      ".md": "text/plain; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".csv": "text/plain; charset=utf-8",
                       ".gexf": "text/plain; charset=utf-8", ".toml": "text/plain; charset=utf-8", ".html": "text/html; charset=utf-8"}
 
     notes = None            # data/notes, served read-only at /notes/

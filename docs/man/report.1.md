@@ -45,6 +45,7 @@ code's own messages'; a word of a column header only when a shipped rule
 pack has it (rules(5)). File names, paths, names, kits and values are
 never in it.
 
+start(1) writes the file after every build, and the home page links to it.
 intake(1) and pipeline(1) mention `sg report` when they meet something
 it could describe.
 

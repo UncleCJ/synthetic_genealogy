@@ -12,8 +12,8 @@ sg serve — browse the pipeline's results in a browser, without Claude
 
 ## DESCRIPTION
 
-Writes `outputs.html` into the output folder (every output grouped as Views,
-Reports, Tables, Images, Other, with a line on what each is, and the
+Writes `outputs.html` into the output folder (every output grouped as the report to
+email (report(1)), Views, Summaries, Tables, Images, Other, with a line on what each is, and the
 research notes after the views), and `index.html` too where there is no
 home page (the pipeline's `home` step, homeview.py), then serves that folder over HTTP and
 opens the browser. Stop with Ctrl-C, or by closing its window.

@@ -2,6 +2,7 @@ const D=DATA;
 __FOLDJS__
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(location.protocol==='file:')document.getElementById('asfile').hidden=false;
+else fetch('report.txt',{method:'HEAD'}).then(r=>{document.getElementById('wrong').hidden=!r.ok}).catch(()=>{});  // written after this page
 const have=Object.fromEntries(D.views.map(v=>[v[0],v[3]]));
 const years=p=>(p[2]||p[3])?`${p[2]??''}–${p[3]??''}`:'';
 // the views that can show a focus, each through linkTo (links.js)

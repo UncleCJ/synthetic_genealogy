@@ -353,7 +353,7 @@ class TestRun(Case):
             if module == "sg.pipeline" and record:
                 (out / "index.html").write_text("", encoding="utf-8")
                 (out / "BUILD.json").write_text(start.json.dumps(
-                    {"status": "ok", "steps": [{"name": n, "status": s, "error": "", "warnings": []}
+                    {"status": "ok", "code": {"label": "week/2026-W52", "pinned": True}, "steps": [{"name": n, "status": s, "error": "", "warnings": []}
                                                for n, s in steps]}), encoding="utf-8")
             said = "serving x at http://127.0.0.1:8001/" if module == "sg.serve" else "tree  ok"
             return start.subprocess.Popen([start.sys.executable, "-c", f"print({said!r})"],
@@ -370,6 +370,8 @@ class TestRun(Case):
         self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
         self.assertIn("http://127.0.0.1:8001/", t.heard)
         self.assertIn("Family", t.heard)
+        self.assertTrue((self.folder / "output" / "report.txt").exists())   # also when all went well
+        self.assertIn("look wrong or empty", t.heard)
         self.run_start("")                              # Enter opens what is there
         self.assertEqual(self.ran, ["sg.serve"])
         self.run_start("b")
@@ -395,17 +397,17 @@ class TestRun(Case):
     def test_a_failed_step_offers_a_report(self):
         self.bring(tree_ged=TREE)
         with mock.patch.object(start.report, "write", lambda folder: "what went wrong"):
-            t = self.run_start("", "", "", "", "", steps=[("tree", "ok"), ("family", "failed")])
+            t = self.run_start("", "", "", "", steps=[("tree", "ok"), ("family", "failed")])
         self.assertIn("1 of the steps failed: family", t.heard)
         self.assertTrue((self.folder / "output" / "report.txt").exists())
         self.assertIn(start.report.ADDRESS, t.heard)
 
     def test_a_stranger_among_the_files_is_offered_a_description_once(self):
         self.bring(tree_ged=TREE, odd_csv="colour,weight\nred,1\nblue,2\n")
-        t = self.run_start("", "", "", "", "n")
+        t = self.run_start("", "", "", "")
         self.assertIn("didn't recognise these files: odd.csv", t.heard)
-        self.assertFalse((self.folder / "output" / "report.txt").exists())
-        self.run_start("b")
+        self.assertIn(start.report.ADDRESS, t.heard)
+        self.assertNotIn("didn't recognise", self.run_start("b").heard)
 
     def test_a_build_that_never_began(self):
         self.bring(tree_ged=TREE)
