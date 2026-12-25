@@ -1,3 +1,7 @@
 # the double-click starts: cmd reads CRLF only, sh LF only
 *.cmd text eol=crlf
 *.command text eol=lf
+
+# the download knows which commit it is: git archive (GitHub's zip) fills
+# these in, a checkout keeps the placeholders (version.py)
+archive-version.txt export-subst

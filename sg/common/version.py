@@ -16,7 +16,10 @@ that version while the code moves on. A target that does not resolve (no
 such file, heading or symbol) raises LookupError, so a wrong link fails
 the build that writes it.
 
-Outside a git checkout (a release zip) nothing is known: the label is
+Outside a git checkout the commit comes from `archive-version.txt`, which
+`git archive` fills in as it packs (GitHub's "Download ZIP" does): the
+download knows which commit it is, so a report names it and links pin to
+it. Without git and without that file nothing is known: the label is
 "unknown" and links point to main.
 """
 from __future__ import annotations
@@ -78,12 +81,37 @@ def _git(*args: str, root: Path = ROOT) -> str | None:
     return p.stdout.strip() if p.returncode == 0 else None
 
 
+STAMP = "archive-version.txt"
+_FILLED = re.compile(r"[0-9a-f]{40}")
+
+
+def _archived(root: Path = ROOT) -> Version | None:
+    """The version a `git archive` stamped into the zip, or None in a
+    checkout (where the placeholders stand unfilled) and where the file is
+    missing. An archive comes from the repository, so its commit is on
+    GitHub: links pin to it, and nothing is dirty."""
+    stamp = root / STAMP
+    if not stamp.is_file():
+        return None
+    said = dict(line.split(": ", 1) for line in stamp.read_text(encoding="utf-8").splitlines()
+                if ": " in line)
+    commit = said.get("commit", "").strip()
+    if not _FILLED.fullmatch(commit):
+        return None
+    refs = [r.strip() for r in said.get("refs", "").split(",")]
+    tag = next((r[len("tag: "):] for r in refs if r.startswith("tag: ")), None)
+    branch = next((r.rsplit(" -> ", 1)[-1] for r in refs
+                   if r and not r.startswith("tag: ")), None)
+    return Version(commit=commit, branch=branch, tag=tag, dirty=False, pushed=True)
+
+
 @cache
 def current(root: Path = ROOT) -> Version:
-    """The checkout's version, read once per process."""
+    """The checkout's version, read once per process; in a download, the
+    commit `git archive` stamped in."""
     commit = _git("rev-parse", "HEAD", root=root)
     if not commit:
-        return Version(None, None, None, False, False)
+        return _archived(root) or Version(None, None, None, False, False)
     return Version(
         commit=commit,
         branch=_git("symbolic-ref", "--short", "-q", "HEAD", root=root) or None,

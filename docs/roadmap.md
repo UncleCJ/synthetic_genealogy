@@ -174,8 +174,7 @@ Also for this waypoint:
   a kit with a match list alone kept in the register, so that start(1)
   doesn't ask whose it is each time, when its file's name doesn't say. Report
   left: JSON (a DNA Painter backup) named as such, not taken for a table
-  of thousands of columns; the commit written into GitHub's zip
-  (`export-subst`), since a download's report now says "code: unknown".
+  of thousands of columns.
   Surprises left: questions
   whose answers write a local rule pack, the assistant prompt, segment
   rows found in pasted text.

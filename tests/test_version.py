@@ -1,5 +1,6 @@
 """Source links pinned to a version (sg/common/version.py)."""
 import unittest
+from pathlib import Path
 
 from sg.common import version
 from sg.views import viewkit
@@ -52,3 +53,35 @@ class SourceLinks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArchiveStamp(unittest.TestCase):
+    """A download's commit, which `git archive` writes into the zip."""
+
+    def stamp(self, text):
+        import tempfile
+        d = Path(tempfile.mkdtemp())
+        (d / version.STAMP).write_text(text, encoding="utf-8")
+        return d
+
+    def test_a_filled_stamp_is_the_version(self):
+        sha = "0" * 39 + "a"
+        v = version._archived(self.stamp(f"commit: {sha}\nrefs: HEAD -> main\ndate: 2026-12-26T00:00:00+01:00\n"))
+        self.assertEqual((v.commit, v.branch, v.tag, v.dirty, v.pushed), (sha, "main", None, False, True))
+        self.assertEqual((v.label, v.pinned, v.ref), (sha[:7], True, sha))
+
+    def test_a_tag_among_the_refs(self):
+        sha = "1" * 40
+        v = version._archived(self.stamp(f"commit: {sha}\nrefs: tag: week/2026-W52, main\n"))
+        self.assertEqual((v.tag, v.branch, v.label), ("week/2026-W52", "main", "week/2026-W52"))
+
+    def test_a_checkout_keeps_the_placeholders(self):
+        self.assertIsNone(version._archived(self.stamp("commit: $Format:%H$\nrefs: $Format:%D$\n")))
+        self.assertIsNone(version._archived(Path("/nonexistent-folder-for-this-test")))
+
+    def test_this_repository_ships_the_stamp_unfilled(self):
+        """The file is in the repository with its placeholders, and
+        .gitattributes marks it export-subst, or no zip is ever stamped."""
+        self.assertIn("$Format:%H$", (version.ROOT / version.STAMP).read_text(encoding="utf-8"))
+        self.assertIn(f"{version.STAMP} export-subst",
+                      (version.ROOT / ".gitattributes").read_text(encoding="utf-8"))

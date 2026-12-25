@@ -1,0 +1,3 @@
+commit: $Format:%H$
+refs: $Format:%D$
+date: $Format:%cI$
