@@ -116,15 +116,22 @@ def age_tasks(people, misplaced=(), xref_to_id=None, skip=()):
     """Age checks: gedcom_audit.misplaced's children perhaps under the wrong
     union (with the parent's other unions as the next hint), and lives past
     105 from the people's birth and death years. skip: people already
-    covered by an erratum note."""
+    covered by an erratum note. The ids a tree gives itself say nothing to
+    a reader, so the row names the child, their parents and the other
+    unions' partners; the child by the tree's own name where the store
+    doesn't know them (a tree with no MyHeritage ids)."""
     xref_to_id = xref_to_id or {}
     out = []
     for m in misplaced:
-        pid = xref_to_id.get(m.get("xref"))
+        xref = m.get("xref")
+        pid = xref_to_id.get(xref) or (xref if xref in people else None)
         if pid in skip:
             continue
-        out.append(_row(pid, people, "age", str((people.get(pid) or {}).get("born") or ""), m["why"], m["union"],
-                        ("other unions: " + "; ".join(m["candidates"])) if m.get("candidates") else ""))
+        others = m.get("partners") or m.get("candidates") or []     # names where the audit gives ids
+        row = _row(pid, people, "age", str((people.get(pid) or {}).get("born") or ""), m["why"],
+                   m.get("parents") or m["union"],
+                   ("other unions: " + "; ".join(others)) if others else "")
+        out.append(row if row[1] else [row[0], m.get("name", ""), *row[2:]])
     for pid, p in people.items():
         b, d = p.get("born"), p.get("died")
         if b is not None and d is not None and d - b > 105 and pid not in skip:

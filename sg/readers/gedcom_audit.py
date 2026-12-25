@@ -432,8 +432,10 @@ def _span(ev):
 
 
 def misplaced(t):
-    """Children perhaps under the wrong union: list of dicts (child, union,
-    why, candidates), see the module docstring."""
+    """Children perhaps under the wrong union: list of dicts (child, name,
+    xref, union, why, parents, candidates, partners), see the module
+    docstring. child, union and candidates name the ids to work from; name,
+    parents and partners are for a reader (worklistview.age_tasks)."""
     out = []
     unions = defaultdict(list)                  # parent -> unions they are a partner in
     for f in t.families.values():
@@ -474,13 +476,16 @@ def misplaced(t):
                 if text in seen:
                     continue
                 seen.add(text)
-                cands = []
+                cands, partners = [], []
                 for g in unions.get(via, []):
                     z = g["wife"] if via == g["husb"] else g["husb"]
                     gap = 0 if z == g["wife"] else 300
                     if g is not f and not (z and after(b, span(z, "death"), gap)):
                         cands.append(g["id"] + (f" ({t.label(z)})" if z else " (partner unrecorded)"))
-                out.append(dict(child=t.label(c), xref=c, union=f["id"], why=text, candidates=cands))
+                        partners.append(t.who(z) if z else "partner unrecorded")
+                out.append(dict(child=t.label(c), name=t.who(c), xref=c, union=f["id"], why=text,
+                                parents=" & ".join(t.who(q) for q in (father, mother) if q),
+                                candidates=cands, partners=partners))
     return out
 
 

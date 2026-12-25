@@ -41,6 +41,7 @@ class Misplaced(unittest.TestCase):
         p.write_text(TREE, encoding="utf-8")
         rows = gedcom_audit.misplaced(gedcom_io.Tree(p, keep_unlinked=True))
         self.by = {(r["child"].split()[0], r["why"]): r["candidates"] for r in rows}
+        self.rows = rows
 
     def test_after_the_mothers_death(self):
         self.assertEqual([c.split()[0] for c in self.by[("B", "born after the mother's death")]], ["@U2@"])
@@ -54,6 +55,15 @@ class Misplaced(unittest.TestCase):
     def test_before_the_second_marriage(self):
         why = "born before this marriage, while the parent's earlier partner lived"
         self.assertEqual([c.split()[0] for c in self.by[("C", why)]], ["@U1@"])
+
+    def test_names_for_a_reader_carry_no_ids(self):
+        """worklistview.age_tasks shows these: the child, their parents and
+        the other unions' partners, by name."""
+        r = next(r for r in self.rows if r["child"].startswith("C ") and r["candidates"])
+        self.assertEqual((r["name"], r["parents"], r["partners"]), ("C Test (✻ 1846)", "H Test (✻ 1815) & W2 Test (✻ 1825)",
+                                                                    ["W1 Test (✻ 1818 † 1850)"]))
+        for field in ("name", "parents", *r["partners"]):
+            self.assertNotIn("@", str(r.get(field, field)))
 
     def test_mothers_age(self):
         self.assertEqual([c.split()[0] for c in self.by[("G", "the mother over 50 at the birth")]], ["@U2@"])

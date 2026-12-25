@@ -110,12 +110,23 @@ class TestWorklist(unittest.TestCase):
         from sg.views import worklistview
         people = {"a": dict(name="A", born=1700, died=1810), "b": dict(name="B", born=1750, died=1800),
                   "c": dict(name="C", born=1790)}
-        mis = [dict(xref="@I3@", union="@F1@", why="the mother over 50 at the birth", candidates=["@F2@ (X)"]),
-               dict(xref="@I2@", union="@F1@", why="born after the mother's death", candidates=[])]
+        mis = [dict(xref="@I3@", name="C C", union="@F1@", parents="P & Q", partners=["X (✻ 1700)"],
+                    why="the mother over 50 at the birth", candidates=["@F2@ (X ✻ 1700 @I9@)"]),
+               dict(xref="@I2@", name="B B", union="@F1@", why="born after the mother's death", candidates=[])]
         t = worklistview.age_tasks(people, mis, {"@I3@": "c", "@I2@": "b"}, skip={"b"})
-        self.assertEqual([(x[0], x[8], x[11]) for x in t],
-                         [("c", "the mother over 50 at the birth", "other unions: @F2@ (X)"),
-                          ("a", "a life of 110 years", "born 1700, died 1810")])
+        self.assertEqual([(x[0], x[1], x[8], x[9], x[11]) for x in t],
+                         [("c", "C", "the mother over 50 at the birth", "P & Q", "other unions: X (✻ 1700)"),
+                          ("a", "A", "a life of 110 years", "", "born 1700, died 1810")])
+
+    def test_age_tasks_name_people_a_tree_only_knows_by_xref(self):
+        """No MyHeritage ids: the store keys people by the xref, and a child
+        it doesn't hold at all is still named."""
+        from sg.views import worklistview
+        people = {"@I3@": dict(name="C", born=1790)}
+        mis = [dict(xref="@I3@", name="C (✻ 1790)", union="@F1@", why="the father under 14 at the birth", candidates=[]),
+               dict(xref="@I8@", name="H (✻ 1800)", union="@F2@", why="born after the mother's death", candidates=[])]
+        t = worklistview.age_tasks(people, mis, {})
+        self.assertEqual([(x[0], x[1]) for x in t], [("@I3@", "C"), ("", "H (✻ 1800)")])
 
     def test_place_tasks(self):
         from sg.views import worklistview

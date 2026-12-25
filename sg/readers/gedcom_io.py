@@ -272,12 +272,17 @@ class Tree:
                         'under [gedcom], set proband = "@I1@", an id from the tree')
         return self.id(proband)
 
-    def label(self, i):
+    def who(self, i):
+        """Name and life years, as a reader wants them: no id."""
         p = self.people[i]
         b, d = ((p[e] or {}).get("year") for e in ("birth", "death"))
         life = " ".join(x for x in (b and f"✻ {b}", d and f"† {d}") if x)
-        mh = next((f for f in p["facts"] if f.startswith("MH:")), "")
-        return f"{p['given']} {p['surname']}{f' ({life})' if life else ''} {mh or i}".replace("  ", " ")
+        return f"{p['given']} {p['surname']}{f' ({life})' if life else ''}".replace("  ", " ").strip()
+
+    def label(self, i):
+        """who(), and the id to work from: MyHeritage's, else the xref."""
+        mh = next((f for f in self.people[i]["facts"] if f.startswith("MH:")), "")
+        return f"{self.who(i)} {mh or i}".strip()
 
     def find(self, pattern):
         rx = re.compile(pattern, re.I)
