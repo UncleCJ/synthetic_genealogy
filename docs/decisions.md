@@ -54,19 +54,16 @@ A reversed decision gets a new entry, and the old one "superseded by …".
 - **Assertions, not edits** (2026-11-10), with provenance, never edits
   to the master data ([design/assertions.md](design/assertions.md)).
 - **family.toml** (2026-11-08). Family-specific settings come from the
-  private `family.toml`; `examples/family.example.toml` shows the format;
-  code holds no names.
+  private `family.toml` (format: `examples/`); code holds no names.
 - **Data sources** (2026-11-08). GEDmatch, FTDNA and MyHeritage exports,
   raw data borrowed with recorded consent; MyHeritage's segments as
   captures over a panel. Why: MyHeritage crippled its bulk export.
 - **Data by kind** (2026-12-14). Each kind of data has one home:
   reference and licensed data in the shared store, a family's own in its
-  folder (data.md). Why: the shelf was copied between families and the
-  genetic map sat among one family's downloads.
+  folder (data.md). Why: copied shelves, a genetic map in one family's.
 - **Nothing private in the repository** (2026-12-14). Family data folders
-  and the shared store sit beside it, found through `family.toml`, and
-  are backed up privately (privacy-workflow.md). Why: data and code in
-  one history needed a guard on every rebase and push.
+  and the shared store sit beside it, backed up privately
+  (privacy-workflow.md). Why: one history needed a guard on every push.
 - **Jordnatur is an attribute** (2026-11-09), dated, not part of a farm's
   name; as a compound ("…Skattegård") it names a farm of its own.
 - **Gazetteer parish = congregation** (2026-11-10), identified by its
@@ -98,8 +95,7 @@ A reversed decision gets a new entry, and the old one "superseded by …".
 
 - **Static views** (2026-11-13). Pages carry their own data, gzipped;
   `serve.py` is a static server with conveniences, not a backend. A
-  shared data file, a backend or one melded page is a decision of its
-  own (data.md lists the contexts).
+  shared data file, backend or melded page is its own decision (data.md).
 - **One build per audience** (2026-12-14): the maintainer, a contributor,
   the public, differing by what the build lets in (licence, living, DNA;
   site(1)). Why: no backend, and the rules are filters, not scrubbing.
@@ -108,13 +104,17 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   equal boxes where the focus is walked, right with halving boxes for an
   overview past four generations (2026-12-21); an overlay draws the same
   on both, or it is a lens.
+- **Language** (2026-12-25). Swedish or English, the first of the two in
+  the computer's or browser's list; the choice made is kept (views.md).
+  The page's English text is the key, not a name as in start.toml. Why:
+  scripts stay readable, and a missing translation shows English. Chosen
+  in the browser, not at the build: pages are read on other computers.
 
 ## Ways of working
 
 - **Ways of working** (2026-12-15, working.md). A common core plus the
-  session's kind of work (feature, explore, sources, research, tend);
-  research runs on main's checkout; the Wednesday close is a session CJ
-  starts; the changelog goes by week from `Changelog:` trailers; jj is
-  dropped for git worktrees. Why: each agent carried the whole checklist
-  and followed it unevenly. Kill test: the close not run on three of the
+  session's kind of work; the Wednesday close is a session CJ starts;
+  the changelog goes by week from `Changelog:` trailers; jj is dropped
+  for git worktrees. Why: each agent carried the whole checklist and
+  followed it unevenly. Kill test: the close not run on three of the
   first six Wednesdays, or the gnome not asked for in a month.
