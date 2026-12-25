@@ -335,15 +335,18 @@ def _work_list(cfg, store, tree, report, rows, people, fam, kids, gaz):
 
 def _unresolved(store, rows, fam, gaz):
     """(place string, person) pairs: tree events with no point on the map,
-    and citation rows of a place string whose parish is unknown (as the
-    gazetteer to-do counts them)."""
+    and citation rows whose place string named no parish. A parish is
+    known when anything resolved it, the national list of parish names
+    included (parish_names.py): asking the gazetteer the family's own
+    citations built it made every parish outside that family's research a
+    task, which is most of them in another family's tree."""
     from sg.store import place_store
     unmapped = []
     for owner, _, _, _, _, text, _, _, lat, _, _ in place_store.events_with_coords(store):
         if lat is None and (text or "").strip():
             unmapped += [(text, p) for p in ([owner] if owner not in fam else [x for x in fam[owner] if x])]
     noparish = [(r["event_place"], r.get("mh_id")) for r in rows
-                if r.get("event_place") and r.get("tier") == "plac-only" and not gaz.parish(r.get("parish") or "")]
+                if r.get("event_place") and r.get("tier") == "plac-only" and not r.get("parish")]
     return unmapped, noparish
 
 
