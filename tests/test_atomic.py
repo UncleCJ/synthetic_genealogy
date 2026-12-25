@@ -16,6 +16,11 @@ class AtomicWrite(unittest.TestCase):
             self.assertEqual(p.read_bytes(), b"\x00\x01")
             self.assertEqual([q.name for q in Path(d).iterdir()], ["cache.json"])
 
+    def test_makes_the_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            atomic.write(Path(d) / "cache" / "a.json", "{}")
+            self.assertEqual((Path(d) / "cache" / "a.json").read_text(encoding="utf-8"), "{}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,7 @@ from pathlib import Path
 
 
 def write(path: Path, data: str | bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)      # a new family's cache/
     tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     if isinstance(data, str):
         tmp.write_text(data, encoding="utf-8")
