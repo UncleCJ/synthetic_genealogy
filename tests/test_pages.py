@@ -106,6 +106,17 @@ class TestWorklist(unittest.TestCase):
                                                            ["b", "Anna", "", "relative", "F", "MFF MFM"]])),
                          {"MF": "Per*"})
 
+    def test_a_town_is_not_a_parish_we_failed_to_find(self):
+        """A string naming a town, a kommun or a county has no parish in
+        it: the work list says so instead of calling it unresolved."""
+        from sg.views import worklistview
+        pairs = [("Göteborg, Göteborg och Bohus län", "I1"), ("Malmöhus län", "I1"),
+                 ("Ölmevalla, Hallands län", "I1")]
+        why = {r[8]: r[9] for r in worklistview.place_tasks({}, [], pairs)}
+        self.assertEqual(why["Göteborg, Göteborg och Bohus län"], "names a town or county, no parish")
+        self.assertEqual(why["Malmöhus län"], "names a town or county, no parish")
+        self.assertEqual(why["Ölmevalla, Hallands län"], "no parish known")
+
     def test_age_tasks(self):
         from sg.views import worklistview
         people = {"a": dict(name="A", born=1700, died=1810), "b": dict(name="B", born=1750, died=1800),

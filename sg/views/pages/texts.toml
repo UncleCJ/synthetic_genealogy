@@ -707,7 +707,7 @@
 "page" = "sida"
 "loose end: open the page, their household is cited in a later volume" = "lös tråd: öppna sidan, hushållet nämns i en senare volym"
 "place" = "plats"
-"an unresolved place: not on the map, or no parish known; add it to the gazetteer or data/plac_map.toml" = "en olöst plats: inte på kartan eller utan känd socken; lägg den i ortregistret eller data/plac_map.toml"
+"an unresolved place: not on the map, no parish known, or a town whose parish the tree doesn't name; add it to the gazetteer or data/plac_map.toml, or name the parish upstream" = "en olöst plats: inte på kartan, utan känd socken, eller en stad vars socken trädet inte namnger; lägg den i ortregistret eller data/plac_map.toml, eller ange socknen uppströms"
 "parent" = "förälder"
 "an empty parent slot: an ancestor with no parents in the tree, or a parent missing beside the other" = "en tom föräldraplats: en ana utan föräldrar i trädet, eller en förälder som saknas bredvid den andra"
 "gap" = "lucka"

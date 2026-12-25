@@ -129,7 +129,10 @@ by what to do next, nearest the proband first, or grouped under each
 ancestor by generation: errata by their state against the current export,
 MyHeritage records that copy a Riksarkivet citation, age checks,
 unresolved places, empty parent slots, gaps between record stays with the
-volumes to open, loose ends, and the research log's entries.
+volumes to open, loose ends, and the research log's entries. An
+unresolved place is one with no point on the map or no parish; a string
+naming a town, a kommun or a county says so instead, since there is no
+parish in it to find.
 
 ### Genome
 

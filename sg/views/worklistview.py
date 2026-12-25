@@ -30,7 +30,7 @@ KINDS = [("conflict", "errata: the export says neither what the fix calls was no
          ("link", "a parent link no one has read in a record: open the baptism or the household page that names the parents (relations.py), the nearest generation first"),
          ("cited", "loose end: place or date the citation, the person is cited in a later household volume, off the path"),
          ("page", "loose end: open the page, their household is cited in a later volume"),
-         ("place", "an unresolved place: not on the map, or no parish known; add it to the gazetteer or data/plac_map.toml"),
+         ("place", "an unresolved place: not on the map, no parish known, or a town whose parish the tree doesn't name; add it to the gazetteer or data/plac_map.toml, or name the parish upstream"),
          ("parent", "an empty parent slot: an ancestor with no parents in the tree, or a parent missing beside the other"),
          ("gap", "a gap between record stays: open the household volumes in between"),
          ("search", "loose end: search the next household volume of the parish"),
@@ -143,6 +143,20 @@ KIN_ORDER = ["ancestor", "relative", "spouse of relative"]
 SWEDISH = ("sverige", "sweden", " län")
 
 
+def _above_parish(place):
+    """A place string whose innermost part is a town, a kommun, a county
+    or a country ("Göteborg, Göteborg och Bohus län", "Malmöhus län"):
+    there is no parish in it to find. The parish is missing from the tree,
+    not from our reading of it, so it is not ours to resolve."""
+    from sg.records import gazetteer, parish_names
+    parts = gazetteer.plac_parts(place)
+    if not parts:
+        return False
+    first = parts[0]
+    return bool(gazetteer.region(first) or parish_names.is_kommun(first)
+                or parish_names.load().is_town(first))
+
+
 def place_tasks(people, unmapped=(), noparish=()):
     """One task per unresolved place string: unmapped, (string, person) for
     each tree event with no point; noparish, (string, person) for each
@@ -151,8 +165,11 @@ def place_tasks(people, unmapped=(), noparish=()):
     near = lambda pid: (KIN_ORDER.index(people.get(pid, {}).get("kin")) if people.get(pid, {}).get("kin") in KIN_ORDER
                         else 9, len((people.get(pid, {}).get("lineage") or "x").split()[0]), pid or "")
     out = []
+    swedish = [(s, p) for s, p in noparish if any(w in s.lower() for w in SWEDISH)]
     for why, pairs in (("not on the map", unmapped),
-                       ("no parish known", [(s, p) for s, p in noparish if any(w in s.lower() for w in SWEDISH)])):
+                       ("names a town or county, no parish",
+                        [x for x in swedish if _above_parish(x[0])]),
+                       ("no parish known", [x for x in swedish if not _above_parish(x[0])])):
         by = {}
         for s, pid in pairs:
             by.setdefault(s, []).append(pid)
