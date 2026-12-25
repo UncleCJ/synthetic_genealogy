@@ -300,7 +300,7 @@ def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before
                     it.donor = old
                 continue
         if not old and not before.unnamed(group):
-            person = by_initial(group, answers) or by_folder(group, people)
+            person = by_initial(group, answers) or by_part_of_name(group, people)
         t.say("ask_whose", files=files)
         said = pick(t, people, [(p, "why_dna") for p in answers.linked.values() if p], person, old)
         name = said.name if isinstance(said, Person) else said
@@ -345,13 +345,27 @@ def by_initial(group: Sequence[Item], answers: Answers) -> Person | None:
     return hits.pop() if len(hits) == 1 else None
 
 
-def by_folder(group: Sequence[Item], people: Sequence[Person]) -> Person | None:
+def by_part_of_name(group: Sequence[Item], people: Sequence[Person]) -> Person | None:
     """A guess to ask about: the one person in the tree whose full name
-    stands in the name of the folder or zip the files lie in. Only a guess,
-    since a folder may hold others' files too."""
-    near = [f"-{intake.slug(it.found.around[-1])}-" for it in group if it.found.around]
-    hits = [p for p in people if "-" in (name := intake.slug(p.name)) and any(f"-{name}-" in n for n in near)]
-    return hits[0] if len(hits) == 1 else None
+    stands in the name of a file, or of the folder or zip it lies in; else
+    the one whose first or call name and another name do, since a tree has
+    middle and maiden names that a file leaves out."""
+    named = _file_names(group) + [f"-{intake.slug(it.found.around[-1])}-" for it in group if it.found.around]
+    words = [set(n.split("-")) for n in named]
+
+    def full(p: Person) -> bool:
+        name = intake.slug(p.name)
+        return "-" in name and any(f"-{name}-" in n for n in named)
+
+    def part(p: Person) -> bool:
+        names = p.name.split()
+        called = {intake.slug(n) for i, n in enumerate(names) if i == 0 or n.endswith("*")}
+        every = {w for n in names for w in intake.slug(n).split("-") if len(w) > 1}
+        return any(called & w and len(every & w) > 1 for w in words)
+    for fits in (full, part):
+        if hits := [p for p in people if p.name and fits(p)]:
+            return hits[0] if len(hits) == 1 else None
+    return None
 
 
 def one_name_each(items: Sequence[Item], answers: Answers, in_files: Sequence[str]) -> None:

@@ -12,6 +12,7 @@ from unittest import mock
 
 from sg import start
 from sg.common import config
+from sg.readers import intake
 
 from test_first_run import SEGMENTS, TREE, _couple, _person
 
@@ -285,6 +286,21 @@ class TestRawKits(Case):
         self.set_up("", "anna", "", "", "", "", "")
         self.assertEqual({s: p["mh"] for s, p in self.toml()["people"].items()},
                          {"anna-gift": "@I1@", "bertil-gift": "@I2@", "cecilia-gift": "@I3@"})
+
+    def test_part_of_a_name_suggests_the_one_it_fits(self):
+        def guess(origin, *names):
+            it = start.Item(intake.Found(f"input/{origin}", origin.split("/")[-1].split(" / ")[-1], b"", None, False),
+                            intake.Shape("text"), "")
+            people = [start.Person(f"@I{i}@", n) for i, n in enumerate(names)]
+            p = start.by_part_of_name([it], people)
+            return p and p.name
+        zipped = "anna_example_dna-data-2026-01-08.zip / AncestryDNA.txt"
+        self.assertEqual(guess(zipped, "Anna* Lisa Prov Example", "Bo Example"), "Anna* Lisa Prov Example")
+        self.assertEqual(guess(zipped, "Lisa Anna* Example", "Lisa Example"), "Lisa Anna* Example")
+        self.assertEqual(guess("Anna Example raw.txt", "Anna Lisa Example"), "Anna Lisa Example")
+        self.assertEqual(guess(zipped, "Anna Lisa Example", "Anna Example"), "Anna Example")    # the full name first
+        self.assertIsNone(guess(zipped, "Anna Lisa Example", "Anna Karin Example"))             # two fit
+        self.assertIsNone(guess(zipped, "Lisa Anna Example", "Anna Prov", "Example"))           # one name is not enough
 
     def test_kits_of_one_name_left_unnamed_stay_two(self):
         self.bring(tree_ged=SIBLINGS)

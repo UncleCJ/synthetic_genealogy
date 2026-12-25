@@ -36,7 +36,9 @@ and keeps the answer; `l` at the question about building changes it.
    (`37_A_Example_Chrom_…`), gives a suggestion to confirm; whom it was
    sent care of (`c_o …`) is passed over. A file in a folder or a zip is
    asked about with that name first (`anna.zip / AncestryDNA.txt`), since
-   AncestryDNA calls every kit the same; a full name in it is suggested.
+   AncestryDNA calls every kit the same. A person whose full name stands
+   there or in the file's name is suggested, or whose first (or call) name
+   and one more do, when only one fits.
 4. **Whom the tree starts from.** First suggestion: someone with DNA here,
    with the most tested siblings. By the tree, the donors who are that
    person and their full siblings get `role = "child"`, their mother
