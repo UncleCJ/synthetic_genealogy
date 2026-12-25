@@ -31,6 +31,7 @@ import os
 import platform
 import re
 import sys
+import textwrap
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -293,19 +294,31 @@ def _built(build: Mapping[str, Any]) -> list[str]:
 def _wired(folder: Path) -> list[str]:
     """What the family has of each kind of data, which says why steps were
     skipped: how many files family.toml names, or that they are only
-    received or not there. No name of a file: that is the family's."""
+    received or not there, and then what that kind takes. No name of a
+    file: that is the family's."""
     from sg import check
     out = []
     for key, holding in check.look(folder).holdings.items():
         said = {"wired": f"{len(holding.files)} wired", "none": "none",
                 "received": f"{len(holding.files)} received, not wired yet",
                 "lost": f"{len(holding.files)} named in the settings, not found"}[holding.state]
-        out.append(f"{check.KINDS[key].what}: {said}")
+        # What the kind takes, where it is not wired: three raw kits of two
+        # sisters are not what phasing wants, and "not wired yet" alone
+        # reads as a fault in the setup rather than as what it is.
+        want = "" if holding.state == "wired" else f" — {check.KINDS[key].get}"
+        out.append(f"{check.KINDS[key].what}: {said}{want}")
     return out
 
 
+WIDTH = 78                # the report is read as an email, often on a phone
+
+
 def _section(title: str, lines: Sequence[str]) -> list[str]:
-    return [title, "", *(f"  {ln}" for ln in lines or ["none"])]
+    """The section, each line wrapped, a continuation indented under it."""
+    wrapped = [out for ln in lines or ["none"]
+               for out in textwrap.fill(ln, WIDTH, initial_indent="  ",
+                                        subsequent_indent="      ").split("\n")]
+    return [title, "", *wrapped]
 
 
 def _step_lines(build: Mapping[str, Any], problems: Sequence[Problem]) -> list[str]:

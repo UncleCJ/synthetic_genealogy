@@ -46,6 +46,21 @@ class TestReport(unittest.TestCase):
         self.assertIn("such file or directory", text)
         self.assertIn("Start aaaaaaaa: 9", text)
 
+    def test_what_a_kind_takes_where_it_is_not_wired(self):
+        """"3 received, not wired yet" reads as a fault in the setup; what
+        the kind takes says it is not one. A wired kind needs no advice."""
+        from sg import check
+        lines = {ln.split(":")[0]: ln for ln in report._wired(self.dir)}
+        for key, kind in check.KINDS.items():
+            line = lines[kind.what]
+            self.assertEqual(kind.get in line, "wired" not in line.split(":")[1], line)
+
+    def test_a_long_line_is_wrapped_under_itself(self):
+        said = report._section("Steps", ["a " * 60])
+        self.assertTrue(all(len(ln) <= report.WIDTH for ln in said))
+        self.assertTrue(said[2].startswith("  a"), said[2])
+        self.assertTrue(said[3].startswith("      a"), said[3])
+
     def test_ordinary_words_and_counts_are_read(self):
         """The reader must be able to read the message; what says who
         someone is, or when, is still masked (a name capitalised as a code
