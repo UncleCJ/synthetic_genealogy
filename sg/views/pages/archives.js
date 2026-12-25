@@ -138,9 +138,15 @@ function overview(rows,by){const vols=new Set(rows.filter(r=>r.volume).map(r=>r.
  const coded=Object.keys(by).filter(n=>(D.parishes[n]||{}).code).length;
  return `<div class="sum"><div><b>${Object.keys(by).length}</b>parishes (${coded} with an archive code)</div><div><b>${vols.size}</b>volumes cited</div><div><b>${rows.length}</b>citations and places</div>
  <div><b>${t['ra-full']||0}</b>tidy Riksarkivet citations</div></div>
- <p class="meta">Pick a parish on the map or in the list for its volumes by series, page by page. Filter by a farm, a person or a volume to see it across every parish.</p>`+farmsAll(rows)}
+ <p class="meta">Pick a parish on the map or in the list for its volumes by series, page by page. Filter by a farm, a person or a volume to see it across every parish.</p>`+farmsAll(rows)+booksAll(rows)}
+// the volumes themselves: all there is for a tree whose citations name no farm (Arkiv Digital's)
+function booksAll(rows){const V={};rows.forEach(r=>{if(r.volume&&r.parish)(V[r.volume]=V[r.volume]||[]).push(r)});
+ const ks=Object.keys(V).sort((a,b)=>V[b].length-V[a].length||coll.compare(a,b)).slice(0,80);if(!ks.length)return '';
+ return `<h2>Volumes, most cited first</h2><table class="farms">${ks.map(v=>{const rs=V[v],r=rs[0],pg=[...new Set(rs.map(x=>x.page).filter(Boolean))].sort((a,b)=>a-b);
+ const yr=(rs.find(x=>x.ra_years)||{}).ra_years||(rs.find(x=>x.years)||{}).years||'';
+ return `<tr><td><b>${esc(r.series)}/${esc(r.vol)}</b>, <a href="#parish=${enc(r.parish)}" data-p="${esc(r.parish)}">${esc(r.parish)}</a></td><td class="n">${rs.length}</td><td>${esc(r.series_name||SNAME[r.series]||'')} ${esc(yr.replace('-','–'))}${pg.length?' <span class="meta">p. '+pg.slice(0,12).map(esc).join(', ')+(pg.length>12?' …':'')+'</span>':''}</td></tr>`}).join('')}</table>`}
 function farmsAll(rows){const F={};rows.forEach(r=>{const fn=r.place||r.farm;if(!fn||!r.parish||r.cited_as)return;const k=fn+'\u0000'+r.parish;(F[k]=F[k]||[]).push(r)});
- const ks=Object.keys(F).sort((a,b)=>F[b].length-F[a].length).slice(0,80);
+ const ks=Object.keys(F).sort((a,b)=>F[b].length-F[a].length).slice(0,80);if(!ks.length)return '';
  return `<h2>Farms and villages, most cited first</h2><table class="farms">${ks.map(k=>{const [fn,par]=k.split('\u0000');const vs={};F[k].forEach(r=>{const v=r.volume||'(no volume)';(vs[v]=vs[v]||new Set()).add(r.page)});
  const yr=v=>+((F[k].find(r=>(r.volume||'(no volume)')===v&&r.years)||{}).years||'9999').slice(0,4);
  return `<tr><td><b>${esc(fn)}</b>, <a href="#parish=${enc(par)}" data-p="${esc(par)}">${esc(par)}</a></td><td class="n">${F[k].length}</td><td>${Object.entries(vs).sort((a,b)=>yr(a[0])-yr(b[0])).map(([v,s])=>esc(v)+(([...s].filter(Boolean).length)?' p. '+[...s].filter(Boolean).sort((a,b)=>a-b).join(', '):'')).join('<br>')}</td></tr>`}).join('')}</table>`}
