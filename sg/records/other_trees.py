@@ -342,7 +342,7 @@ def _person(x, refs_by_person, tree, kin):
     r = refs_by_person.get(x) or {}
     k = kin.get(x, ("", "", ""))
     return dict(mh_id=r.get("mh_id") or identity.mh_id(tree.people[x]["facts"]) or "",
-                label=r.get("label") or tree.label(x), kin=r.get("kin") or k[0],
+                label=r.get("label") or tree.who(x), kin=r.get("kin") or k[0],
                 branch=r.get("branch") or k[1])
 
 

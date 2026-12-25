@@ -19,7 +19,7 @@ field is empty until its stage runs.
 
 | Field | Meaning | Set by |
 | --- | --- | --- |
-| person, label | the tree's xref and display name | `extract`, `build` |
+| person, label | the tree's xref, and the person's name and life years, without an id (the id columns are beside it) | `extract`, `build` |
 | kin, branch, lineage | class against the proband (self, ancestor, relative, spouse of relative, unlinked), the branch ancestor's code, the lineage code | `build` |
 | event, event_date, event_place | the event the reference hangs on (or "person"), its date and PLAC as written | `extract` |
 | tier | how tidy: ra-full, ra-link, mh-record, mh-index, tree (another tree's citation), other, plac-only (above) | `_citation` |
