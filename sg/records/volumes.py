@@ -910,7 +910,9 @@ def build(tree, proband, records, wd=None, extra_parishes=(), ra=None, earlier=(
     for r in rows:
         k = kin.get(r["person"], ("unlinked", "", ""))
         r["kin"], r["branch"], r["lineage"] = k
-        r["label"] = tree.label(r["person"]) if r["person"] in tree.people else r["person"]
+        # who(), not label(): the pages show this and link by the id
+        # columns beside it, so a reader need not read "@I616@" at all.
+        r["label"] = tree.who(r["person"]) if r["person"] in tree.people else r["person"]
         r["volume"] = volume_key(r)
     parishes = resolve_parishes(wd, rows) if wd else {}
     if ra is not None:
@@ -1216,7 +1218,36 @@ def run(cfg, wikidata=False, gazetteer=None, riksarkivet_lookups=True):
                              harad=p.get("harad", ""), status=p.get("archive_from", ""))
     for name, info in parishes.items():
         display.setdefault(name, info)
+    from_parish_list(display, rows)
     return rows, display, report
+
+
+def from_parish_list(display, rows):
+    """Fill in a cited parish the gazetteer doesn't hold, from the national
+    parish list (parish_names.py): its point, archive code and Wikidata
+    item. The gazetteer grows from one family's citations, so without this
+    the page knows only the parishes that family has researched; another
+    family's tree loses most of its own. Returns how many were filled."""
+    from sg.records import parish_names
+    names = parish_names.load()
+    filled = 0
+    for name in sorted({r.get("parish") for r in rows if r.get("parish")} - set(display)):
+        group = names.by_label(name)
+        if group is None:
+            cands = names.candidates(name)
+            if len(cands) != 1:
+                continue                      # unknown, or two parishes of the name
+            group = next(iter(cands))
+        members = sorted(names.members(group),
+                         key=lambda q: names.items[q]["kind"] != "församling")
+        best = next((q for q in members if names.items[q].get("archive")), members[0])
+        point = names.coords(name)
+        display[name] = dict(code=names.items[best].get("archive", ""), qid=best,
+                             label=names.items[best].get("label", ""),
+                             lat=point[0] if point else None, lon=point[1] if point else None,
+                             harad="", status="parish list")
+        filled += 1
+    return filled
 
 
 # The volumes step leaves its result in the cache layer; residences and

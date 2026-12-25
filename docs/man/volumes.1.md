@@ -19,9 +19,12 @@ examination), `mh-index` (other MyHeritage collections), `tree` (other
 trees and sites), `plac-only` (a place and no citation). Rows are keyed by
 volume (parish, series, volume); each cited person is classed against the
 proband (ancestor, relative with branch, spouse of a relative, unlinked).
-Parishes and farms are resolved through the gazetteer; errata are applied
-last. How references and volumes are read: `docs/records.md`, "References
-and volumes".
+Parishes and farms are resolved through the gazetteer; a cited parish it
+doesn't hold is filled from the national parish list
+(`gazetteer/parish_names.tsv`), so the page knows the parishes of any
+family's tree, not only the ones this gazetteer grew from. Errata are
+applied last. How references and volumes are read: `docs/records.md`,
+"References and volumes".
 
 With no command it writes the files below and prints counts: rows per
 tier, volumes and parishes, farms placed, errata applied, and Riksarkivet
@@ -57,8 +60,9 @@ Parishes cited only as places can be named in `family.toml`:
 ## FILES
 
 Reads the GEDCOM and `errata.toml` named by `family.toml`, the gazetteer
-(`gazetteer/parishes.toml`, `places.toml`, `data/plac_map.toml`), and the
-web caches (data.md, The shared store).
+(`gazetteer/parishes.toml`, `places.toml`, `data/plac_map.toml`), the
+national parish list (`gazetteer/parish_names.tsv`), and the web caches
+(data.md, The shared store).
 
 Writes to `data/output/`: `volume_refs.csv` (its fields: volume_refs(5)), `archives.html` (the Archives
 view), `errata_report.md`, `archive_resolution.tsv` (per parish

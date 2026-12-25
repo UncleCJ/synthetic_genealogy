@@ -214,3 +214,23 @@ class Homes(unittest.TestCase):
         self.assertEqual([r.get("same_as", "") for r in rows],
                          ["ra-full Socken A I/5 p. 10 bild 2 (person)", "",
                           "", "mh-record Socken A I/5 p. 12 bild 3 (person)"])
+
+
+class TestParishList(unittest.TestCase):
+    """A cited parish the gazetteer doesn't hold still reaches the page."""
+
+    def test_a_parish_outside_the_gazetteer_is_filled_from_the_list(self):
+        rows = [{"parish": "Ölmevalla"}, {"parish": "Adelöv"}, {"parish": ""}]
+        display = {"Adelöv": dict(code="SE/VALA/1", qid="Q1", label="Adelöv",
+                                  lat=58.0, lon=14.0, harad="", status="")}
+        filled = v.from_parish_list(display, rows)
+        self.assertEqual(filled, 1)
+        self.assertEqual(display["Adelöv"]["code"], "SE/VALA/1")      # left as it was
+        new = display["Ölmevalla"]
+        self.assertTrue(new["code"] and new["qid"] and new["lat"] and new["lon"])
+        self.assertEqual(new["status"], "parish list")
+
+    def test_a_name_two_parishes_share_is_left_alone(self):
+        display = {}
+        self.assertEqual(v.from_parish_list(display, [{"parish": "Ljung"}]), 0)
+        self.assertEqual(display, {})
