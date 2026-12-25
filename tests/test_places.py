@@ -653,6 +653,12 @@ class PlaceStore(unittest.TestCase):
         mapped = {row[2]: row[8:10] for row in place_store.events_with_coords(s)}
         self.assertEqual(mapped["DEAT"], (55.6, 13.1))     # the list's point, via its own place row
 
+    def test_the_clock_keeps_the_phases_worth_reading(self):
+        from sg.store import place_store
+        c = place_store.Clock()
+        c.phases = {"link events": 1844.0, "municipalities": 0.4}
+        self.assertEqual(c.said(), {"seconds, link events": 1844.0})
+
     def test_a_parish_the_gazetteer_holds_without_a_point(self):
         """A town's congregation is in parishes.toml for its archive code,
         with no coordinates: the list's point fills it, so its events are

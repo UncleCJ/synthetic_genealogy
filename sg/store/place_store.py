@@ -19,13 +19,34 @@ How it works: docs/records.md, "The tree store".
 import json
 import os
 import re
+import time
 from datetime import date
 
 from sg.common import status
 from sg.records import gazetteer as gz
 
 
+class Clock:
+    """Seconds per phase of the import, so a slow run says where it went:
+    a download's first run geocodes every place string it has, and until
+    this it only looked hung. Phases shorter than a second are dropped,
+    the rest go into the step's counts and so into its log."""
+
+    def __init__(self):
+        self.t = time.monotonic()
+        self.phases = {}
+
+    def mark(self, phase):
+        now = time.monotonic()
+        self.phases[phase] = round(now - self.t, 1)
+        self.t = now
+
+    def said(self):
+        return {f"seconds, {k}": v for k, v in self.phases.items() if v >= 1}
+
+
 def import_places(store, label="gazetteer", gaz=None, offline=None):
+    clock = Clock()
     from sg.common import config
     gaz = gaz or gz.load(config.load())
     origin = f"import:gazetteer {label} {date.today().isoformat()}"
@@ -50,6 +71,7 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
                      origin))
     db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", rows)
 
+    clock.mark("the gazetteer into the store")
     # link events (imported ones; edited events keep their link)
     from sg.records import geocode
     private = geocode.Cache(config.load()["data_dir"] / "geocode_private.json")
@@ -92,21 +114,19 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
         stats[key] = stats.get(key, 0) + 1
         if via == "addr":
             stats["from address"] = stats.get("from address", 0) + 1
+    clock.mark("link events")
     _near_anchors(db, private, cache, towns, stats)
+    clock.mark("look near the family's towns")
     _same_name(db, gaz, cache, towns, stats)
+    clock.mark("names written bare")
     _municipalities(cache, towns)
     private.save()
-    # parishes outside the gazetteer that events link to (explain_plac read
-    # them from the full parish list): rows from that list, public like the
-    # gazetteer's
-    db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   listed_parishes(db, origin))
-    stats["parish point from the list"] = point_from_list(db)
-    # towns and regions outside the gazetteer: private, so only in the store
-    db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                   [_town_row(pid, name, h, origin) for pid, (name, h) in towns.items()])
+    clock.mark("municipalities")
+    _outside_the_gazetteer(db, towns, origin, stats)
     _near_own(db, private, origin, stats)
     db.commit()
+    clock.mark("look near their own places")
+    stats.update(clock.said())
     located = db.execute("select count(*) from event e join place p on p.id = e.place_id "
                          "where p.lat is not null and p.kind <> 'parish'").fetchone()[0]
     store.note("import", f"places from the gazetteer as '{label}': {len(gaz.parishes)} parishes, "
@@ -395,6 +415,19 @@ def listed_parishes(db, origin):
                      json.dumps({"label": item["label"], "from": "parish list"}, ensure_ascii=False),
                      origin))
     return rows
+
+
+def _outside_the_gazetteer(db, towns, origin, stats):
+    """Place rows for what the gazetteer doesn't hold: parishes the events
+    link to, read from the national parish list and public like the
+    gazetteer's; then towns and regions, which are private, so they live
+    in the store alone. A parish the gazetteer holds without a point
+    takes the list's point here too."""
+    db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   listed_parishes(db, origin))
+    stats["parish point from the list"] = point_from_list(db)
+    db.executemany("insert or ignore into place values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                   [_town_row(pid, name, h, origin) for pid, (name, h) in towns.items()])
 
 
 def point_from_list(db):
