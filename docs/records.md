@@ -83,8 +83,12 @@ became, since "X socken" and a volume of "X församling" are one parish to
 the records. A county written in the same string narrows them, mapped from
 historical to today's counties; Wikidata's P131 has no dates, so a parish
 that moved county is narrowed wrongly. The genitive rule also indexes
-"Fors" as "For". What stays unresolved is mostly abroad, towns alone or
-a county only.
+"Fors" as "For". Two groups carrying the same label are one parish for
+our purposes, Wikidata having no succession between them: the label is
+what a row keeps, so either answers, as long as the list places them in
+a county (a candidate with no county survives the narrowing, and would
+take a namesake over the parish written beside it). What stays
+unresolved is mostly abroad, towns alone or a county only.
 
 **Places abroad** (`gazetteer.country`, one country list): a string
 whose last part is a country, a US state, a Norwegian fylke, or Danish or

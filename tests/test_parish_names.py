@@ -31,6 +31,15 @@ ROWS = [
     item("Q16", "församling", "Riseberga församling", "Skåne län"),
     dict(item("Q17", "församling", "Burlövs församling", "Skåne län"), lat="55.6", lon="13.1"),
 ]
+# A parish Wikidata holds as two items with no succession between them,
+# so the group builder keeps them apart though both carry one name and
+# county ("Fristad", "Kolsva"): any of them names the row the same.
+ROWS += [item("Q90", "socken", "Tvetabo socken", "Västra Götalands län"),
+         item("Q91", "församling", "Tvetabo församling", "Västra Götalands län")]
+# The same, with no county on Wikidata, which the narrowing cannot rule
+# out: "Lillby, Aneby, Jönköpings län" must stay Aneby's.
+ROWS += [item("Q92", "socken", "Lillby socken"), item("Q93", "församling", "Lillby församling")]
+
 KOMMUNER = ["Klippans kommun", "Burlövs kommun", "Aneby kommun", "Tranemo kommun", "Ödeshögs kommun", "Ystads kommun"]
 
 
@@ -45,6 +54,19 @@ def read(places, family=(), cited=()):
     rows += [dict(tier="plac-only", event_place=p) for p in places]
     v.normalise(rows, extra_parishes=family, reference=names())
     return [r["parish"] for r in rows[len(cited):]]
+
+
+class TwoItemsOneParish(unittest.TestCase):
+    """Wikidata holds some parishes as two items with no succession, so
+    they are two groups with one label: the label is what a row keeps."""
+
+    def test_the_same_name_and_county_resolves(self):
+        """Written with the old county, as the trees do; the list carries
+        today's, and both items carry it."""
+        self.assertEqual(read(["Tvetabo, Älvsborgs län"]), ["Tvetabo (Västra Götalands län)"])
+
+    def test_without_a_county_the_parish_written_after_it_wins(self):
+        self.assertEqual(read(["Lillby, Aneby, Jönköpings län"]), ["Aneby"])
 
 
 class List(unittest.TestCase):

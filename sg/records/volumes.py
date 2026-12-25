@@ -660,9 +660,20 @@ class _PlaceReader:
         return self._exact(part, cands)
 
     def _exact(self, part, cands):
-        """(name or None, how): the one candidate whose bare name is the part's."""
+        """(name or None, how): the one candidate whose bare name is the
+        part's, or any of them when they all carry the same label, which
+        is the name a row keeps (Wikidata holds some parishes as two
+        items with no succession between them: "Fristad", "Kolsva")."""
         from sg.records import gazetteer
         from sg.records import parish_names
+        labels = {self.names.label(g) for g in cands}
+        placed = any(self.names.items[q]["county"] for v in cands.values() for q in v)
+        if len(labels) == 1 and placed:
+            # ...but only where the list places them: a candidate with no
+            # county survives the narrowing by a county written beside the
+            # name, so "Näsby, Täby, Stockholms län" would take a Näsby
+            # anywhere over the parish written after it.
+            return labels.pop(), "parish list"
         want = gazetteer.fold(parish_names.degenitive(parish_names.bare(part)))
         exact = [g for g in cands if gazetteer.fold(self.names._base_label(g)) == want]
         if len(exact) == 1:
