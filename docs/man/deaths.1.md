@@ -153,6 +153,13 @@ name the tree may not hold, and a search under her maiden name or her
 father's borrowed one cannot reach her. The given name survives marriage.
 Judge the hit by the full given names and the date together, as ever.
 
+**Where the names cannot settle a hit, the grave's company can.** A grave
+index that gives one given name only defeats the name test; but the grave
+holds more than one person, and searching its number returns everyone in it.
+A husband, a parent or a forebear already in the tree, with the dates the
+tree has for them, identifies the person beside them beyond what their own
+record could.
+
 **A source's coverage is worth measuring against this family, not reading
 off its front page.** svenskagravar searches 144 kyrkogardsforvaltningar, a
 minority of Sweden's; whether an absence there means anything depends on
