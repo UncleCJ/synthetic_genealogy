@@ -91,6 +91,11 @@ read, and it is worth the trouble: a notice names a generation the tree may
 not hold, and a thanks notice, printed weeks later, often lists the children
 plainly where the death notice only arranges them by household.
 
+Where a notice sets names in capitals, they mark the nearest surviving
+line: the widow where there is one, the children where there is not. The
+rest is read from the indentation, which is why a household's shape is a
+reading and not a fact. Not every notice uses capitals at all.
+
 `found` writes the look **and** appends an errata fix carrying the death
 date upstream to MyHeritage, the master (errata(5), tree-edits(7)); the
 date must be a GEDCOM date (`21 NOV 2010`, `NOV 2010`, `ABT 2010`). What a
