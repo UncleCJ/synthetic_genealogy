@@ -146,6 +146,13 @@ no GEDCOM date, prints the usage and exits 1, writing nothing.
 
 ## BUGS
 
+**Where a source searches on the birth date, search the given name, not
+the surname.** The date does the narrowing on its own, so the surname buys
+almost nothing and costs the women: one who married is on her grave under a
+name the tree may not hold, and a search under her maiden name or her
+father's borrowed one cannot reach her. The given name survives marriage.
+Judge the hit by the full given names and the date together, as ever.
+
 **A source's coverage is worth measuring against this family, not reading
 off its front page.** svenskagravar searches 144 kyrkogardsforvaltningar, a
 minority of Sweden's; whether an absence there means anything depends on
