@@ -5,6 +5,7 @@
     sg pipeline --only icw   # one step, whether or not its inputs changed
     sg pipeline --all        # every step, whether or not its inputs changed
     sg pipeline --keep-going # run every step, list the failed ones at the end
+    sg pipeline --clean      # delete what the steps made (asks first), and stop
     sg pipeline --note TEXT  # one line in BUILD.json: what to look at in this build
 
 A step runs only when something it read last time has changed (its command,
@@ -38,6 +39,7 @@ import time
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
+from pathlib import Path
 
 from sg.common import atomic, config, rules, status, stepdeps, version, web
 
@@ -144,6 +146,60 @@ def _missing(name, cfg):
         return None
     where = " or notes/accessions.toml" if set(parts) & set(config.ACCESSIONS) else ""
     return f"no {', '.join(f'[{k}]' for k in parts)} in family.toml{where}"
+
+
+RECORDS = ("BUILD.json", "pipeline_log.md", "report.txt", stepdeps.MANIFEST)     # of the runs themselves
+
+
+def cleanable(cfg):
+    """What --clean deletes: the files the steps wrote in output/, the runs'
+    records and the store's database, which the next run builds again. The
+    rest stays: input, notes, caches, the edits (tree_edits.json), logs/ and
+    whatever else is in output/."""
+    out, db = cfg["data_dir"].layer("output"), cfg["data_dir"].layer("store") / "tree.sqlite"
+    more = [out / n for n in RECORDS] + [db, db.with_name(db.name + "-journal")]
+    return stepdeps.written(cfg) + [p for p in more if p.is_file()]
+
+
+def clean(cfg):
+    """Delete cleanable(); returns how many files. Refuses (RuntimeError)
+    when the store holds edits not saved beside it, and (SystemExit) while a
+    run is going."""
+    from sg.store import tree_store
+    out, db = cfg["data_dir"].layer("output"), cfg["data_dir"].layer("store") / "tree.sqlite"
+    out.mkdir(parents=True, exist_ok=True)
+    lock = _lock(out)
+    try:
+        if db.exists():
+            store = tree_store.Store(db)
+            try:
+                store.edits_are_saved()
+            finally:
+                store.db.close()                # Windows deletes no open file
+        files = cleanable(cfg)
+        for p in files:
+            p.unlink(missing_ok=True)
+        return len(files)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _ask_clean():
+    cfg = config.load()
+    data = Path(cfg["data_dir"])
+    files = cleanable(cfg)
+    if not files:
+        print("nothing to clean")
+        return
+    print("\n".join(f"  {os.path.relpath(p, data)}" for p in files))
+    if input(f"Delete these {len(files)} files in {data}? The next run makes them again. [y/N] ").strip().lower() \
+            not in ("y", "yes"):
+        print("nothing deleted")
+        return
+    try:
+        print(f"deleted {clean(cfg)} files; `sg pipeline` builds them again")
+    except RuntimeError as e:
+        status.fail(str(e))
 
 
 def unasked(entry: stepdeps.Step | None) -> bool:
@@ -380,6 +436,9 @@ def run(names, keep_going=False, force=(), note=None):
 if __name__ == "__main__":
     names = [n for n, *_ in STEPS]
     a = sys.argv[1:]
+    if a == ["--clean"]:
+        _ask_clean()
+        sys.exit()
     keep, every = "--keep-going" in a, "--all" in a
     a = [x for x in a if x not in ("--keep-going", "--all")]
     note = None
@@ -393,6 +452,7 @@ if __name__ == "__main__":
     if unknown or len(a) > 1 and a[0] != "--only":
         raise SystemExit(f"unknown step or argument: {' '.join(unknown or a[1:])}\n"
                          f"usage: sg pipeline [--keep-going] [--all] [--note TEXT] [STEP | --only STEP...]\n"
+                         f"       sg pipeline --clean\n"
                          f"steps: {' '.join(names)}")
     force = set(names) if every else set()
     if a[:1] == ["--only"]:

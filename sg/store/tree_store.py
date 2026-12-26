@@ -171,6 +171,17 @@ class Store:
         self.path.with_name("tree_edits.json").write_text(
             json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    def edits_are_saved(self):
+        """Raises when the database holds edits tree_edits.json lacks: they
+        would be lost with it."""
+        f = self.path.with_name("tree_edits.json")
+        saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        for t in self.EDIT_TABLES:
+            n = self.db.execute(f"select count(*) from {t} where origin like 'edit:%'").fetchone()[0]
+            if n > len(saved.get(t, [])):
+                raise RuntimeError(f"{t}: {n} edited rows in the store, {len(saved.get(t, []))} in "
+                                   f"{f.name}; run dump_edits before replacing the tree")
+
     def load_edits(self):
         f = self.path.with_name("tree_edits.json")
         if not f.exists():
@@ -227,13 +238,7 @@ class Store:
         replayed from tree_edits.json. The pipeline's tables, the genetics
         and the places stay (the store and places steps re-link them).
         Refuses if the database holds edits tree_edits.json lacks."""
-        f = self.path.with_name("tree_edits.json")
-        saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-        for t in self.EDIT_TABLES:
-            n = self.db.execute(f"select count(*) from {t} where origin like 'edit:%'").fetchone()[0]
-            if n > len(saved.get(t, [])):
-                raise RuntimeError(f"{t}: {n} edited rows in the store, {len(saved.get(t, []))} in "
-                                   f"{f.name}; run dump_edits before replacing the tree")
+        self.edits_are_saved()
         for t in self.TREE_TABLES:
             self.db.execute(f"delete from {t}")
         for t in set(self.EDIT_TABLES) - set(self.TREE_TABLES):

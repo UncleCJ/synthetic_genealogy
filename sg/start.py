@@ -13,6 +13,7 @@ as they are. The texts stand in start.toml. The tool's page: start(1).
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime
 import hashlib
 import json
@@ -20,6 +21,7 @@ import locale
 import os
 import re
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -42,6 +44,7 @@ TEXTS: dict[str, dict[str, str]] = tomllib.loads(
 LANGUAGE = config.ROOT / ".last-language"    # git-ignored: the language chosen
 STAMP = re.compile(r"# Written by sg start on \S+; checksum ([0-9a-f]{12})\n")
 SHOWN = 9                            # people listed at a time
+MISSING = 20                         # places or record books listed as not found
 
 
 class Stop(Exception):
@@ -635,11 +638,13 @@ def _pipeline(folder: Path, offline: bool = False) -> Build:
     return Build(_run("sg.pipeline", *_ARGS, folder=folder, offline=offline), before)
 
 
-def _see_through(t: Talk, folder: Path, build: Build) -> list[str] | None:
+def _see_through(t: Talk, folder: Path, build: Build, closing: threading.Event | None = None) -> list[str] | None:
     """Wait for a pipeline: the steps that failed, or None when it never
-    got going (said, with its last words)."""
+    got going (said, with its last words) or was told to stop."""
     record = folder / "output" / "BUILD.json"
     said = list(_progress(t, build.run, BUILT))
+    if closing and closing.is_set():
+        return None
     if _record_time(folder) in (None, build.before):
         t.say("not_built")
         for ln in said[-5:]:
@@ -667,11 +672,20 @@ def unasked(folder: Path) -> bool:
 def look_up(t: Talk, folder: Path, build: Build, closing: threading.Event) -> None:
     """The pipeline once more, `build`, with the network, while the pages are
     open: the steps that left questions, and those that read them."""
-    failed = _see_through(t, folder, build)
-    if closing.is_set() or failed is None:
+    failed = _see_through(t, folder, build, closing)
+    if failed is None:
         return
     _report(folder)
     t.say("looked_up_partly" if failed or unasked(folder) else "looked_up")
+
+
+# The parts of a build, as the progress names them: up to and with each step.
+PARTS = (("relatives", "part_dna"), ("residences", "part_tree"), (BUILT[-1], "part_pages"))
+
+
+def _part(t: Talk, name: str) -> str:
+    """The part of the build a step belongs to."""
+    return t.text(next(part for last, part in PARTS if BUILT.index(name) <= BUILT.index(last)))
 
 
 def _run(module: str, *args: str, folder: Path, offline: bool = False) -> subprocess.Popen[str]:
@@ -690,7 +704,7 @@ def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iter
     over = threading.Event()
 
     def now() -> str:
-        text = t.text("progress", i=done + 1, n=len(names), name=names[done],
+        text = t.text("progress", part=_part(t, names[done]), i=done + 1, n=len(names), name=names[done],
                       min=int(time.monotonic() - since) // 60)
         return text + (t.text("progress_far", done=come.done, total=come.total, left=come.minutes) if come else "")
 
@@ -772,26 +786,129 @@ def done_asking() -> None:
 # ---- the run ---------------------------------------------------------------
 
 
+class Standing(NamedTuple):
+    """Where a family stands: when it was built, and of the places and the
+    record books its tree names, all of them and those not found."""
+    built: str
+    places: list[str]
+    unplaced: list[str]
+    books: list[str]
+    unfound: list[str]
+
+
+def standing(folder: Path) -> Standing:
+    when = _record_time(folder)
+    placed = _places(folder / "store" / "tree.sqlite")
+    books = _books(folder / "output" / "volume_refs.csv")
+    return Standing(f"{datetime.datetime.fromtimestamp(when / 1e9):%Y-%m-%d %H:%M}" if when else "?",
+                    list(placed), [p for p, found in placed.items() if not found],
+                    list(books), [b for b, found in books.items() if not found])
+
+
+def _places(store: Path) -> dict[str, bool]:
+    """Each place the tree's events name, and whether it was found."""
+    if not store.exists():
+        return {}
+    db = sqlite3.connect(store)
+    try:
+        return {place: bool(found) for place, found in db.execute(
+            "select place, max(place_id is not null) from event where place <> '' group by place order by place")}
+    except sqlite3.OperationalError:            # a build that stopped before the tree
+        return {}
+    finally:
+        db.close()
+
+
+def _books(refs: Path) -> dict[str, bool]:
+    """Each record book the tree cites that Riksarkivet was to be asked
+    about, and whether it was found there."""
+    if not refs.exists():
+        return {}
+    with open(refs, encoding="utf-8", newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r.get("ra_status")]
+    books: dict[str, bool] = {}
+    for r in rows:
+        name = r["ra_code"] or r["volume"]
+        books[name] = books.get(name, False) or r["ra_status"] == "found"
+    return dict(sorted(books.items()))
+
+
+def stale(folder: Path) -> bool:
+    """Whether the settings were saved after the last build."""
+    built = _record_time(folder)
+    return built is None or any(f.exists() and f.stat().st_mtime_ns > built for f in (
+        folder / "family.toml", folder / "notes" / "accessions.toml"))
+
+
+def menu(t: Talk, folder: Path) -> str:
+    """Where the family stands and what can be done: the letter chosen, ""
+    for opening the pages."""
+    at = standing(folder)
+    t.say("standing", name=folder.name, built=at.built)
+    if at.places:
+        t.line(t.text("standing_places", n=len(at.places) - len(at.unplaced), total=len(at.places)))
+    if at.books:
+        t.line(t.text("standing_books", n=len(at.books) - len(at.unfound), total=len(at.books)))
+    t.say("menu_open_ask" if unasked(folder) else "menu_open")
+    t.line(t.text("menu"))
+    return t.letter("menu_choose", "bracl")
+
+
+def missing(t: Talk, folder: Path) -> None:
+    """The places and record books not found, and the report."""
+    at = standing(folder)
+    for key, names in (("missing_places", at.unplaced), ("missing_books", at.unfound)):
+        if names:
+            t.say(key, n=len(names))
+            for name in names[:MISSING]:
+                t.line(f"  {name}")
+            if len(names) > MISSING:
+                t.line("  " + t.text("missing_more", n=len(names) - MISSING))
+    if not at.unplaced and not at.unfound:
+        t.say("nothing_missing")
+    if unasked(folder):
+        t.say("missing_unasked")
+    t.say("report_there", path=_report(folder), address=report.ADDRESS)
+
+
+def clean(t: Talk, folder: Path) -> bool:
+    """What the program made deleted, once confirmed. Whether it was."""
+    cfg = config.load(folder / "family.toml")
+    if t.ask("ask_clean", n=len(pipeline.cleanable(cfg))).casefold() not in ("c", "y", "yes", "j", "ja"):
+        return False
+    try:
+        t.say("cleaned", n=pipeline.clean(cfg))
+        return True
+    except (RuntimeError, OSError, SystemExit) as e:
+        t.say("not_cleaned", error=e)
+        return False
+
+
 def start(t: Talk, folder: Path | None) -> None:
     t.say("hello")
     folder = folder or known_folder() or ask_folder(t)
     changed = set_up(t, folder)
     LAST.write_text(f"{folder}\n", encoding="utf-8")
     while True:
+        built = (folder / "output" / "index.html").exists() and not changed and not stale(folder)
         try:
-            promise(t, folder)
+            if built:
+                said = menu(t, folder)
+            else:
+                promise(t, folder)
+                said = t.letter("ask_build", "al") or "b"
         except SystemExit as e:                  # settings edited by hand that don't hold together
             t.say("broken", error=e)
             return
-        built = (folder / "output" / "index.html").exists() and not changed
-        said = t.letter("ask_again" if built else "ask_build", "abl" if built else "al")
         if said == "l":
             switch(t)
-            continue
-        if said != "a":
+        elif said == "a":
+            changed = set_up(t, folder, again=True) or changed
+        elif said == "r":
+            missing(t, folder)
+        elif said != "c" or clean(t, folder):
             break
-        changed = set_up(t, folder, again=True) or changed
-    if said == "b" or not built:
+    if said:                                    # b, or c
         build(t, folder, changed)
     view(t, folder)
     t.say("next_time")

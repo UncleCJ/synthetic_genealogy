@@ -45,7 +45,7 @@ running the old one again.
 
 ## 3. The launcher: four verbs
 
-Built as start(1), questions rather than a menu, with `Start.command` and `Start.cmd`
+Built as start(1), questions the first time and a menu after, with `Start.command` and `Start.cmd`
 around it. Left of this section: which optional capabilities and networks are allowed.
 
 `sg.cmd` (Windows) and `sg.sh` (macOS, Linux) offer a numbered menu that wraps the

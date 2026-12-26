@@ -13,6 +13,7 @@ from unittest import mock
 
 from sg import pipeline
 from sg.common import config, status, version
+from sg.store import tree_store
 
 
 class Statuses(unittest.TestCase):
@@ -133,6 +134,52 @@ class TestUnasked(unittest.TestCase):
         self.assertEqual(self.step({"unasked": 3}, offline=False), "ran")
         self.assertEqual(self.step({"unasked": 3}, offline=True), pipeline.UNCHANGED)
         self.assertEqual(self.step({}, offline=False), pipeline.UNCHANGED)
+
+
+class TestClean(unittest.TestCase):
+    """Only what the steps made goes."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.data = Path(tmp.name).resolve()
+        kept = ["input/tree.ged", "notes/research/INDEX.md", "cache/geocode_private.json", "family.toml",
+                "output/citations_read.tsv", "output/review/rows.tsv", "output/logs/pipeline_1.md", "store/tree_notes.md"]
+        made = ["output/family.html", "output/BUILD.json", "output/report.txt"]
+        for name in kept + made:
+            (self.data / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.data / name).write_text("x", encoding="utf-8")
+        self.kept = kept
+        self.cfg = {"data_dir": config.DataDir(self.data)}
+        self.store = tree_store.Store(self.data / "store" / "tree.sqlite")
+        # a step's record names what it wrote elsewhere too: a cache, notes
+        wrote = [str(self.data / n) for n in ("output/family.html", "notes/research/INDEX.md",
+                                              "cache/geocode_private.json", "store/tree.sqlite")]
+        pipeline.stepdeps.save(self.cfg, {"family": {"inputs": {}, "dirs": {}, "outputs": wrote}})
+
+    def files(self):
+        return sorted(p.relative_to(self.data).as_posix() for p in self.data.rglob("*") if p.is_file())
+
+    def test_the_rest_stays(self):
+        self.store.db.close()
+        self.assertEqual(pipeline.clean(self.cfg), 5)       # the three made, the steps' record, the database
+        self.assertEqual(self.files(), sorted(self.kept))
+
+    def test_edits_not_saved_stop_it(self):
+        self.store.db.execute("insert into source (id, title, origin) values ('s1', 'A book', 'edit:x')")
+        self.store.db.commit()
+        self.store.db.close()
+        before = self.files()
+        with self.assertRaises(RuntimeError):
+            pipeline.clean(self.cfg)
+        self.assertEqual(self.files(), before)
+
+    def test_not_while_a_run_is_going(self):
+        self.store.db.close()
+        (self.data / "output" / ".pipeline.lock").write_text(f"{os.getpid()} now", encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            pipeline.clean(self.cfg)
+        self.assertTrue((self.data / "output" / "family.html").exists())
 
 
 if __name__ == "__main__":

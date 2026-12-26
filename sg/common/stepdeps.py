@@ -77,6 +77,15 @@ def save(cfg: Config, manifest: Manifest) -> None:
     atomic.write(manifest_path(cfg), json.dumps(manifest, ensure_ascii=False, indent=0))
 
 
+def written(cfg: Config) -> list[Path]:
+    """The files in output/ that the steps wrote, by their last runs' record.
+    Other files there are not the pipeline's: pages read by OCR, review
+    queues, what a tool run by hand left."""
+    out = cfg["data_dir"].layer("output").resolve()
+    named = {Path(_path(p)).resolve() for step in load(cfg).values() for p in step["outputs"]}
+    return sorted(p for p in named if out in p.parents and p.is_file())
+
+
 # -- in the step's process ---------------------------------------------------------
 
 def _trace(trace_file: str, argv: Sequence[str]) -> None:

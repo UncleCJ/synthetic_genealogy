@@ -65,8 +65,19 @@ and keeps the answer; `l` at the question about building changes it.
    says when to reload the page. The answers are saved along the way:
    stopped with Ctrl-C, it goes on the next time the pages are opened.
 
-Run again, it asks nothing when the files are the same: Enter opens the
-pages, `b` builds again what has changed. With new files it asks again, last time's answers suggested.
+Run again with the same files, it asks nothing but shows a menu: when the
+pages were built, how many of the tree's places and record books were
+found, and what can be done.
+
+- **Enter** opens the pages, and looks up what is left meanwhile.
+- **b** builds again what has changed.
+- **r** lists the places and record books not found (here only: the
+  report, whose place it gives, holds no names).
+- **a** changes the answers, **l** the language.
+- **c** cleans and builds everything again, once confirmed: `sg pipeline
+  --clean`, pipeline(1).
+
+Settings saved since the last build are built first. With new files it asks again, last time's answers suggested.
 
 ## THE DOUBLE-CLICK STARTS, AND UV
 

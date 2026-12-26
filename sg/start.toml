@@ -261,17 +261,85 @@ en = "Meanwhile the rest is looked up: Riksarkivet is asked about record books y
 sv = "Bygga sidorna nu? Det tar från en minut till omkring tio. Okända orter och arkivböcker\nslås upp efteråt, medan du tittar. Enter = ja, a = ändra svaren, l = in English, q = sluta"
 en = "Build the pages now? It takes from a minute to some ten. Unknown places and record books\nare looked up afterwards, while you look. Enter = yes, a = change the answers, l = på svenska, q = stop"
 
-[ask_again]
-sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, l = in English, q = sluta"
-en = "The pages are there already. Enter = open them, b = build again, a = change the answers, l = på svenska, q = stop"
+[standing]
+sv = "{name}, byggd {built}"
+en = "{name}, built {built}"
+
+[standing_places]
+sv = "  Orter        {n} av {total} hittade"
+en = "  Places        {n} of {total} found"
+
+[standing_books]
+sv = "  Arkivböcker  {n} av {total} hittade"
+en = "  Record books  {n} of {total} found"
+
+[menu_open]
+sv = "  Enter  öppna sidorna"
+en = "  Enter  open the pages"
+
+[menu_open_ask]
+sv = "  Enter  öppna sidorna, och slå upp resten under tiden"
+en = "  Enter  open the pages, and look up the rest meanwhile"
+
+[menu]
+sv = "  b      bygg om det som har ändrats\n  r      rapport: vad som inte hittades\n  a      ändra svaren\n  c      rensa och bygg allt på nytt\n  l      in English\n  q      sluta"
+en = "  b      build again what has changed\n  r      report: what was not found\n  a      change the answers\n  c      clean, and build everything again\n  l      på svenska\n  q      stop"
+
+[menu_choose]
+sv = "Vad vill du göra"
+en = "What do you want to do"
+
+[missing_places]
+sv = "Orter i trädet som inte hittades ({n}):"
+en = "Places in the tree that were not found ({n}):"
+
+[missing_books]
+sv = "Arkivböcker som inte hittades hos Riksarkivet ({n}):"
+en = "Record books not found at Riksarkivet ({n}):"
+
+[missing_more]
+sv = "och {n} till"
+en = "and {n} more"
+
+[nothing_missing]
+sv = "Alla orter och arkivböcker som trädet nämner är hittade."
+en = "Every place and record book the tree names was found."
+
+[missing_unasked]
+sv = "Allt är inte uppslaget än: resten slås upp medan sidorna är öppna."
+en = "Not everything is looked up yet: the rest is looked up while the pages are open."
+
+[ask_clean]
+sv = "Rensa tar bort {n} filer som programmet har gjort, och bygger dem på nytt.\nDina egna filer, svaren, anteckningarna och det som är uppslaget finns kvar.\nc = rensa, Enter = låt bli"
+en = "Clean deletes {n} files the program has made, and builds them again.\nYour own files, the answers, the notes and what has been looked up are kept.\nc = clean, Enter = leave it"
+
+[cleaned]
+sv = "{n} filer borttagna."
+en = "{n} files deleted."
+
+[not_cleaned]
+sv = "Rensningen avbröts:\n{error}"
+en = "The cleaning stopped:\n{error}"
+
+[part_dna]
+sv = "DNA"
+en = "DNA"
+
+[part_tree]
+sv = "Träd och arkiv"
+en = "Tree and archives"
+
+[part_pages]
+sv = "Sidorna"
+en = "The pages"
 
 [building]
 sv = "Bygger …"
 en = "Building …"
 
 [progress]
-sv = "  steg {i} av {n}: {name}, {min} min"
-en = "  step {i} of {n}: {name}, {min} min"
+sv = "  {part}: steg {i} av {n}, {name}, {min} min"
+en = "  {part}: step {i} of {n}, {name}, {min} min"
 
 [progress_far]
 sv = " ({done} av {total}, omkring {left} min kvar)"

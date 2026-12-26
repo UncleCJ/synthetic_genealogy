@@ -9,6 +9,7 @@ sg pipeline — run the analysis chain in order and log what each step did
     sg pipeline [--keep-going] [--all] [--note TEXT]
     sg pipeline [--keep-going] [--all] [--note TEXT] <step>
     sg pipeline [--keep-going] [--note TEXT] --only <step> [<step> ...]
+    sg pipeline --clean
 
 ## DESCRIPTION
 
@@ -77,6 +78,16 @@ a second run exits with a message, a lock left by a dead run is taken over.
 `--keep-going` — may stand anywhere among the arguments.
 
 `--all` — run every step taken, whether or not its inputs changed.
+
+`--clean` — delete what the steps made, after listing it and asking, and
+stop; the next run makes it again. It deletes the files in `output/` that
+`.pipeline_steps.json` says a step wrote, the runs' records (`BUILD.json`,
+`pipeline_log.md`, `report.txt`, `.pipeline_steps.json`) and
+`store/tree.sqlite`. It keeps input, notes, caches, `logs/`, the store's
+edits and every other file in `output/`: pages read by OCR
+(`*_read.tsv`), review queues, what tools run by hand wrote. It refuses
+while a run is going, or when the store holds edits `tree_edits.json`
+lacks.
 
 `--note TEXT` — one line kept in `BUILD.json`: what to look at in this
 build ("Geography: the layer menu dims layers outside the view").

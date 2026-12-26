@@ -425,7 +425,7 @@ class TestRun(Case):
                                                for n, s in steps]}), encoding="utf-8")
             if module == "sg.pipeline":
                 (out / start.stepdeps.MANIFEST).write_text(start.json.dumps(
-                    {"places": {"unasked": left.pop()} if left else {}}), encoding="utf-8")
+                    {"places": {"outputs": [], **({"unasked": left.pop()} if left else {})}}), encoding="utf-8")
             said = "serving x at http://127.0.0.1:8001/" if module == "sg.serve" else "tree  ok"
             return start.subprocess.Popen([start.sys.executable, "-c", f"print({said!r})"],
                                           stdout=start.subprocess.PIPE, text=True)
@@ -463,6 +463,67 @@ class TestRun(Case):
         self.assertIn("Everything is looked up", self.run_start("").heard)
         self.assertEqual(self.ran, ["sg.serve", "sg.pipeline"])
 
+    def built(self, unplaced="Nowhere Example"):
+        """A build with two places and two record books, one of each not found."""
+        self.bring(tree_ged=TREE)
+        self.run_start("", "", "", "")
+        (self.folder / "store").mkdir(exist_ok=True)
+        db = start.sqlite3.connect(self.folder / "store" / "tree.sqlite")
+        db.execute("create table event (place, place_id)")
+        db.executemany("insert into event values (?,?)", [("Vadstena", "p1"), ("Vadstena", None), (unplaced, None), ("", None)])
+        db.commit()
+        db.close()
+        (self.folder / "output" / "volume_refs.csv").write_text(
+            "volume,ra_code,ra_status\nA,SE/X/1/A/1,found\nB,SE/X/1/A/2,no such volume at Riksarkivet\nC,,\n", encoding="utf-8")
+
+    def test_the_menu_says_where_it_stands(self):
+        self.built()
+        t = self.run_start("")
+        self.assertRegex(t.heard, r"my family, built \d{4}-")
+        self.assertIn("Places        1 of 2 found", t.heard)
+        self.assertIn("Record books  1 of 2 found", t.heard)
+        self.assertNotIn("look up the rest", t.heard)
+
+    def test_the_menus_report_names_what_was_not_found(self):
+        self.built()
+        t = self.run_start("r", "")
+        self.assertIn("  Nowhere Example\n", t.heard)
+        self.assertIn("  SE/X/1/A/2\n", t.heard)
+        self.assertNotIn("  Vadstena", t.heard)
+        self.assertNotIn("Nowhere", (self.folder / "output" / "report.txt").read_text(encoding="utf-8"))   # it is emailed
+        self.assertEqual(self.ran, ["sg.serve"])        # and the menu came back
+
+    def test_clean_asks_and_then_builds(self):
+        self.bring(tree_ged=TREE)
+        self.run_start("", "", "", "")
+        self.run_start("c", "", "")                     # Enter leaves it; the menu again
+        self.assertEqual(self.ran, ["sg.serve"])
+        t = self.run_start("c", "c")
+        self.assertIn("files deleted", t.heard)
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve"])
+        self.assertTrue((self.folder / "input" / "tree.ged").exists())
+
+    def test_settings_saved_after_the_build_are_built(self):
+        self.bring(tree_ged=TREE)
+        self.run_start("", "", "", "")
+        later = start._record_time(self.folder) + 10**9
+        start.os.utime(self.folder / "family.toml", ns=(later, later))
+        self.assertIn("Build the pages now?", self.run_start("").heard)
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve"])
+
+    def test_told_to_stop_it_says_nothing_of_a_failed_build(self):
+        self.folder.mkdir()
+        run = start.subprocess.Popen([start.sys.executable, "-c", "print('KeyboardInterrupt')"],
+                                     stdout=start.subprocess.PIPE, text=True)
+        closing, t = start.threading.Event(), Typed()
+        closing.set()
+        start.look_up(t, self.folder, start.Build(run, None), closing)
+        self.assertEqual(t.said, [])
+
+    def test_every_step_has_its_part(self):
+        self.assertEqual([start._part(Typed(), n) for n in ("painter", "relatives", "tree", "residences", "geography", "index")],
+                         ["DNA"] * 2 + ["Tree and archives"] * 2 + ["The pages"] * 2)
+
     def test_a_build_forces_no_step(self):
         self.assertEqual(start.pipeline.STEPS[0][0], "tests")
         self.assertEqual(start._ARGS, ("--keep-going", start.pipeline.STEPS[1][0]))
@@ -481,8 +542,8 @@ class TestRun(Case):
         with mock.patch.object(out, "isatty", lambda: True), mock.patch.object(start.sys, "stdout", out):
             lines = list(start._progress(Typed(), run, ["tree", "places"]))
         self.assertEqual(lines, ["tree ok", "places ok"])
-        self.assertIn("step 1 of 2: tree, 0 min", out.getvalue())
-        self.assertIn("step 2 of 2: places, 0 min (3 of 70, about 6 min left)", out.getvalue())
+        self.assertIn("step 1 of 2, tree, 0 min", out.getvalue())
+        self.assertIn("Tree and archives: step 2 of 2, places, 0 min (3 of 70, about 6 min left)", out.getvalue())
 
     def test_changing_the_answers_builds(self):
         self.bring(tree_ged=TREE)
