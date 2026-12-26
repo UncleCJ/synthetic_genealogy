@@ -182,6 +182,13 @@ Also for this waypoint:
   Surprises left: questions
   whose answers write a local rule pack, the assistant prompt, segment
   rows found in pasted text.
+- Reading images off macOS (tentative, explore before committing to it):
+  `ocr` and `vision` are thin wrappers over on-device Apple Vision, so a
+  Windows or Linux user gets neither, while the handwriting step runs on a
+  downloaded model and should port as it stands. Ask what each stage
+  really needs — text from a notice, boxes and tables from a page — and
+  whether one portable engine covers both, or whether the stages that
+  need them stay optional on the platforms that have them.
 - Swedish in the views ([views.md](views.md), "Language"), what is still
   English: the genome page's column help and drawing key, Geography's rule
   syntax and its errors, sentences the Python side writes into the data
