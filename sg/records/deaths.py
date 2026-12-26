@@ -116,7 +116,7 @@ MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 GEDCOM_DATE = re.compile(rf"^(?:\d{{1,2}} )?(?:(?:{'|'.join(MONTHS)}) )?\d{{4}}$")
 KIN_ORDER = ("self", "ancestor", "relative", "spouse of relative", "unlinked")
 COLUMNS = ("rank", "id", "name", "born", "birth", "age", "kin", "branch",
-           "due", "looked", "terms", "also", "link")
+           "found", "due", "looked", "terms", "also", "link")
 
 
 # --- who to look for -------------------------------------------------------
@@ -175,8 +175,11 @@ def due(person: Person, key: str, lookups: Lookups, today: date = TODAY,
         min_age: int = MIN_AGE) -> list[Source]:
     """The sources to try for this person, in SOURCES order: those whose
     years cover a possible death and that we have not looked at, or whose
-    look has gone stale. A `found` or `unsure` entry stops the asking: the
-    answer is in hand, or it is a question for a person, not a work list."""
+    look has gone stale. Nothing is due once a death is found. An `unsure`
+    stops its own source and no other: asking it again will not resolve the
+    doubt, but another source may."""
+    if found_death(key, lookups):
+        return []
     span = possible_years(person, today, min_age)
     out = []
     for s in SOURCES:
@@ -186,6 +189,14 @@ def due(person: Person, key: str, lookups: Lookups, today: date = TODAY,
         if seen is None or stale(seen, s, today):
             out.append(s)
     return out
+
+
+def found_death(key: str, lookups: Lookups) -> dict[str, str] | None:
+    """The look that found this person's death, if one has. A death found
+    anywhere ends the person: the question was whether they died, and it is
+    answered, whatever the other sources would say."""
+    return next((e for (k, _s), e in lookups.items()
+                 if k == key and e.get("result") == "found"), None)
 
 
 def looked_at(key: str, lookups: Lookups) -> str:
@@ -258,6 +269,7 @@ def rows(tree: Any, kin: Mapping[str, tuple[str, str, str]], lookups: Lookups,
             id=_key_id(tree, pid), name=f"{person['given']} {person['surname']}".strip(),
             born=born, birth=(person["birth"] or {}).get("date") or "",
             age=age(born, today), kin=kind, branch=branch,
+            found=(hit or {}).get("note", "") if (hit := found_death(key, lookups)) else "",
             due=" ".join(s.id for s in todo), looked=looked_at(key, lookups),
             terms=search, also="; ".join(other_terms(person)),
             link=first_link(todo, search),
@@ -288,8 +300,10 @@ def write_tsv(rows_: Sequence[Mapping[str, Any]], path: str | Path) -> None:
 def summary(rows_: Sequence[Mapping[str, Any]]) -> str:
     """What the run found, by source: how many people each one is owed."""
     owed = {s.id: sum(1 for r in rows_ if s.id in (r["due"] or "").split()) for s in SOURCES}
-    covered = sum(1 for r in rows_ if not r["due"])
-    lines = [f"{len(rows_)} people over {MIN_AGE} with no death recorded; "
+    found = sum(1 for r in rows_ if r["found"])
+    covered = sum(1 for r in rows_ if not r["due"] and not r["found"])
+    lines = [f"{len(rows_)} people over {MIN_AGE} with no death in the tree; "
+             f"{found} with a death found here and not yet carried upstream, "
              f"{covered} with every source they need already looked at"]
     lines += [f"  {sid:14} {n:5} to look up   {BY_ID[sid].name}" for sid, n in owed.items() if n]
     return "\n".join(lines)
@@ -358,6 +372,10 @@ def report(person: Person, key: str, lookups: Lookups, today: date = TODAY,
            f"{born.get('date') or born.get('year')}: a death would fall in {span[0]}–{span[1]}",
            f"  search: {terms(person)}",
            f"  a hit must carry the birth date {born.get('date') or born.get('year')}"]
+    if hit := found_death(key, lookups):
+        out.append(f"  death found {hit.get('date', '')}: {hit.get('note') or 'see deaths.toml'}")
+        out.append("  nothing further is due; the fix goes upstream through errata(5)")
+        return "\n".join(out)
     out += [f"  also:   {t}" for t in other_terms(person)]
     for s in SOURCES:
         if not covers(s, span):

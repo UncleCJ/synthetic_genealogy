@@ -30,8 +30,10 @@ only inside a scope (glossary, "Scope and panel"). Each look is recorded
 with its source, its scope and the day, so no search is made twice and the
 next session can see what has been covered. A source that keeps growing
 (notices are published daily) goes stale after three years and is asked
-again; a closed source is asked once. A `found` or `unsure` answer stops the
-asking for that person and source.
+again; a closed source is asked once. A death `found` at any one source ends
+that person: the question was whether they died, and it is answered. An
+`unsure` stops its own source and no other, since asking it again will not
+resolve the doubt but another source may.
 
 **The order** is the coverage argument: closeness first (an ancestor's death
 dates a generation, a stranger's dates nothing), then age. Within a person,

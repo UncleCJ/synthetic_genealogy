@@ -69,10 +69,29 @@ class TestSources(unittest.TestCase):
         self.assertNotIn("dodbok", ids)
         self.assertIn("familjesidan", ids)
 
-    def test_a_found_death_stops_the_asking(self):
+    def test_a_death_found_at_one_source_ends_the_person(self):
+        # the question is whether they died, not what each source says: one
+        # found answers it, and the other sources are no longer owed
         p, key = FakeTree().people["@A@"], "person:MH:I1"
-        lookups = {(key, s.id): dict(result="found", date="2026-01-01") for s in deaths.SOURCES}
+        lookups = {(key, "familjesidan"): dict(result="found", date="2026-01-01")}
         self.assertEqual(deaths.due(p, key, lookups, TODAY), [])
+        self.assertEqual(deaths.found_death(key, lookups)["result"], "found")
+
+    def test_an_unsure_stops_its_own_source_only(self):
+        p, key = FakeTree().people["@A@"], "person:MH:I1"
+        lookups = {(key, "familjesidan"): dict(result="unsure", date="2026-01-01")}
+        ids = [s.id for s in deaths.due(p, key, lookups, TODAY)]
+        self.assertNotIn("familjesidan", ids)
+        self.assertIn("svenskagravar", ids)
+        self.assertIsNone(deaths.found_death(key, lookups))
+
+    def test_a_found_person_carries_the_answer_in_the_row(self):
+        key = "person:MH:I1"
+        lookups = {(key, "familjesidan"): dict(result="found", date="2026-01-01",
+                                               note="notice b 1935-01-02 d 2020-03-04")}
+        row = next(r for r in deaths.rows(FakeTree(), KIN, lookups, TODAY) if r["id"] == "MH:I1")
+        self.assertEqual(row["due"], "")
+        self.assertIn("2020-03-04", row["found"])
 
     def test_a_growing_source_goes_stale_a_closed_one_does_not(self):
         old = dict(result="none", date="2020-01-01")
