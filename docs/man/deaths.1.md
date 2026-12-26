@@ -146,6 +146,14 @@ no GEDCOM date, prints the usage and exits 1, writing nothing.
 
 ## BUGS
 
+**A source's coverage is worth measuring against this family, not reading
+off its front page.** svenskagravar searches 144 kyrkogardsforvaltningar, a
+minority of Sweden's; whether an absence there means anything depends on
+whether the parishes this family actually lived in are among them, which its
+own list of forvaltningar answers and the work list does not. The same holds
+for a newspaper site: it aggregates particular papers, so it is strong in
+some districts and silent in others.
+
 The coverage years are what each source claims for itself, not measured, so
 "nothing there" is weaker for a thinly covered source than the record of the
 look suggests. A person's death can fall outside the sources we have

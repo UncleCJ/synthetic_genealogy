@@ -88,8 +88,12 @@ SOURCES: tuple[Source, ...] = (
                 "without it the per-person sources are the route, and the misses stay misses."),
     Source("svenskagravar", "svenskagravar.se", (1900, None),
            "death date, cemetery and grave, often the spouse in the same grave",
-           note="free; coverage is kommun by kommun, so a miss is weak evidence. "
-                "Search URL not a stable GET: paste the terms in its own box."),
+           url="https://www.svenskagravar.se/search?query={terms}&parishId=&cemeteryId="
+               "&graveNumber=&birthDate={born}&deathDate=&burialDate=",
+           note="free, and it searches on the exact birth date, which no other source here "
+                "does. Coverage is by kyrkogardsforvaltning, not by county or kommun, and "
+                "only some of them are in: read its own list of them before believing a "
+                "miss, because an absence from an uncovered forvaltning says nothing."),
     Source("familjesidan", "familjesidan.se", (2000, None),
            "the death notice: date, place, and the signatures, which name the children",
            url="https://www.familjesidan.se/cases?client=familjesidan&search={terms}"
@@ -279,16 +283,33 @@ def guess_note(surname: str, source: str, person: Person) -> str:
     return f"no surname in the tree; {surname} is the father's, a guess{weaker}"
 
 
-def link(source: Source, search: str) -> str:
-    """The ready-made search URL, where the source has a stable one."""
-    return source.url.format(terms=urllib.parse.quote_plus(search)) if source.url else ""
+def iso_born(person: Person) -> str:
+    """The birth date as YYYY-MM-DD, which is the string a hit is judged by
+    and the one some sources search on. Empty where the tree gives no exact
+    day — "about", "before", "after", or a bare year — since then there is
+    no date to match."""
+    parts = ((person.get("birth") or {}).get("date") or "").split()
+    if len(parts) != 3 or not parts[0].isdigit():
+        return ""
+    day, month, year = parts
+    if month.upper() not in MONTHS or not year.isdigit():
+        return ""
+    return f"{year}-{MONTHS.index(month.upper()) + 1:02d}-{int(day):02d}"
 
 
-def first_link(todo: Iterable[Source], search: str) -> str:
+def link(source: Source, search: str, born: str = "") -> str:
+    """The ready-made search URL, where the source has a stable one. `born`
+    fills a source's birth-date field; a template without one ignores it."""
+    if not source.url:
+        return ""
+    return source.url.format(terms=urllib.parse.quote_plus(search), born=born)
+
+
+def first_link(todo: Iterable[Source], search: str, born: str = "") -> str:
     """A row's one link: the first source due that has a stable search URL,
     which is not the first source due — the sources that answer best are
     the ones a script cannot reach."""
-    return next((link(s, search) for s in todo if s.url), "")
+    return next((link(s, search, born) for s in todo if s.url), "")
 
 
 # --- the work list ---------------------------------------------------------
@@ -323,7 +344,7 @@ def rows(tree: Any, kin: Mapping[str, tuple[str, str, str]], lookups: Lookups,
             due=" ".join(s.id for s in todo), looked=looked_at(key, lookups),
             terms=search, also="; ".join(other_terms(person, name)),
             guess=guess_note(name, name_from, person),
-            link=first_link(todo, search),
+            link=first_link(todo, search, iso_born(person)),
             # oldest first within a kin class: the earlier the birth year, the
             # likelier the death and the more sources have had time to record it
             _sort=(KIN_ORDER.index(kind) if kind in KIN_ORDER else len(KIN_ORDER),
@@ -425,7 +446,8 @@ def report(person: Person, key: str, lookups: Lookups, today: date = TODAY,
     out = [f"{person['given']} {person['surname']} ({key}), born "
            f"{born.get('date') or born.get('year')}: a death would fall in {span[0]}–{span[1]}",
            f"  search: {terms(person, name)}",
-           f"  a hit must carry the birth date {born.get('date') or born.get('year')}"]
+           f"  a hit must carry the birth date {born.get('date') or born.get('year')}"
+           + (f" ({iso})" if (iso := iso_born(person)) else "")]
     if note := guess_note(name, name_from, person):
         out.append(f"  ! {note}")
     if hit := found_death(key, lookups):
@@ -444,7 +466,7 @@ def report(person: Person, key: str, lookups: Lookups, today: date = TODAY,
         out.append(f"      {s.name} — {s.gives}")
         if s.note:
             out.append(f"      {s.note}")
-        if url := link(s, terms(person)):
+        if url := link(s, terms(person, name), iso_born(person)):
             out.append(f"      {url}")
     return "\n".join(out)
 

@@ -180,6 +180,24 @@ class TestTerms(unittest.TestCase):
         self.assertEqual(row["terms"], "Göte Hedman 1929")
         self.assertIn("a guess", row["guess"])
 
+    def test_the_birth_date_goes_into_a_link_that_takes_one(self):
+        p = P("9", "Cecilia", 1940)
+        p["birth"] = dict(date="8 SEP 1940", year=1940)
+        self.assertEqual(deaths.iso_born(p), "1940-09-08")
+        url = deaths.link(deaths.BY_ID["svenskagravar"], "Cecilia Exempel 1940", "1940-09-08")
+        self.assertIn("birthDate=1940-09-08", url)
+
+    def test_no_exact_day_means_no_iso_birth_date(self):
+        for bad in ("ABT 1936", "BEF 1963", "1942", "", "32 FOO 1940"):
+            p = P("9", "Cecilia", 1940)
+            p["birth"] = dict(date=bad, year=1940)
+            self.assertEqual(deaths.iso_born(p), "", bad)
+
+    def test_a_link_without_a_birth_date_field_ignores_it(self):
+        url = deaths.link(deaths.BY_ID["familjesidan"], "Cecilia Exempel 1940", "1940-09-08")
+        self.assertIn("familjesidan.se", url)
+        self.assertNotIn("1940-09-08", url)
+
     def test_a_link_only_where_the_source_has_a_stable_one(self):
         self.assertIn("Anna+Exempel+1935", deaths.link(deaths.BY_ID["familjesidan"], "Anna Exempel 1935"))
         self.assertEqual(deaths.link(deaths.BY_ID["fonus"], "Anna Exempel 1935"), "")
@@ -187,7 +205,7 @@ class TestTerms(unittest.TestCase):
     def test_the_row_link_skips_the_due_sources_that_have_none(self):
         # dodbok is due first and is offline; the link must not come out empty
         todo = [deaths.BY_ID[i] for i in ("dodbok", "svenskagravar", "familjesidan")]
-        self.assertIn("familjesidan.se", deaths.first_link(todo, "Anna Exempel 1935"))
+        self.assertIn("svenskagravar.se", deaths.first_link(todo, "Anna Exempel 1935"))
         self.assertEqual(deaths.first_link([deaths.BY_ID["dodbok"]], "Anna Exempel 1935"), "")
         self.assertEqual(deaths.first_link([], "Anna Exempel 1935"), "")
 
