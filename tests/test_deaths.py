@@ -1,0 +1,213 @@
+"""The death work list and the record of what was looked at (synthetic
+people, no network, no family data)."""
+import unittest
+from datetime import date
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from sg.records import deaths
+
+
+TODAY = date(2026, 12, 26)
+
+
+def P(i, given, y, died=None, surname="Exempel", married=(), call=""):
+    return dict(id=i, given=given, surname=surname, call=call, sex="U", married=list(married),
+                facts=[f"MH:I{i}"], birth=dict(date=str(y), year=y),
+                death=dict(date=str(died), year=died) if died else None)
+
+
+class FakeTree:
+    """An old ancestor, a living-aged relative, a child, and a stranger."""
+    def __init__(self):
+        self.people = {
+            "@A@": P("1", "Anna", 1935),                       # 91, no death: wanted
+            "@B@": P("2", "Bertil", 1944, married=["Berg"]),   # 82, no death: wanted
+            "@C@": P("3", "Cecilia", 1990),                    # 36: too young
+            "@D@": P("4", "David", 1890, died=1960),           # has a death
+            "@E@": P("5", "Elsa", 1880),                       # 146: past LIVE, presumed dead
+        }
+
+    def id(self, x):
+        return x
+
+
+KIN = {"@A@": ("ancestor", "F", "FF"), "@B@": ("unlinked", "", ""), "@C@": ("relative", "M", "")}
+
+
+class TestWhoToLookFor(unittest.TestCase):
+    def test_only_the_old_without_a_death(self):
+        t = FakeTree()
+        wanted = [i for i, p in t.people.items() if deaths.worth_looking(p, TODAY)]
+        self.assertEqual(wanted, ["@A@", "@B@"])
+
+    def test_too_old_is_presumed_dead_not_looked_for(self):
+        self.assertFalse(deaths.worth_looking(FakeTree().people["@E@"], TODAY))
+
+    def test_min_age_moves_the_line(self):
+        self.assertFalse(deaths.worth_looking(FakeTree().people["@C@"], TODAY))
+        self.assertTrue(deaths.worth_looking(FakeTree().people["@C@"], TODAY, min_age=30))
+
+    def test_possible_years_run_from_the_sixtieth_birthday(self):
+        self.assertEqual(deaths.possible_years(FakeTree().people["@A@"], TODAY), (1995, 2026))
+
+
+class TestSources(unittest.TestCase):
+    def test_a_source_is_asked_only_where_its_years_overlap(self):
+        kb = deaths.BY_ID["kb"]                     # 1830-1926
+        self.assertFalse(deaths.covers(kb, (1995, 2026)))
+        self.assertTrue(deaths.covers(kb, (1900, 2026)))
+        self.assertTrue(deaths.covers(deaths.BY_ID["familjesidan"], (1995, 2026)))
+
+    def test_open_ended_coverage(self):
+        self.assertTrue(deaths.covers(deaths.BY_ID["ratsit"], (1995, 2026)))
+
+    def test_due_skips_what_was_looked_at_and_keeps_the_rest(self):
+        p, key = FakeTree().people["@A@"], "person:MH:I1"
+        lookups = {(key, "dodbok"): dict(key=key, source="dodbok", result="none", date="2026-01-01")}
+        ids = [s.id for s in deaths.due(p, key, lookups, TODAY)]
+        self.assertNotIn("dodbok", ids)
+        self.assertIn("familjesidan", ids)
+
+    def test_a_found_death_stops_the_asking(self):
+        p, key = FakeTree().people["@A@"], "person:MH:I1"
+        lookups = {(key, s.id): dict(result="found", date="2026-01-01") for s in deaths.SOURCES}
+        self.assertEqual(deaths.due(p, key, lookups, TODAY), [])
+
+    def test_a_growing_source_goes_stale_a_closed_one_does_not(self):
+        old = dict(result="none", date="2020-01-01")
+        self.assertTrue(deaths.stale(old, deaths.BY_ID["familjesidan"], TODAY))
+        self.assertFalse(deaths.stale(old, deaths.BY_ID["dodbok"], TODAY))
+        self.assertFalse(deaths.stale(dict(result="none", date="2026-01-01"),
+                                      deaths.BY_ID["familjesidan"], TODAY))
+
+
+class TestTerms(unittest.TestCase):
+    def test_name_and_birth_year(self):
+        self.assertEqual(deaths.terms(FakeTree().people["@A@"]), "Anna Exempel 1935")
+
+    def test_a_married_name_is_searched_too(self):
+        self.assertEqual(deaths.other_terms(FakeTree().people["@B@"]), ["Bertil Berg 1944"])
+
+    def test_the_call_name_leads_and_the_full_names_follow(self):
+        p = P("9", "Karl Erik", 1940, call="Erik")
+        self.assertEqual(deaths.terms(p), "Erik Exempel 1940")
+        self.assertIn("Karl Erik Exempel 1940", deaths.other_terms(p))
+
+    def test_a_link_only_where_the_source_has_a_stable_one(self):
+        self.assertIn("Anna+Exempel+1935", deaths.link(deaths.BY_ID["familjesidan"], "Anna Exempel 1935"))
+        self.assertEqual(deaths.link(deaths.BY_ID["fonus"], "Anna Exempel 1935"), "")
+
+    def test_the_row_link_skips_the_due_sources_that_have_none(self):
+        # dodbok is due first and is offline; the link must not come out empty
+        todo = [deaths.BY_ID[i] for i in ("dodbok", "svenskagravar", "familjesidan")]
+        self.assertIn("familjesidan.se", deaths.first_link(todo, "Anna Exempel 1935"))
+        self.assertEqual(deaths.first_link([deaths.BY_ID["dodbok"]], "Anna Exempel 1935"), "")
+        self.assertEqual(deaths.first_link([], "Anna Exempel 1935"), "")
+
+    def test_every_row_with_a_notice_source_due_carries_a_link(self):
+        rows = deaths.rows(FakeTree(), KIN, {}, TODAY)
+        self.assertTrue(all(r["link"] for r in rows if "familjesidan" in r["due"].split()))
+
+
+class TestWorkList(unittest.TestCase):
+    def test_nearest_first(self):
+        out = deaths.rows(FakeTree(), KIN, {}, TODAY)
+        self.assertEqual([r["name"] for r in out], ["Anna Exempel", "Bertil Exempel"])
+        self.assertEqual([r["rank"] for r in out], [1, 2])
+        self.assertEqual(out[0]["kin"], "ancestor")
+        self.assertEqual(out[0]["age"], 91)
+
+    def test_oldest_first_within_one_kin_class(self):
+        tree = FakeTree()
+        tree.people = {"@Y@": P("7", "Yngve", 1960), "@G@": P("8", "Gunhild", 1930),
+                       "@M@": P("9", "Majken", 1945)}
+        kin = {i: ("relative", "F", "") for i in tree.people}
+        self.assertEqual([r["age"] for r in deaths.rows(tree, kin, {}, TODAY)], [96, 81, 66])
+
+    def test_a_row_says_what_is_due_and_what_was_looked_at(self):
+        key = "person:MH:I1"
+        lookups = {(key, "dodbok"): dict(result="none", date="2026-01-01")}
+        row = deaths.rows(FakeTree(), KIN, lookups, TODAY)[0]
+        self.assertNotIn("dodbok", row["due"].split())
+        self.assertEqual(row["looked"], "dodbok none 2026-01-01")
+
+    def test_the_tsv_holds_every_column(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "deaths.tsv"
+            deaths.write_tsv(deaths.rows(FakeTree(), KIN, {}, TODAY), path)
+            head, first, *_ = path.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(head.split("\t"), list(deaths.COLUMNS))
+            self.assertIn("Anna Exempel", first)
+
+
+class TestRecording(unittest.TestCase):
+    def test_a_look_is_appended_with_its_day(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "deaths.toml"
+            deaths.record(path, "person:MH:I1", "dodbok", "none", "no hit", TODAY)
+            deaths.record(path, "person:MH:I1", "familjesidan", "unsure", "two women", TODAY)
+            lookups = deaths.load_lookups(path)
+            self.assertEqual(lookups[("person:MH:I1", "dodbok")]["result"], "none")
+            self.assertEqual(lookups[("person:MH:I1", "dodbok")]["date"], "2026-12-26")
+            self.assertEqual(lookups[("person:MH:I1", "familjesidan")]["note"], "two women")
+
+    def test_hand_written_text_survives_a_later_look(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "deaths.toml"
+            path.write_text('# kept by hand\n[[looked]]\nkey = "person:MH:I9"\n'
+                            'source = "kb"\nresult = "none"\ndate = "2026-01-01"\n', encoding="utf-8")
+            deaths.record(path, "person:MH:I1", "dodbok", "none", when=TODAY)
+            self.assertIn("# kept by hand", path.read_text(encoding="utf-8"))
+            self.assertEqual(len(deaths.load_lookups(path)), 2)
+
+    def test_a_newer_look_replaces_an_older_one(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "deaths.toml"
+            deaths.record(path, "person:MH:I1", "dodbok", "none", when=date(2020, 1, 1))
+            deaths.record(path, "person:MH:I1", "dodbok", "found", when=TODAY)
+            self.assertEqual(deaths.load_lookups(path)[("person:MH:I1", "dodbok")]["result"], "found")
+
+    def test_an_unknown_source_or_result_is_refused(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "deaths.toml"
+            with self.assertRaises(SystemExit):
+                deaths.record(path, "person:MH:I1", "nowhere", "none", when=TODAY)
+            with self.assertRaises(SystemExit):
+                deaths.record(path, "person:MH:I1", "dodbok", "maybe", when=TODAY)
+            self.assertFalse(path.exists())
+
+    def test_a_found_death_is_written_as_an_errata_fix(self):
+        with TemporaryDirectory() as d:
+            path = Path(d) / "errata.toml"
+            path.write_text("# errata\n", encoding="utf-8")
+            deaths.errata_fix(path, "person:MH:I1", "21 nov 2010", "familjesidan", TODAY)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn('now = "21 NOV 2010"', text)
+            self.assertIn('was = ""', text)
+            self.assertIn("familjesidan.se", text)
+
+    def test_a_date_that_is_no_gedcom_date_is_refused(self):
+        with TemporaryDirectory() as d:
+            with self.assertRaises(SystemExit):
+                deaths.errata_fix(Path(d) / "errata.toml", "person:MH:I1", "2010-11-21",
+                                  "familjesidan", TODAY)
+
+
+class TestReport(unittest.TestCase):
+    def test_one_person_lists_the_sources_that_cover_their_years(self):
+        text = deaths.report(FakeTree().people["@A@"], "person:MH:I1", {}, TODAY)
+        self.assertIn("1995–2026", text)
+        self.assertIn("Anna Exempel 1935", text)
+        self.assertIn("familjesidan", text)
+        self.assertNotIn("tidningar.kb.se", text)      # ends 1926, before she could die
+
+    def test_a_look_is_ticked_off(self):
+        lookups = {("person:MH:I1", "dodbok"): dict(result="none", date="2026-01-01")}
+        text = deaths.report(FakeTree().people["@A@"], "person:MH:I1", lookups, TODAY)
+        self.assertIn("[x] dodbok", text)
+        self.assertIn("[ ] familjesidan", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

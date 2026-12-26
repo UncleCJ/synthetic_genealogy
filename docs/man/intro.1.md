@@ -52,6 +52,7 @@ layer in `docs/architecture.md`.
 | geocode(1) | `sg geocode` | coordinates for gazetteer places |
 | maplayers(1) | `sg maplayers` | old maps and aerial photos as layers in the geography view |
 | residences(1) | `sg residences` | stays, gaps and moves from citations |
+| deaths(1) | `sg deaths` | who may have died, the sources that would say so, and what we looked at |
 | textfix(1) | `sg textfix` | repair damaged å/ä/ö: text, stdin or clipboard |
 | fetch(1) | `sg fetch` | archive page images, cached (proof of concept) |
 | shelf(1) | `sg shelf` | local shelf of cited volumes: covers, cited and index pages, read by Vision (lines, print) and TrOCR (handwriting) |

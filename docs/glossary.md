@@ -220,6 +220,15 @@ Every term in full, with the code that holds it and when it was settled.
   recorded, for someone presumed dead; a lead, not an error. It names the
   last place and year and, unless the person emigrated or moved out, the
   parish's next household volume. Not a segment **end**.
+- **Look** (2026-12-26): one source asked about one person on one day, and
+  what it said, `none` included — "nothing there" is a result with
+  provenance, not a blank (`notes/deaths.toml`, deaths(1)). A look names
+  its **scope**, what it searched by (name and birth year), so that its
+  absence means something: absence is observed only inside a scope, as for
+  an accession's panel. A look at a source that keeps growing goes stale
+  and is made again; at a closed source it is made once. Not a **loose
+  end**: that is where a life path stops, the question; a look is one
+  attempt at answering it, and one person's question takes several.
 - **Volume and reference code:** an archive volume as Riksarkivet writes it
   (series/volume, `A II a/3`) within an archive identified by its reference
   code (`SE/VALA/00204`). The series follow the archive schema

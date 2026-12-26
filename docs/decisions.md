@@ -67,12 +67,17 @@ A reversed decision gets a new entry, and the old one "superseded by …".
 - **Jordnatur is an attribute** (2026-11-09), dated, not part of a farm's
   name; as a compound ("…Skattegård") it names a farm of its own.
 - **Gazetteer parish = congregation** (2026-11-10), identified by its
-  Wikidata item for that era; archive, socken and town are separate
-  entities, and a record the evidence cannot place stays at its archive
+  Wikidata item for that era; archive, socken and town stay separate
   (design/congregations.md). Why: folding them lost Gränna's two.
 - **Knowledge about sources in rule packs** (2026-12-16), refused whole
   when their self-test fails (rules(5)). Why: a renamed column or a new
   language should be a pack, not a release (design/distribution.md).
+- **A look is a dated observation** (2026-12-26): source, scope and day,
+  not repeated until stale; a death found goes upstream as an erratum
+  (deaths(1)). Why: else every session sweeps the same hundreds again.
+- **Record sources are opened by hand** (2026-12-26). `sg deaths` builds
+  searches and records answers, fetching nothing (robots.txt, hidden
+  forms, captchas). Why: the value is the bookkeeping, not the fetching.
 - **Readers stay strict; intake makes readable copies** (2026-12-17),
   UTF-8 and comma-separated, in `cache/intake/` (intake(1)). Why: one
   place knows encodings, delimiters and zips; `input/` stays as received.

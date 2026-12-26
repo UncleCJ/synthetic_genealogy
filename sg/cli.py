@@ -63,6 +63,7 @@ TOOLS = {
     "geocode": "sg.records.geocode",
     "maplayers": "sg.views.maplayers",
     "residences": "sg.records.residences",
+    "deaths": "sg.records.deaths",
     "textfix": "sg.common.textfix",
     "fetch": "register_ocr/fetch.py",
     "shelf": "register_ocr/shelf.py",

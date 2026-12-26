@@ -138,6 +138,10 @@ Also for this waypoint:
 - Shared by the views: references in one order, fading, errata as the
   master tree's to-do list, hand edits from the command line, a place
   search that lists people, architecture pictures for packaging.
+- Deaths (deaths(1)): the work list as a kind in `worklistview.py`, so a
+  person due a lookup is a loose end like any other; sources outside
+  Sweden for the emigrant branches (SSDI, Find a Grave, the local
+  obituary), which wait on places abroad having a hierarchy at all.
 - Lineage colours: the open parts of the scheme in `lineage.py`.
 
 ## Waypoint 3: a second family runs it unchanged

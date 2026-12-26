@@ -1,0 +1,129 @@
+# DEATHS(1)
+
+## NAME
+
+sg deaths — who may have died, which source would say so, and what we have already looked at
+
+## SYNOPSIS
+
+    sg deaths [--age <years>]
+    sg deaths <person>
+    sg deaths looked <person> <source> <result> [<note> ...]
+    sg deaths found <person> <gedcom date> --source <source> [<note> ...]
+
+## DESCRIPTION
+
+A tree keeps the dead and forgets the rest: someone born in 1935 with no
+death recorded is not alive, only unlooked-at. With no argument this writes
+the work list — everyone past 60 (`--age`) with a birth year and no death —
+and says, per person, which sources could cover the years their death would
+fall in and which of those have not been asked.
+
+Nothing is fetched. Several of these sites forbid automated search in
+`robots.txt` or answer scripts with a captcha, and the source with the best
+coverage is offline, so the sites are opened by hand; each row carries the
+terms to search with, and a ready-made URL only where the site has a stable
+one. The verdict comes back through `looked` or `found`.
+
+**A look that finds nothing is a result**, not a blank: absence is observed
+only inside a scope (glossary, "Scope and panel"). Each look is recorded
+with its source, its scope and the day, so no search is made twice and the
+next session can see what has been covered. A source that keeps growing
+(notices are published daily) goes stale after three years and is asked
+again; a closed source is asked once. A `found` or `unsure` answer stops the
+asking for that person and source.
+
+**The order** is the coverage argument: closeness first (an ancestor's death
+dates a generation, a stranger's dates nothing), then age. Within a person,
+sources run widest-coverage first — which is not the order they will be
+worked in, since the widest is offline and closed (below).
+
+**<person>** alone prints one person: the years a death could fall in, the
+terms to search under (including a married name, which is what a notice
+prints), and each source ticked off or not.
+
+## SOURCES
+
+| id | source | covers | gives |
+|---|---|---|---|
+| `dodbok` | Sveriges dödbok 1830–2020 (Släktforskarförbundet) | 1830–2020 | death and birth date, last parish and address |
+| `svenskagravar` | svenskagravar.se | 1900– | death date, grave, often the spouse in it |
+| `familjesidan` | familjesidan.se | 2000– | the notice: date, and signatures naming the children |
+| `fonus` | fonus.se, minnessidor | 2000– | the notice and memorial page |
+| `ratsit` | ratsit.se (folkbokföringen as it stands) | today | nobody: someone listed who no longer is has died or emigrated |
+| `kb` | tidningar.kb.se | 1830–1926 | the notice as printed |
+
+`dodbok` is bought once (USB or DVD) and searched in its own program. It is
+the only source that answers many people in one pass, and we do not hold it:
+a closed dataset, searched in a program of its own, is not a route a stranger
+can follow us down (roadmap, waypoint 4), and buying coverage is not how this
+project gets it. It stays listed because the gap it leaves is worth seeing —
+without it the free sources are the route, person by person, slower and with
+misses that stay misses. `ratsit` is negative
+evidence and weak: a protected identity or a move abroad looks like a death.
+`kb` is free to read from home only for material over 100 years old, so it
+answers the old deaths, not the recent ones; later issues are reading-room
+only. A search by name and year is weak where the name is common, so every
+hit is a candidate to confirm against the birth date, never an identity.
+
+Church death books, which end in 1991, are not here: they are read through
+the shelf (shelf(1)), not searched by name.
+
+## RESULTS
+
+`none` (searched, nothing there), `found`, `unsure` (hits that may or may
+not be the person — a question for a person, not for the work list).
+
+`found` writes the look **and** appends an errata fix carrying the death
+date upstream to MyHeritage, the master (errata(5), tree-edits(7)); the
+date must be a GEDCOM date (`21 NOV 2010`, `NOV 2010`, `ABT 2010`). What a
+notice says beyond the date — the signatures, which name the children — is
+worth more than the date and belongs in an errata note, written by hand.
+
+## FILES
+
+Writes `data/output/deaths.tsv`, the work list (private: it holds names).
+
+Reads and appends to `data/notes/deaths.toml`, the record of every look
+(private). Entries are appended, never rewritten, so hand-written entries
+and comments are kept; the last entry for a person and source wins.
+
+    [[looked]]
+    key    = "person:MH:I123"
+    source = "svenskagravar"
+    scope  = "name and birth year"
+    result = "none"
+    date   = "2026-12-26"
+    note   = "two hits, neither with her birth date"
+
+`found` also appends to `data/notes/errata.toml`. Reads the GEDCOM named in
+`family.toml`.
+
+## ENVIRONMENT
+
+`FAMILY_CONFIG` — another family's `family.toml` (and so its tree and notes).
+
+## EXAMPLES
+
+    sg deaths                       # the work list, nearest and oldest first
+    sg deaths --age 80              # only the oldest
+    sg deaths MH:I123               # one person: what to search, what we looked at
+    sg deaths looked MH:I123 dodbok none
+    sg deaths looked MH:I123 familjesidan unsure "two women born that day"
+    sg deaths found MH:I123 "21 NOV 2010" --source familjesidan
+
+## DIAGNOSTICS
+
+An unknown source or result, a `found` without `--source`, or a date that is
+no GEDCOM date, prints the usage and exits 1, writing nothing.
+
+## BUGS
+
+The coverage years are what each source claims for itself, not measured, so
+"nothing there" is weaker for a thinly covered source than the record of the
+look suggests. A person's death can fall outside the sources we have
+(abroad, above all), and the list cannot say so.
+
+## SEE ALSO
+
+errata(5), tree-edits(7), residences(1), shelf(1), `docs/records.md`

@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[2]       # the repository
 
 LAYERS = ("notes", "store", "cache", "input", "output")
 HOME = {"errata.toml": "notes", "plac_map.toml": "notes", "research": "notes",
-        "assertions.toml": "notes",
+        "assertions.toml": "notes", "deaths.toml": "notes",
         "tree.sqlite": "store", "tree_edits.json": "store", "tree_notes.md": "store",
         "geocode_private.json": "cache", "relationship_cm.csv": "cache"}
 
