@@ -141,6 +141,11 @@ The coverage years are what each source claims for itself, not measured, so
 look suggests. A person's death can fall outside the sources we have
 (abroad, above all), and the list cannot say so.
 
+A birth date given as "about", "before" or "after" has no day for a hit
+to carry, so the one test that turns a page of namesakes into a yes or no
+is missing and the search cannot be settled either way. The row still
+prints its terms, which makes it look as workable as the rest; it is not.
+
 The borrowed surname is the father's only. A child who took the mother's
 name, which an illegitimate birth often meant, is not covered, and neither
 is a woman's married name unless the tree records one.
