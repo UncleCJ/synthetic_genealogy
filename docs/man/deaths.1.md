@@ -84,6 +84,13 @@ the shelf (shelf(1)), not searched by name.
 `none` (searched, nothing there), `found`, `unsure` (hits that may or may
 not be the person — a question for a person, not for the work list).
 
+**The notice itself is a scanned image** on the notice sites, so a search
+result gives the dates as text but the signatures — the survivors, which is
+where the children are — only as a picture. Reading one means an image
+read, and it is worth the trouble: a notice names a generation the tree may
+not hold, and a thanks notice, printed weeks later, often lists the children
+plainly where the death notice only arranges them by household.
+
 `found` writes the look **and** appends an errata fix carrying the death
 date upstream to MyHeritage, the master (errata(5), tree-edits(7)); the
 date must be a GEDCOM date (`21 NOV 2010`, `NOV 2010`, `ABT 2010`). What a
