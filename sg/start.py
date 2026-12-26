@@ -28,10 +28,10 @@ import tomllib
 from collections import Counter
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from pathlib import Path, PurePosixPath
-from typing import Any, Literal, cast
+from typing import Any, Literal, NamedTuple, cast
 
 from sg import check, pipeline, report
-from sg.common import config
+from sg.common import config, status, stepdeps
 from sg.readers import intake
 from sg.readers.intake import Answers, Item, Person
 from sg.views import viewkit
@@ -596,50 +596,108 @@ def promise(t: Talk, folder: Path) -> None:
         t.line(f"  {shown(title):11} " + "; ".join(t.text(NEED_TEXT[k]) for k in pipeline.NEEDS[step] if k not in have))
 
 
+# Every step but the program's own tests, which come first.
+BUILT = [name for name, *_ in pipeline.STEPS if name != "tests"]
+
+
 def build(t: Talk, folder: Path, new_files: bool) -> None:
-    """Run the pipeline, without the program's own tests, say how it went,
-    and write the report, asked for when a step failed or a new file is a
-    stranger."""
-    names = [name for name, *_ in pipeline.STEPS if name != "tests"]
-    record = folder / "output" / "BUILD.json"
-    stamp = record.stat().st_mtime_ns if record.exists() else None
-    t.say("network")
+    """Run the pipeline with the answers already saved, so that the pages
+    come soon (look_up() asks the web while they are open), say how it went,
+    and ask for the report when a step failed or a new file is a stranger."""
     t.say("building")
-    said = list(_progress(t, _run("sg.pipeline", "--keep-going", "--only", *names, folder=folder), names))
-    if not record.exists() or record.stat().st_mtime_ns == stamp:
-        t.say("not_built")
-        for ln in said[-5:]:
-            t.line(f"  {ln}")
+    failed = _see_through(t, folder, _pipeline(folder, offline=True))
+    if failed is None:
         return
-    steps = json.loads(record.read_text(encoding="utf-8"))["steps"]
-    failed = [s["name"] for s in steps if s["status"] == "failed"]
     t.say("built_partly", n=len(failed), steps=", ".join(failed)) if failed else t.say("built")
     strange = [it.found.label for it in intake.run(folder).items if it.rule is None and it.role == "unread"
                and (it.shape.rows or it.shape.lines)] if new_files else []
     if strange:
         t.say("strange", files=listed(t, strange))
-    path = folder / "output" / "report.txt"      # always: the user may see what the program doesn't
+    t.say("reported" if failed or strange else "report_there", path=_report(folder), address=report.ADDRESS)
+
+
+_ARGS = ("--keep-going", BUILT[0])           # from there on, what has changed: --only would force every step
+
+
+class Build(NamedTuple):
+    """A pipeline under way, and the build record's time before it began."""
+    run: subprocess.Popen[str]
+    before: int | None
+
+
+def _record_time(folder: Path) -> int | None:
+    record = folder / "output" / "BUILD.json"
+    return record.stat().st_mtime_ns if record.exists() else None
+
+
+def _pipeline(folder: Path, offline: bool = False) -> Build:
+    before = _record_time(folder)               # read first: a quick run is soon done
+    return Build(_run("sg.pipeline", *_ARGS, folder=folder, offline=offline), before)
+
+
+def _see_through(t: Talk, folder: Path, build: Build) -> list[str] | None:
+    """Wait for a pipeline: the steps that failed, or None when it never
+    got going (said, with its last words)."""
+    record = folder / "output" / "BUILD.json"
+    said = list(_progress(t, build.run, BUILT))
+    if _record_time(folder) in (None, build.before):
+        t.say("not_built")
+        for ln in said[-5:]:
+            t.line(f"  {ln}")
+        return None
+    return [s["name"] for s in json.loads(record.read_text(encoding="utf-8"))["steps"] if s["status"] == "failed"]
+
+
+def _report(folder: Path) -> Path:
+    """The report, written at each build: the user may see what the program doesn't."""
+    path = folder / "output" / "report.txt"
     path.write_text(report.write(folder), encoding="utf-8")
-    t.say("reported" if failed or strange else "report_there", path=path, address=report.ADDRESS)
+    return path
 
 
-def _run(module: str, *args: str, folder: Path) -> subprocess.Popen[str]:
+def unasked(folder: Path) -> bool:
+    """Whether the last build left questions to the web services unasked."""
+    try:
+        steps = json.loads((folder / "output" / stepdeps.MANIFEST).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return any(pipeline.unasked(s) for s in steps.values())
+
+
+def look_up(t: Talk, folder: Path, build: Build, closing: threading.Event) -> None:
+    """The pipeline once more, `build`, with the network, while the pages are
+    open: the steps that left questions, and those that read them."""
+    failed = _see_through(t, folder, build)
+    if closing.is_set() or failed is None:
+        return
+    _report(folder)
+    t.say("looked_up_partly" if failed or unasked(folder) else "looked_up")
+
+
+def _run(module: str, *args: str, folder: Path, offline: bool = False) -> subprocess.Popen[str]:
     env = dict(os.environ, FAMILY_CONFIG=str(folder / "family.toml"), PYTHONUNBUFFERED="1", PYTHONUTF8="1")
+    if offline:
+        env["SG_OFFLINE"] = "1"
     return subprocess.Popen([sys.executable, "-m", module, *args], cwd=config.ROOT, env=env, text=True,
                             encoding="utf-8", errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 
 
 def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iterator[str]:
-    """The run's lines; in a terminal, the step under way and its minutes,
-    since one that asks the web may take long."""
+    """The run's lines; in a terminal, the step under way, its minutes and
+    how far it says it has come, since one that asks the web may take long."""
     done, since = 0, time.monotonic()           # a line comes when a step is done
+    come: status.Progress | None = None
     over = threading.Event()
+
+    def now() -> str:
+        text = t.text("progress", i=done + 1, n=len(names), name=names[done],
+                      min=int(time.monotonic() - since) // 60)
+        return text + (t.text("progress_far", done=come.done, total=come.total, left=come.minutes) if come else "")
 
     def show() -> None:
         shown = ""
         while not over.wait(0.5):
-            text = t.text("progress", i=done + 1, n=len(names), name=names[done],
-                          min=int(time.monotonic() - since) // 60) if done < len(names) else shown
+            text = now() if done < len(names) else shown
             if text != shown:                   # padded over the longer one before
                 print("\r" + text.ljust(len(shown)), end="", flush=True)
                 shown = text
@@ -653,8 +711,12 @@ def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iter
     try:
         with run:
             for ln in run.stdout:
+                if far := status.read_progress(ln):
+                    come = far
+                    continue
                 yield ln.rstrip()
                 if ln.split(" ")[0] in names:
+                    come = None
                     done, since = done + 1, time.monotonic()
     finally:
         over.set()
@@ -663,20 +725,43 @@ def _progress(t: Talk, run: subprocess.Popen[str], names: Sequence[str]) -> Iter
 
 
 def view(t: Talk, folder: Path) -> None:
-    """Serve the pages and open the browser, until the user is done."""
+    """Serve the pages and open the browser, until the user is done; what the
+    build left unasked is looked up meanwhile."""
     if not (folder / "output" / "index.html").exists():
         t.say("no_pages")
         return
     run = _run("sg.serve", folder=folder)
     assert run.stdout is not None
+    closing = threading.Event()
+    asking: Build | None = None
+    looking: threading.Thread | None = None
     try:
         for ln in run.stdout:
             if url := re.search(r"http://127\.0\.0\.1:\d+/", ln):
                 t.say("viewing", url=url[0])
+                if looking is None and unasked(folder):
+                    t.say("network")
+                    asking = _pipeline(folder)
+                    looking = threading.Thread(target=look_up, args=(t, folder, asking, closing), daemon=True)
+                    looking.start()
     except KeyboardInterrupt:
-        done_asking()                           # it reached the server too
+        closing.set()
+        done_asking()                           # it reached the server and the pipeline too
         run.terminate()                         # in case it was still starting
+        if asking and asking.run.poll() is None:
+            t.say("look_up_later")
+            _wait_or_stop(asking.run)
     run.communicate()
+    if looking:
+        looking.join()
+
+
+def _wait_or_stop(run: subprocess.Popen[str]) -> None:
+    """Let a pipeline that was told to stop save what it has."""
+    try:
+        run.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        run.terminate()
 
 
 def done_asking() -> None:

@@ -1,11 +1,18 @@
 """Step statuses (sg/common/status.py) and the pipeline's BUILD.json record."""
+import io
+import os
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import datetime
+from pathlib import Path
+from unittest import mock
 
 from sg import pipeline
-from sg.common import status, version
+from sg.common import config, status, version
 
 
 class Statuses(unittest.TestCase):
@@ -77,6 +84,55 @@ class Versions(unittest.TestCase):
     def test_this_checkout(self):
         v = version.current()
         self.assertTrue(v.commit is None or len(v.commit) == 40)
+
+
+class TestProgress(unittest.TestCase):
+    def test_the_clock_keeps_the_phases_worth_reading(self):
+        c = status.Clock()
+        c.phases = {"link events": 1844.0, "municipalities": 0.4}
+        self.assertEqual(c.said(), {"seconds, link events": 1844.0})
+
+    def test_the_clock_says_how_far_it_has_come(self):
+        """Only while a phase runs long, and with what is left."""
+        c, said = status.Clock(), io.StringIO()
+        with redirect_stderr(said):
+            c.tick(10, 100, "places looked up")          # too soon to say anything
+            c.last = time.monotonic() - 60
+            c.t = time.monotonic() - 100                 # 100 s for 10 of 100
+            c.tick(10, 100, "places looked up")
+        self.assertEqual(status.read_progress(said.getvalue()), ("places looked up", 10, 100, 15))
+        self.assertIsNone(status.read_progress("places looked up: 10 of 100"))
+
+    def test_a_step_is_heard_while_it_runs_and_its_log_is_spared(self):
+        said = io.StringIO()
+        code = ("import sys; from sg.common import status; print('out'); "
+                "status.progress('places', 1, 9, 2); print('err', file=sys.stderr)")
+        with tempfile.TemporaryDirectory() as d, redirect_stdout(said):
+            script = Path(d) / "step.py"
+            script.write_text(code, encoding="utf-8")
+            done = pipeline._traced([str(script)], Path(d) / "trace.json", dict(os.environ))
+        self.assertEqual(done, (0, "out\n", "err\n"))
+        self.assertIn("places: 1 of 9, about 2 min left", said.getvalue())
+
+
+class TestUnasked(unittest.TestCase):
+    """A step that left questions unasked runs again, once it may ask."""
+
+    def step(self, entry, offline):
+        ran = mock.Mock(side_effect=KeyboardInterrupt)      # far enough: it was run
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(pipeline, "_traced", ran), \
+                mock.patch.object(pipeline.stepdeps, "changed", return_value=""), \
+                mock.patch.dict(os.environ, {"SG_OFFLINE": "1" if offline else ""}):
+            cfg = {"data_dir": config.DataDir(d), "gedcom": {"file": "x.ged"}}
+            try:
+                return pipeline._step("places", ["-m", "x"], {}, cfg, {"places": entry}, False).reason
+            except KeyboardInterrupt:
+                return "ran"
+
+    def test_only_with_the_network(self):
+        self.assertEqual(self.step({"unasked": 3}, offline=False), "ran")
+        self.assertEqual(self.step({"unasked": 3}, offline=True), pipeline.UNCHANGED)
+        self.assertEqual(self.step({}, offline=False), pipeline.UNCHANGED)
 
 
 if __name__ == "__main__":

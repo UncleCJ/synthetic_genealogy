@@ -177,6 +177,8 @@ def nominatim(cache, q, around=None, box_km=15, country="se", refresh=False):
     hit keeps its other names too (`names`: name:fi, name:sv, old_name, ...);
     refresh asks again for an answer cached before they were kept."""
     key = f"osm:{q}|{country}|{around and (round(around[0], 2), round(around[1], 2))}"
+    if OFFLINE[0] and key not in cache.d:
+        web.unasked(NOMINATIM)
     if OFFLINE[0] or (key in cache.d and not (refresh and any("names" not in o for o in cache.d[key]))):
         return cache.d.get(key, [])
     params = dict(q=q, format="jsonv2", limit=5, namedetails=1)

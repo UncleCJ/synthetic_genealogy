@@ -165,8 +165,10 @@ Also for this waypoint:
   start by double-click signed so that the systems don't warn; a first
   tagged release once two people, one of them on Windows, have come
   through start(1) unaided; the files a family lacks (raw kits, shared
-  matches) asked for there. Its open questions are at the
-  design's end. The unlock map left: what enriches a step without being
+  matches) asked for there; a menu once a family is set up (where it
+  stands, open, build, look up, report), and `sg pipeline --clean`, which
+  empties `output/` and the rebuildable store but keeps input, notes,
+  caches and edits. Its open questions are at the design's end. The unlock map left: what enriches a step without being
   needed (a parent's match list, source citations, network, OCR), which
   `NEEDS` does not say. Intake left: an xlsx's other sheets, PDFs read,
   saved pages answered with the export to get instead, one person's kits

@@ -2,11 +2,13 @@
 import gzip
 import http.server
 import json
+import os
 import subprocess
 import sys
 import threading
 import time
 import unittest
+from unittest import mock
 
 from sg.common import web
 
@@ -107,6 +109,17 @@ class Client(unittest.TestCase):
         self.assertEqual(web.read(p.stderr)["127.0.0.1"]["requests"], 1)
         p = subprocess.run([sys.executable, "-c", "from sg.common import web"], capture_output=True, text=True)
         self.assertEqual(p.stderr, "")                   # nothing asked, nothing said
+
+    def test_offline_asks_nothing_and_counts_what_was_left(self):
+        web.stats.clear()
+        before = dict(Handler.hits)
+        with mock.patch.dict(os.environ, {"SG_OFFLINE": "1"}):
+            with self.assertRaises(web.Unreachable):        # what callers already live with
+                web.get(self.base + "/json?q=never")
+        self.assertEqual(Handler.hits, before)
+        said = web.read("\n".join(web.say()))["127.0.0.1"]
+        self.assertEqual((said["requests"], said["unasked"]), (0, 1))
+        web.stats.clear()
 
     def test_backoff(self):
         self.assertEqual(BACKOFF(0, {"Retry-After": "7"}), 7.0)

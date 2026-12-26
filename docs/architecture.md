@@ -66,16 +66,17 @@ where a check says so.
   its modules), traced with an audit hook, so pipeline.py skips a step whose
   inputs are unchanged.
 - `atomic.py`: `write` replaces a file whole (temporary file, then rename).
-- `status.py`: how a step says it warned (`warn`), does not apply (`skip`)
-  or failed (`fail`, with what to do), and how the pipeline reads that into
-  the step's status (ok, warned, skipped, failed).
-- `web.py`: the one web client every fetching module uses: a User-Agent
-  naming the project and its version, pacing per host (`PACE`), socket
-  and whole-download timeouts, retries with back-off for lost
-  connections, 408, 429 and 5xx; `get`, `get_json`, `sparql`. Public
-  answers are kept by `webcache.py`, one copy in the shared store. It counts requests, retries, bytes and waiting
-  per host, and says them as `web: ` lines on stderr when the process
-  exits; the pipeline reads them into BUILD.json.
+- `status.py`: how a step says it warned (`warn`), does not apply (`skip`) or
+  failed (`fail`, with what to do), how far it has come (`progress`, `Clock`),
+  and how the pipeline reads that into the step's status.
+- `web.py`: the one web client every fetching module uses: a User-Agent naming
+  the project and its version, pacing per host (`PACE`), socket and
+  whole-download timeouts, retries with back-off for lost connections, 408, 429
+  and 5xx; `get`, `get_json`, `sparql`; with `SG_OFFLINE=1` it asks nothing and
+  counts what was left. Public answers are kept by `webcache.py`, one copy in
+  the shared store. It counts requests, retries, bytes and waiting per host, and
+  says them as `web: ` lines on stderr when the process exits; the pipeline
+  reads them into BUILD.json.
 - `version.py`: which code made a build (commit, branch, tag, dirty,
   pushed), for `BUILD.json`, and `source_url`: a GitHub link to a file, a
   heading, a code symbol (its line found with `ast`) or a man page,
@@ -294,8 +295,7 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   rebuild by replaying the edits.
 - `place_store.py`: imports the gazetteer into the store and links events
   to places; towns and regions outside it are looked up online, cached per
-  family in `cache/geocode_private.json` (`GEOCODE_OFFLINE=1`: the cache
-  alone).
+  family in `cache/geocode_private.json` (`SG_OFFLINE=1`: only it).
 - `store_query.py`: quick read-only questions to the store (`find <name>`,
   `person <name|id>` with parents, spouses, children and kits, `sql`).
 

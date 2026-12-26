@@ -10,56 +10,22 @@ that events link to), keeps place rows edited in the store, then sets
 event.place_id and event.place_how for every event with a place text or
 address, resolved as a whole string (gazetteer.resolve_plac); towns and
 regions are looked up through geocode.py (street parts never sent, cached
-in cache/geocode_private.json; offline=True or GEOCODE_OFFLINE=1 uses the
+in cache/geocode_private.json; offline=True or SG_OFFLINE=1 (web.py) uses the
 cache alone) and get private ids "osm:<type>/<id>". Events edited in the
 store keep their place_id; event.place is never changed. Not yet:
 valid_from/valid_to and county or härad at an event's date.
 How it works: docs/records.md, "The tree store".
 """
 import json
-import os
 import re
-import time
 from datetime import date
 
-from sg.common import status
+from sg.common import status, web
 from sg.records import gazetteer as gz
 
 
-class Clock:
-    """Seconds per phase of the import, so a slow run says where it went:
-    a download's first run geocodes every place string it has, and until
-    this it only looked hung. Phases shorter than a second are dropped,
-    the rest go into the step's counts and so into its log."""
-
-    def __init__(self):
-        self.t = self.last = time.monotonic()
-        self.phases = {}
-
-    SAY = 30                  # seconds between lines while a phase is slow
-
-    def tick(self, done, total, what):
-        """A line while a phase runs long, with what is left to do and how
-        long it looks like taking: a step that prints nothing for 40
-        minutes is read as a hang, and was."""
-        now = time.monotonic()
-        if now - self.last < self.SAY or not done:
-            return
-        self.last = now
-        left = (total - done) * (now - self.t) / done
-        print(f"  {what}: {done} of {total}, about {round(left / 60)} min left", flush=True)
-
-    def mark(self, phase):
-        now = time.monotonic()
-        self.phases[phase] = round(now - self.t, 1)
-        self.t = self.last = now
-
-    def said(self):
-        return {f"seconds, {k}": v for k, v in self.phases.items() if v >= 1}
-
-
 def import_places(store, label="gazetteer", gaz=None, offline=None):
-    clock = Clock()
+    clock = status.Clock()
     from sg.common import config
     gaz = gaz or gz.load(config.load())
     origin = f"import:gazetteer {label} {date.today().isoformat()}"
@@ -89,7 +55,7 @@ def import_places(store, label="gazetteer", gaz=None, offline=None):
     from sg.records import geocode
     private = geocode.Cache(config.load()["data_dir"] / "geocode_private.json")
     if offline is None:
-        offline = os.environ.get("GEOCODE_OFFLINE") == "1"
+        offline = web.offline()
     geocode.OFFLINE[0] = offline           # towns: new strings looked up online, then cached
     stats, cache, towns = {}, {}, {}
     events = db.execute("select n, place, extra from event where origin not like 'edit:%' "

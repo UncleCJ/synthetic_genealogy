@@ -56,6 +56,7 @@ class Step(TypedDict):
     outputs: list[str]
     cmd: NotRequired[list[str]]          # added by pipeline.py, with `ran`
     ran: NotRequired[str]
+    unasked: NotRequired[int]            # questions to web services left for a run with the network
 
 
 Manifest: TypeAlias = dict[str, Step]   # step name -> entry

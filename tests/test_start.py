@@ -410,11 +410,12 @@ class TestFolder(Case):
 class TestRun(Case):
     """start() as a whole, with the pipeline and the server stood in for."""
 
-    def run_start(self, *answers, steps=(("tree", "ok"),), record=True):
+    def run_start(self, *answers, steps=(("tree", "ok"),), record=True, unasked=0):
         self.ran = []
+        left = [unasked] if unasked else []
 
-        def fake(module, *args, folder):
-            self.ran.append(module)
+        def fake(module, *args, folder, offline=False):
+            self.ran.append(module + (" offline" if offline else ""))
             out = folder / "output"
             out.mkdir(exist_ok=True)
             if module == "sg.pipeline" and record:
@@ -422,6 +423,9 @@ class TestRun(Case):
                 (out / "BUILD.json").write_text(start.json.dumps(
                     {"status": "ok", "code": {"label": "week/2026-W52", "pinned": True}, "steps": [{"name": n, "status": s, "error": "", "warnings": []}
                                                for n, s in steps]}), encoding="utf-8")
+            if module == "sg.pipeline":
+                (out / start.stepdeps.MANIFEST).write_text(start.json.dumps(
+                    {"places": {"unasked": left.pop()} if left else {}}), encoding="utf-8")
             said = "serving x at http://127.0.0.1:8001/" if module == "sg.serve" else "tree  ok"
             return start.subprocess.Popen([start.sys.executable, "-c", f"print({said!r})"],
                                           stdout=start.subprocess.PIPE, text=True)
@@ -434,7 +438,7 @@ class TestRun(Case):
     def test_first_and_second_time(self):
         self.bring(tree_ged=TREE)
         t = self.run_start("", "", "", "")
-        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve"])
         self.assertIn("http://127.0.0.1:8001/", t.heard)
         self.assertIn("Family", t.heard)
         self.assertTrue((self.folder / "output" / "report.txt").exists())   # also when all went well
@@ -442,7 +446,26 @@ class TestRun(Case):
         self.run_start("")                              # Enter opens what is there
         self.assertEqual(self.ran, ["sg.serve"])
         self.run_start("b")
-        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve"])
+
+    def test_the_pages_come_before_the_lookups(self):
+        self.bring(tree_ged=TREE)
+        t = self.run_start("", "", "", "", unasked=7)
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve", "sg.pipeline"])
+        self.assertLess(t.heard.index("The pages open"), t.heard.index("Everything is looked up"))
+        self.run_start("")                              # nothing left: they just open
+        self.assertEqual(self.ran, ["sg.serve"])
+
+    def test_lookups_left_go_on_the_next_time(self):
+        self.bring(tree_ged=TREE)
+        self.run_start("", "", "", "")
+        (self.folder / "output" / start.stepdeps.MANIFEST).write_text('{"places": {"unasked": 2}}', encoding="utf-8")
+        self.assertIn("Everything is looked up", self.run_start("").heard)
+        self.assertEqual(self.ran, ["sg.serve", "sg.pipeline"])
+
+    def test_a_build_forces_no_step(self):
+        self.assertEqual(start.pipeline.STEPS[0][0], "tests")
+        self.assertEqual(start._ARGS, ("--keep-going", start.pipeline.STEPS[1][0]))
 
     def test_a_view_without_its_files_says_what_it_takes(self):
         self.bring(tree_ged=TREE)
@@ -451,20 +474,21 @@ class TestRun(Case):
         self.assertNotIn("lack files", self.run_start("", "", "", "").heard)
 
     def test_the_step_under_way_is_shown(self):
-        said = "import time; time.sleep(1); print('tree ok', flush=True); time.sleep(1); print('places ok')"
+        said = ("import time; time.sleep(1); print('tree ok', flush=True); "
+                "print('  progress: places looked up: 3 of 70, about 6 min left', flush=True); time.sleep(1); print('places ok')")
         run = start.subprocess.Popen([start.sys.executable, "-c", said], stdout=start.subprocess.PIPE, text=True)
         out = io.StringIO()
         with mock.patch.object(out, "isatty", lambda: True), mock.patch.object(start.sys, "stdout", out):
             lines = list(start._progress(Typed(), run, ["tree", "places"]))
         self.assertEqual(lines, ["tree ok", "places ok"])
         self.assertIn("step 1 of 2: tree, 0 min", out.getvalue())
-        self.assertIn("step 2 of 2: places, 0 min", out.getvalue())
+        self.assertIn("step 2 of 2: places, 0 min (3 of 70, about 6 min left)", out.getvalue())
 
     def test_changing_the_answers_builds(self):
         self.bring(tree_ged=TREE)
         self.run_start("", "", "", "")
         self.run_start("a", "", "bo", "", "", "")
-        self.assertEqual(self.ran, ["sg.pipeline", "sg.serve"])
+        self.assertEqual(self.ran, ["sg.pipeline offline", "sg.serve"])
         self.assertEqual(self.toml()["gedcom"]["proband"], "@I5@")
 
     def test_the_language_changed_on_the_way(self):

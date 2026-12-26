@@ -8,7 +8,8 @@
     sg pipeline --note TEXT  # one line in BUILD.json: what to look at in this build
 
 A step runs only when something it read last time has changed (its command,
-a file's content, a folder's listing, its own code) or an output is missing;
+a file's content, a folder's listing, its own code), an output is missing, or
+it left questions to web services unasked (SG_OFFLINE=1, web.py);
 sg/common/stepdeps.py records what each step read.
 
 Each step ends with a status (sg/common/status.py): ok, warned, skipped
@@ -32,6 +33,7 @@ import os
 import platform
 import subprocess
 import sys
+import threading
 import time
 from collections import Counter
 from dataclasses import dataclass, field
@@ -144,6 +146,37 @@ def _missing(name, cfg):
     return f"no {', '.join(f'[{k}]' for k in parts)} in family.toml{where}"
 
 
+def unasked(entry: stepdeps.Step | None) -> bool:
+    """Whether a step's last run left questions to a web service unasked."""
+    return bool(entry and entry.get("unasked"))
+
+
+def _traced(cmd, trace, env):
+    """Run a step's command traced (sg.common.stepdeps): (exit status,
+    stdout, stderr). Its progress lines are printed as they come, and are
+    not part of what it said."""
+    p = subprocess.Popen([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env, cwd=config.ROOT)
+    out, err = [], []
+    reader = threading.Thread(target=lambda: out.extend(p.stdout), daemon=True)
+    reader.start()
+    with p:
+        try:
+            for ln in p.stderr:
+                if status.read_progress(ln):
+                    print(f"  {ln.rstrip()}", flush=True)
+                else:
+                    err.append(ln)
+        except KeyboardInterrupt:       # the step got it too: let it save its answers
+            try:
+                p.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+            raise
+        reader.join()
+    return p.returncode, "".join(out), "".join(err)
+
+
 def _step(name, cmd, env, cfg, manifest, force):
     """Run one step, traced (sg.common.stepdeps), unless it does not apply
     (NEEDS) or nothing it read last time has changed. Returns a StepResult: its
@@ -152,6 +185,8 @@ def _step(name, cmd, env, cfg, manifest, force):
         return StepResult(name, "skipped", reason=missing)
     last = manifest.get(name) or {}
     why = "asked" if force else stepdeps.changed(manifest.get(name), cmd)
+    if not why and unasked(last) and not web.offline():
+        why = "questions left unasked last time"
     if not why:
         reason = UNCHANGED
         if last.get("status") == "warned":
@@ -160,15 +195,14 @@ def _step(name, cmd, env, cfg, manifest, force):
     out = cfg["data_dir"].layer("output")
     trace = out / ".pipeline_trace.json"
     t0, started_ns = time.time(), time.time_ns()
-    p = subprocess.run([sys.executable, "-m", "sg.common.stepdeps", str(trace), "--", *cmd],
-                       capture_output=True, text=True, env=env, cwd=config.ROOT)
+    code, stdout, stderr = _traced(cmd, trace, env)
     dt = time.time() - t0
-    asked = web.read(p.stderr)            # said last, at exit: not the error
-    state, said, warnings = status.read(p.returncode, "\n".join(
-        ln for ln in p.stderr.splitlines() if not ln.startswith(web.PREFIX)))
-    shown = p.stdout + ("\n" + p.stderr if state == "failed" else
+    asked = web.read(stderr)            # said last, at exit: not the error
+    state, said, warnings = status.read(code, "\n".join(
+        ln for ln in stderr.splitlines() if not ln.startswith(web.PREFIX)))
+    shown = stdout + ("\n" + stderr if state == "failed" else
                         "".join(f"\n{status.WARNING}{w}" for w in warnings)
-                        + "".join(f"\n{ln}" for ln in p.stderr.splitlines() if ln.startswith(web.PREFIX)))
+                        + "".join(f"\n{ln}" for ln in stderr.splitlines() if ln.startswith(web.PREFIX)))
     lines = [l for l in shown.splitlines() if l.strip() and not any(n in l for n in NOISE)]
     result = StepResult(name, state, dt, why, lines=lines, warnings=warnings, web=asked)
     if state in ("failed", "skipped"):
@@ -176,14 +210,15 @@ def _step(name, cmd, env, cfg, manifest, force):
         stepdeps.save(cfg, manifest)
         if state == "failed":
             result.error = said
-            result.exit = p.returncode
+            result.exit = code
         else:
             result.reason = said
         return result
     entry = stepdeps.fingerprint(json.loads(trace.read_text(encoding="utf-8")),
                                  stepdeps.roots(cfg), started_ns, manifest.get(name))
     manifest[name] = dict(entry, cmd=cmd, ran=f"{datetime.now():%Y-%m-%d %H:%M}", status=state,
-                          **({"warning": said} if said else {}))
+                          **({"warning": said} if said else {}),
+                          **({"unasked": left} if (left := _left(asked)) else {}))
     stepdeps.save(cfg, manifest)
     trace.unlink(missing_ok=True)
     return result
@@ -218,10 +253,17 @@ class StepResult:
         return d
 
 
+def _left(counts):
+    """The questions a step left unasked, over all hosts."""
+    return round(sum(c.get("unasked", 0) for c in counts.values()))
+
+
 def _asked(counts):
     """A step's web use, short, for its terminal line."""
     if not counts:
         return ""
+    if left := _left(counts):
+        return f" [web: {left} questions left unasked]"
     n = sum(c["requests"] for c in counts.values())
     waited = sum(c["waited"] for c in counts.values())
     return f" [web: {n} requests, {waited:.0f} s waiting]"

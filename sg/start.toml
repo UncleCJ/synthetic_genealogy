@@ -254,12 +254,12 @@ sv = "vad som är värt att göra härnäst: luckor och lösa trådar"
 en = "what is worth doing next: gaps and loose ends"
 
 [network]
-sv = "Under bygget frågas Riksarkivet om arkivböcker som trädet hänvisar till, med deras koder,\noch OpenStreetMap om orter i trädet som programmet inte känner till, utan gatuadresser.\nDNA skickas aldrig."
-en = "While building, Riksarkivet is asked about record books your tree cites, by their codes,\nand OpenStreetMap about places in the tree the program doesn't know, without street addresses.\nDNA is never sent."
+sv = "Under tiden slås resten upp: Riksarkivet frågas om arkivböcker som trädet hänvisar till, med deras\nkoder, och OpenStreetMap om orter i trädet som programmet inte känner till, utan gatuadresser, en i\nsekunden. DNA skickas aldrig. Tills dess saknas en del orter på kartan och en del arkivlänkar."
+en = "Meanwhile the rest is looked up: Riksarkivet is asked about record books your tree cites, by their\ncodes, and OpenStreetMap about places in the tree the program doesn't know, without street addresses,\none a second. DNA is never sent. Until then some places on the map and some archive links are missing."
 
 [ask_build]
-sv = "Bygga sidorna nu? Det tar från en minut till omkring tio, första gången längre för ett stort träd:\norter slås upp en i sekunden. Enter = ja, a = ändra svaren, l = in English, q = sluta"
-en = "Build the pages now? It takes from a minute to some ten, longer the first time for a large tree:\nplaces are looked up one a second. Enter = yes, a = change the answers, l = på svenska, q = stop"
+sv = "Bygga sidorna nu? Det tar från en minut till omkring tio. Okända orter och arkivböcker\nslås upp efteråt, medan du tittar. Enter = ja, a = ändra svaren, l = in English, q = sluta"
+en = "Build the pages now? It takes from a minute to some ten. Unknown places and record books\nare looked up afterwards, while you look. Enter = yes, a = change the answers, l = på svenska, q = stop"
 
 [ask_again]
 sv = "Sidorna finns redan. Enter = öppna dem, b = bygg om, a = ändra svaren, l = in English, q = sluta"
@@ -272,6 +272,22 @@ en = "Building …"
 [progress]
 sv = "  steg {i} av {n}: {name}, {min} min"
 en = "  step {i} of {n}: {name}, {min} min"
+
+[progress_far]
+sv = " ({done} av {total}, omkring {left} min kvar)"
+en = " ({done} of {total}, about {left} min left)"
+
+[looked_up]
+sv = "Allt är uppslaget. Ladda om sidan i webbläsaren för att se det."
+en = "Everything is looked up. Reload the page in the browser to see it."
+
+[looked_up_partly]
+sv = "En del gick inte att slå upp; det försöks igen nästa gång. Ladda om sidan för att se resten."
+en = "Some of it could not be looked up; it is tried again next time. Reload the page to see the rest."
+
+[look_up_later]
+sv = "Allt är inte uppslaget än. Svaren hittills är sparade, och resten slås upp nästa gång."
+en = "Not everything is looked up yet. The answers so far are saved, and the rest is looked up next time."
 
 [built]
 sv = "Klart."

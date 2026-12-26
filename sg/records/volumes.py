@@ -38,7 +38,7 @@ from sg.records import gazetteer
 from sg.views import archivesview
 from sg.readers import gedcom_io
 from sg.records import homes
-from sg.common import atomic, identity, webcache
+from sg.common import atomic, identity, status, webcache
 from sg.common import lineage
 from sg.records import places
 from sg.readers import references
@@ -1008,7 +1008,10 @@ def attach_volumes(ra, rows, parishes, gaz=None):
             code_of.setdefault(r["parish"], Counter())[r["archive_code"]] += 1
             how[r["parish"]] = "tree citation"
     by_name = {}
-    for name in sorted({r["parish"] for r in rows if r.get("series") and r.get("parish")}):
+    clock = status.Clock()
+    wanted = sorted({r["parish"] for r in rows if r.get("series") and r.get("parish")})
+    for done, name in enumerate(wanted):
+        clock.tick(done, len(wanted), "parish archives looked up")
         try:
             by_name[name] = ra.archive_codes(name)
         except RuntimeError:
@@ -1020,7 +1023,9 @@ def attach_volumes(ra, rows, parishes, gaz=None):
                 and info.get("status") in ("archive code", "name"):
             code_of[name], how[name] = Counter({info["code"]: 1}), "Wikidata"
     matched = _match_archives(rows, code_of, gaz)
-    for r in rows:
+    clock.mark("parish archives")
+    for done, r in enumerate(rows):
+        clock.tick(done, len(rows), "citations looked up")
         own = r.get("archive_code") if r.get("parish") not in code_of else ""
         if not (r.get("series") and r.get("vol") and (own or r.get("parish") in code_of or id(r) in matched)):
             continue

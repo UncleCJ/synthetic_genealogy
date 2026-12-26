@@ -55,13 +55,18 @@ and keeps the answer; `l` at the question about building changes it.
    text, `output/report.txt`; when a step failed, or a new file isn't
    recognised, it says so. The home page links to it, under "Something
    wrong or missing?". The step under way is shown with its
-   minutes. A large tree's first build can take over half an hour in the
-   step `places`: each place the gazetteer lacks is looked up at
-   OpenStreetMap, one a second. The answers are saved along the way, so a
-   stopped build goes on from there.
+   minutes. The build asks no web service: it does with the gazetteer and
+   the answers already saved (`SG_OFFLINE`, pipeline(1)), so the pages open
+   soon, with some places and archive links missing.
+6. **Look up the rest.** While the pages are open, the steps that lacked
+   answers run again with the network, and those that read them: record
+   books at Riksarkivet, places at OpenStreetMap, one a second, which for a
+   large tree can take over half an hour. It shows how far it has come, and
+   says when to reload the page. The answers are saved along the way:
+   stopped with Ctrl-C, it goes on the next time the pages are opened.
 
 Run again, it asks nothing when the files are the same: Enter opens the
-pages. With new files it asks again, last time's answers suggested.
+pages, `b` builds again what has changed. With new files it asks again, last time's answers suggested.
 
 ## THE DOUBLE-CLICK STARTS, AND UV
 

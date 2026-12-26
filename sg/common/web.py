@@ -18,6 +18,9 @@ ask, how long we wait, and when we try again.
   5, 10, 20 … seconds (at most 300); then Unreachable. Another 4xx is an
   answer: get() returns it, get_json() raises Refused.
 - Gzip is asked for and undone.
+- **Offline:** with SG_OFFLINE=1 nothing is asked: get() raises Offline (an
+  Unreachable) at once and counts the question as `unasked`, by which the
+  pipeline knows which steps to run again with the network.
 - **Counts:** per host, requests, retries, refusals, failures, bytes,
   seconds in requests and seconds waiting (pacing and back-off). When a
   process that fetched exits, one `web: ` line per host goes to stderr
@@ -33,6 +36,7 @@ from __future__ import annotations
 import atexit
 import gzip
 import json
+import os
 import re
 import sys
 import threading
@@ -62,6 +66,10 @@ RETRY = (408, 429)                      # client errors worth trying again
 
 class Unreachable(RuntimeError):
     """No answer after every try (the network, or the server, is down)."""
+
+
+class Offline(Unreachable):
+    """Not asked: SG_OFFLINE is set."""
 
 
 class Refused(RuntimeError):
@@ -97,7 +105,7 @@ _last: dict[str, float] = {}            # host -> when its last request ended
 _lock = threading.Lock()
 
 # host -> counts; seconds are rounded when said
-COUNTS = ("requests", "retried", "refused", "failed", "bytes", "seconds", "waited")
+COUNTS = ("requests", "retried", "refused", "failed", "bytes", "seconds", "waited", "unasked")
 stats: dict[str, dict[str, float]] = {}
 
 
@@ -106,6 +114,17 @@ def _count(host: str, **add: float) -> None:
         c = stats.setdefault(host, dict.fromkeys(COUNTS, 0))
         for k, v in add.items():
             c[k] += v
+
+
+def offline() -> bool:
+    """Whether to do with the answers already saved (SG_OFFLINE=1)."""
+    return os.environ.get("SG_OFFLINE") == "1"
+
+
+def unasked(url: str) -> None:
+    """Count a question left for a run with the network, for a caller that
+    knows without calling get()."""
+    _count(urllib.parse.urlsplit(url).hostname or "", unasked=1)
 
 
 def _sleep(host: str, seconds: float) -> None:
@@ -150,10 +169,13 @@ def get(url: str, params: Mapping[str, Any] | None = None, *, headers: Mapping[s
         timeout: float = 60, limit: float = 180, tries: int = 4, pace: float | None = None) -> Response:
     """GET `url` (with `params` as its query), paced and retried as above.
     Returns the response, a 4xx other than 408 and 429 included; raises
-    Unreachable when every try failed."""
+    Unreachable when every try failed, Offline when none may be made."""
     if params:
         url += ("&" if "?" in url else "?") + urllib.parse.urlencode(params)
     host = urllib.parse.urlsplit(url).hostname or ""
+    if offline():
+        unasked(url)
+        raise Offline(f"{host} not asked (SG_OFFLINE)")
     h = {"User-Agent": user_agent(), "Accept-Encoding": "gzip", **(headers or {})}
     err: Exception | None = None
     for attempt in range(tries):

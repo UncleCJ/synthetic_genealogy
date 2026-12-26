@@ -31,9 +31,15 @@ differs, a listing differs, or a file it wrote is missing. The log says which
 one. Content decides, not mtime, so a step that rewrites the same bytes does
 not rerun the steps after it. A file a step changes while it runs counts as its
 output even if it also read it: the tree store, or a cache it added answers to. `--only` and `--all` run their steps
-regardless. Not seen: files a subprocess or C library opens by itself, web
+regardless. A step that left questions to web services unasked
+(SG_OFFLINE, below) runs again at the next run with the network, whatever
+else is unchanged. Not seen: files a subprocess or C library opens by itself, web
 answers not kept in a cache file, and a missing file a step only tested
 with exists(). After changes like those, use `--all`.
+
+A step slow to answer says how far it has come (`progress: ` on stderr,
+`status.progress`); the line is printed at once, indented, and kept out of
+the log.
 
 The first failing step stops the run, exit status 1. With `--keep-going`
 the run continues and the failed steps are listed at the end; steps that
@@ -95,7 +101,8 @@ whether a remote branch holds the commit: `sg/common/version.py`),
 encoding), `steps` (name, status, seconds, reason, error, warnings, and
 `web`: what the step asked each host), `counts` per status, and `web`,
 those summed by host: requests, retried, refused, failed, bytes, seconds
-in requests and seconds waiting (pacing and back-off); and `rules`, the
+in requests, seconds waiting (pacing and back-off) and questions left
+unasked; and `rules`, the
 rule packs in use (id, version, layer: shipped or the family's own
 `rules/`, and file) and those refused, with why (rules.py). The terminal line
 of a step that fetched ends with its requests and waiting; the run ends
@@ -119,6 +126,10 @@ are private; `docs/pipeline.md` shows an anonymised example.
 
 `FAMILY_CONFIG` — another family's `family.toml`, and so its data folder.
 Passed on to every step.
+
+`SG_OFFLINE=1` — ask no web service: every step does with the answers
+saved in the caches, and those that lacked one are noted. start(1) builds
+so first. The next run without it asks for the rest.
 
 ## EXAMPLES
 
