@@ -41,8 +41,13 @@ sources run widest-coverage first — which is not the order they will be
 worked in, since the widest is offline and closed (below).
 
 **<person>** alone prints one person: the years a death could fall in, the
-terms to search under (including a married name, which is what a notice
-prints), and each source ticked off or not.
+terms to search under, and each source ticked off or not.
+
+**A married name leads the search** where the tree records one, and the
+maiden name moves to `also`: a notice names a woman as she died, not as she
+was born. Two of this sweep's finds were invisible under the maiden name
+and plain under the married one. Any further married name, and the full
+given names where a call name was used, follow in `also` too.
 
 **A person with no surname** — a child entered under the family's head, a
 woman entered by her given names — is searched under their father's, and

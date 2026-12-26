@@ -110,8 +110,34 @@ class TestTerms(unittest.TestCase):
     def test_name_and_birth_year(self):
         self.assertEqual(deaths.terms(FakeTree().people["@A@"]), "Anna Exempel 1935")
 
-    def test_a_married_name_is_searched_too(self):
-        self.assertEqual(deaths.other_terms(FakeTree().people["@B@"]), ["Bertil Berg 1944"])
+    def test_a_married_name_leads_and_the_maiden_name_follows(self):
+        p = FakeTree().people["@B@"]                     # Bertil Exempel, married name Berg
+        self.assertEqual(deaths.terms(p), "Bertil Berg 1944")
+        self.assertIn("Bertil Exempel 1944", deaths.other_terms(p))
+
+    def test_a_second_married_name_follows_too(self):
+        p = P("9", "Cecilia", 1940, married=["Berg", "Lind"])
+        self.assertEqual(deaths.terms(p), "Cecilia Berg 1940")
+        self.assertEqual(deaths.other_terms(p), ["Cecilia Lind 1940", "Cecilia Exempel 1940"])
+
+    def test_the_lead_name_is_not_repeated_among_the_others(self):
+        p = P("9", "Cecilia", 1940, married=["Berg"])
+        self.assertNotIn("Cecilia Berg 1940", deaths.other_terms(p))
+
+    def test_a_married_name_leads_over_a_borrowed_one(self):
+        tree = FakeTree()
+        tree.people["@N@"] = P("7", "Cecilia", 1932, surname="", married=["Lind"], sex="F")
+        tree.people["@F@"] = P("8", "David", 1900, surname="Nord", sex="M")
+        tree._par["@N@"] = ["@F@"]
+        name, _ = deaths.surname_for(tree, "@N@")
+        self.assertEqual(deaths.terms(tree.people["@N@"], name), "Cecilia Lind 1932")
+        self.assertIn("Cecilia Nord 1932", deaths.other_terms(tree.people["@N@"], name))
+
+    def test_a_recorded_married_name_drops_the_warning_about_one(self):
+        wed = P("2", "Cecilia", 1932, surname="", married=["Lind"], sex="F")
+        unwed = P("3", "Cecilia", 1932, surname="", sex="F")
+        self.assertNotIn("married", deaths.guess_note("Nord", "father", wed))
+        self.assertIn("married name is likelier", deaths.guess_note("Nord", "father", unwed))
 
     def test_the_call_name_leads_and_the_full_names_follow(self):
         p = P("9", "Karl Erik", 1940, call="Erik")

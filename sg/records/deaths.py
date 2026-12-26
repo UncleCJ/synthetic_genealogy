@@ -228,28 +228,42 @@ def surname_for(tree: Any, pid: str) -> tuple[str, str]:
     return "", "none"
 
 
+def _given(person: Person) -> str:
+    """The one given name to search under: the call name where the tree
+    records one, since a notice prints the name the family used."""
+    return person.get("call") or (person.get("given") or "").split(" ")[0]
+
+
+def lead_surname(person: Person, surname: str | None = None) -> str:
+    """The surname a notice is likeliest to print, which is what the search
+    leads with: a married name where the tree records one, because a notice
+    names the woman as she died, not as she was born; else her own, or the
+    stand-in `surname` from `surname_for`."""
+    if married := person.get("married") or ():
+        return married[0]
+    return (person.get("surname") if surname is None else surname) or ""
+
+
 def terms(person: Person, surname: str | None = None) -> str:
-    """What to type into a search box: given name, surname and birth year.
-    The call name is used where there is one, since a notice prints the
-    name the family used, not every given name. `surname` overrides the
-    person's own, for the stand-in from `surname_for`."""
-    given = person.get("call") or (person.get("given") or "").split(" ")[0]
+    """What to type into a search box: given name, surname and birth year,
+    the surname being `lead_surname`'s."""
     born = (person.get("birth") or {}).get("year") or ""
-    name = person.get("surname") if surname is None else surname
-    return " ".join(str(x) for x in (given, name, born) if x)
+    return " ".join(str(x) for x in (_given(person), lead_surname(person, surname), born) if x)
 
 
 def other_terms(person: Person, surname: str | None = None) -> list[str]:
-    """The same search under the other names this person is indexed by: a
-    married name, which is what a death notice prints, and the full given
-    names where a call name was used."""
+    """The same search under the other names this person is indexed by: the
+    names `terms` did not lead with — a maiden name, any further married
+    name — and the full given names where a call name was used."""
     born = (person.get("birth") or {}).get("year") or ""
-    given = person.get("call") or (person.get("given") or "").split(" ")[0]
-    name = person.get("surname") if surname is None else surname
-    out = [f"{given} {m} {born}".strip() for m in person.get("married") or ()]
+    given = _given(person)
+    lead = lead_surname(person, surname)
+    own = (person.get("surname") if surname is None else surname) or ""
+    rest = [*(person.get("married") or ()), own]
+    out = [f"{given} {n} {born}".strip() for n in rest if n and n != lead]
     full = (person.get("given") or "").strip()
     if full and full != given:
-        out.append(f"{full} {name or ''} {born}".strip())
+        out.append(f"{full} {lead} {born}".strip())
     return out
 
 
@@ -260,7 +274,8 @@ def guess_note(surname: str, source: str, person: Person) -> str:
         return ""
     if source == "none":
         return "no surname in the tree and no father to borrow one from: nothing to search on"
-    weaker = ", and a married name is likelier for a woman" if person.get("sex") == "F" else ""
+    weaker = (", and a married name is likelier for a woman"
+              if person.get("sex") == "F" and not person.get("married") else "")
     return f"no surname in the tree; {surname} is the father's, a guess{weaker}"
 
 
