@@ -44,6 +44,14 @@ worked in, since the widest is offline and closed (below).
 terms to search under (including a married name, which is what a notice
 prints), and each source ticked off or not.
 
+**A person with no surname** — a child entered under the family's head, a
+woman entered by her given names — is searched under their father's, and
+the row's `guess` column says so, since a miss recorded against a borrowed
+name is worth less than one against the person's own. For a woman it is
+weaker still: a notice is likelier to print a married name than her
+father's. Where there is no father either, the column says there is nothing
+to search on, and the row is a tree gap before it is a lookup.
+
 ## SOURCES
 
 | id | source | covers | gives |
@@ -125,6 +133,14 @@ The coverage years are what each source claims for itself, not measured, so
 "nothing there" is weaker for a thinly covered source than the record of the
 look suggests. A person's death can fall outside the sources we have
 (abroad, above all), and the list cannot say so.
+
+The borrowed surname is the father's only. A child who took the mother's
+name, which an illegitimate birth often meant, is not covered, and neither
+is a woman's married name unless the tree records one.
+
+A hit must match the name as well as the birth date. Two people sharing a
+birthday are not rare, and a search for a man has turned up a woman born on
+his very day. The date narrows; the name decides.
 
 ## SEE ALSO
 

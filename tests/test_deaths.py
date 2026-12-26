@@ -11,8 +11,8 @@ from sg.records import deaths
 TODAY = date(2026, 12, 26)
 
 
-def P(i, given, y, died=None, surname="Exempel", married=(), call=""):
-    return dict(id=i, given=given, surname=surname, call=call, sex="U", married=list(married),
+def P(i, given, y, died=None, surname="Exempel", married=(), call="", sex="U"):
+    return dict(id=i, given=given, surname=surname, call=call, sex=sex, married=list(married),
                 facts=[f"MH:I{i}"], birth=dict(date=str(y), year=y),
                 death=dict(date=str(died), year=died) if died else None)
 
@@ -28,8 +28,13 @@ class FakeTree:
             "@E@": P("5", "Elsa", 1880),                       # 146: past LIVE, presumed dead
         }
 
+        self._par = {}
+
     def id(self, x):
         return x
+
+    def parents(self, i):
+        return self._par.get(i, [])
 
 
 KIN = {"@A@": ("ancestor", "F", "FF"), "@B@": ("unlinked", "", ""), "@C@": ("relative", "M", "")}
@@ -112,6 +117,42 @@ class TestTerms(unittest.TestCase):
         p = P("9", "Karl Erik", 1940, call="Erik")
         self.assertEqual(deaths.terms(p), "Erik Exempel 1940")
         self.assertIn("Karl Erik Exempel 1940", deaths.other_terms(p))
+
+    def test_the_persons_own_surname_is_used_when_there_is_one(self):
+        self.assertEqual(deaths.surname_for(FakeTree(), "@A@"), ("Exempel", "own"))
+
+    def test_without_a_surname_the_fathers_stands_in(self):
+        tree = FakeTree()
+        tree.people["@N@"] = P("7", "Göte Emanuel", 1929, surname="")
+        tree.people["@F@"] = P("8", "David", 1900, surname="Hedman", sex="M")
+        tree.people["@M@"] = P("9", "Elsa", 1902, surname="Berg", sex="F")
+        tree._par["@N@"] = ["@M@", "@F@"]          # the mother first: the father is still the one taken
+        self.assertEqual(deaths.surname_for(tree, "@N@"), ("Hedman", "father"))
+        self.assertEqual(deaths.terms(tree.people["@N@"], "Hedman"), "Göte Hedman 1929")
+
+    def test_no_surname_and_no_father_leaves_nothing_to_search(self):
+        tree = FakeTree()
+        tree.people["@N@"] = P("7", "Göte", 1929, surname="")
+        self.assertEqual(deaths.surname_for(tree, "@N@"), ("", "none"))
+        self.assertIn("nothing to search on",
+                      deaths.guess_note("", "none", tree.people["@N@"]))
+
+    def test_a_borrowed_surname_is_marked_a_guess_and_worse_for_a_woman(self):
+        man = P("1", "Göte", 1929, surname="", sex="M")
+        woman = P("2", "Dagny", 1932, surname="", sex="F")
+        self.assertEqual(deaths.guess_note("Hedman", "own", man), "")
+        self.assertIn("the father's, a guess", deaths.guess_note("Hedman", "father", man))
+        self.assertNotIn("married", deaths.guess_note("Hedman", "father", man))
+        self.assertIn("married name is likelier", deaths.guess_note("Svärd", "father", woman))
+
+    def test_the_row_searches_the_borrowed_name_and_says_so(self):
+        tree = FakeTree()
+        tree.people = {"@N@": P("7", "Göte Emanuel", 1929, surname=""),
+                       "@F@": P("8", "David", 1900, surname="Hedman", sex="M")}
+        tree._par["@N@"] = ["@F@"]
+        row = next(r for r in deaths.rows(tree, {}, {}, TODAY) if r["id"] == "MH:I7")
+        self.assertEqual(row["terms"], "Göte Hedman 1929")
+        self.assertIn("a guess", row["guess"])
 
     def test_a_link_only_where_the_source_has_a_stable_one(self):
         self.assertIn("Anna+Exempel+1935", deaths.link(deaths.BY_ID["familjesidan"], "Anna Exempel 1935"))

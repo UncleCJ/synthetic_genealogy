@@ -116,7 +116,7 @@ MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 GEDCOM_DATE = re.compile(rf"^(?:\d{{1,2}} )?(?:(?:{'|'.join(MONTHS)}) )?\d{{4}}$")
 KIN_ORDER = ("self", "ancestor", "relative", "spouse of relative", "unlinked")
 COLUMNS = ("rank", "id", "name", "born", "birth", "age", "kin", "branch",
-           "found", "due", "looked", "terms", "also", "link")
+           "found", "due", "looked", "terms", "also", "guess", "link")
 
 
 # --- who to look for -------------------------------------------------------
@@ -208,26 +208,60 @@ def looked_at(key: str, lookups: Lookups) -> str:
 
 # --- the search terms ------------------------------------------------------
 
-def terms(person: Person) -> str:
+def surname_for(tree: Any, pid: str) -> tuple[str, str]:
+    """The surname to search this person under, and where it came from:
+    their own ("own"), else their father's ("father"), else none at all.
+
+    A tree carries people with no surname — a child entered under the
+    family's head, a woman entered by her given names. There is nothing to
+    search on but the given name, so the father's surname stands in. It is
+    a guess, and a weaker one for a woman, who is likelier to appear in a
+    notice under a married name than under her father's.
+    """
+    person = tree.people[pid]
+    if person.get("surname"):
+        return person["surname"], "own"
+    for parent in tree.parents(pid):
+        other = tree.people.get(parent) or {}
+        if other.get("sex") == "M" and other.get("surname"):
+            return other["surname"], "father"
+    return "", "none"
+
+
+def terms(person: Person, surname: str | None = None) -> str:
     """What to type into a search box: given name, surname and birth year.
     The call name is used where there is one, since a notice prints the
-    name the family used, not every given name."""
+    name the family used, not every given name. `surname` overrides the
+    person's own, for the stand-in from `surname_for`."""
     given = person.get("call") or (person.get("given") or "").split(" ")[0]
     born = (person.get("birth") or {}).get("year") or ""
-    return " ".join(str(x) for x in (given, person.get("surname"), born) if x)
+    name = person.get("surname") if surname is None else surname
+    return " ".join(str(x) for x in (given, name, born) if x)
 
 
-def other_terms(person: Person) -> list[str]:
+def other_terms(person: Person, surname: str | None = None) -> list[str]:
     """The same search under the other names this person is indexed by: a
     married name, which is what a death notice prints, and the full given
     names where a call name was used."""
     born = (person.get("birth") or {}).get("year") or ""
     given = person.get("call") or (person.get("given") or "").split(" ")[0]
+    name = person.get("surname") if surname is None else surname
     out = [f"{given} {m} {born}".strip() for m in person.get("married") or ()]
     full = (person.get("given") or "").strip()
     if full and full != given:
-        out.append(f"{full} {person.get('surname') or ''} {born}".strip())
+        out.append(f"{full} {name or ''} {born}".strip())
     return out
+
+
+def guess_note(surname: str, source: str, person: Person) -> str:
+    """What to say about a search name that is not the person's own, so a
+    miss recorded against it is read for what it is worth."""
+    if source == "own":
+        return ""
+    if source == "none":
+        return "no surname in the tree and no father to borrow one from: nothing to search on"
+    weaker = ", and a married name is likelier for a woman" if person.get("sex") == "F" else ""
+    return f"no surname in the tree; {surname} is the father's, a guess{weaker}"
 
 
 def link(source: Source, search: str) -> str:
@@ -264,14 +298,16 @@ def rows(tree: Any, kin: Mapping[str, tuple[str, str, str]], lookups: Lookups,
         kind, branch, _codes = kin.get(pid, ("unlinked", "", ""))
         born = (person["birth"] or {}).get("year")
         todo = due(person, key, lookups, today, min_age)
-        search = terms(person)
+        name, name_from = surname_for(tree, pid)
+        search = terms(person, name)
         out.append(dict(
             id=_key_id(tree, pid), name=f"{person['given']} {person['surname']}".strip(),
             born=born, birth=(person["birth"] or {}).get("date") or "",
             age=age(born, today), kin=kind, branch=branch,
             found=(hit or {}).get("note", "") if (hit := found_death(key, lookups)) else "",
             due=" ".join(s.id for s in todo), looked=looked_at(key, lookups),
-            terms=search, also="; ".join(other_terms(person)),
+            terms=search, also="; ".join(other_terms(person, name)),
+            guess=guess_note(name, name_from, person),
             link=first_link(todo, search),
             # oldest first within a kin class: the earlier the birth year, the
             # likelier the death and the more sources have had time to record it
@@ -364,19 +400,24 @@ def errata_fix(path: str | Path, key: str, death: str, source: str,
 # --- one person ------------------------------------------------------------
 
 def report(person: Person, key: str, lookups: Lookups, today: date = TODAY,
-           min_age: int = MIN_AGE) -> str:
-    """One person as text: who, the years to cover, what is left to ask."""
+           min_age: int = MIN_AGE, surname: tuple[str, str] = ("", "own")) -> str:
+    """One person as text: who, the years to cover, what is left to ask.
+    `surname` is `surname_for`'s answer, so the search name and any warning
+    about it stand where they are read, before the searching."""
     span = possible_years(person, today, min_age)
     born = person["birth"] or {}
+    name, name_from = surname if surname != ("", "own") else (person.get("surname") or "", "own")
     out = [f"{person['given']} {person['surname']} ({key}), born "
            f"{born.get('date') or born.get('year')}: a death would fall in {span[0]}–{span[1]}",
-           f"  search: {terms(person)}",
+           f"  search: {terms(person, name)}",
            f"  a hit must carry the birth date {born.get('date') or born.get('year')}"]
+    if note := guess_note(name, name_from, person):
+        out.append(f"  ! {note}")
     if hit := found_death(key, lookups):
         out.append(f"  death found {hit.get('date', '')}: {hit.get('note') or 'see deaths.toml'}")
         out.append("  nothing further is due; the fix goes upstream through errata(5)")
         return "\n".join(out)
-    out += [f"  also:   {t}" for t in other_terms(person)]
+    out += [f"  also:   {t}" for t in other_terms(person, name)]
     for s in SOURCES:
         if not covers(s, span):
             continue
@@ -419,7 +460,8 @@ def _main(argv: Sequence[str]) -> None:
         return
     if argv:
         pid = tree.id(argv[0])
-        print(report(tree.people[pid], f"person:{_key_id(tree, pid)}", lookups, min_age=min_age))
+        print(report(tree.people[pid], f"person:{_key_id(tree, pid)}", lookups,
+                     min_age=min_age, surname=surname_for(tree, pid)))
         return
     kin = lineage.kinship(tree, proband)
     out = rows(tree, kin, lookups, min_age=min_age)
