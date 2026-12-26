@@ -18,14 +18,8 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   phased siblings share it, else from relatives at a known path. Absence
   counts only for close relatives with a full list or inside a complete
   panel. Why: distant relatives' absence is ordinary.
-- **Autosomal only** (2026-11-09). X is a later, separate model; Y and
-  mtDNA are out of scope.
 - **7 cM** (2026-11-08). Inference uses autosomal segments of at least
   7 cM; the loader keeps everything, flagged.
-- **GRCh37 and one genetic map** (2026-11-08). Analysis converts to cM
-  through HapMap II on GRCh37, sex-averaged, with no extra
-  per-chromosome standardisation. Why: the vendors' cM follow it
-  (genetics.md).
 - **Match-space clustering is exploratory** (2026-11-08), run only after
   side or copy assignment and pile-up masking. Why: unphased overlap
   mixes both parents and pile-ups dominate it.

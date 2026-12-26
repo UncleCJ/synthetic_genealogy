@@ -10,7 +10,8 @@ problem printed as `file:line: problem`:
 - ISO dates outside CHANGELOG.md, docs/decisions.md, docs/source-terms.md,
   docs/glossary.md, docs/roadmap.md and docs/design/: numbers and dates
   from runs belong in commit messages;
-- line budgets per doc (BUDGETS), so pruning happens when writing;
+- line budgets per doc (BUDGETS), so pruning happens when writing; a doc
+  that is a record rather than a description has none;
 - relative Markdown links whose file does not exist (anchors unchecked).
 
 Fenced code blocks, indented code and inline code spans are skipped for the
@@ -37,10 +38,16 @@ DATES_OK = ("CHANGELOG.md", "docs/decisions.md", "docs/source-terms.md",
             "docs/glossary.md", "docs/roadmap.md", "docs/design/")
 # Line budgets: the docs cleanup's targets, or today's length where a doc is
 # still over its target (a ceiling that only goes down).
+#
+# A doc that describes what exists has a budget, because a new paragraph
+# there means an old one has gone stale. docs/decisions.md has none
+# (2026-12-26): it is an append-only record, where a budget makes every new
+# decision kill an old one, and the oldest are the ones whose reasons are
+# hardest to reconstruct. It is pruned when a decision is superseded, not
+# when another is made.
 BUDGETS = {
     "CLAUDE.md": 70,
     "docs/concepts.md": 100,
-    "docs/decisions.md": 120,
     "docs/roadmap.md": 300,
     "docs/views.md": 200,
     "docs/records.md": 400,       # target about 300
