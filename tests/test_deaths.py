@@ -132,6 +132,22 @@ class TestWorkList(unittest.TestCase):
         self.assertNotIn("dodbok", row["due"].split())
         self.assertEqual(row["looked"], "dodbok none 2026-01-01")
 
+    def test_the_full_birth_date_rides_along_to_judge_a_hit_by(self):
+        # the search can only carry the year; two of a name born the same
+        # year is common, so the row must hold the date that tells them apart
+        tree = FakeTree()
+        tree.people["@A@"]["birth"] = dict(date="10 JUL 1930", year=1930)
+        row = deaths.rows(tree, KIN, {}, TODAY)[0]
+        self.assertEqual(row["birth"], "10 JUL 1930")
+        self.assertEqual(row["born"], 1930)
+        self.assertIn("1930", row["terms"])
+        self.assertNotIn("JUL", row["terms"])
+
+    def test_a_birth_with_no_date_leaves_the_column_empty(self):
+        tree = FakeTree()
+        tree.people["@A@"]["birth"] = dict(year=1935)
+        self.assertEqual(deaths.rows(tree, KIN, {}, TODAY)[0]["birth"], "")
+
     def test_the_tsv_holds_every_column(self):
         with TemporaryDirectory() as d:
             path = Path(d) / "deaths.tsv"

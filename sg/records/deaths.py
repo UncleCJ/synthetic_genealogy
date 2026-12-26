@@ -30,7 +30,10 @@ children, are worth more than the date and belong in a note.
 
 Unvalidated: the coverage years below are what each source claims for
 itself, not measured; a search by name and year is weak where a name is
-common, so a hit is a candidate to confirm, never an identity.
+common, so a hit is a candidate to confirm, never an identity. Each row
+carries the full birth date for that confirming: a search can only be made
+on the year, and two people of a name born the same year are common enough
+that the first real batch met one.
 """
 from __future__ import annotations
 
@@ -112,7 +115,7 @@ BY_ID = {s.id: s for s in SOURCES}
 MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 GEDCOM_DATE = re.compile(rf"^(?:\d{{1,2}} )?(?:(?:{'|'.join(MONTHS)}) )?\d{{4}}$")
 KIN_ORDER = ("self", "ancestor", "relative", "spouse of relative", "unlinked")
-COLUMNS = ("rank", "id", "name", "born", "age", "kin", "branch",
+COLUMNS = ("rank", "id", "name", "born", "birth", "age", "kin", "branch",
            "due", "looked", "terms", "also", "link")
 
 
@@ -253,7 +256,8 @@ def rows(tree: Any, kin: Mapping[str, tuple[str, str, str]], lookups: Lookups,
         search = terms(person)
         out.append(dict(
             id=_key_id(tree, pid), name=f"{person['given']} {person['surname']}".strip(),
-            born=born, age=age(born, today), kin=kind, branch=branch,
+            born=born, birth=(person["birth"] or {}).get("date") or "",
+            age=age(born, today), kin=kind, branch=branch,
             due=" ".join(s.id for s in todo), looked=looked_at(key, lookups),
             terms=search, also="; ".join(other_terms(person)),
             link=first_link(todo, search),
@@ -349,9 +353,11 @@ def report(person: Person, key: str, lookups: Lookups, today: date = TODAY,
            min_age: int = MIN_AGE) -> str:
     """One person as text: who, the years to cover, what is left to ask."""
     span = possible_years(person, today, min_age)
+    born = person["birth"] or {}
     out = [f"{person['given']} {person['surname']} ({key}), born "
-           f"{(person['birth'] or {}).get('year')}: a death would fall in {span[0]}–{span[1]}",
-           f"  search: {terms(person)}"]
+           f"{born.get('date') or born.get('year')}: a death would fall in {span[0]}–{span[1]}",
+           f"  search: {terms(person)}",
+           f"  a hit must carry the birth date {born.get('date') or born.get('year')}"]
     out += [f"  also:   {t}" for t in other_terms(person)]
     for s in SOURCES:
         if not covers(s, span):
