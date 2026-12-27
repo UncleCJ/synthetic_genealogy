@@ -253,16 +253,16 @@ great-grandparent is a tree link, and every deep assertion the model reads
 against already differs at the grandparent (a wrong person, not a wrong
 deep letter).
 
-**The couples a match fits** (`deep_labels.rank`, `--rank`) reads placement
-the other way round: not where a match's segments fall, but which ancestors
+**The ancestor a match points at** (`deep_labels.rank`, `--rank`) reads
+placement the other way round: not where a match's segments fall, but whom
 they point at. Each placed segment is laid over the donor's deep blocks, a
-block taking the share of it they cover, in cM, weighted by posterior; the
-scores roll up to the couple the lines meet at (the `via` node), `lean`
-naming the spouse ahead on score, which it nearly always can. The couple
-relabels the grandparent rather than going deeper, and held out ranks as
-placement does; `lean` is what reaches past it, and placed cM, not
-`covered`, says whether to believe the order. The ancestor can still sit
-above the couple named (decisions.md).
+block taking the share of it they cover, in cM, weighted by posterior. The
+branch holding the most is what placement already knew, so the answer is
+`ancestor`, the leading spouse within it, named only where it leads by
+`margin` and left empty otherwise; `lean_calibration` says what a margin
+buys in names given up. `carried` is the posterior the placed cM holds, and
+`band` reads that cM, which is what says how much to believe the row
+(decisions.md).
 
 **Breakpoints** (`edges.py`) lists where things change along a chromosome:
 

@@ -61,36 +61,59 @@ class DeepLabels(unittest.TestCase):
         self.assertEqual(k.model_reads.iloc[0], "MFM")
         self.assertEqual(k.differs_at.iloc[0], "grandparent")
 
-    def test_rank_rolls_spouses_into_one_couple(self):
-        t = dl.rank(blocks(), segs())
-        self.assertEqual(set(t.couple), {"FFF+FFM", "MFF+MFM"})
-        self.assertEqual(set(t[t.couple == "FFF+FFM"].via), {"FF"})
-
-    def test_rank_leans_to_the_spouse_the_segment_sits_on(self):
+    def test_rank_names_the_branch_placement_already_knew(self):
         t = dl.rank(blocks(), segs()).set_index("match_key")
-        self.assertEqual(t.loc["m1", "lean"], "FFF")           # wholly on FFF
-        self.assertEqual(t.loc["m2", "lean"], "FFM")           # wholly on FFM
-        # m3 straddles the two evenly in bp, but the FFF block is the surer
-        # one (0.95 against 0.6), and the lean follows the weighted score
-        self.assertEqual(t.loc["m3", "lean"], "FFF")
+        self.assertEqual(t.loc["m1", "branch"], "FF")          # two letters, not three
+        self.assertEqual(t.loc["m4", "branch"], "MF")
+        self.assertEqual(t.loc["m1", "branch_share"], 1.0)     # all its weight on one side
 
-    def test_rank_names_no_spouse_when_the_two_are_close(self):
+    def test_rank_answers_with_the_third_letter(self):
+        t = dl.rank(blocks(), segs()).set_index("match_key")
+        self.assertEqual(t.loc["m1", "ancestor"], "FFF")       # wholly on FFF
+        self.assertEqual(t.loc["m2", "ancestor"], "FFM")       # wholly on FFM
+        # m3 straddles the two evenly in bp, but the FFF block is the surer
+        # one (0.95 against 0.6), so the weighted score still separates them
+        self.assertEqual(t.loc["m3", "ancestor"], "FFF")
+
+    def test_rank_abstains_when_the_spouses_are_too_close(self):
         b = blocks()
         b.loc[b.lineage == "FFM", "posterior"] = 0.95          # both spouses equally sure
         t = dl.rank(b, segs()).set_index("match_key")
-        self.assertEqual(t.loc["m3", "lean"], "")              # straddles them evenly
+        self.assertEqual(t.loc["m3", "ancestor"], "")          # named nobody
+        self.assertEqual(t.loc["m3", "branch"], "FF")          # the branch still stands
+        self.assertEqual(t.loc["m3", "spouse_share"], 0.5)
 
-    def test_rank_weighs_by_posterior_and_drops_short_segments(self):
+    def test_rank_carries_the_posterior_and_bands_by_placed_cm(self):
         t = dl.rank(blocks(), segs()).set_index("match_key")
         self.assertNotIn("m5", t.index)                        # 3 cM, under min_cm
-        self.assertAlmostEqual(t.loc["m1", "score"], 30.0 * 0.95, places=1)
-        self.assertAlmostEqual(t.loc["m4", "score"], 40.0 * 0.8, places=1)
-        self.assertEqual(t.loc["m1", "covered"], 1.0)
+        self.assertAlmostEqual(t.loc["m1", "carried"], 0.95, places=2)
+        self.assertAlmostEqual(t.loc["m4", "carried"], 0.80, places=2)
+        self.assertEqual(t.loc["m1", "band"], "thin")          # 30 cM placed
+        self.assertEqual(t.loc["m4", "band"], "thin")          # 40 cM, still under 50
+
+    def test_cm_band_edges(self):
+        self.assertEqual(dl.cm_band(49.9), "thin")
+        self.assertEqual(dl.cm_band(50.0), "fair")
+        self.assertEqual(dl.cm_band(99.9), "fair")
+        self.assertEqual(dl.cm_band(100.0), "firm")
+
+    def test_rank_margin_decides_whether_a_spouse_is_named(self):
+        t = dl.rank(blocks(), segs(), margin=0.9).set_index("match_key")
+        self.assertEqual(t.loc["m1", "ancestor"], "FFF")       # share 1.0, clears any margin
+        self.assertEqual(t.loc["m3", "ancestor"], "")          # no longer clears
+
+    def test_lean_calibration_reads_margins_off_one_ranking(self):
+        t = dl.rank(blocks(), segs())
+        right = t.spouse_share > 0.6          # stand-in truth: the clear ones are right
+        c = dl.lean_calibration(t, right, margins=(0.0, 0.5)).set_index("margin")
+        self.assertEqual(c.loc[0.0, "named"], 1.0)             # names everything
+        self.assertLess(c.loc[0.5, "named"], 1.0)              # a stricter margin names fewer
+        self.assertGreaterEqual(c.loc[0.5, "right"], c.loc[0.0, "right"])
 
     def test_rank_without_blocks_is_empty_not_an_error(self):
         t = dl.rank(blocks(), segs().assign(chrom="7"))
         self.assertEqual(len(t), 0)
-        self.assertIn("couple", t.columns)
+        self.assertIn("ancestor", t.columns)
 
     def test_confirm_next_name_joins_only(self):
         k = dl.confirm_next(claims())

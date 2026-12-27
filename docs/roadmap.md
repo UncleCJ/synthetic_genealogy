@@ -133,13 +133,12 @@ Also for this waypoint:
   volumes, a parish → its matches
   ([design/match-geography.md](design/match-geography.md)); then a
   stricter test before any pipeline step.
-- The couples a match fits (`deep_labels --rank`, genetics.md): held out
-  on matches whose path we know, the couple ranking only restates the
-  grandparent branch (decisions.md), so what is open is the third letter.
-  Before it reaches a view or a pipeline step: `lean` as the output, with
-  the grandparent said to be what placement already knew; `covered`
-  replaced by the posterior a match's segments actually carry; the answer
-  banded by placed cM; and `lean`'s margin calibrated against abstention.
+- The ancestor a match points at (`deep_labels --rank`, genetics.md): the
+  answer is the third letter, the branch reported as what placement
+  already knew (decisions.md). Open: the margin deciding when no spouse is
+  named is a judgement, so run `lean_calibration` over matches whose path
+  we know, held out, and set it from what each name costs in abstentions;
+  then whether this earns a view or a pipeline step at all.
 - Linking: Genome → Geography (a match's footprint), the shelf viewer →
   the people citing a page; every mark linking to its page.
 - Shared by the views: references in one order, fading, errata as the

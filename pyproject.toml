@@ -51,7 +51,7 @@ ignore_names = [
     "data_kind",                               # rules.Rule: read by intake (design/distribution.md, item 3)
     # used only by tests: review whether the pipeline should use or drop them
     "mh_match_id", "mh_pair", "mh_match_in", "key_strength", "precision",
-    "from_ahnentafel", "calibration", "copy_labels", "written_parish",
+    "from_ahnentafel", "calibration", "lean_calibration", "copy_labels", "written_parish",
     "cited_guess", "parish_how", "name_fold",
     # TypedDict keys, read as strings (k["same_selection"])
     "same_selection", "inputs", "ran",

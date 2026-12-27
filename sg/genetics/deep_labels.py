@@ -9,7 +9,7 @@ lineage assertions behind them; fits nothing, so it answers in seconds.
   python3 deep_labels.py cj --chrom 9    # one chromosome: blocks and the claims on them
   python3 deep_labels.py --png           # the deep painting per donor (deep_labels_<subject>.png)
   python3 deep_labels.py --confirm       # patronymic name joins on deep paths, to confirm by hand first
-  python3 deep_labels.py --rank          # the ancestor couples each match's segments fit
+  python3 deep_labels.py --rank          # which ancestor each match's segments point at
   python3 deep_labels.py --rank Example  # the same, for matches whose name fits a regex
 
 Bands are sure (posterior >= 0.9), likely (0.7-0.9) and leaning (below 0.7);
@@ -98,42 +98,19 @@ def dissent_levels(blocks, claims, subject, level=LEVEL):
     return k.differs_at.value_counts() if len(k) else pd.Series(dtype=int)
 
 
-def _couple(code: str) -> str:
-    """Both spouses of the couple `code`'s person belongs to: the two codes
-    sharing its prefix."""
-    return f"{code[:-1]}F+{code[:-1]}M"
+LEAN_MARGIN = 0.1          # how clearly one spouse must lead to be named
+CM_BANDS = [(100.0, "firm"), (50.0, "fair"), (0.0, "thin")]
 
 
-def rank(blocks, segs, level=LEVEL, min_cm=7.0, top=None):
-    """The ancestor couples a match's own segments fit, largest first.
+def cm_band(cm):
+    """How much to trust a match's answer, from the cM its segments place:
+    what separates the bands is a judgement, not a measurement."""
+    return next(name for lo, name in CM_BANDS if cm >= lo)
 
-    The couple itself is not deeper than placement: `_couple` pairs the
-    two codes sharing a prefix, so the couples are in bijection with the
-    grandparents `match_placement.per_match` already names, and held out
-    this ranks them the same way (decisions.md). What reaches past the
-    grandparent is `lean`. Each segment is laid over the subject's blocks at
-    `level`; a block takes the share of the segment it covers, in cM,
-    weighted by its posterior (`score`). Scores are summed per match and
-    code, then rolled up to the couple the code's person belongs to — its
-    parents are the `via` node a couple MRCA shares through, so a match
-    descending from either spouse lands on the same row.
 
-    `segs` are placed_segments rows (subject, match_key, match, chrom,
-    start, end, cM, parent); segments under `min_cm` are dropped. `covered`
-    is the share of the match's cM that falls on blocks at all; the blocks
-    partition the genome, so it is near one whatever the evidence is worth,
-    and placed cM is what says whether to believe the order. `lean` is the
-    spouse holding the larger score, "" when they are within a tenth of
-    each other, which is rare: the margin nearly always clears. Held out
-    against known paths, the spouse it names is right well above chance
-    wherever the branch is (decisions.md).
-
-    A ranking, not a placement. The deep painting is a sketch (docs/
-    genetics.md, "Deep labels and breakpoints"), and the true common
-    ancestor may sit above the couple named.
-    """
-    cols = ["subject", "match_key", "match", "couple", "via", "cM", "score",
-            "share", "covered", "lean"]
+def _code_scores(blocks, segs, level=LEVEL, min_cm=7.0):
+    """Per match and code at `level`, the cM of its segments lying on that
+    code's blocks and the same cM weighted by the blocks' posteriors."""
     b = blocks[blocks.level == level]
     s = segs[segs.cM >= min_cm]
     parts = []
@@ -155,40 +132,92 @@ def rank(blocks, segs, level=LEVEL, min_cm=7.0, top=None):
                                        cM=cm[i] * share[i, j],
                                        score=cm[i] * share[i, j] * post[j])))
     if not parts:
-        return pd.DataFrame(columns=cols)
+        return pd.DataFrame(columns=["subject", "match_key", "match", "code", "cM", "score"])
     d = pd.concat(parts, ignore_index=True)
     d = d[d.code.str.len() >= level]
-    per_code = d.groupby(["subject", "match_key", "match", "code"], as_index=False)[["cM", "score"]].sum()
-    per_code["couple"] = per_code.code.map(_couple)
-    t = per_code.groupby(["subject", "match_key", "match", "couple"], as_index=False)[["cM", "score"]].sum()
-    t["via"] = t.couple.str.split("+").str[0].str[:-1]
-    t = t.merge(_lean(per_code), on=["subject", "match_key", "couple"], how="left")
-    t["lean"] = t.lean.fillna("")
-    total = s.groupby(["subject", "match_key"]).cM.sum().rename("total")
-    t = t.merge(total, left_on=["subject", "match_key"], right_index=True, how="left")
-    t["covered"] = (t.groupby(["subject", "match_key"]).cM.transform("sum") / t.total).round(2)
-    t["share"] = (t.score / t.groupby(["subject", "match_key"]).score.transform("sum")).round(2)
-    t = t.sort_values(["subject", "match", "score"], ascending=[True, True, False])
-    if top:
-        t = t.groupby(["subject", "match_key"], sort=False).head(top)
-    return t[cols].round({"cM": 1, "score": 1}).reset_index(drop=True)
+    return d.groupby(["subject", "match_key", "match", "code"], as_index=False)[["cM", "score"]].sum()
 
 
-def _lean(per_code, margin=0.1):
-    """Per match and couple, which spouse holds the larger score: a frame
-    (subject, match_key, couple, lean), the code empty where the two are
-    within `margin` of the couple's score."""
-    k = ["subject", "match_key", "couple"]
-    g = per_code.groupby(k, sort=False).score
-    out = per_code.loc[g.idxmax(), k + ["code", "score"]].set_index(k)
-    out["total"] = g.sum()
-    decided = out.score - (out.total - out.score) >= margin * out.total
-    return out.assign(lean=out.code.where(decided, "")).reset_index()[k + ["lean"]]
+def rank(blocks, segs, level=LEVEL, min_cm=7.0, margin=LEAN_MARGIN):
+    """Which ancestor a match's own segments point at, one row per match.
+
+    The grandparent is not the answer here: the two codes under one
+    grandparent are its parents, so grouping by couple only renames the
+    branch `match_placement.per_match` already gives, and held out it ranks
+    the same way (decisions.md). `branch` is therefore reported as what
+    placement knew, and the answer is `ancestor`, the third letter.
+
+    Each segment is laid over the subject's blocks at `level`; a block takes
+    the share of the segment it covers, in cM, weighted by its posterior.
+    Summed per code, the branch holding the most is `branch` (with
+    `branch_share` of the match's weight, low where a match sits on both
+    sides), and within it the leading spouse is named as `ancestor` when it
+    leads clearly enough: `spouse_share` is its share of the branch, and a
+    spouse is named when 2 * spouse_share - 1 reaches `margin`. Where it
+    does not, `ancestor` is empty, which is an answer of its own.
+
+    `carried` is the mean posterior the placed cM actually carries, the
+    weight behind the row rather than how much of the match landed on a
+    block at all: the blocks partition the genome, so that would be near one
+    whatever the evidence is worth. `band` reads `placed_cM`, which is what
+    says how much to believe the row.
+
+    `segs` are placed_segments rows (subject, match_key, match, chrom,
+    start, end, cM, parent); segments under `min_cm` are dropped. A
+    ranking, not a placement: the true common ancestor can sit above the
+    person named.
+    """
+    keys = ["subject", "match_key", "match"]
+    cols = keys + ["branch", "branch_share", "ancestor", "spouse_share",
+                   "carried", "placed_cM", "band"]
+    per_code = _code_scores(blocks, segs, level, min_cm)
+    if not len(per_code):
+        return pd.DataFrame(columns=cols)
+    per_code["branch"] = per_code.code.str[:level - 1]
+    tot = per_code.groupby(keys)[["cM", "score"]].sum()
+
+    br = per_code.groupby(keys + ["branch"], as_index=False)[["cM", "score"]].sum()
+    win = br.loc[br.groupby(keys).score.idxmax()].set_index(keys)
+    inbranch = per_code.merge(win.reset_index()[keys + ["branch"]], on=keys + ["branch"])
+    best = inbranch.loc[inbranch.groupby(keys).score.idxmax()].set_index(keys)
+
+    spouse_share = best.score / win.score
+    out = pd.DataFrame(index=win.index)
+    out["branch"] = win.branch
+    out["branch_share"] = (win.score / tot.score).round(2)
+    out["ancestor"] = best.code.where(2 * spouse_share - 1 >= margin, "")
+    out["spouse_share"] = spouse_share.round(2)
+    out["carried"] = (tot.score / tot.cM).round(2)
+    out["placed_cM"] = tot.cM.round(1)
+    out["band"] = out.placed_cM.map(cm_band)
+    return (out.reset_index().sort_values(["subject", "placed_cM"], ascending=[True, False])
+            [cols].reset_index(drop=True))
+
+
+def lean_calibration(ranked, right, margins=(0.0, 0.1, 0.2, 0.3, 0.5)):
+    """What the margin buys: per candidate margin, the share of matches that
+    get an ancestor named and how often the name is right.
+
+    `ranked` is rank()'s frame and `right` a boolean per row saying whether
+    its leading spouse is the true one, from a set whose paths are known and
+    held out. A margin names a match when 2 * spouse_share - 1 reaches it,
+    so every margin is read off the same rows without ranking them again.
+    `right` must say whether the leading spouse is correct whether or not
+    this run named it, or the stricter margins cannot be scored.
+    """
+    m = 2 * np.asarray(ranked.spouse_share, float) - 1
+    ok = np.asarray(right, bool)
+    rows = []
+    for x in margins:
+        sel = m >= x
+        rows.append(dict(margin=x, named=round(float(sel.mean()), 3), n=int(sel.sum()),
+                         right=round(float(ok[sel].mean()), 3) if sel.any() else float("nan")))
+    return pd.DataFrame(rows)
 
 
 def _rank_report(cfg, blocks, subject=None, like="", top=15):
     """rank() over the placed segments, as text: the `top` matches with the
-    most cM on deep blocks, each with its couples."""
+    most cM on deep blocks."""
     from sg.common import outputs
     from sg.common import status
     D = cfg["data_dir"]
@@ -203,12 +232,10 @@ def _rank_report(cfg, blocks, subject=None, like="", top=15):
     t = rank(blocks, segs)
     if not len(t):
         return "no match's segments fall on a deep block"
-    order = (t.groupby(["subject", "match_key"]).cM.sum().sort_values(ascending=False)
-             .head(top).index)
-    t = t.set_index(["subject", "match_key"]).loc[order].reset_index()
-    head = ("ancestor couples each match's segments fit, by weighted cM "
-            "(`covered`: the share of the match's cM on a deep block; a ranking, not a placement)")
-    return head + "\n" + t.drop(columns="match_key").to_string(index=False)
+    head = ("which ancestor each match's segments point at, most cM first "
+            "(`branch` is what placement already knew; `ancestor` empty where the two "
+            "spouses are too close to call; `band` from the cM placed)")
+    return head + "\n" + t.head(top).drop(columns="match_key").to_string(index=False)
 
 
 def _code_at(blocks, subject, chrom, side, pos, level=LEVEL):
@@ -329,7 +356,7 @@ def main(argv=None):
     ap.add_argument("--png", action="store_true", help="write deep_labels_<subject>.png")
     ap.add_argument("--confirm", action="store_true", help="patronymic name joins on deep paths to confirm first")
     ap.add_argument("--rank", metavar="REGEX", nargs="?", const="",
-                    help="the ancestor couples each match's segments fit (a name regex narrows it)")
+                    help="which ancestor each match's segments point at (a name regex narrows it)")
     args = ap.parse_args(argv)
     cfg = config.load()
     blocks, claims = load(cfg)
