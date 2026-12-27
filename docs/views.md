@@ -144,6 +144,14 @@ copies painted with the copy model's blocks, faded from prior to sure,
 with counts per code against the expected share. The other focus kinds
 are a design: [design/genome-lens.md](design/genome-lens.md).
 
+The tree's link to a match is a hand link (a confirmed identity) or a
+join by name, and the column says which. A name a vendor shows is often
+shorter than the tree's, so a join is tried on every given name with a
+whole surname first, then on the first name alone, or on one word of a
+surname made of two (a maiden and a married name); the latter is called
+weak where the surname is patronymic, since a namesake is likely there.
+Where our tree finds nobody, the vendor's own tree link is shown.
+
 ### Match report
 
 `match_view.py` (match_view(1)): a match-centred chromosome browser and

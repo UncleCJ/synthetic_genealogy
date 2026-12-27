@@ -521,6 +521,7 @@
 "agrees" = "stämmer"
 "confirmed" = "bekräftad"
 "name join" = "träff på namn"
+"name join, weak" = "träff på namn, svag"
 "name join, ambiguous" = "träff på namn, flertydig"
 "vendor tree only" = "bara i företagets träd"
 "(none)" = "(tomt)"

@@ -25,6 +25,7 @@ is a label, not yet a weight anyone uses.
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Literal, TypeVar, overload
@@ -42,6 +43,18 @@ def name_key(s: object) -> str:
     """The join key for a display name: lower case, punctuation as spaces,
     the call-name star dropped ("Eva*" -> "eva"), spaces collapsed."""
     return _WS.sub(" ", re.sub(r"[^\w\s]", " ", str(s).replace("*", ""))).strip().lower()
+
+
+# å ä ö (ø æ) are letters of their own; an accent on any other letter is a
+# spelling a vendor may drop, so a looser key folds it away
+NORDIC = "åäöøæ"
+
+
+def loose_key(s: object) -> str:
+    """name_key with the accents folded away, the Nordic letters kept:
+    the key to join names a vendor may spell plainly ("Schér", "Scher")."""
+    return "".join(c if c in NORDIC else unicodedata.normalize("NFD", c)[0]
+                   for c in name_key(s))
 
 
 # one t too: old records write "-doter", and folded keys drop double letters

@@ -150,7 +150,8 @@ Every term in full, with the code that holds it and when it was settled.
   (`[[identity]]` in `data/notes/assertions.toml`). A join by name counts
   the same when the surname is distinctive (the tree's placement is trusted;
   only the join is in doubt), and stays weak for patronymic names (-son,
-  -dotter), which repeat (2026-11-11).
+  -dotter), which repeat (2026-11-11), the more so when the vendor's
+  shorter name matched only part of the tree's (2026-12-27).
 - **Relation evidence:** how well a parent link (child to one parent) is
   backed by records, a ladder per link rather than per person: *seen* (a
   record read by a person states it; `[[relation]]` in

@@ -7,6 +7,7 @@ import pandas as pd
 
 from sg.views import genomeview as gv
 from test_familyview import store
+from test_gedcom_io import JOIN_TREE
 
 BLOCKS = pd.DataFrame([
     # chrom, side, start_cm, end_cm, start, end, lineage, posterior, subject, level, model
@@ -122,6 +123,37 @@ class GenomeLens(unittest.TestCase):
         js = page[page.index('id="view-js">') + 13:page.index("</script>__DATA__")]
         r = subprocess.run(["node", "--check", "-"], input="const DATA={};" + js, text=True, capture_output=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class TreeLinks(unittest.TestCase):
+    """What the match list says the tree knows about a match."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        from pathlib import Path
+
+        from sg.readers import gedcom_io
+        path = Path(tempfile.mkdtemp()) / "join.ged"
+        path.write_text(JOIN_TREE, encoding="utf-8")
+        cls.tree = gedcom_io.Tree(path)
+        cls.proband = cls.tree.id("MH:S")
+
+    def links(self, names, cfg=None):
+        keys = pd.DataFrame([dict(platform="FTDNA", match_key=n.lower(), match=n) for n in names])
+        out = gv.tree_links(cfg or {}, self.tree, self.proband, keys)
+        return {k[1]: v[0] for k, v in out.items()}
+
+    def test_a_join_on_part_of_a_patronymic_name_is_weak(self):
+        self.assertEqual(self.links(["Anna Persson"]), {"anna persson": "weak name"})
+
+    def test_other_joins_are_not(self):
+        self.assertEqual(self.links(["Maja Lind", "Elsa Noren"]),
+                         {"maja lind": "name", "elsa noren": "name"})
+
+    def test_a_hand_link_is_confirmed(self):
+        cfg = {"identity": [{"match": "Anna Persson", "tree": "MH:S"}]}
+        self.assertEqual(self.links(["Anna Persson"], cfg), {"anna persson": "confirmed"})
 
 
 if __name__ == "__main__":

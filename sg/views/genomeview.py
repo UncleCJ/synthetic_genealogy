@@ -48,7 +48,7 @@ import sys
 
 import pandas as pd
 
-from sg.common import lineage
+from sg.common import identity, lineage
 from sg.views import viewkit
 
 SURE = 0.9
@@ -154,9 +154,11 @@ def _f(x, nd=1):
 def tree_links(cfg, tree, proband, keys, db=None):
     """(platform, match_key) -> (kind, [tree ids]): "confirmed" for a hand
     link ([[identity]] in assertions.toml, or tree_store.py link-match in
-    the store db), else "name" for a join by full name (a candidate, not an
-    identity; several ids when the name is ambiguous). keys: DataFrame
-    with platform, match_key, match."""
+    the store db), else "name" for a join by name (a candidate, not an
+    identity; several ids when the name is ambiguous), or "weak name" when
+    that join rests on part of the name alone and the surname is
+    patronymic, where a namesake is likely (identity.common_surname).
+    keys: DataFrame with platform, match_key, match."""
     from sg.readers import gedcom_io
     ids = gedcom_io.load_identities(cfg)
     if db is not None:
@@ -166,8 +168,10 @@ def tree_links(cfg, tree, proband, keys, db=None):
     hits = gedcom_io.matches_in_tree(tree, proband, keys.assign(subject=""), ids)
     out = {}
     for (p, k), h in (hits.groupby(["platform", "match_key"]) if len(hits) else ()):
-        out[(p, k)] = ("confirmed" if gedcom_io._norm(h.match.iloc[0]) in ids else "name",
-                       list(dict.fromkeys(h.pid)))
+        name, how = h.match.iloc[0], h.how.iloc[0]
+        kind = ("confirmed" if gedcom_io._norm(name) in ids else
+                "weak name" if how == "short name" and identity.common_surname(name) else "name")
+        out[(p, k)] = (kind, list(dict.fromkeys(h.pid)))
     return out
 
 
@@ -434,7 +438,8 @@ def _main(argv):
     n = sum(map(len, ml["S"].values()))
     print(f"{len(subj)} donors ({len(data['blocks'])} painted), {n} match rows "
           f"({sum(1 for v in links.values() if v[0] == 'confirmed')} confirmed and "
-          f"{sum(1 for v in links.values() if v[0] == 'name')} name-joined to the tree), "
+          f"{sum(1 for v in links.values() if v[0] == 'name')} name-joined, "
+          f"{sum(1 for v in links.values() if v[0] == 'weak name')} weakly), "
           f"{sum(map(len, ml['G'].values()))} segments, {len(data['verdicts'])} verdicts -> {path}")
 
 

@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from sg.common import identity
 from sg.readers import gedcom_io
 
 # Main tree: I1 child of I2 + I3, I1 married to I4 (married in), I5 adopted
@@ -94,6 +95,93 @@ class DonorDates(unittest.TestCase):
         self.assertTrue(ok({"birth": ev(1924), "death": ev(2020)}))  # sample before death
         self.assertTrue(ok({"birth": ev(1968)}))
         self.assertTrue(ok({"birth": None, "death": None}))
+
+
+# A tree to join match names to: G and H have three children. S carries a
+# surname of two words (maiden plus married), T an accent a vendor may
+# drop, U a patronymic surname and three given names.
+JOIN_TREE = """0 HEAD
+0 @G@ INDI
+1 NAME Bo /Example/
+1 SEX M
+1 BIRT
+2 DATE 1940
+1 FAMS @F1@
+0 @H@ INDI
+1 NAME Cia /Example/
+1 SEX F
+1 BIRT
+2 DATE 1942
+1 FAMS @F1@
+0 @S@ INDI
+1 NAME Maja Karin /Berg Lind/
+1 RIN MH:S
+1 SEX F
+1 BIRT
+2 DATE 1965
+1 FAMC @F1@
+0 @T@ INDI
+1 NAME Elsa /Nor\u00e9n/
+1 SEX F
+1 BIRT
+2 DATE 1972
+1 FAMC @F1@
+0 @U@ INDI
+1 NAME Anna Clara Linnea /Persson/
+1 SEX F
+1 BIRT
+2 DATE 2002
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @G@
+1 WIFE @H@
+1 CHIL @S@
+1 CHIL @T@
+1 CHIL @U@
+0 TRLR
+"""
+
+
+def joined(names):
+    """{match name: (tree label, how)} for matches_in_tree on JOIN_TREE."""
+    import pandas as pd
+    path = Path(tempfile.mkdtemp()) / "join.ged"
+    path.write_text(JOIN_TREE, encoding="utf-8")
+    tree = gedcom_io.Tree(path)
+    placed = pd.DataFrame([dict(match=n, platform="FTDNA", match_key=n.lower(),
+                                subject="s", shared_cM=20.0, placement="") for n in names])
+    hits = gedcom_io.matches_in_tree(tree, tree.id("MH:S"), placed)
+    return {r.match: (r.person, r.how) for r in hits.itertuples()}
+
+
+class NameJoin(unittest.TestCase):
+    """A vendor shows one name for a person the tree may name at length."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.hits = joined(["Maja Karin Berg Lind", "Maja Lind", "Maja Berg",
+                           "Elsa Noren", "Anna Persson", "Karin Lind", "Maja Ek"])
+
+    def test_the_whole_name_is_the_firm_join(self):
+        self.assertEqual(self.hits["Maja Karin Berg Lind"][1], "full name")
+        self.assertEqual(self.hits["Elsa Noren"][1], "full name")   # the accent folded away
+
+    def test_one_word_of_a_double_surname_joins(self):
+        for name in ("Maja Lind", "Maja Berg"):
+            self.assertIn("Berg Lind", self.hits[name][0])
+            self.assertEqual(self.hits[name][1], "short name")
+
+    def test_a_middle_name_alone_is_not_a_join(self):
+        # dropping the first name as well would double the ambiguous hits
+        self.assertNotIn("Karin Lind", self.hits)
+
+    def test_a_surname_the_tree_does_not_carry_joins_to_nobody(self):
+        self.assertNotIn("Maja Ek", self.hits)
+
+    def test_a_first_name_and_a_patronymic_is_the_weak_join(self):
+        self.assertEqual(self.hits["Anna Persson"][1], "short name")
+        self.assertTrue(identity.common_surname("Anna Persson"))
+        self.assertFalse(identity.common_surname("Maja Lind"))
 
 
 if __name__ == "__main__":

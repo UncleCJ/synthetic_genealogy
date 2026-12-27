@@ -533,40 +533,62 @@ def could_be_donor(person, until=None):
     return True
 
 
+def _donors(tree, ids, until):
+    """Those of the tree ids whose dates leave them a possible donor."""
+    return [i for i in ids if could_be_donor(tree.people[i], until)]
+
+
+def _variants(person):
+    """(whole, part): the names a vendor might show for a tree person.
+    Whole is every given name with a surname they carry (married surnames
+    too, MyHeritage _MARNM); part drops the middle names, or takes one
+    word of a surname made of two ("Anna Berg Lind", whom a vendor may
+    show as Anna Lind). A part is the weaker join: see `how`."""
+    given, surname = person["given"], person["surname"]
+    first = given.split()[0] if given else ""
+    surnames = [s for s in (surname, *person.get("married", [])) if s]
+    whole = {f"{given} {s}" for s in surnames if given}
+    words = {w for s in surnames for w in s.split()}
+    return whole, {f"{g} {w}" for w in words for g in (given, first) if g} - whole
+
+
 def matches_in_tree(tree, proband, placed, identities=None, until=None):
     """Join the tree to placed matches (data/output/placed_matches.csv) by full name.
 
     Name matching is weak: a hit is a candidate to confirm, not an identity.
-    Tree people whose dates rule them out as donors (`could_be_donor`)
-    are not candidates, so a living match is not joined to a namesake who
-    died in 1874. Confirmed identities are taken as given.
+    `how` says on what: "confirmed" for an identity, else "full name" when
+    every given name and a whole surname match, "short name" when only a
+    part did (`_variants`). Tree people whose dates rule them out as
+    donors (`could_be_donor`) are not candidates, so a living match is not
+    joined to a namesake who died in 1874.
     For each hit: the closest shared ancestors with the proband, the lineage
     code that predicts (the code of the MRCA couple minus its last letter,
     i.e. the `via` node, at grandparent depth), and where the DNA placed it."""
     import pandas as pd
-    names = {}
+    full, part = {}, {}
     for i, p in tree.people.items():
-        first = p['given'].split()[0] if p['given'] else ''
-        variants = {f"{p['given']} {p['surname']}", f"{first} {p['surname']}"}
-        for m in p.get("married", []):              # married surnames (MyHeritage _MARNM)
-            variants |= {f"{p['given']} {m}", f"{first} {m}"}
-        for variant in variants:
-            names.setdefault(_norm(variant), []).append(i)
+        whole, rest = _variants(p)
+        for index, variants in ((full, whole), (part, rest)):
+            for variant in variants:
+                index.setdefault(identity.loose_key(variant), []).append(i)
     identities = identities or {}
     rows = []
     for _, m in placed.iterrows():
-        key = _norm(str(m["match"]))
+        key, how = _norm(str(m["match"])), "confirmed"
         if key in identities:              # confirmed: no name guessing
             cands = [tree.id(identities[key])]
         elif len(key.split()) < 2:         # a first name alone is no identity
             continue
         else:
-            cands = [i for i in names.get(key, []) if could_be_donor(tree.people[i], until)]
+            loose = identity.loose_key(m["match"])
+            cands, how = _donors(tree, full.get(loose, []), until), "full name"
+            if not cands:
+                cands, how = _donors(tree, part.get(loose, []), until), "short name"
         for i in cands:
             rel = tree.relationship(proband, i)
             codes = sorted({c for _, c, _ in rel})
             rows.append(dict(match=m["match"], platform=m.get("platform"), match_key=m.get("match_key"),
-                             subject=m.get("subject"), shared_cM=m.get("shared_cM"),
+                             subject=m.get("subject"), shared_cM=m.get("shared_cM"), how=how,
                              placement=m.get("placement"), pid=i, person=tree.label(i),
                              mrca=" & ".join(tree.label(x) for x, _, _ in rel),
                              tree_side=" ".join(sorted({c[:2] for c in codes if len(c) >= 2})),

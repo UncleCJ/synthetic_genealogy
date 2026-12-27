@@ -10,7 +10,7 @@ const chipc=c=>c?`<span class="chip" style="background:${col(c.slice(0,2))}"></s
 const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const PL=D.P||[],MT=D.M||[],TP=D.tp||{},RS=D.R||[],SIDE={F:'paternal',M:'maternal'};
 const VER={dissents:'dissent',unclear:'unclear',agrees:'agree'},VR={dissents:0,unclear:1,agrees:2};
-const KIND={confirmed:'confirmed','name join':'name join','name join, ambiguous':'name join, ambiguous','vendor tree only':'vendor tree only'},KR={confirmed:0,'name join':1,'name join, ambiguous':2,'vendor tree only':3};
+const KIND={confirmed:'confirmed','name join':'name join','name join, weak':'name join, weak','name join, ambiguous':'name join, ambiguous','vendor tree only':'vendor tree only'},KR={confirmed:0,'name join':1,'name join, weak':2,'name join, ambiguous':3,'vendor tree only':4};
 const SRC={documented:'a relative documented by hand (assertions.toml, [[anchors]]): the path is researched, the segment read against a parent\'s or the siblings\' matches',
  tree:'a match linked to a person in the tree (a confirmed identity, or a name join): the path is the tree\'s'};
 const TH={code:'Lineage code: the path from the proband up to an ancestor, F for father and M for mother, read left to right (FM is the father\'s mother). Its first letter names the copy. Click one to hold that ancestor out.',
@@ -21,7 +21,7 @@ const TH={code:'Lineage code: the path from the proband up to an ancestor, F for
  agree:'Assertions under this code (match segments said to come down from this ancestor) that the model, judged without each one, places under it.',
  conf:'Assertions under this code that the model, judged without each one, places under another code. The rest are unclear.',
  match:'The DNA match, as the vendor names them. Click a row to draw only their segments (cmd- or shift-click adds more); click again to let go.',
- tree:'Who the match is in the tree. ● confirmed: a hand link ([[identity]] in assertions.toml, or tree_store.py link-match). ○ name join: their full name is a tree person who could be a donor; a candidate, not an identity (ambiguous: several people have the name). Vendor tree only: the vendor\'s own tree links them (FTDNA\'s linked relationship), ours does not. The relationship is to the donor in focus.',
+ tree:'Who the match is in the tree. ● confirmed: a hand link ([[identity]] in assertions.toml, or tree_store.py link-match). ○ name join: their name is a tree person who could be a donor; a candidate, not an identity (ambiguous: several people have the name; weak: only part of the name matched and the surname is patronymic, so a namesake is likely). Vendor tree only: the vendor\'s own tree links them (FTDNA\'s linked relationship), ours does not. The relationship is to the donor in focus.',
  path:'The tree\'s path from the donor in focus up to the shared ancestors (F father, M mother), down to where a couple\'s two lines part. Filters by its first two letters.',
  place:'Where placement puts the match: where their lines meet, from the grandparents its segments are placed under (read from the mother\'s match list, relatives sharing the segments, or the painting). Each segment comes from one grandparent; a match whose cM splits between FF and FM descends from the father\'s parents as a couple and is F. A grandparent counts when it holds over 10% of the placed cM; F+M: both sides do. Beside it, the split in percent. One grandparent alone is no proof of the deeper code: few segments can fall on one by chance. Blank: nothing could tell.',
  paint:'Where the copy model\'s painting puts the match: per segment with a known side, the grandparent the painting has under it (when at least 90% sure), summed over the match into where their lines meet, as for Placed; beside it, the split in percent. ≠ tree: the tree\'s path names another grandparent (tick it to list just those). Blank: no painting for this donor, or no sided segment it is sure about.',
@@ -153,9 +153,9 @@ function matchRows(s){const key='m|'+s.d+'|'+s.m;if(memo[key])return memo[key];c
   r.from=r.e?(r.nseg?'list and segments':'list only'):'segments only';
   r.surns=[r.e&&r.e.shared_surnames,r.surn].filter(Boolean).join(' · ');
   r.clash=!!(r.path&&r.cm&&(r.cm==='F+M'||(!r.cm.startsWith(r.path.slice(0,2))&&!r.path.startsWith(r.cm))));
-  r.kind=lk?(lk[0]==='confirmed'?'confirmed':lk[1].length>1?'name join, ambiguous':'name join'):r.vrel?'vendor tree only':'';return r})}
+  r.kind=lk?(lk[0]==='confirmed'?'confirmed':lk[1].length>1?'name join, ambiguous':lk[0]==='weak name'?'name join, weak':'name join'):r.vrel?'vendor tree only':'';return r})}
 const person=i=>{const p=TP[i]||[i,i];return `<a href="family.html#p=${encodeURIComponent(p[0])}" title="${tx('The family page on them')}">${esc(p[1])}</a> <span class="meta">${esc(yrs(p))}</span>`};
-function treeHtml(r){if(!r.kind)return '';const k=`<span class="k ${r.kind==='confirmed'?'confirmed':r.kind==='vendor tree only'?'vendor':''}" title="${esc(tx(KIND[r.kind]))}"></span>`;
+function treeHtml(r){if(!r.kind)return '';const k=`<span class="k ${r.kind==='confirmed'?'confirmed':r.kind==='vendor tree only'?'vendor':r.kind==='name join, weak'?'weak':''}" title="${esc(tx(KIND[r.kind]))}"></span>`;
  if(r.kind==='vendor tree only')return k+`<span class="meta">${tx('{vendor} tree:',{vendor:esc(r.plat.split(' ')[0])})}</span> ${esc(r.vrel)}`;
  const ps=r.link[1];return k+(ps.length>1?`<span class="meta">${tx('{n} candidates:',{n:ps.length})}</span> `+ps.slice(0,3).map(person).join(', '):person(ps[0])+(r.rel?` · ${esc(r.rel)}`:''))}
 const treeTxt=r=>r.kind?[r.kind,...(r.link?r.link[1].map(i=>(TP[i]||[0,i])[1]):[]),r.rel,r.vrel].join(' '):'';
