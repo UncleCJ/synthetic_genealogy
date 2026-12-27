@@ -9,8 +9,8 @@ when the task needs it, a section at a time (`grep -n '^#' FILE`):
 - docs/architecture.md: the modules by layer, a section per package; read
   the package's section before changing code there.
 - docs/genetics.md, records.md, views.md: how the genetics, the records
-  and the pages work; docs/archive-sources.md: record series beyond the
-  parish books.
+  and the pages work; docs/primers/: the models read end to end;
+  docs/archive-sources.md: record series beyond the parish books.
 - docs/working.md: how we work, in full. docs/privacy-workflow.md: where
   private data lives; read it before any commit, rebase or push.
 - docs/roadmap.md: what is open, by waypoint; read it before proposing

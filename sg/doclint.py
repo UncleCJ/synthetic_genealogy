@@ -53,6 +53,10 @@ BUDGETS = {
     "docs/records.md": 400,       # target about 300
     "docs/pipeline.md": 360,      # target about 250
     "docs/genetics.md": 490,
+    # The primers read end to end, so they are longer than the reference
+    # docs and still budgeted: a primer grows by replacing, not appending.
+    "docs/primers/copy-model.md": 160,
+    "docs/primers/phasing-hmm.md": 110,
     "docs/architecture.md": 380,
     "docs/working.md": 210,
 }
