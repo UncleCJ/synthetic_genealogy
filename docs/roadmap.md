@@ -202,19 +202,20 @@ Also for this waypoint:
   (the work list's tasks, why a segment has no side), and the pages
   outside the menu (outputs, review, match report, locus, place rules).
   The language answered in start(1) is not carried over to the pages.
-- The glossary and parts of the documentation in Swedish too. The glossary
-  first: it settles the Swedish word for each term, which the views' texts
-  (`texts.toml`) should then use. Then only what a user reads: the README's
-  way in, start(1), the download guides (MyHeritage's has a Swedish one,
-  `myheritage-download.sv.md`). What is for developers stays in English.
-  Settle first: whether every term is translated or only those a user
-  meets, one file per language or both side by side in one, and how a
-  translation that has fallen behind its English original is noticed.
+- Help where the question arises, in the reader's language: a "?" beside a
+  number, rule or column opens a short explanation, with a source link to
+  the doc ([design/distribution.md](design/distribution.md), section 13).
+  In order: (1) anchors that are the same in every language, on glossary
+  terms too, and checked; (2) the glossary in Swedish, whose words
+  `texts.toml` then uses, then what a user reads (README's way in, start(1),
+  download guides), developers' docs staying English; (3) the "?" links,
+  the genome page's column help first, English where no translation is.
+  Settle first: which terms, one file per language or both in one, and
+  how a translation fallen behind is noticed.
 - Rule packs (rules(5)): citation readers as packs; formats for what
   `icw_io` reads; GEDCOM 7 told apart; FTDNA's match-list fields renamed
   to the entry fields; one platform name for packs and the register
   ("FamilyTreeDNA" against "FTDNA", which intake maps).
-- Source links: "how is this computed?" beside numbers and rules.
 - The web client's per-source opt-in (`[network]`).
 - `sg` as a library (after the report), whole or in parts as vphase is: the
   built wheel installs and imports, but has neither `rules/` nor the
