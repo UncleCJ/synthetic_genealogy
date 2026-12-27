@@ -243,17 +243,26 @@ between matches.
 **Deep labels** (`deep_labels.py`) read the copy model's great-grandparent
 letters back in bands: sure (posterior ≥ 0.9, what placement uses), likely
 (0.7–0.9) and leaning (the best code, not a call); a block's posterior is
-its mean. An assertion names a great-grandparent when its lineage is longer than
-two letters; its verdict is the model's leave-one-out reading. How a tree
-assertion found its person matters: a confirmed identity, a distinctive surname
-(counted as confirmed: the model read against 10% of their segments,
-against 28% of patronymic ones), or a patronymic name join (weak: -son
-names repeat). On one family the sibling model is sure of a
-great-grandparent on 20–140 cM per sibling and likely on 870–1,280 cM. The
-evidence is the limit, not the model: every assertion naming a
-great-grandparent is a tree link, and every deep assertion the model reads
-against already differs at the grandparent (a wrong person, not a wrong
-deep letter).
+its mean. An assertion names a great-grandparent when its lineage is longer
+than two letters; its verdict is the model's leave-one-out reading. How a
+tree assertion found its person matters: a confirmed identity, a distinctive
+surname (counted as confirmed: the model read against 10% of their segments,
+against 28% of patronymic ones), or a patronymic name join (weak: -son names
+repeat). On one family the sibling model is sure of a great-grandparent on
+20–140 cM per sibling and likely on 870–1,280 cM. The evidence is the limit,
+not the model: every assertion naming a great-grandparent is a tree link,
+and every deep assertion the model reads against already differs at the
+grandparent (a wrong person, not a wrong deep letter).
+
+**The couples a match fits** (`deep_labels.rank`, `--rank`) reads placement
+the other way round: not where a match's segments fall given the painting,
+but which ancestors they point at, a generation deeper. Each placed segment
+is laid over the donor's deep blocks, a block taking the share of it they
+cover, in cM, weighted by posterior; the scores roll up to the couple whose
+spouses the lines meet at (the `via` node), `lean` naming one spouse only
+where the score separates them, which is seldom. `covered`, the share of the
+match's cM on a deep block at all, says whether the order means anything. A
+ranking, not a placement: the ancestor can sit above the couple named.
 
 **Breakpoints** (`edges.py`) lists where things change along a chromosome:
 
@@ -265,11 +274,10 @@ deep letter).
   donors, their side, grandparent and tree codes, how many segments cover
   the spot (a pile-up has many), and what explains it, if anything.
 
-Ends shared by matches from different branches suggest a crossover on the
-donor's own copy; unexplained clusters of several matches sharing one
-lineage are candidates for a deeper ancestor's crossover. One-way clusters
-are coverage limits (Lessons, below). The tolerance and the "explained"
-radius are judgement calls; vendor endpoint noise is about 0.5–1 cM.
+What the clusters mean is the glossary's *residual ends*; unexplained ones
+sharing a lineage are candidates for a deeper ancestor's crossover, and
+one-way clusters are coverage limits (Lessons, below). The tolerance and the
+"explained" radius are judgement calls; vendor endpoint noise is 0.5–1 cM.
 
 ## Recursive deduction
 
@@ -423,16 +431,8 @@ made false all-line breakpoints in recursive deduction).
 Not modelled: genotypes (the phasing tests make their own), pile-ups and
 population IBD, chip differences, X. Chromosome lengths are rough.
 
-For sex-specific maps and crossover interference, `simulate.py` also reads
-[Ped-sim](https://github.com/williamslab/ped-sim) (external, GPL; nothing
-bundled): `pedsim_def` writes our pedigree as a def file and `from_pedsim`
-reads its output back under our names, so detection and the models run
-unchanged. Ped-sim's `h0` is the paternal haplotype. It needs Boost's math
-headers, the Bhérer refined map converted as in its README, and the
-Campbell interference file; cite Caballero 2019, Bhérer 2017 and Campbell
-2015 if results are published. It matters for sex-specific questions and
-for a genotype-level rung (msprime founders, a real IBD detector), roadmap
-§8.
+Sex-specific maps and crossover interference wait on Ped-sim, which
+`simulate.py` reads (external; its docstring has the files and the papers).
 
 ## Calibrating from our own data
 

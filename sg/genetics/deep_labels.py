@@ -9,6 +9,8 @@ lineage assertions behind them; fits nothing, so it answers in seconds.
   python3 deep_labels.py cj --chrom 9    # one chromosome: blocks and the claims on them
   python3 deep_labels.py --png           # the deep painting per donor (deep_labels_<subject>.png)
   python3 deep_labels.py --confirm       # patronymic name joins on deep paths, to confirm by hand first
+  python3 deep_labels.py --rank          # the ancestor couples each match's segments fit
+  python3 deep_labels.py --rank Example  # the same, for matches whose name fits a regex
 
 Bands are sure (posterior >= 0.9), likely (0.7-0.9) and leaning (below 0.7);
 each claim carries the copy model's verdict and how its person was joined.
@@ -94,6 +96,115 @@ def dissent_levels(blocks, claims, subject, level=LEVEL):
     many on the same grandparent but the other great-grandparent."""
     k = dissents(blocks, claims, subject, level, top=10 ** 6)
     return k.differs_at.value_counts() if len(k) else pd.Series(dtype=int)
+
+
+def _couple(code: str) -> str:
+    """Both spouses of the couple `code`'s person belongs to: the two codes
+    sharing its prefix."""
+    return f"{code[:-1]}F+{code[:-1]}M"
+
+
+def rank(blocks, segs, level=LEVEL, min_cm=7.0, top=None):
+    """The ancestor couples a match's own segments fit, largest first.
+
+    Placement names a match's grandparent (match_placement.per_match); this
+    reads the same segments one generation deeper, off the blocks the copy
+    model already paints. Each segment is laid over the subject's blocks at
+    `level`; a block takes the share of the segment it covers, in cM,
+    weighted by its posterior (`score`). Scores are summed per match and
+    code, then rolled up to the couple the code's person belongs to — its
+    parents are the `via` node a couple MRCA shares through, so a match
+    descending from either spouse lands on the same row.
+
+    `segs` are placed_segments rows (subject, match_key, match, chrom,
+    start, end, cM, parent); segments under `min_cm` are dropped. `covered`
+    is the share of the match's cM that falls on blocks at all: a ranking
+    over little coverage says little. `lean` is the spouse holding the
+    larger score, "" when they are within a tenth of each other — the
+    painting rarely tells spouses apart, since the couple is where their
+    lines meet.
+
+    A ranking, not a placement. The deep painting is a sketch (docs/
+    genetics.md, "Deep labels and breakpoints"), and the true common
+    ancestor may sit above the couple named.
+    """
+    cols = ["subject", "match_key", "match", "couple", "via", "cM", "score",
+            "share", "covered", "lean"]
+    b = blocks[blocks.level == level]
+    s = segs[segs.cM >= min_cm]
+    parts = []
+    for (subj, chrom, side), g in s.groupby(["subject", "chrom", "parent"], sort=False):
+        bb = b[(b.subject == subj) & (b.chrom == str(chrom)) & (b.side == side)]
+        if bb.empty:
+            continue
+        bs, be = bb.start.to_numpy(float), bb.end.to_numpy(float)
+        post, code = bb.posterior.to_numpy(float), bb.lineage.to_numpy()
+        ss, se = g.start.to_numpy(float), g.end.to_numpy(float)
+        ov = np.clip(np.minimum(se[:, None], be) - np.maximum(ss[:, None], bs), 0, None)
+        share = ov / np.maximum(se - ss, 1.0)[:, None]
+        cm = g.cM.to_numpy(float)
+        i, j = np.nonzero(ov > 0)
+        parts.append(pd.DataFrame(dict(subject=subj,
+                                       match_key=g.match_key.to_numpy()[i],
+                                       match=g.match.to_numpy()[i],
+                                       code=code[j],
+                                       cM=cm[i] * share[i, j],
+                                       score=cm[i] * share[i, j] * post[j])))
+    if not parts:
+        return pd.DataFrame(columns=cols)
+    d = pd.concat(parts, ignore_index=True)
+    d = d[d.code.str.len() >= level]
+    per_code = d.groupby(["subject", "match_key", "match", "code"], as_index=False)[["cM", "score"]].sum()
+    per_code["couple"] = per_code.code.map(_couple)
+    t = per_code.groupby(["subject", "match_key", "match", "couple"], as_index=False)[["cM", "score"]].sum()
+    t["via"] = t.couple.str.split("+").str[0].str[:-1]
+    t = t.merge(_lean(per_code), on=["subject", "match_key", "couple"], how="left")
+    t["lean"] = t.lean.fillna("")
+    total = s.groupby(["subject", "match_key"]).cM.sum().rename("total")
+    t = t.merge(total, left_on=["subject", "match_key"], right_index=True, how="left")
+    t["covered"] = (t.groupby(["subject", "match_key"]).cM.transform("sum") / t.total).round(2)
+    t["share"] = (t.score / t.groupby(["subject", "match_key"]).score.transform("sum")).round(2)
+    t = t.sort_values(["subject", "match", "score"], ascending=[True, True, False])
+    if top:
+        t = t.groupby(["subject", "match_key"], sort=False).head(top)
+    return t[cols].round({"cM": 1, "score": 1}).reset_index(drop=True)
+
+
+def _lean(per_code, margin=0.1):
+    """Per match and couple, which spouse holds the larger score: a frame
+    (subject, match_key, couple, lean), the code empty where the two are
+    within `margin` of the couple's score."""
+    k = ["subject", "match_key", "couple"]
+    g = per_code.groupby(k, sort=False).score
+    out = per_code.loc[g.idxmax(), k + ["code", "score"]].set_index(k)
+    out["total"] = g.sum()
+    decided = out.score - (out.total - out.score) >= margin * out.total
+    return out.assign(lean=out.code.where(decided, "")).reset_index()[k + ["lean"]]
+
+
+def _rank_report(cfg, blocks, subject=None, like="", top=15):
+    """rank() over the placed segments, as text: the `top` matches with the
+    most cM on deep blocks, each with its couples."""
+    from sg.common import outputs
+    from sg.common import status
+    D = cfg["data_dir"]
+    if not outputs.has(D, "placed_segments.csv"):
+        status.skip("nothing is placed yet (placed_segments.csv)")
+    segs = outputs.read(D, "placed_segments.csv", dtype={"chrom": str},
+                        usecols=["subject", "match_key", "match", "chrom", "start", "end", "cM", "parent"])
+    if subject:
+        segs = segs[segs.subject == subject]
+    if like:
+        segs = segs[segs.match.str.contains(like, case=False, na=False)]
+    t = rank(blocks, segs)
+    if not len(t):
+        return "no match's segments fall on a deep block"
+    order = (t.groupby(["subject", "match_key"]).cM.sum().sort_values(ascending=False)
+             .head(top).index)
+    t = t.set_index(["subject", "match_key"]).loc[order].reset_index()
+    head = ("ancestor couples each match's segments fit, by weighted cM "
+            "(`covered`: the share of the match's cM on a deep block; a ranking, not a placement)")
+    return head + "\n" + t.drop(columns="match_key").to_string(index=False)
 
 
 def _code_at(blocks, subject, chrom, side, pos, level=LEVEL):
@@ -213,10 +324,15 @@ def main(argv=None):
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("--png", action="store_true", help="write deep_labels_<subject>.png")
     ap.add_argument("--confirm", action="store_true", help="patronymic name joins on deep paths to confirm first")
+    ap.add_argument("--rank", metavar="REGEX", nargs="?", const="",
+                    help="the ancestor couples each match's segments fit (a name regex narrows it)")
     args = ap.parse_args(argv)
     cfg = config.load()
     blocks, claims = load(cfg)
     pd.set_option("display.width", 200)
+    if args.rank is not None:
+        print(_rank_report(cfg, blocks, args.subject, args.rank, args.top))
+        return
     if args.confirm:
         print("matches joined on a patronymic name on deep paths, by cM over all donors "
               "(segments by verdict; any dissents: check the join first)")

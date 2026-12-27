@@ -19,7 +19,12 @@ Ped-sim (optional, external, GPL; github.com/williamslab/ped-sim):
 `pedsim_def` writes a Pedigree as a Ped-sim def file, `run_pedsim` runs it,
 and `from_pedsim` reads its output back as Simulations under our names, so
 true_ibd, detect and lineage work unchanged on sex-specific maps with
-interference. Only its output files are read; nothing is bundled.
+interference. Only its output files are read; nothing is bundled. It needs
+Boost's math headers, the Bhérer refined map converted as in its README,
+and the Campbell interference file; cite Caballero 2019, Bhérer 2017 and
+Campbell 2015 if results are published. It is also the way to a
+genotype-level rung (msprime founders, a real IBD detector): roadmap, the
+models list.
 
 How it works: docs/genetics.md, "Simulation".
 """

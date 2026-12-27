@@ -133,6 +133,13 @@ Also for this waypoint:
   volumes, a parish → its matches
   ([design/match-geography.md](design/match-geography.md)); then a
   stricter test before any pipeline step.
+- The couples a match fits (`deep_labels --rank`, genetics.md): the
+  ranking exists and is read by hand. Open before it reaches a view or a
+  pipeline step: does it beat the grandparent-level branch
+  (`match_placement.per_match`) on matches whose path we know, held out?
+  Match geography's first experiment found grandparent-level placement
+  ranked nearly as well as its own deeper attempt, so this is the test to
+  pass, measured on confirmed identities and reported with `covered`.
 - Linking: Genome → Geography (a match's footprint), the shelf viewer →
   the people citing a page; every mark linking to its page.
 - Shared by the views: references in one order, fading, errata as the
