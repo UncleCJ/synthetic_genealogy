@@ -55,7 +55,9 @@ its content and drafts the wiring, in steps:
 5. **Draft:** `notes/accessions.toml` (one `[[segment_exports]]` per
    kit, with its match list and earlier export; one per panel, in a group
    of its own, its pages as a list of files; one `[[icw]]` per
-   AutoCluster run) and `family.toml` (a
+   AutoCluster run, and one per panel whose label says it holds only the
+   matches one person shares with, which makes it shared-match evidence
+   as well as segments — start(1) asks before that entry is kept) and `family.toml` (a
    person per kit, the newest tree). A subject is a guess, named from the
    donor's name or the kit: the user says whose kit it is. A donor whose
    name one person in the tree has is linked to them (`mh`), and the tree

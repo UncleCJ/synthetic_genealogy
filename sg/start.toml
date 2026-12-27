@@ -173,6 +173,10 @@ en = "I didn't understand that."
 sv = "Ska jag kalla personen {text}? Enter = ja, n = nej"
 en = "Shall I call the person {text}? Enter = yes, n = no"
 
+[ask_filtered]
+sv = "Filerna \"{panel}\": är det bara de du delar DNA med {who}? Enter = ja, n = nej, annars rätt stavning"
+en = "The files \"{panel}\": are these only the ones you share DNA with {who}? Enter = yes, n = no, otherwise the right spelling"
+
 [summary]
 sv = "Så här blir det:"
 en = "This is how it will be:"

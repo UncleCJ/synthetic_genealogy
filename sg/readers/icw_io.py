@@ -128,10 +128,38 @@ def _edges(nodes, ij, source):
                              a=a.match.to_numpy(), b=b.match.to_numpy(), source=source))
 
 
+def segments_icw(paths, subject, platform, focal):
+    """A chromosome-browser export filtered to the matches one person
+    shares with, as the user labelled it ("- gem med Anna Exempel"):
+    everyone in it shares DNA with that match, so it carries the same
+    evidence as an "in common with" match list, with segments besides
+    (those stay in [[segment_exports]]; here only who is in the file).
+    `focal` is the match it was filtered on, spelt as the match list has
+    it; a name no list knows makes a hub nobody else shares with."""
+    from sg.readers import myheritage_io
+    read = ftdna_io.read_segments if platform == "FTDNA" else myheritage_io.read_segments
+    segs = pd.concat([read(p, subject) for p in paths], ignore_index=True)
+    per = segs.groupby(["match_key", "match"], as_index=False).cM.sum()
+    nodes = pd.DataFrame(dict(subject=subject, platform=platform, match_key=per.match_key,
+                              match=per.match, cM=per.cM, cluster=""))
+    fk = _focal_key(focal, platform)
+    e = pd.DataFrame(dict(subject=subject, platform=platform, a_key=fk, b_key=nodes.match_key,
+                          a=focal, b=nodes.match, source=Path(paths[0]).name))
+    return nodes, e[e.b_key != fk]
+
+
+def _focal_key(focal, platform):
+    """The focal match's key as the segment readers write it."""
+    if platform == "FTDNA":
+        return ftdna_io._key(ftdna_io._TITLE.sub("", focal.strip()))
+    return "name:" + re.sub(r"\s+", " ", focal.strip().lower())
+
+
 def load(cfg):
     """[[icw]] entries in family.toml:
-         kind = "autocluster" | "ga_nodes_edges" | "ftdna_icw"
-         subject, platform, file (or nodes + edges), focal (ftdna_icw)."""
+         kind = "autocluster" | "ga_nodes_edges" | "ftdna_icw" | "segments"
+         subject, platform, file (or nodes + edges), focal (ftdna_icw,
+         segments; `file` may be a panel's pages as a list)."""
     from sg.common import config
     N, E = [], []
     for x in cfg.get("icw", []):
@@ -142,6 +170,10 @@ def load(cfg):
                                   x["subject"], x.get("platform", "FTDNA"), x.get("exclude_values", ()))
         elif x["kind"] == "ftdna_icw":
             n, e = ftdna_icw_list(config.path(cfg, x["file"]), x["subject"], x["focal"])
+        elif x["kind"] == "segments":
+            files = x["file"] if isinstance(x["file"], list) else [x["file"]]
+            n, e = segments_icw([config.path(cfg, f) for f in files], x["subject"],
+                                x.get("platform", "FTDNA"), x["focal"])
         else:
             raise ValueError(x["kind"])
         N.append(n); E.append(e)

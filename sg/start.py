@@ -282,9 +282,23 @@ def interview(t: Talk, items: Sequence[Item], before: Before, again: bool = Fals
             answers.linked[it.donor] = link(t, it, people, before)
     name_donors(t, items, people, before, answers, again)
     one_name_each(items, answers, in_files)
+    ask_filters(t, items, answers)
     if people:
         answers.start = ask_start(t, people, answers, before)
     return answers
+
+
+def ask_filters(t: Talk, items: Sequence[Item], answers: Answers) -> None:
+    """A panel whose name says it holds only those one match shares with:
+    worth asking, since a yes makes it shared-match evidence and a wrong
+    name would make a match nobody shares with. One question per panel."""
+    asked: dict[str, str] = {}
+    for it in items:
+        if it.filtered_on and it.panel not in asked:
+            asked[it.panel] = it.filtered_on
+    for panel, name in asked.items():
+        said = t.ask("ask_filtered", default=name, who=name, panel=panel)
+        answers.filters[panel] = None if said.casefold() in ("n", "nej", "no") else said
 
 
 def name_donors(t: Talk, items: Sequence[Item], people: Sequence[Person], before: Before,
@@ -503,7 +517,7 @@ def who(t: Talk, p: Person) -> str:
 def drafts(folder: Path, items: Sequence[Item], answers: Answers) -> dict[Path, str]:
     """The two settings files, by the answers."""
     today = datetime.date.today()
-    register = "".join(ln for ln in intake.draft_register(items, today).splitlines(keepends=True)
+    register = "".join(ln for ln in intake.draft_register(items, today, answers).splitlines(keepends=True)
                        if "drafted by sg intake" not in ln)
     return {folder / "notes" / "accessions.toml": register,
             folder / "family.toml": intake.draft_family(items, today, answers)}

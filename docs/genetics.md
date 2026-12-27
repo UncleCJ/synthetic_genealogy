@@ -348,41 +348,41 @@ unexplained matches on G's copy by the copy they sit on).
 
 ## Shared matches
 
-A shared-match link says both matches share DNA with the donor and
-with each other. Usually that is one ancestral line, but pile-ups,
-endogamy and double relationships make links across lines too, so a link
-is weak, symmetric evidence.
+A shared-match link says both matches share DNA with the donor and with
+each other: usually one ancestral line, but pile-ups, endogamy and
+double relationships make links across lines too, so it is weak,
+symmetric evidence. `icw_io.py` reads matrices (AutoCluster, Genetic
+Affairs) and lists filtered to one match — FTDNA's, or a chromosome-
+browser export whose label says so ("- gem med Anna Exempel"), a star
+saying only that everyone in it shares with that match.
 
-**Observability** (`match_graph.py`). AutoCluster runs differ in
-thresholds: each includes only matches in its donor's cM window and
-reports shared matches above its own minimum. A missing link means "not
-shared" only if both matches were in that run, otherwise "not looked at".
-So each pair carries `observable` (runs that included both) and `reported`
-(runs that report the pair), and support = reported / observable. A link
-seen in every run that could see it is strong; one observable in three runs
-and reported in none is evidence against. Built without any segment data,
-the graph falls into the four grandparents' neighbourhoods the segments
-give independently (assortativity 0.59 on one family).
+**Observability** (`match_graph.py`). Each run includes only matches in
+its donor's cM window and reports sharing above its own minimum, so a
+missing link means "not shared" only where both matches were in that
+run. Each pair therefore carries `observable` (runs that included both)
+and `reported`, and support = reported / observable: seen in every run
+that could see it is strong, observable thrice and reported never is
+evidence against. Built without segment data, the graph still falls into
+the four grandparents' neighbourhoods.
 
 **Votes** (`icw_phasing.py`):
 
 1. Validation: for matches the segments place confidently, how often do
    their confidently placed shared matches vote the same grandparent?
-2. Candidates: an unplaced match gets its neighbours' vote if at least
-   `MIN_VOTES` vote and `MIN_SHARE` agree. The vote settles the side; the
-   match's own segments read on that side pick the grandparent, or the
-   couple when both carry DNA. Written as low-weight assertions.
-3. Conflicts: pairs placed confidently on different parents' sides, each a
+2. Candidates: an unplaced match gets its neighbours' vote where at
+   least `MIN_VOTES` vote and `MIN_SHARE` agree. The vote settles the
+   side; the match's own segments on that side pick the grandparent, or
+   the couple when both carry DNA. Low-weight assertions.
+3. Conflicts: pairs placed confidently on different parents' sides — a
    pile-up, a double relationship, a placement or a phasing error.
-   Matches descending from a grandparent couple vote for the side only.
 4. Deeper lineage: tree-linked matches hand their deeper code to shared
    matches on the same grandparent: a candidate, not a finding.
 
-**Prospects** (`prospects.py`) are close matches the tree doesn't explain:
-at least `MIN_CM` with any donor (roughly second to third cousins), not in
-the GEDCOM by full name (weak both ways: namesakes, spellings). Shared
-matches that are in the tree, with their lineage codes, are the branch
-hint.
+**Prospects** (`prospects.py`) are close matches the tree doesn't
+explain: at least `MIN_CM` with any donor (roughly second to third
+cousins), not in the GEDCOM by full name (weak both ways: namesakes,
+spellings). Their shared matches that are in the tree, with their
+lineage codes, are the branch hint.
 
 ## Relationships
 
@@ -397,10 +397,10 @@ values vary a lot (a second cousin ranges about 0.2–2.5 × the average), so
 read all donors together.
 
 Odds per relationship, as in DNA Painter's WATO, come from simulated
-distributions (`simulate.relationship_cm`: vendor-style detection on a flat
-map, no interference, no population IBD), with equal priors over the
-candidates. Untested on real data, and too narrow for distant cousins (roadmap, waypoint 5,
-sharpeners).
+distributions (`simulate.relationship_cm`: vendor-style detection on a
+flat map, no interference, no population IBD), with equal priors over
+the candidates. Untested on real data, and too narrow for distant
+cousins (roadmap, waypoint 5, sharpeners).
 
 ## Simulation
 

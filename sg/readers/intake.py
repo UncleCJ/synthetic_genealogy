@@ -67,6 +67,10 @@ _FTDNA_NAME = re.compile(r"^([^_\s]+)_(Chromosome_Browser_Results|Family_Finder_
 # "B000001_Chromosome_Browser_Results_20260108 - paternal - 3"
 _FTDNA_PANEL = re.compile(r"^[^_\s]+_Chromosome_Browser_Results_\d{8}\s+-\s+(.+)$")
 _PAGE = re.compile(r"(?:\s+-)?\s+\d{1,3}$")     # "... - 3", "... 6": one page of a panel
+# a panel filtered to those a match shares with, as the user labelled it:
+# "... - gem med Anna Exempel", "... - in common with Anna Example"
+_FILTERED = re.compile(r"\b(?:gem(?:ensam(?:ma|t)?)?\s+med|delade?\s+med|icw"
+                       r"|(?:in\s+)?common\s+with|shared\s+with)\s+(.+)$", re.I)
 # "Anna Example AutoClusters - MH-AB1234 - March 05 2026": the donor, the day
 _AUTOCLUSTER = re.compile(r"^(.+?) AutoClusters?\b(?:.* - (\w+ \d\d? \d{4})\b)?")
 _MH_ID = re.compile(r"[0-9A-Z-]{36}", re.I)     # a match in an AutoCluster table (identity.MH_PAIR, less "D-")
@@ -167,6 +171,16 @@ class Item:
         number, so the pages of one panel go together."""
         m = _FTDNA_PANEL.match(self._stem)
         return _PAGE.sub("", m.group(1) if m else self._stem)
+
+    @property
+    def filtered_on(self) -> str | None:
+        """The match a panel was filtered on, when the user's label says so
+        ("- gem med Anna Exempel", "- in common with Anna Example"). Such a
+        panel is also a shared-match list: everyone in it shares DNA with
+        that person. The name is theirs to confirm (start(1)), since only
+        the match list says how the company spells it."""
+        m = _FILTERED.search(self.panel) if self.partial else None
+        return m.group(1).strip(" -") if m else None
 
     @property
     def _stem(self) -> str:
@@ -605,10 +619,12 @@ def _q(value: str) -> str:
     return json.dumps(value, ensure_ascii=False)
 
 
-def draft_register(items: Sequence[Item], today: datetime.date) -> str:
+def draft_register(items: Sequence[Item], today: datetime.date,
+                   answers: Answers | None = None) -> str:
     """notes/accessions.toml: one [[segment_exports]] per kit's newest
     segment list (its match list and earlier export beside it), and one per
-    panel, its pages as a list of files; one [[icw]] per AutoCluster run."""
+    panel, its pages as a list of files; one [[icw]] per AutoCluster run
+    and per panel filtered to one match."""
     out = [f"# The accession register, drafted by sg intake on {today} (intake(1)).",
            "# Review it: each subject is a guess, named from the file; say whose kit",
            "# it is in family.toml's [people]."]
@@ -638,7 +654,29 @@ def draft_register(items: Sequence[Item], today: datetime.date) -> str:
                 panels[it.panel].append(it)
         for name, pages in panels.items():
             partial += ["", *_panel(platform, subj, name, pages)]
+            focal = _focal(name, pages, answers)
+            if focal:
+                runs += ["", *_filtered(platform, subj, focal, pages)]
     return "\n".join(out + partial + runs) + "\n"
+
+
+def _focal(panel: str, pages: Sequence[Item], answers: Answers | None) -> str | None:
+    """Whom a panel was filtered on: the name the user confirmed in
+    start(1), else the one its label gives. An answer of None is their
+    "no, it isn't that"; intake alone (no answers) goes by the label."""
+    told = next((it.filtered_on for it in pages if it.filtered_on), None)
+    return answers.filters.get(panel, told) if answers else told
+
+
+def _filtered(platform: str, subj: str, focal: str, pages: Sequence[Item]) -> list[str]:
+    """A panel filtered to one match is a shared-match list too: it says
+    that everyone in it shares DNA with that match (icw_io, kind
+    "segments"). The segments themselves stay in [[segment_exports]]."""
+    return ["[[icw]]", 'kind = "segments"', f"platform = {_q(PLATFORM[platform])}",
+            f"subject = {_q(subj)}", f"focal = {_q(focal)}",
+            f"file = {_files(pages)}",
+            "# everyone here shares DNA with that match; the name is as the",
+            "# file says it, and must be as the match list spells it"]
 
 
 def _run(platform: str, subj: str, it: Item) -> list[str]:
@@ -653,14 +691,19 @@ def _panel(platform: str, subj: str, name: str, pages: Sequence[Item]) -> list[s
     group so that panels of one kit aren't read as siblings."""
     pages = sorted(pages, key=lambda it: _page_order(it.found.name))
     last = max(pages, key=lambda it: it.date or datetime.date.min)
-    files = _q(pages[0].target) if len(pages) == 1 else \
-        "[\n" + "".join(f"    {_q(it.target)},\n" for it in pages) + "]"
     out = ["[[segment_exports]]", f"platform = {_q(PLATFORM[platform])}",
-           f"subject = {_q(subj)}", f"file = {files}",
+           f"subject = {_q(subj)}", f"file = {_files(pages)}",
            f"date = {_q(str(last.date))}{_from(last)}",
            "partial = true              # the matches selected in the browser only",
            f"group = {_q(f'{PLATFORM[platform]} ({name})')}"]
     return out + [f"# from {it.found.origin}" for it in pages if it.found.origin != f"input/{it.target}"]
+
+
+def _files(pages: Sequence[Item]) -> str:
+    """A panel's pages: one file, or a TOML list in page order."""
+    pages = sorted(pages, key=lambda it: _page_order(it.found.name))
+    return _q(pages[0].target) if len(pages) == 1 else \
+        "[\n" + "".join(f"    {_q(it.target)},\n" for it in pages) + "]"
 
 
 def _page_order(name: str) -> tuple[str, int]:
@@ -725,6 +768,7 @@ class Answers:
     draft has nothing left to fill in."""
     start: Person | None = None                                      # whom the tree starts from
     linked: dict[str, Person | None] = field(default_factory=dict)   # donor's name -> in the tree
+    filters: dict[str, str | None] = field(default_factory=dict)     # panel -> the match it holds, or None
 
 
 def draft_family(items: Sequence[Item], today: datetime.date, answers: Answers | None = None) -> str:

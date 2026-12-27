@@ -423,3 +423,67 @@ class TestPanels(unittest.TestCase):
         # Bo's segment stands on both pages and is kept once
         self.assertEqual(got, {"FTDNA": [("kit-b000001", 2, False)],
                                "FTDNA (Anna - paternal)": [("kit-b000001", 2, True)]})
+
+
+def filtered(folder: Path) -> None:
+    """A kit's chromosome-browser panels, each filtered in the browser to
+    the matches one person shares with, as a user labels them: one in
+    English, one in Swedish."""
+    batch = folder / "input"
+    batch.mkdir(parents=True)
+    head = "Match Name,Chromosome,Start Location,End Location,Centimorgans,Matching SNPs\n"
+    rows = {"B000001_Chromosome_Browser_Results_20260108 - in common with Bo Example - 1.csv":
+            "Erik Example,1,1000000,9000000,12.5,2100\nCarin Example,2,2000000,8000000,21,3000\n",
+            "B000001_Chromosome_Browser_Results_20260108 - in common with Bo Example - 2.csv":
+            "Dag Example,4,1000000,9000000,9,1500\n",
+            "B000001_Chromosome_Browser_Results_20260108 - gem med Carin Example - 1.csv":
+            "Bo Example,3,1000000,9000000,8,1500\nErik Example,5,3000000,9000000,14,2400\n",
+            "B000001_Chromosome_Browser_Results_20260108 - Anna - paternal - 1.csv":
+            "Bo Example,3,1000000,9000000,8,1500\n"}
+    for name, body in rows.items():
+        (batch / name).write_text(head + body, encoding="utf-8")
+
+
+class TestFilteredPanels(unittest.TestCase):
+    """A panel whose label says whom it was filtered on is shared-match
+    evidence too: everyone in it shares DNA with that match."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.data = Path(self._tmp.name) / "family"
+        filtered(self.data)
+        self.draft = intake.run(self.data, TODAY)
+        self.on = {it.panel: it.filtered_on for it in self.draft.items if it.partial}
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def test_the_label_says_whom_it_was_filtered_on(self):
+        self.assertEqual(self.on, {"in common with Bo Example": "Bo Example",
+                                   "gem med Carin Example": "Carin Example",
+                                   "Anna - paternal": None})
+
+    def test_an_entry_per_filter_its_pages_in_order(self):
+        icw = tomllib.loads(self.draft.register)["icw"]
+        self.assertEqual(sorted((x["kind"], x["focal"], len(x["file"]) if isinstance(x["file"], list) else 1)
+                                for x in icw),
+                         [("segments", "Bo Example", 2), ("segments", "Carin Example", 1)])
+        pages = next(x["file"] for x in icw if x["focal"] == "Bo Example")
+        self.assertEqual([f.rsplit(" - ", 1)[1] for f in pages], ["1.csv", "2.csv"])
+
+    def test_the_user_can_say_it_is_not_one_or_spell_the_name(self):
+        answers = intake.Answers(filters={"in common with Bo Example": None,
+                                          "gem med Carin Example": "Carin Example-Smith"})
+        reg = tomllib.loads(intake.draft_register(self.draft.items, TODAY, answers))
+        self.assertEqual([x["focal"] for x in reg["icw"]], ["Carin Example-Smith"])
+
+    def test_the_file_becomes_shared_matches_the_folder_holds(self):
+        from sg import check
+        self.assertEqual(check.look(self.data).holdings["icw"].state, "received")
+
+    def test_read_as_shared_matches_around_the_one_filtered_on(self):
+        from sg.readers import icw_io
+        files = sorted((self.data / "input").glob("*in common with Bo Example*.csv"))
+        nodes, edges = icw_io.segments_icw(files, "kit-b000001", "FTDNA", "Bo Example")
+        self.assertEqual(sorted(nodes.match), ["Carin Example", "Dag Example", "Erik Example"])
+        self.assertEqual(set(edges.a), {"Bo Example"})
