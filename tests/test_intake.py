@@ -487,3 +487,4 @@ class TestFilteredPanels(unittest.TestCase):
         nodes, edges = icw_io.segments_icw(files, "kit-b000001", "FTDNA", "Bo Example")
         self.assertEqual(sorted(nodes.match), ["Carin Example", "Dag Example", "Erik Example"])
         self.assertEqual(set(edges.a), {"Bo Example"})
+        self.assertIsNone(icw_io.saturation(nodes, edges))      # a star says nothing about density

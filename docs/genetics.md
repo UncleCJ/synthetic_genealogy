@@ -356,6 +356,11 @@ Affairs) and lists filtered to one match — FTDNA's, or a chromosome-
 browser export whose label says so ("- gem med Anna Exempel"), a star
 saying only that everyone in it shares with that match.
 
+**Density** (`icw_io.saturation`): the share of the list an average
+match shares with, said by the step and called out above 40%. High, and
+clustering has nothing to find: in an endogamous line everyone shares
+with everyone, so read those by segment length.
+
 **Observability** (`match_graph.py`). Each run includes only matches in
 its donor's cM window and reports sharing above its own minimum, so a
 missing link means "not shared" only where both matches were in that

@@ -176,6 +176,20 @@ def analyse(nodes, edges, placed, deep=None, reading=None, couples=None):
     return res, pd.DataFrame(conflicts), clusters
 
 
+def _saturated(share, dense=0.4):
+    """A line when an average match shares with much of the list: then the
+    clusters are one block and say nothing about branches. Endogamy does
+    this (a village where everyone is related), and reading it as our
+    failure, or as the family's, is the mistake worth heading off."""
+    if share is None:
+        return []
+    said = f"- An average match here shares with **{share:.0%}** of the others"
+    return [said + (". Too dense to cluster: in a line where everyone is related, "
+                    "sharing says nothing about which branch, and the diagram comes out "
+                    "one block. Read these by segment length instead." if share >= dense
+                    else ".")]
+
+
 def main():
     from sg.common import config
     from sg.readers import icw_io
@@ -211,7 +225,8 @@ def main():
                f"{sd} of them couple matches agreeing on the side). Votes split over both "
                f"grandparents of the right side, so no grandparent call: {sp}.",
                f"- Candidates for unplaced matches: {st.get('candidate', 0)}. No call: {st.get('no call', 0)}.",
-               f"- Pairs placed on different parents' sides: {len(conf)}.", ""]
+               f"- Pairs placed on different parents' sides: {len(conf)}.",
+               *_saturated(icw_io.saturation(n, e)), ""]
         cand = res[res.status == "candidate"].sort_values("voters", ascending=False)
         if len(cand):
             md += ["| candidate | ICW vote | voters | share | label | why | deeper hint |",

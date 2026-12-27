@@ -155,6 +155,22 @@ def _focal_key(focal, platform):
     return "name:" + re.sub(r"\s+", " ", focal.strip().lower())
 
 
+def saturation(nodes, edges):
+    """The share of the others an average match shares with, over the
+    sources that say who shares with whom. Above about half there is
+    nothing for clustering to find: in an endogamous line everyone shares
+    with everyone, and the diagram comes out one block. A list filtered
+    to one match is a star around it and says nothing about the rest, so
+    each source is weighed on its own and the stars are left out; with
+    nothing else there is no answer."""
+    pairs = set()
+    for _, e in edges.groupby("source"):
+        if e.a_key.nunique() > 1:
+            pairs |= {frozenset((a, b)) for a, b in zip(e.a_key, e.b_key) if a != b}
+    n = len(nodes)
+    return 2 * len(pairs) / (n * (n - 1)) if n > 2 and pairs else None
+
+
 def load(cfg):
     """[[icw]] entries in family.toml:
          kind = "autocluster" | "ga_nodes_edges" | "ftdna_icw" | "segments"

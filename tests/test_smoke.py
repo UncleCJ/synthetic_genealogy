@@ -241,6 +241,26 @@ class GeneticsTests(unittest.TestCase):
             self.assertIn("eve e", names)
             self.assertIn("D-AAAA-1", ids)
 
+    def test_a_saturated_matrix_is_measured(self):
+        """Everyone sharing with everyone: the share says so, and a
+        diagram of it would say nothing (icw_phasing._saturated)."""
+        from sg.genetics import icw_phasing
+        from sg.readers import icw_io
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "run.csv"
+            head = "Identifier,Name,total shared cM,Tree,Tree Person Count,Notes,Cluster"
+            who = ["Ann A", "Bo B", "Cy C", "Dee D"]
+            rows = [f"{n[0]*4}-{i},{n},50,,,,1," + ",".join("1" if j != i else ""
+                                                            for j in range(len(who)))
+                    for i, n in enumerate(who)]
+            p.write_text("\n".join([head + "," + ",".join(f"{i}_{n}" for i, n in enumerate(who))]
+                                   + rows) + "\n", encoding="utf-8")
+            nodes, edges = icw_io.autocluster_matrix(p, "x")
+        self.assertEqual(icw_io.saturation(nodes, edges), 1.0)          # all four, all pairs
+        self.assertIn("Too dense to cluster", icw_phasing._saturated(1.0)[0])
+        self.assertNotIn("Too dense", icw_phasing._saturated(0.1)[0])
+        self.assertEqual(icw_phasing._saturated(None), [])
+
     def test_sibling_pairs(self):
         from sg.genetics import sibling_consistency as sc
         segs = pd.DataFrame([

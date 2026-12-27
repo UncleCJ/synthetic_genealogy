@@ -115,7 +115,7 @@ where a check says so.
 - `dnapainter_io.py`: DNA Painter backups as segment-origin assertions.
 - `gedmatch_io.py`: saved GEDmatch one-to-one pages, to check the phasing.
 - `icw_io.py`: shared-match evidence (AutoCluster CSVs, Gephi files, and
-  lists filtered to one match) as one table of shared-match links.
+  lists filtered to one match) as one table of links, and how dense.
 - `gedcom_io.py`: a GEDCOM 5.5.1 tree (Gramps or raw MyHeritage) with
   lineage codes, kinship over all paths (identical twins included) and
   confirmed identity links. People with no family link to the proband
