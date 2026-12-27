@@ -248,21 +248,21 @@ than two letters; its verdict is the model's leave-one-out reading. How a
 tree assertion found its person matters: a confirmed identity, a distinctive
 surname (counted as confirmed: the model read against 10% of their segments,
 against 28% of patronymic ones), or a patronymic name join (weak: -son names
-repeat). On one family the sibling model is sure of a great-grandparent on
-20–140 cM per sibling and likely on 870–1,280 cM. The evidence is the limit,
-not the model: every assertion naming a great-grandparent is a tree link,
-and every deep assertion the model reads against already differs at the
-grandparent (a wrong person, not a wrong deep letter).
+repeat). The evidence is the limit, not the model: every assertion naming a
+great-grandparent is a tree link, and every deep assertion the model reads
+against already differs at the grandparent (a wrong person, not a wrong
+deep letter).
 
 **The couples a match fits** (`deep_labels.rank`, `--rank`) reads placement
-the other way round: not where a match's segments fall given the painting,
-but which ancestors they point at, a generation deeper. Each placed segment
-is laid over the donor's deep blocks, a block taking the share of it they
-cover, in cM, weighted by posterior; the scores roll up to the couple whose
-spouses the lines meet at (the `via` node), `lean` naming one spouse only
-where the score separates them, which is seldom. `covered`, the share of the
-match's cM on a deep block at all, says whether the order means anything. A
-ranking, not a placement: the ancestor can sit above the couple named.
+the other way round: not where a match's segments fall, but which ancestors
+they point at. Each placed segment is laid over the donor's deep blocks, a
+block taking the share of it they cover, in cM, weighted by posterior; the
+scores roll up to the couple the lines meet at (the `via` node), `lean`
+naming the spouse ahead on score, which it nearly always can. The couple
+relabels the grandparent rather than going deeper, and held out ranks as
+placement does; `lean` is what reaches past it, and placed cM, not
+`covered`, says whether to believe the order. The ancestor can still sit
+above the couple named (decisions.md).
 
 **Breakpoints** (`edges.py`) lists where things change along a chromosome:
 

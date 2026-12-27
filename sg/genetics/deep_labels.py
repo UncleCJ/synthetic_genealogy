@@ -107,9 +107,11 @@ def _couple(code: str) -> str:
 def rank(blocks, segs, level=LEVEL, min_cm=7.0, top=None):
     """The ancestor couples a match's own segments fit, largest first.
 
-    Placement names a match's grandparent (match_placement.per_match); this
-    reads the same segments one generation deeper, off the blocks the copy
-    model already paints. Each segment is laid over the subject's blocks at
+    The couple itself is not deeper than placement: `_couple` pairs the
+    two codes sharing a prefix, so the couples are in bijection with the
+    grandparents `match_placement.per_match` already names, and held out
+    this ranks them the same way (decisions.md). What reaches past the
+    grandparent is `lean`. Each segment is laid over the subject's blocks at
     `level`; a block takes the share of the segment it covers, in cM,
     weighted by its posterior (`score`). Scores are summed per match and
     code, then rolled up to the couple the code's person belongs to — its
@@ -118,11 +120,13 @@ def rank(blocks, segs, level=LEVEL, min_cm=7.0, top=None):
 
     `segs` are placed_segments rows (subject, match_key, match, chrom,
     start, end, cM, parent); segments under `min_cm` are dropped. `covered`
-    is the share of the match's cM that falls on blocks at all: a ranking
-    over little coverage says little. `lean` is the spouse holding the
-    larger score, "" when they are within a tenth of each other — the
-    painting rarely tells spouses apart, since the couple is where their
-    lines meet.
+    is the share of the match's cM that falls on blocks at all; the blocks
+    partition the genome, so it is near one whatever the evidence is worth,
+    and placed cM is what says whether to believe the order. `lean` is the
+    spouse holding the larger score, "" when they are within a tenth of
+    each other, which is rare: the margin nearly always clears. Held out
+    against known paths, the spouse it names is right well above chance
+    wherever the branch is (decisions.md).
 
     A ranking, not a placement. The deep painting is a sketch (docs/
     genetics.md, "Deep labels and breakpoints"), and the true common
