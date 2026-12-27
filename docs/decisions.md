@@ -42,6 +42,16 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   shared ancestors. The proband is the family's default frame; lineage
   colours are keyed to ancestors. Why: one proband broke as soon as the
   mother, and later a second cousin, became donors.
+- **The couple ranking restates the branch** (2026-12-27). The four
+  couples `deep_labels.rank` names are in bijection with the four
+  grandparents, since `_couple` pairs the two codes sharing a prefix; held
+  out against the paths we know, it ranks them as
+  `match_placement.per_match` does, match by match. Only `lean`, the third
+  letter, reaches past the grandparent, so that is what the ranking is
+  for. Why: a view must not present a relabelled branch as knowledge
+  placement did not already have. `covered` goes with it: the level-3
+  blocks partition the genome, so it is near one whatever the evidence is
+  worth.
 
 ## Evidence and data
 
