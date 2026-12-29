@@ -383,6 +383,14 @@ def relations(cfg, focus, totals, fseg):
     return out
 
 
+def _entries_naming(focus):
+    """The research entries whose text names one of the focus matches."""
+    from sg import research_log
+    texts = {f.stem: f.read_text(encoding="utf-8").lower()
+             for f in sorted(research_log.DIR.glob("*.md")) if f.name not in research_log.SKIP}
+    return [name for name, text in texts.items() if any(n.lower() in text for n in focus)]
+
+
 def indications(cfg, focus, totals, fseg, graph_rows):
     """For focus matches without a confirmed identity: odds per donor from
     the totals, where the segments were placed, the shared-match
@@ -416,14 +424,7 @@ def indications(cfg, focus, totals, fseg, graph_rows):
             r = tree.relation(proband, i)
             out["candidates"].append(dict(person=tree.label(i), relationship=r["name"] if r else "unrelated",
                                           code=r["code"] if r else ""))
-    try:
-        import research_log
-        for f in sorted(research_log.DIR.glob("*.md")):
-            text = f.read_text(encoding="utf-8").lower()
-            if f.name != "INDEX.md" and any(n.lower() in text for n in focus):
-                out["entries"].append(f.stem)
-    except Exception:
-        pass
+    out["entries"] = _entries_naming(focus)
     # ancestors on the indicated branches, to great-grandparent depth
     codes, why = [], []
     if out["placed"] is not None and len(out["placed"]):
@@ -730,7 +731,7 @@ def run(cfg, a):
         if not a.out:
             a.out = str(D / "output" / f"report_{a.report}.html")
     if a.entry:
-        import research_log
+        from sg import research_log
         meta, body = read_entry(research_log.DIR / f"{a.entry}.md")
     focus = a.focus or [p for p in meta.get("people", [])]
     if a.like:

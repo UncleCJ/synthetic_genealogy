@@ -46,6 +46,9 @@ SEGMENTS = ("DNA Match ID,Name,Match name,Chromosome,Start Location,End Location
                           ("B2", "Someone Unknown", 7, 20_000_000, 40_000_000, 21),
                           ("B3", "Close Unknown", 9, 20_000_000, 95_000_000, 70))))
 
+ENTRY = ('+++\nid = "q-close"\nkind = "question"\ntitle = "Who Close is"\nstatus = "open"\n'
+         'created = 2026-01-01\npeople = ["Close Unknown"]\n+++\nClose Unknown shares chromosome 9 with Anna.\n')
+
 
 def bring(folder, files):
     """A data folder with these files in input/, wired up by intake as drafted."""
@@ -124,6 +127,13 @@ class TestFirstRun(unittest.TestCase):
 
     def test_a_match_report(self):
         self.assertIn("Close Unknown", self.report("--focus", "Close Unknown"))
+
+    def test_a_match_report_and_the_research_log(self):
+        log = self.folders["both"] / "notes" / "research"
+        log.mkdir(parents=True, exist_ok=True)
+        (log / "q-close.md").write_text(ENTRY, encoding="utf-8")
+        self.assertIn("Research entries naming the match: q-close", self.report("--focus", "Close Unknown"))
+        self.assertIn("# Who Close is", self.report("--entry", "q-close"))
 
     def test_no_web_request(self):
         for k, b in self.build.items():
