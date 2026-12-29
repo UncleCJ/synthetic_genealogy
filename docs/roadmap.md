@@ -75,9 +75,11 @@ state; evidence is assertions of one shape, phasing a belief, not a step
 - A synthetic family the whole pipeline runs on (kits from `vphase
   synth`, a tree and `family.toml` to match), so `sg baseline` can prove
   a tend run's outputs unchanged (working.md, section 5); now unrunnable.
+- Orphans, to use or drop: `register_ocr/extract.py`, `find.py`; uncalled
+  `mh_match_id`, `mh_pair`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
+  `one_per_group`, `set_person` (and their lines in vulture's ignore list).
 - Ways of working: one output per branch, one server listing them, an
-  `.envrc` per worktree
-  ([design/branch-outputs.md](design/branch-outputs.md)).
+  `.envrc` per worktree ([design/branch-outputs.md](design/branch-outputs.md)).
 - vphase ([UncleCJ/vphase](https://github.com/UncleCJ/vphase)): the 15
   tree-linked relatives who disagree with the others' painting, to
   review; which painting is right where only the mother's kit would
@@ -217,12 +219,10 @@ Also for this waypoint:
   to the entry fields; one platform name for packs and the register
   ("FamilyTreeDNA" against "FTDNA", which intake maps).
 - The web client's per-source opt-in (`[network]`).
-- `sg` as a library (after the report), whole or in parts as vphase is: the
-  built wheel installs and imports, but has neither `rules/` nor the
-  gazetteer, which sit outside the package, and says nothing about it.
-  Then: loaders that take a path instead of `config.load()`, a small
-  documented API, plotting as an extra, a release build, and where to
-  publish. First ask who would use which part.
+- Parts others could use, ranked: vphase (PyPI next), the citation reader,
+  the parish table and matcher, the segment readers, the app, `gedcom_audit`
+  ([design/distribution.md](design/distribution.md), section 14); and `sg`
+  for a newcomer: `--help` without `family.toml`, a wheel that says what it lacks.
 - A family's export for its contributor; snapshot deltas; the public
   build on GitHub Pages kept current ([design/views.md](design/views.md)).
 
@@ -274,7 +274,7 @@ No waypoint is served yet; each comes back when one is.
 
 - Places (records.md): congregations as entities
   ([design/congregations.md](design/congregations.md)); kommuner as a
-  level of their own (drafted on branch `claude/town-parts-wip`);
+  level of their own (draft: `claude/town-parts-wip`, in the old-branches bundle);
   historical counties and dioceses at a date, TORA for farms; places
   abroad and a country facet; the archives view without the hierarchy;
   a public reference layer (record types, dated units); the gazetteer

@@ -442,6 +442,34 @@ unpinned except one. Waypoint: 4, a genealogist who isn't us can find out how a
 thing works. Kill test: after two months, reports and questions from users cite a
 version and a doc without being asked.
 
+## 14. Parts others could use
+
+Ranked 2026-12-29 by use to others against effort: a judgement from the code and a
+brief web search, nobody asked yet. `sg` itself stays an app run from the checkout.
+
+1. **vphase**, for genealogists who phase three siblings by hand: ready but for a
+   release on PyPI. No open equivalent found.
+2. **The archive citation reader** (`references.py`), for Gramps and WikiTree
+   developers: standard library only, no `family.toml`; needs more citations than two
+   trees hold.
+3. **The Swedish parish table and its name matcher:** the table is usable as it is
+   (Wikidata, CC0); the matcher must first come loose from `gazetteer`.
+4. **The segment and match list readers** with their rule packs, one format for
+   several vendors: upkeep each time a vendor changes its export.
+5. **The whole app** through start(1): most use per person, most support.
+6. **`gedcom_audit`**, for those who export from MyHeritage again and again: tied to
+   `family.toml`.
+
+Order: 1 first; 2 and 3 as one small package if 1 finds users. Left out: the shelf's
+reading, since Riksarkivet publishes HTRflow and ra-mcp.
+
+What stands in the way in `sg`: many tools fail on `--help` without a `family.toml`,
+and some would start a run with one. The built wheel lacks `rules/`, the gazetteer and
+`register_ocr/`, which sit outside the package: bare `sg` crashes, and rule packs and
+parishes load empty without a word. Should someone ask for `sg` as a library after all:
+loaders that take a path instead of `config.load()`, a small documented API, plotting
+as an extra, a release build.
+
 ## Open questions for CJ
 
 1. Settled 2026-12-22: reports by email only for now, to the address in report(1).
