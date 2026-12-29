@@ -737,7 +737,7 @@ def run(cfg, a):
         names = set(outputs.read(D, "placed_segments.csv", usecols=["match"]).match.dropna())
         focus += sorted(n for n in names if re.search(a.like, n, re.I) and n not in focus)
     title = a.title or meta.get("title") or (f"Matches like {a.like.replace(chr(92) + 'b', '')}" if a.like and not a.focus else ", ".join(focus))
-    data, totals, graph, links, fseg = build(cfg, focus, title, body)
+    data, totals, graph, links, fseg = build(cfg, focus, title)
     rels, ind = [], None
     try:
         rels = relations(cfg, focus, totals, fseg)

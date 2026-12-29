@@ -113,6 +113,18 @@ class TestFirstRun(unittest.TestCase):
         found = (self.folders["both"] / "output" / "prospects.md").read_text(encoding="utf-8")
         self.assertIn("| Close Unknown | 70 |", found)          # under the donor anna-example
 
+    def report(self, *args):
+        """sg match_view on the family with segments; the Markdown it wrote."""
+        p = subprocess.run([sys.executable, "-m", "sg", "match_view", *args, "--md"], capture_output=True, text=True,
+                           env=dict(os.environ, FAMILY_CONFIG=str(self.folders["both"] / "family.toml")),
+                           cwd=pipeline.config.ROOT)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        written = next(ln for ln in p.stdout.splitlines() if ln.startswith("-> "))
+        return Path(written.removeprefix("-> ")).read_text(encoding="utf-8")
+
+    def test_a_match_report(self):
+        self.assertIn("Close Unknown", self.report("--focus", "Close Unknown"))
+
     def test_no_web_request(self):
         for k, b in self.build.items():
             self.assertEqual(b["web"], {}, k)
