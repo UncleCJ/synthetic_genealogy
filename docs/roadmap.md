@@ -76,7 +76,7 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   synth`, a tree and `family.toml` to match), so `sg baseline` can prove
   a tend run's outputs unchanged (working.md, section 5); now unrunnable.
 - Orphans, to use or drop: `register_ocr/extract.py`, `find.py`; uncalled
-  `mh_match_id`, `mh_pair`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
+  `mh_match_id`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
   `one_per_group`, `set_person` (and their lines in vulture's ignore list).
 - Ways of working: one output per branch, one server listing them, an
   `.envrc` per worktree ([design/branch-outputs.md](design/branch-outputs.md)).
@@ -219,7 +219,7 @@ Also for this waypoint:
   to the entry fields; one platform name for packs and the register
   ("FamilyTreeDNA" against "FTDNA", which intake maps).
 - The web client's per-source opt-in (`[network]`).
-- Parts others could use, ranked: vphase (PyPI next), the citation reader,
+- Parts others could use, ranked: vphase (built for PyPI, to upload), the citation reader,
   the parish table and matcher, the segment readers, the app, `gedcom_audit`
   ([design/distribution.md](design/distribution.md), section 14); and `sg`
   for a newcomer: `--help` without `family.toml`, a wheel that says what it lacks.

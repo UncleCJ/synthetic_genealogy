@@ -1,17 +1,17 @@
 """
 vphase(1): phase three full siblings from their raw DNA files.
 
-    python3 -m sg.vphase demo [--out DIR] [--seed N] [--no-mother]
-    python3 -m sg.vphase synth DIR [--seed N]
-    python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
-    python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
-    python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
-    python3 -m sg.vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
-                         [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
-                         [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
-                         [--out DIR] [--force]
+    vphase demo [--out DIR] [--seed N] [--no-mother]
+    vphase synth DIR [--seed N]
+    vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    vphase segments NAME=FILE ... [--out CSV]
+    vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
+    vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
+               [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
+               [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD_HTML,FIR_HTML ...]
+               [--out DIR] [--force]
 
-Standalone: `vphase ...` or `python3 -m vphase ...`. Files: vphase-files(5).
+Also `python3 -m vphase ...`; inside synthetic_genealogy, `sg vphase ...`. Files: vphase-files(5).
 """
 from __future__ import annotations
 

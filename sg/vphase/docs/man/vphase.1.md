@@ -6,18 +6,18 @@ vphase — which grandparent three full siblings inherited, where, from their ra
 
 ## SYNOPSIS
 
-    python3 -m sg.vphase demo [--out DIR] [--seed N] [--no-mother]
-    python3 -m sg.vphase synth DIR [--seed N]
-    python3 -m sg.vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
-    python3 -m sg.vphase segments NAME=FILE ... [--out CSV]
-    python3 -m sg.vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
-    python3 -m sg.vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
-                         [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
-                         [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD,FIR ...]
-                         [--out DIR] [--force]
+    vphase demo [--out DIR] [--seed N] [--no-mother]
+    vphase synth DIR [--seed N]
+    vphase check KIT KIT KIT [--mother KIT] [--names A,B,C]
+    vphase segments NAME=FILE ... [--out CSV]
+    vphase relatives --gedcom FILE --proband ID --links CSV [--out CSV]
+    vphase run KIT KIT KIT [--mother KIT] [--names A,B,C]
+               [--segments CSV --relatives CSV] [--dnapainter NAME=FILE ...]
+               [--map FILE_OR_DIR] [--holdout] [--gedmatch A,B,IBD,FIR ...]
+               [--out DIR] [--force]
 
-Standalone (`pip install .` in the split-out repository): `vphase …` or
-`python3 -m vphase …`, the same commands.
+From PyPI: `pip install vphase`. Also `python3 -m vphase …`; inside
+synthetic_genealogy, `sg vphase …`.
 
 ## DESCRIPTION
 
@@ -35,8 +35,8 @@ Everything runs locally; nothing is uploaded. Files: vphase-files(5).
 **demo** writes a synthetic family (three siblings, their mother, one
 relative per grandparent) to `DIR/family/`, phases it into `DIR/` and
 compares the result with the simulated truth, the painting and the sorting
-of twelve matches it was not told about. No DNA of anyone needed; about 15
-seconds. `--no-mother` runs it as if she had never tested: no kit, no
+of twelve matches it was not told about. No DNA of anyone needed; under a
+minute. `--no-mother` runs it as if she had never tested: no kit, no
 match list.
 
 **synth** only writes the synthetic family: kits, `segments.csv`,
@@ -122,12 +122,12 @@ synthetic family to `DIR/family/`, with `truth.csv` and
 
 ## EXAMPLES
 
-    python3 -m sg.vphase demo
-    python3 -m sg.vphase segments anna=anna_Chromosome_Browser_Results.csv \
+    vphase demo
+    vphase segments anna=anna_Chromosome_Browser_Results.csv \
         bo=bo_Chromosome_Browser_Results.csv mum=mum_Chromosome_Browser_Results.csv
-    python3 -m sg.vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
-    python3 -m sg.vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
-    python3 -m sg.vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
+    vphase relatives --gedcom tree.ged --proband @I1@ --links links.csv
+    vphase check anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz
+    vphase run anna.csv.gz bo.csv.gz cia.csv.gz --mother mum.csv.gz \
         --segments segments.csv --relatives relatives.csv --out phased/
 
 ## CAVEATS
@@ -150,4 +150,4 @@ the ones that disagree are mostly deep name-joined links).
 
 ## SEE ALSO
 
-vphase-files(5); docs/genetics.md, "Phasing".
+vphase-files(5); README.md, "How it works".

@@ -447,8 +447,8 @@ version and a doc without being asked.
 Ranked 2026-12-29 by use to others against effort: a judgement from the code and a
 brief web search, nobody asked yet. `sg` itself stays an app run from the checkout.
 
-1. **vphase**, for genealogists who phase three siblings by hand: ready but for a
-   release on PyPI. No open equivalent found.
+1. **vphase**, for genealogists who phase three siblings by hand: built for PyPI,
+   to upload. No open equivalent found.
 2. **The archive citation reader** (`references.py`), for Gramps and WikiTree
    developers: standard library only, no `family.toml`; needs more citations than two
    trees hold.

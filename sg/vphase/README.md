@@ -9,14 +9,14 @@ the matches sorted by the grandparent they came through.
 
 Everything runs locally. Nothing is uploaded.
 
-![Three siblings' chromosomes 1-3, each painted in four colours by the grandparent it came from](docs/img/painting.png)
+![Three siblings' chromosomes 1-3, each painted in four colours by the grandparent it came from](https://raw.githubusercontent.com/UncleCJ/vphase/main/docs/img/painting.png)
 
 *Chromosomes 1–3 of the demo's made-up siblings anna, bo and cia: for each,
 the upper bar is the copy from their father, coloured by which of his
 parents it came from, the lower bar the copy from their mother. Where a
 colour changes, a crossover. The demo's whole report, with the sibling
 comparisons, each relative's claims and the sorted matches, is one
-self-contained page: [docs/demo/report.html](docs/demo/report.html)
+self-contained page: [docs/demo/report.html](https://github.com/UncleCJ/vphase/blob/main/docs/demo/report.html)
 (download it and open it in a browser).*
 
 ## What you need
@@ -36,12 +36,12 @@ self-contained page: [docs/demo/report.html](docs/demo/report.html)
 
 ## Install and try it
 
-    pip install git+https://github.com/UncleCJ/vphase    # or: uv tool install git+…
+    pip install vphase        # or: uv tool install vphase
     vphase demo
 
 The demo makes up a family (three siblings, their mother, a relative
 through each grandparent, a dozen other matches, a small family tree),
-phases it in about 15 seconds and compares the result with the made-up
+phases it in under a minute and compares the result with the made-up
 truth: about 97% of the painting has the right grandparent. Open
 `vphase-demo/report.html`. `vphase demo --no-mother` does the same as if
 the mother had never tested: about 89%, and no match sorted.
@@ -56,8 +56,9 @@ With your own files:
 
 `check` comes first for a reason: a half-sibling or a swapped file gives a
 confident, wrong answer, not an error. Commands and files:
-[vphase(1)](docs/man/vphase.1.md), [vphase-files(5)](docs/man/vphase-files.5.md).
-In a notebook: [notebooks/phase_three_siblings.py](notebooks/phase_three_siblings.py)
+[vphase(1)](https://github.com/UncleCJ/vphase/blob/main/docs/man/vphase.1.md),
+[vphase-files(5)](https://github.com/UncleCJ/vphase/blob/main/docs/man/vphase-files.5.md).
+In a notebook: [notebooks/phase_three_siblings.py](https://github.com/UncleCJ/vphase/blob/main/notebooks/phase_three_siblings.py)
 (a jupytext notebook, `pip install "vphase[notebook]"`; outputs are never
 saved). `run` also writes a DNA Painter profile backup per sibling.
 
@@ -164,6 +165,10 @@ only numpy, pandas, matplotlib and each other; `tests/` checks it.
 synthetic family, so both may be committed. Real DNA never is:
 `git config core.hooksPath hooks` turns on a pre-push guard that refuses
 raw kits, segment lists, trees and notebooks with outputs.
+
+A release: raise `version` in `pyproject.toml`, then from a clean clone
+`uv build`, `uvx twine check dist/*`, `uv publish`, and tag the commit
+`v` and the version. Links here are absolute, as PyPI shows this page too.
 
 Developed inside [synthetic_genealogy](https://github.com/UncleCJ/synthetic_genealogy)
 as `sg/vphase` and split out from there with `git subtree split`; changes

@@ -6,10 +6,10 @@ vphase-files — the tables the three-sibling phasing reads and returns
 
 ## DESCRIPTION
 
-The phasing (`sg/vphase`) reads raw genotype files and, to name the
+The phasing reads raw genotype files and, to name the
 grandparents, two plain tables: who matches whom where (segments), and how
 some matches are related (relatives). Any tool can write them; the readers
-in `sg/vphase` (`dnapainter.claims` for DNA Painter backups, whose groups
+in the package (`dnapainter.claims` for DNA Painter backups, whose groups
 named with a lineage code become claims directly) are only conveniences.
 `anchors.from_relatives(segments, relatives, sibs, parent)` turns the two
 tables into claims.
@@ -125,4 +125,4 @@ painting names) and `agrees` (the share of those on its grandparent).
 
 ## SEE ALSO
 
-docs/genetics.md, "Phasing" (how the model works).
+README.md, "How it works".
