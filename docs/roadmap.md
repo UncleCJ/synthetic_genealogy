@@ -73,12 +73,12 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   `docs/research-log.md`.
 - A synthetic family in the repo for `sg baseline` to run on (`vphase
   synth` kits, a tree, `family.toml`; `tests/test_first_run.py` starts it).
-- Errors and speed seen, from the tend runs that found them: `ty check sg`
-  in CI for wrong calls and missing imports; Wikidata's error answers kept
-  out of the cache; `locus_view` warning of an AutoCluster run it can't
-  read; a match report without a tree still listing research entries;
-  `volumes`, the longest step at two minutes, unprofiled; a table page
-  sending the browser the whole table as JSON, tens of MB.
+- Errors and speed seen: `ty check sg` in CI for wrong calls and missing
+  imports; Wikidata's error answers kept out of the cache; `locus_view`
+  warning of an AutoCluster run it can't read; a match report without a tree
+  still listing research entries; two thirds of `volumes`' two minutes spent
+  reading fifteen earlier exports for labels and restoring none (keep their
+  labels, or carry fewer); a table page sending the whole table as JSON.
 - The 7 cM decision, which no code applies: measured
   (`experiments/short_segments.py`), the cut belongs at placement, not in
   the evidence — reword or apply it. Man pages, none written: `baseline`,

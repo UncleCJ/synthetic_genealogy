@@ -491,6 +491,7 @@ def _region_table(plain):
     return {_letters(r, plain).rstrip("s"): r for r in _region_keys().values()}
 
 
+@functools.lru_cache(maxsize=65536)
 def region_abbrev(part):
     """The region a short form names, as a key of PROVINCES, COUNTIES or
     COUNTRIES ("Älvsb. l." -> älvsborgs, "Ög. l." -> östergötlands,
@@ -498,7 +499,9 @@ def region_abbrev(part):
     or "". Read as the region's letters in order from its first one, when
     that picks one region; only with "l."/"län" after it, as a dotted
     beginning of the name ("Malm.", not "stad."; two letters only when
-    one region begins with them, so "St." is none), or without vowels."""
+    one region begins with them, so "St." is none), or without vowels. Kept:
+    the same few short forms are read over and over, and this only reads
+    the text, from tables built once."""
     s = (part or "").strip()
     lan = bool(_LAN_TAIL.search(s))
     body = _LAN_TAIL.sub("", s).strip()
