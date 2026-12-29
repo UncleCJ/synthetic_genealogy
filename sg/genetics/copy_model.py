@@ -794,7 +794,7 @@ def main():
                 return dict(placement=name, compared=len(d), grandparent_called=len(ok),
                             agree=int((ok == True).sum()), share=round(float((ok == True).mean()), 3) if len(ok) else None)
             dp = pd.DataFrame([score(a, "painting"), score(b, "copy model")])
-    except Exception as e:                       # the check is optional
+    except Exception as e:                       # noqa: BLE001 - optional, after the slow part: say so, go on
         print("  (DNA Painter check skipped:", e, ")")
     pv = (outputs.read(D, "phasing_verdicts.csv", dtype={"chrom": str})
           if outputs.has(D, "phasing_verdicts.csv") else None)

@@ -26,6 +26,7 @@ store id; match counts come from the rebuilt assertion tables.
 """
 import json
 import re
+import sqlite3
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -233,7 +234,7 @@ def added(db, notes=(), fixes=()):
     try:
         db.execute("select at, what, why from change limit 0")
         db.execute("select origin, source, page, event from citation limit 0")
-    except Exception:                          # a store without edits: notes and fixes only
+    except sqlite3.OperationalError:           # a store without edits: notes and fixes only
         db = None
     for at, what, w in (db.execute("select at, what, why from change") if db else ()):
         m = re.match(r"(\S+): cited (\S+)(?: (.*?))?(?: on event \d+)?$", what or "")
@@ -332,7 +333,7 @@ def collect(db, root, ref_rows=(), fixes=(), notes=(), hints=({}, {}, {}, {}), s
         try:
             for lin, mk in db.execute(f"select lineage, match_key from {t}"):
                 by_code[lin].add(mk)
-        except Exception:
+        except sqlite3.OperationalError:       # the step that writes this table has not run
             pass
     linked = defaultdict(int)
     for (pid,) in db.execute("select person from dna_match where person is not null and person != ''"):

@@ -71,7 +71,7 @@ def collect(cfg, out: Path) -> dict[str, Any]:
     store = tree_store.Store(cfg["data_dir"] / "tree.sqlite")
     try:
         root = proband_id(cfg)
-    except Exception:          # no tree configured: search without lineage codes
+    except (KeyError, FileNotFoundError):   # no tree configured: search without lineage codes
         root = None
     views = [[f, t, ABOUT.get(f, ""), (out / f).exists()] for f, t in viewkit.VIEWS]
     return dict(people=people(store.db, root), parishes=parishes(config.path(cfg, "volume_refs.csv")),

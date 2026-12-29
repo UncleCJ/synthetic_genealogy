@@ -153,7 +153,7 @@ def build(cfg, focus, title):
                         graph_rows.append(dict(focus=d["label"], match=G.nodes[v]["label"],
                                                placement=G.nodes[v]["placement"], support=e["support"],
                                                runs=f'{e["reported"]}/{e["observable"]}'))
-    except Exception as ex:   # the graph needs AutoCluster runs; the report works without
+    except (KeyError, OSError, ValueError) as ex:   # a run file missing or unreadable: said on the page
         graph_rows.append(dict(focus="", match=f"(no shared-match graph: {ex})", placement="", support="", runs=""))
     # tree links
     links = [x for x in cfg.get("identity", []) if icw_io.name_key(x["match"]) in fkeys]
@@ -190,7 +190,7 @@ def _named(cfg):
         from sg.readers import gedcom_io
         tree, proband = gedcom_io.load(cfg)
         pid = tree.id(proband)
-    except Exception:
+    except (KeyError, FileNotFoundError):       # no tree: the names in family.toml
         return out
     for k, p in cfg["people"].items():
         try:
@@ -415,7 +415,7 @@ def indications(cfg, focus, totals, fseg, graph_rows):
     try:
         from sg.readers import gedcom_io
         tree, proband = gedcom_io.load(cfg)
-    except Exception:
+    except (KeyError, FileNotFoundError):       # no tree: no candidates from it
         return out
     for i, p in tree.people.items():
         k = icw_io.name_key(f"{p['given']} {p['surname']}")

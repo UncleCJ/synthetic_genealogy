@@ -57,7 +57,7 @@ def entries():
             continue
         try:
             h, body = read(p)
-        except Exception as e:                     # noqa: BLE001 - report and go on
+        except (OSError, ValueError) as e:         # unreadable, no header or bad TOML: report, go on
             problems.append(f"{p.name}: {e}")
             continue
         for k in REQUIRED:

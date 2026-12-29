@@ -882,7 +882,7 @@ def resolve_parishes(wd, rows):
                                 break
                 if coord and isinstance(coord[0][0], dict):
                     info["lat"], info["lon"] = coord[0][0]["latitude"], coord[0][0]["longitude"]
-        except Exception as ex:                    # network trouble: keep going
+        except places.NO_ANSWER as ex:             # network trouble: keep going
             info["status"] = f"error: {ex.__class__.__name__}"
         out[name] = info
     return out

@@ -92,7 +92,7 @@ def build(cfg, chrom, pos, window, min_cm):
             for v, e in G[k].items():
                 if e.get("kind") == "shared match" and v in inv and nk < inv[v]:
                     links.append(dict(a=nk, b=inv[v], support=e["support"], runs=f'{e["reported"]}/{e["observable"]}'))
-    except Exception:
+    except (KeyError, OSError, ValueError):   # a run file missing or unreadable: no links drawn
         pass
     links.sort(key=lambda l: (l["a"], l["b"]))       # the same page every run
     dens = density(segs, chrom, pos)

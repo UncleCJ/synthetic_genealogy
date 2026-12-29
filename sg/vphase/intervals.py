@@ -119,7 +119,7 @@ def _read_map_tab4(f: Path) -> MapPoints | None:
     the same points as the line reader, parsed by pandas' C reader."""
     try:
         d = pd.read_csv(f, sep="\t", header=0, dtype={0: str})
-    except Exception:
+    except (OSError, ValueError):                  # not such a table: the line reader tries
         return None
     if d.shape[1] != 4:
         return None

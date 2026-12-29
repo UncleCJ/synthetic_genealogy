@@ -1563,7 +1563,7 @@ def wikidata_fill(g, wd):
             continue
         try:
             items = places.items_for_code(wd, p["archive"])
-        except Exception as ex:
+        except places.NO_ANSWER as ex:
             print(f"  {name}: {ex.__class__.__name__}")
             continue
         if not items:

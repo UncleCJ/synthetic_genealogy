@@ -186,11 +186,8 @@ def summary(G):
     n = sum(c.values())
     exp = sum((v / n) ** 2 for v in c.values()) if n else 0
     out["... same grandparent expected by chance"] = round(exp * len(gp))
-    try:
-        sub = M.subgraph([x for x in M if lab[x] in GP])
-        out["assortativity by grandparent"] = round(nx.attribute_assortativity_coefficient(sub, "placement"), 2)
-    except Exception:
-        pass
+    sub = M.subgraph([x for x in M if lab[x] in GP])
+    out["assortativity by grandparent"] = round(nx.attribute_assortativity_coefficient(sub, "placement"), 2)
     return out
 
 

@@ -53,6 +53,11 @@ ABBREV = [(r"^N\.?\s+", ["Norra "]), (r"^S\.?\s+", ["Södra "]),
 
 # -- Wikidata client with cache -------------------------------------------
 
+# what a lookup raises when Wikidata gives no answer (web.Unreachable, web.Refused),
+# one that is not JSON, or an error instead of the item
+NO_ANSWER = (RuntimeError, ValueError, KeyError)
+
+
 class Wikidata:
     def __init__(self, cache=None):
         self.cache_path = Path(cache) if cache else None

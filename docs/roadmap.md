@@ -72,9 +72,14 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   `sg/views/pages/`; output descriptions in `serve.py` from the writing
   step; the showcase check through the identity module;
   `research/README.md` to `docs/research-log.md`.
-- A synthetic family the whole pipeline runs on (kits from `vphase
-  synth`, a tree and `family.toml` to match), so `sg baseline` can prove
-  a tend run's outputs unchanged (working.md, section 5); now unrunnable.
+- A synthetic family the whole pipeline runs on (kits from `vphase synth`,
+  a tree and `family.toml` to match; `tests/test_first_run.py` has a
+  start), so `sg baseline`, now unrunnable, can prove a tend run changes no
+  output (working.md, section 5).
+- Errors seen: `ty check sg` in CI for wrong calls and missing imports;
+  Wikidata's error answers kept out of the cache; `locus_view` warning of
+  an AutoCluster run it can't read; a match report without a tree still
+  listing its research entries.
 - Orphans, to use or drop: `register_ocr/extract.py`, `find.py`; uncalled
   `mh_match_id`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
   `one_per_group`, `set_person` (and their lines in vulture's ignore list).
@@ -172,32 +177,27 @@ Also for this waypoint:
 
 ## Waypoint 4: a genealogist follows one route
 
-- Distribution ([design/distribution.md](design/distribution.md)): a zip
-  per release, a data folder that survives upgrades; the report's rest
-  (unmatched citations and places as masked values, opt-in examples), a
-  start by double-click signed so that the systems don't warn; a first
-  tagged release once two people, one of them on Windows, have come
-  through start(1) unaided; the files a family lacks (raw kits, shared
-  matches) asked for there. Its open questions are at the
-  design's end. The unlock map left: what enriches a step without being
-  needed (a parent's match list, source citations, network, OCR), which
-  `NEEDS` does not say. Intake left: an xlsx's other sheets, PDFs read,
-  saved pages answered with the export to get instead, one person's kits
-  on two platforms drafted as one subject without start(1)'s questions,
-  a kit with a match list alone kept in the register, so that start(1)
-  doesn't ask whose it is each time, when its file's name doesn't say. Report
-  left: JSON (a DNA Painter backup) named as such, not taken for a table
-  of thousands of columns.
-  Surprises left: questions
-  whose answers write a local rule pack, the assistant prompt, segment
-  rows found in pasted text.
-- Reading images off macOS (tentative, explore before committing to it):
-  `ocr` and `vision` are thin wrappers over on-device Apple Vision, so a
-  Windows or Linux user gets neither, while the handwriting step runs on a
-  downloaded model and should port as it stands. Ask what each stage
-  really needs — text from a notice, boxes and tables from a page — and
-  whether one portable engine covers both, or whether the stages that
-  need them stay optional on the platforms that have them.
+- Distribution ([design/distribution.md](design/distribution.md), open
+  questions at its end): a zip per release, a data folder that survives
+  upgrades; the report's rest (unmatched citations and places as masked
+  values, opt-in examples), a start by double-click signed so that the
+  systems don't warn; a first tagged release once two people, one of them
+  on Windows, have come through start(1) unaided; the files a family lacks
+  (raw kits, shared matches) asked for there. The unlock map left: what
+  enriches a step without being needed (a parent's match list, source
+  citations, network, OCR), which `NEEDS` does not say. Intake left: an
+  xlsx's other sheets, PDFs read, saved pages answered with the export to
+  get instead, one person's kits on two platforms drafted as one subject
+  without start(1)'s questions, a kit with a match list alone kept in the
+  register (start(1) asks each time whose it is, if its name doesn't say).
+  Report left: JSON (a DNA Painter backup) named as such, not taken for a
+  table. Surprises left: questions whose answers write a local rule pack,
+  the assistant prompt, segment rows found in pasted text.
+- Reading images off macOS (tentative, explore first): `ocr` and `vision`
+  wrap on-device Apple Vision, so Windows and Linux get neither; the
+  handwriting step runs on a downloaded model and should port as it stands.
+  Does one portable engine cover what the stages need (text from a notice,
+  boxes and tables from a page), or do they stay optional there?
 - Swedish in the views ([views.md](views.md), "Language"), what is still
   English: the genome page's column help and drawing key, Geography's rule
   syntax and its errors, sentences the Python side writes into the data
@@ -261,12 +261,12 @@ Also: the copy model's recursive deduction for every grandparent and at
 depth 4; deeper labels from confirmed deep identities; placement in two
 halves; sparse regimes (genetics.md); sharpeners (the HMM for any n ≥ 2
 siblings, an "at least half" sibling kind, relationship odds calibrated
-with population IBD); pile-up masking in placement; the X chromosome
-model; simulation on the actual pedigree to calibrate the 7 cM floor and
-the other judgement calls; confidence in the DNA Painter round trip and
-GEDmatch validation from the copy model's beliefs; `sg.vphase.labels.label()`
-replaced once the painting is no longer the reference. Recruit donors on each line the paternity
-needs.
+with population IBD); pile-up masking in placement; the X chromosome model;
+simulation on the actual pedigree to calibrate the 7 cM floor and the other
+judgement calls; confidence in the DNA Painter round trip and GEDmatch
+validation from the copy model's beliefs; `sg.vphase.labels.label()`
+replaced once the painting is no longer the reference. Recruit donors on
+each line the paternity needs.
 
 ## Parked
 
@@ -280,11 +280,11 @@ No waypoint is served yet; each comes back when one is.
   a public reference layer (record types, dated units); the gazetteer
   proposals, person-level errata in `gedcom_io`, the gap volumes.
 - Finnish church books and Finland's archives (archive-sources.md).
-- Register OCR and the shelf's reading: volume structure as public
-  facts, the volume layout made public, death books, the citation check,
-  the review page, page tables, long-s errors, a virtual archive shelf,
-  the guessed image for a page checked (uppslag versus pages).
-  Write to Riksarkivet before anything beyond the citations.
+- Register OCR and the shelf's reading: volume structure as public facts,
+  the volume layout made public, death books, the citation check, the
+  review page, page tables, long-s errors, a virtual archive shelf, the
+  guessed image for a page checked (uppslag versus pages). Write to
+  Riksarkivet before anything beyond the citations.
 - Other perspectives: farm history, coverage, the one-name study, who
   could test, who else researches, occupations, family statistics.
 - Model ideas: consent as an assertion; parent slots as nodes; Allen's

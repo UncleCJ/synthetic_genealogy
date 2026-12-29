@@ -136,7 +136,7 @@ def tree_claims(cfg, groups=None):
     rows, dropped, sides = [], [], {}
     try:
         dist = relationship_check.distributions(cfg)
-    except Exception as e:                       # simulator unavailable: no opinion
+    except (OSError, ValueError) as e:           # the table unreadable: no opinion
         print("name joins not weighed against the cM:", e)
         dist = None
     for gname, g in groups.items():
