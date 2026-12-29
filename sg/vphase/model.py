@@ -7,7 +7,7 @@ HMM and a Viterbi decoder, from the siblings' raw genotypes, optionally with
 a parent's kit and known IBD. `run()` returns the sides A/B and per-sibling
 copy labels; the sides are anonymous until labels.py names them.
 
-How it works: docs/genetics.md, "Phasing".
+How it works: README.md, "How it works".
 """
 from __future__ import annotations
 
@@ -122,10 +122,10 @@ def encode(m: pd.DataFrame, sibs: Sequence[str]) -> tuple[pd.DataFrame, Ints]:
     polymorphic SNPs (monomorphic ones carry no information)."""
     cols = [f"{a}_{s}" for s in sibs for a in ("a1", "a2")]
     alleles = m[cols].to_numpy()
-    n_alleles = pd.DataFrame(alleles).nunique(axis=1).to_numpy()
-    keep = n_alleles == 2
-    ref = alleles[:, 0]
-    geno = (alleles != ref[:, None]).reshape(-1, 3, 2).sum(-1)
+    differs = alleles != alleles[:, [0]]            # from the reference, the row's first allele
+    alt = alleles[np.arange(len(alleles)), differs.argmax(1)]
+    keep = differs.any(1) & (~differs | (alleles == alt[:, None])).all(1)    # two alleles, no third
+    geno = differs.reshape(-1, 3, 2).sum(-1)
     return m[keep], geno[keep]
 
 # --------------------------------------------------------------------------
@@ -203,16 +203,16 @@ def apply_ibd(E: Floats, pos: Ints, intervals: Iterable[IbdInterval]) -> Floats:
     return np.exp(logE)
 
 
-def side_transition(r: float) -> Floats:
-    """4x4 transition for one side's (d2, d3) bits. Each of the three
+def side_transition(r: Floats) -> Floats:
+    """(N, 4, 4) transitions for one side's (d2, d3) bits, one per r. Each of the three
     meioses flips with prob r. A flip in sib 1 flips BOTH relative bits,
     a flip in sib 2 or 3 flips only its own: the visual phasing rule."""
-    T = np.zeros((4, 4))
+    T = np.zeros((len(r), 4, 4))
     for f1, f2, f3 in itertools.product([0, 1], repeat=3):
-        p = np.prod([r if f else 1 - r for f in (f1, f2, f3)])
+        p = np.prod([r if f else 1 - r for f in (f1, f2, f3)], axis=0)
         for a in range(4):
             d2, d3 = a >> 1, a & 1
-            T[a, ((d2 ^ f1 ^ f2) << 1) | (d3 ^ f1 ^ f3)] += p
+            T[:, a, ((d2 ^ f1 ^ f2) << 1) | (d3 ^ f1 ^ f3)] += p
     return T
 
 def haldane(d_cm: ArrayLike) -> Floats:
@@ -224,12 +224,13 @@ def haldane(d_cm: ArrayLike) -> Floats:
 def viterbi(E: Floats, cm: Floats) -> Ints:
     N = len(E)
     logE = np.log(E + 1e-300)
-    r = haldane(np.diff(cm))
+    sides = side_transition(haldane(np.diff(cm)))
     V = np.log(np.full(16, 1 / 16)) + logE[0]
     back = np.zeros((N, 16), dtype=int)
     for i in range(1, N):
-        T = side_transition(r[i - 1])
-        scores = V[:, None] + np.log(np.kron(T, T))   # sides independent
+        T = sides[i - 1]
+        both = (T[:, None, :, None] * T[None, :, None, :]).reshape(16, 16)   # sides independent
+        scores = V[:, None] + np.log(both)
         back[i] = scores.argmax(0)
         V = scores.max(0) + logE[i]
     path = np.empty(N, dtype=int)
