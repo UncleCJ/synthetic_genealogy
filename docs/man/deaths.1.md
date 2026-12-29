@@ -160,6 +160,20 @@ A husband, a parent or a forebear already in the tree, with the dates the
 tree has for them, identifies the person beside them beyond what their own
 record could.
 
+**Two sources that take the birth date check each other.** A death notice
+often prints one given name where a grave index prints them all, so neither
+on its own can settle a hit that the name test has to decide. Put the same
+birth date to both: one gives the full name, the other gives the death, and
+between them the person is named and dated. Where they disagree about who
+was born that day, they have found two people, and that settles it too.
+
+**A control for a way of searching cannot be drawn from the cases the
+source already missed.** Trying a new search on people another source found
+is circular: they are in that other source precisely because this one did
+not hold them, so the search fails for a reason that says nothing about the
+search. Test it instead on people this source did find under a name the tree
+does not hold, and see whether the new way still reaches them.
+
 **A source's coverage is worth measuring against this family, not reading
 off its front page.** svenskagravar searches 144 kyrkogardsforvaltningar, a
 minority of Sweden's; whether an absence there means anything depends on

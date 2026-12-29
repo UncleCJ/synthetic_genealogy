@@ -98,8 +98,11 @@ SOURCES: tuple[Source, ...] = (
            "the death notice: date, place, and the signatures, which name the children",
            url="https://www.familjesidan.se/cases?client=familjesidan&search={terms}"
                "&order_by=&direction=desc&view_type=list",
-           note="free; the box takes a name and a birth year as one free-text search, "
-                "and matches any of the words, so a hit needs checking against the birth date."),
+           note="free; one free-text box over the name and both dates. It requires every "
+                "word, each matched anywhere as a substring, so 'Erna' also finds 'Stjerna' "
+                "and a full birth date narrows without matching exactly: its parts are taken "
+                "separately and may land in the death date instead. The listing prints birth "
+                "and death dates, so a hit is checked without opening it."),
     Source("fonus", "fonus.se, minnessidor", (2000, None),
            "the death notice and memorial page",
            note="free; the name must be spelled exactly. Its search is not a stable GET."),
