@@ -67,10 +67,10 @@ def parishes(refs: Path) -> list[list[Any]]:
 def collect(cfg, out: Path) -> dict[str, Any]:
     """The page's data; out: the folder the views are in (which exist)."""
     from sg.store import tree_store
-    from sg.views.familyview import proband_id
+    from sg.readers import gedcom_io
     store = tree_store.Store(cfg["data_dir"] / "tree.sqlite")
     try:
-        root = proband_id(cfg)
+        root = gedcom_io.proband_id(cfg)
     except (KeyError, FileNotFoundError):   # no tree configured: search without lineage codes
         root = None
     views = [[f, t, ABOUT.get(f, ""), (out / f).exists()] for f, t in viewkit.VIEWS]

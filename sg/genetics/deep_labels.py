@@ -26,6 +26,8 @@ import argparse
 import numpy as np
 import pandas as pd
 
+from sg.common import lineage as lin
+
 LEVEL = 3
 BANDS = [(0.9, "sure"), (0.7, "likely"), (0.0, "leaning")]
 
@@ -308,7 +310,6 @@ def plot(blocks, claims, subject, path, label=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.patches import Patch
-    from sg.views.dnapainter_export import _shade
     fig, ax = plt.subplots(figsize=(14, 10))
     b = blocks[blocks.subject == subject]
     c = claims[(claims.subject == subject) & (claims.lineage.str.len() >= LEVEL) & claims.start.notna()]
@@ -321,19 +322,19 @@ def plot(blocks, claims, subject, path, label=None):
                     floor = 0.5 if lvl == 2 else 0.25        # chance level for the code
                     alpha = float(np.clip((r.posterior - floor) / (1 - floor), 0.06, 1.0))
                     ax.barh(y + off + dy, (r.end - r.start) / 1e6, left=r.start / 1e6, height=h,
-                            color=_shade(r.lineage), alpha=alpha, lw=0, align="edge")
+                            color=lin.color(r.lineage), alpha=alpha, lw=0, align="edge")
                     if lvl == 3:
                         used.add(r.lineage)
             for r in c[(c.chrom == chrom) & (c.lineage.str[0] == side)].itertuples():
                 bad = r.verdict == "dissents"
                 ax.plot([r.start / 1e6, r.end / 1e6], [y + off + 0.39] * 2, lw=1.6 if bad else 1.0,
-                        color="#b00020" if bad else _shade(r.lineage[:LEVEL]), solid_capstyle="butt")
+                        color="#b00020" if bad else lin.color(r.lineage[:LEVEL]), solid_capstyle="butt")
     ax.set_yticks([i + 0.4 for i in range(22)], [str(i + 1) for i in range(22)], fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel("Mb (GRCh37)")
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
-    handles = [Patch(color=_shade(k), label=k) for k in sorted(used)]
+    handles = [Patch(color=lin.color(k), label=k) for k in sorted(used)]
     handles.append(Patch(color="#b00020", label="claim the model reads against"))
     ax.legend(handles=handles, loc="lower right", fontsize=7, frameon=False, ncol=2)
     cov = coverage(blocks, subject)

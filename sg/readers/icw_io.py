@@ -30,12 +30,18 @@ from sg.readers import ftdna_io
 from sg.common import identity
 
 
-def autocluster_matrix(path, subject, platform="MyHeritage"):
-    # the table ends at the first blank line; a footer lists matches left
-    # out (no shared match within the run's limits), as comma-separated names
+def autocluster_table(path):
+    """(the matches as a table of text, the footer's lines) of one run's CSV.
+    The table ends at the first blank line; the footer lists matches left
+    out (no shared match within the run's limits), as comma-separated names."""
     lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
     end = next((k for k, l in enumerate(lines) if k and (not l.strip() or l.startswith("#"))), len(lines))
     d = pd.read_csv(io.StringIO("\n".join(lines[:end])), dtype=str)
+    return d, lines[end:]
+
+
+def autocluster_matrix(path, subject, platform="MyHeritage"):
+    d, _ = autocluster_table(path)
     cols = [c for c in d.columns if re.match(r"^\d+_", c)]
     if platform == "MyHeritage":
         keys = ("D-" + d["Identifier"].str.strip().str.upper()).tolist()
@@ -66,12 +72,10 @@ def autocluster_window(path):
     MyHeritage kit ("D-<kit>"); the footer lists the rest by name only
     (matches with no shared match, and singletons). The window comes from
     the run's HTML next to the CSV (globalInfo: min_cm, max_cm)."""
-    lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
-    end = next((k for k, l in enumerate(lines) if k and (not l.strip() or l.startswith("#"))), len(lines))
-    d = pd.read_csv(io.StringIO("\n".join(lines[:end])), dtype=str)
+    d, footer = autocluster_table(path)
     ids = set("D-" + d["Identifier"].str.strip().str.upper())
     names = set(d["Name"].map(name_key))
-    for l in lines[end:]:
+    for l in footer:
         if l.strip() and not l.startswith("#"):
             names |= {name_key(n) for n in next(csv.reader([l])) if n.strip()}
     lo = hi = None

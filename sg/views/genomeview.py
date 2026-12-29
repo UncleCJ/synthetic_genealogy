@@ -369,7 +369,6 @@ HTML = viewkit.template("genome")
 
 def _main(argv):
     from sg.common import config
-    from sg.views import familyview
     from sg.readers import gedcom_io
     from sg.common import intervals as iv
     from sg.common import outputs
@@ -385,7 +384,7 @@ def _main(argv):
     segs = (outputs.read(D, "placed_segments.csv", dtype={"chrom": str})
             if outputs.has(D, "placed_segments.csv") else pd.DataFrame(columns="platform subject match_key match chrom start end cM parent parent_reason grandparent".split()))
     placed = outputs.read(D, "placed_matches.csv") if outputs.has(D, "placed_matches.csv") else None
-    db, root = tree_store.default_store().db, familyview.proband_id(cfg)
+    db, root = tree_store.default_store().db, gedcom_io.proband_id(cfg)
     anc = ancestors(db, root)
     from sg.common import kits
     try:

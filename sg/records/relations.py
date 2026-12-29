@@ -134,14 +134,14 @@ def above(parents, person):
 def _main(argv):
     from sg.common import config
     from sg.store import tree_store
-    from sg.views import familyview
+    from sg.readers import gedcom_io
     gen = int(argv[argv.index("--gen") + 1]) if "--gen" in argv else 6
     want = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--gen")]
     cfg = config.load()
     db = tree_store.default_store().db
     name = {i: f"{g or ''} {s or ''}".strip() for i, g, s in db.execute("select id, given, surname from person")}
     parents, lv = from_store(db, cfg, config.path(cfg, "family.html").parent)
-    links = ancestors(parents, familyview.proband_id(cfg))
+    links = ancestors(parents, gedcom_io.proband_id(cfg))
     count = defaultdict(Counter)
     for code, c, p in links:
         if len(code) <= gen:

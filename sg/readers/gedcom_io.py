@@ -608,6 +608,33 @@ def load(cfg=None):
     return Tree(config.path(cfg, g["file"]), **options(cfg)), g.get("proband")
 
 
+def proband_id(cfg):
+    """The proband's id as the store keys people: MyHeritage's, else the xref."""
+    tree, proband = load(cfg)
+    x = tree.start(proband)
+    return identity.mh_id(tree.people[x]["facts"]) or x
+
+
+def deep_codes(tree, proband, placed_matches):
+    """match_key -> lineage code of the person the shared DNA came through,
+    from tree persons named like the match (weak: a name join)."""
+    if tree is None:
+        return {}
+    from sg.common import config
+    df = matches_in_tree(tree, proband, placed_matches, load_identities(config.load()))
+    out = {}
+    for m in df.itertuples():
+        codes = [c for c in str(m.mrca_code).split() if c]
+        if not codes:
+            continue
+        # couple MRCA (codes differing in the last letter) -> their child's code
+        pre = lin.common_prefix(codes)
+        key = placed_matches.loc[placed_matches.match == m.match, "match_key"]
+        for k in key.unique():
+            out[k] = pre
+    return out
+
+
 def _main(argv):
     tree, proband = load()
     cmd, args = (argv[0], argv[1:]) if argv else ("summary", [])

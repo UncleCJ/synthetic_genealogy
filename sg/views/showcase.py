@@ -245,7 +245,7 @@ def painting(cfg, out, svg_dir):
     placed = outputs.read(D, "placed_matches.csv")
     from sg.readers import gedcom_io
     tree, proband = gedcom_io.load(cfg)
-    deep = dx.deep_codes(tree, proband, placed)
+    deep = gedcom_io.deep_codes(tree, proband, placed)
     b, sg = blocks[blocks.subject == key], segs[segs.subject == key]
     out.mkdir(parents=True, exist_ok=True)
     dx.plot("Sibling 1", b, sg, deep, out / "painting.png")

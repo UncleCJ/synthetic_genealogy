@@ -28,11 +28,6 @@ from sg.common import lineage as lin
 BASE = lin.GRANDPARENTS
 
 
-def _shade(code, pale=False):
-    """The shared lineage colour; pale for the grandparent-block backdrop."""
-    return lin.color(code, pale=pale)
-
-
 def couple_names(tree, proband, code):
     """Names of the parents of the person at `code` above the proband."""
     if tree is None:
@@ -45,28 +40,6 @@ def couple_names(tree, proband, code):
         p = tree.people[par]
         names.append(f"{p['given']} {p['surname']}".strip())
     return " / ".join(names)
-
-
-def deep_codes(tree, proband, placed_matches):
-    """match_key -> lineage code of the person the shared DNA came through,
-    from tree persons named like the match (weak: a name join)."""
-    if tree is None:
-        return {}
-    from sg.readers import gedcom_io
-    from sg.common import config
-    df = gedcom_io.matches_in_tree(tree, proband, placed_matches,
-                                   gedcom_io.load_identities(config.load()))
-    out = {}
-    for m in df.itertuples():
-        codes = [c for c in str(m.mrca_code).split() if c]
-        if not codes:
-            continue
-        # couple MRCA (codes differing in the last letter) -> their child's code
-        pre = lin.common_prefix(codes)
-        key = placed_matches.loc[placed_matches.match == m.match, "match_key"]
-        for k in key.unique():
-            out[k] = pre
-    return out
 
 
 def block_support(blocks, segs, deep, min_cM=12.0, tree_min_cM=7.0):
@@ -136,7 +109,7 @@ def backup(profile, sex, blocks, segs, deep, tree, proband, frame="", min_cM=12.
                 name = f"{own} {names}".strip() if names else f"{own} matches"
             gidx[key] = len(groups)
             groups.append(dict(name=name, side="pat" if own[0] == "F" else "mat",
-                               color=_shade(code, pale=(kind == "block")),
+                               color=lin.color(code, pale=(kind == "block")),
                                notes=f"\n\n{label}: {'visual-phasing block' if kind == 'block' else 'placed match segments'}, lineage {own} from the donor ({code} from the proband)\n",
                                ancestor=1, order=len(groups), spec=""))
         return gidx[key]
@@ -195,7 +168,7 @@ def plot(profile, blocks, segs, deep, path, min_cM=12.0, frame=""):
             if b.lineage in BASE and own:
                 lane = 0 if own[0] == "F" else 0.42
                 ax.barh(y + lane, (b.end - b.start) / 1e6, left=b.start / 1e6, height=0.4,
-                        color=_shade(b.lineage, pale=True), lw=0)
+                        color=lin.color(b.lineage, pale=True), lw=0)
         d = segs[(segs.chrom.astype(str) == chrom) & segs.grandparent.isin(list(BASE))]
         for s in d.itertuples():
             code = deep.get(s.match_key, "")
@@ -205,7 +178,7 @@ def plot(profile, blocks, segs, deep, path, min_cM=12.0, frame=""):
                 continue
             lane = 0 if own[0] == "F" else 0.42      # the donor's father's side above
             deep_seg = len(code) > 2
-            c = _shade(code)
+            c = lin.color(code)
             used[code] = c
             ax.barh(y + lane + (0.05 if deep_seg else 0.12), (s.end - s.start) / 1e6,
                     left=s.start / 1e6, height=0.3 if deep_seg else 0.16,
@@ -245,11 +218,11 @@ def main(min_cM=12.0):
     blocks = mp.load_painting(D)
     segs = outputs.read(D, "placed_segments.csv")
     placed = outputs.read(D, "placed_matches.csv")
+    from sg.readers import gedcom_io
     tree, proband = None, None
     if cfg.get("gedcom"):
-        from sg.readers import gedcom_io
         tree, proband = gedcom_io.load(cfg)
-    deep = deep_codes(tree, proband, placed)
+    deep = gedcom_io.deep_codes(tree, proband, placed)
     label = f"synthetic_genealogy {pd.Timestamp.today().date()}"
     for key, p in cfg["people"].items():
         if p.get("role") not in ("child", "mother"):

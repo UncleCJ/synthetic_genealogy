@@ -12,13 +12,13 @@ How it works: docs/genetics.md, "Relationships".
 """
 import re
 from collections import Counter
-from pathlib import Path
 
 import pandas as pd
 
 from sg.common import outputs, status
 
 from sg.common import lineage as lin
+from sg.readers import icw_io
 
 MIN_CM = 60.0
 GP = lin.GRANDPARENTS
@@ -60,10 +60,7 @@ def loose_tree_hits(tree, proband, name):
 
 
 def tree_info(path):
-    lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
-    end = next((k for k, l in enumerate(lines) if k and (not l.strip() or l.startswith("#"))), len(lines))
-    import io
-    d = pd.read_csv(io.StringIO("\n".join(lines[:end])), dtype=str)
+    d, _ = icw_io.autocluster_table(path)
     return {("D-" + r.Identifier.strip().upper()): (r.Tree if isinstance(r.Tree, str) else "",
                                                    r._5 if isinstance(r._5, str) else "")
             for r in d.itertuples()}

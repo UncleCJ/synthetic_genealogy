@@ -137,10 +137,9 @@ def build(cfg):
     labels = pooled_label(placed)
     deep = {}
     if cfg.get("gedcom"):
-        from sg.views import dnapainter_export
         from sg.readers import gedcom_io
         tree, proband = gedcom_io.load(cfg)
-        deep = dnapainter_export.deep_codes(tree, proband, placed)
+        deep = gedcom_io.deep_codes(tree, proband, placed)
     G = nx.Graph()
     key_name = dict(zip(names.match_key, names.match))
     for x in runs:                                   # matches known only from the runs

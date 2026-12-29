@@ -31,7 +31,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from sg.common import identity
 from sg.common import lineage
 from sg.views import viewkit
 from sg.common.intervals import years as _span
@@ -386,13 +385,6 @@ def _rel(levels, people):
     return dict(out)
 
 
-def proband_id(cfg):
-    from sg.readers import gedcom_io
-    tree, proband = gedcom_io.load(cfg)
-    x = tree.start(proband)
-    return identity.mh_id(tree.people[x]["facts"]) or x    # else the xref, as the store keys it
-
-
 def write(path, data):
     path.write_text(viewkit.embed(HTML.replace("__NAV__", viewkit.nav("family.html"))
                                   .replace("__DATEJS__", viewkit.DATE_JS + "\n" + viewkit.NAME_JS)
@@ -421,9 +413,10 @@ def build(cfg, path, private=()):
     hints = shelf_hints(config.shelf(cfg), out, private)
     ls = out / "life_steps.json"        # Geography's steps, labelled by the family (geoview.life_steps)
     steps = json.loads(ls.read_text(encoding="utf-8")) if ls.exists() else {}
+    from sg.readers import gedcom_io
     from sg.records import relations
     _, rel = relations.from_store(store.db, cfg, out)
-    data = collect(store.db, proband_id(cfg), rows, er["fix"], er["note"], hints, steps, out, rel)
+    data = collect(store.db, gedcom_io.proband_id(cfg), rows, er["fix"], er["note"], hints, steps, out, rel)
     write(path, data)
     return data
 

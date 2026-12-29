@@ -6,9 +6,11 @@ import unittest
 from pathlib import Path
 
 import networkx as nx
+import pandas as pd
 
 from sg.common import web
 from sg.genetics import match_graph
+from sg.readers import gedcom_io
 from sg.records import volumes
 from sg.records.places import Wikidata
 from sg.views import familyview, match_view
@@ -47,6 +49,9 @@ class ExpectedFailures(unittest.TestCase):
             for gedcom in ({}, dict(file="missing.ged", proband="@I1@")):
                 named = match_view._named(dict(people=people, gedcom=gedcom, data_dir=Path(d)))
                 self.assertEqual(named["a"]["rel"], "")
+
+    def test_no_tree_names_no_one_deeper(self):
+        self.assertEqual(gedcom_io.deep_codes(None, None, pd.DataFrame()), {})
 
     def test_a_store_without_edits_shows_the_fixes_only(self):
         fix = dict(key="person:P1", field="birth", now="1900", source="book")
