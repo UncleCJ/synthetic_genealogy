@@ -135,10 +135,11 @@ Also for this waypoint:
   stricter test before any pipeline step.
 - The ancestor a match points at (`deep_labels --rank`, genetics.md): the
   answer is the third letter, the branch reported as what placement
-  already knew (decisions.md). Open: the margin deciding when no spouse is
-  named is a judgement, so run `lean_calibration` over matches whose path
-  we know, held out, and set it from what each name costs in abstentions;
-  then whether this earns a view or a pipeline step at all.
+  already knew (decisions.md). A second family puts its use below
+  placement's threshold, where the copy model abstains for want of a
+  sibling model, and reads level 2 as well as level 3. Open: the margin
+  from `lean_calibration`, held out; whether the deep level earns its
+  keep or the soft scoring was all of it; then a view or pipeline step.
 - Linking: Genome → Geography (a match's footprint), the shelf viewer →
   the people citing a page; every mark linking to its page.
 - Shared by the views: references in one order, fading, errata as the
