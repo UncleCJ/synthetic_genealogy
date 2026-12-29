@@ -137,9 +137,8 @@ Also for this waypoint:
   answer is the third letter, the branch reported as what placement
   already knew (decisions.md). A second family puts its use below
   placement's threshold, where the copy model abstains for want of a
-  sibling model, and reads level 2 as well as level 3. Open: the margin
-  from `lean_calibration`, held out; whether the deep level earns its
-  keep or the soft scoring was all of it; then a view or pipeline step.
+  sibling model, and reads level 2 as well as level 3. Open: the margin,
+  held out; whether the deep level earns its keep; then a view or step.
 - Linking: Genome → Geography (a match's footprint), the shelf viewer →
   the people citing a page; every mark linking to its page.
 - Shared by the views: references in one order, fading, errata as the
@@ -156,7 +155,8 @@ Also for this waypoint:
 - Raw kits described per person by lineage path, not as children and
   mother, so a grandparent's kit phases; the genome page choosing donors
   by their path from the proband.
-- Sides from the copy model where it is sure but no tree link names one.
+- Sides from the copy model where it is sure but no tree link names one,
+  and a confirmed identity: what the second family's held-out tests lack.
 - Frames instead of one proband in the remaining places that take the
   proband as given (decisions.md, Frames).
 - Declared endogamy: a branch-wide discount read from all its matches,
