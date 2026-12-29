@@ -19,8 +19,8 @@ Rows are kept out by the tables that carry them (READ_TABLES names each
 table of read text and the columns to blank); an output table of read
 text (`*_read.tsv`) not declared there stops the build, so a new one
 cannot slip through. The living and DNA rules apply to the public build's home, family,
-geography and archives pages (sg/public.py, decisions.md "The public
-build's rule"); the DNA views, reports and work list are never in it.
+geography and archives pages (sg/public.py; docs/man/site.1.md,
+RULES); the DNA views, reports and work list are never in it.
 """
 from __future__ import annotations
 
@@ -275,7 +275,7 @@ def _public_page(html: str) -> bytes:
 
 
 def public_entries(cfg) -> Iterator[Entry]:
-    """The public build (decisions.md, "The public build's rule"): the home,
+    """The public build (site(1), RULES): the home,
     family, geography and archives pages with sg/public.py's rule applied to
     their data, and the old maps that pass it; refused when the data still
     mentions a later year or a tainted word."""

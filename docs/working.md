@@ -134,9 +134,8 @@ answer; performance changes give numbers in the commit.
 2. Type hints where the code is next touched; `ty` clean per package.
 3. Errors: no bare `except` or swallowed failures (`sg/common/status.py`).
 4. Duplicate parsing, such as the two parish rules (once the roadmap allows).
-5. Hand-written GitHub URLs pinned via `version.source_url`, or relative.
-6. Alignment: decisions.md and retired glossary terms against the code.
-7. Performance: the slowest pipeline steps and server pages.
+5. Alignment: decisions.md and retired glossary terms against the code.
+6. Performance: the slowest pipeline steps and server pages.
 
 ## 6. Commit messages
 

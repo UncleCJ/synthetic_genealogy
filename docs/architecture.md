@@ -42,12 +42,11 @@ The library is the package `sg/`, one subpackage per section below:
 `from sg.records import volumes`. Beside the subpackages sit the runners
 (`start.py`, `pipeline.py`, `check.py`, `report.py`, `serve.py`, `backup.py`, `research_log.py`,
 `baseline.py`) and `cli.py`, the `sg` command: `sg volumes home …` runs
-`sg/records/volumes.py`, one name per man page (`sg` lists them). `uv
-sync` installs the package editable into `.venv`, so the command and the
-imports work from any folder. The pipeline runs its steps as modules
-(`python3 -m sg.genetics.copy_model`) from the repository root. Module docstrings carry the
-details and the caveats; the code is meant to be read, and trusted only
-where a check says so.
+`sg/records/volumes.py` (`sg` lists them). `uv sync` installs the package
+editable into `.venv`, so the command and the imports work from any folder.
+The pipeline runs its steps as modules (`python3 -m sg.genetics.copy_model`)
+from the repository root. Module docstrings carry the details and caveats;
+the code is meant to be read, and trusted only where a check says so.
 
 ## Setup and shared helpers (`sg/common`)
 
@@ -281,6 +280,7 @@ Its tables: [vphase-files(5)](../sg/vphase/docs/man/vphase-files.5.md).
   (moves with distance, labelled by where relatives were: back home, to a
   parent, to kin, with or after a relative) and its loose end (no death recorded; the
   household volumes that would continue it).
+- `deaths.py`: who may have died, and each look for a record (deaths(1)).
 - `errata.py`: corrections kept beside the master tree, checked each run.
 - `relations.py`: the evidence for each parent link (seen, conflict,
   machine, cited, tree) from `[[relation]]` and the citation check; shown
@@ -353,14 +353,14 @@ Pages made of lenses on one focus; what each page shows is in
 - `commits.py`: commit messages against the project's form (subject,
   width, trailers, tainted words; run by the commit-msg hook), and the
   changelog by ISO week from the `Changelog:` trailers.
-- `branches.py`: every branch and worktree: pushed, landed, open, uncommitted.
+- `branches.py`: every branch and worktree: pushed, landed, open, uncommitted. `doclint.py`: the docs kept to their shape.
 - `site.py`: a build of the views for an audience (me, contributor,
   public) as a folder, and the rules that decide what each may see
   (licence, living, DNA) declared together; `backup snapshot` zips its
   contributor build ([data.md](data.md#audiences-and-the-shared-store)).
 - `research_log.py`: checks research entries, writes the index, creates
   and looks up entries ([schema](../research/README.md)).
-- `hooks/pre-push`: refuses to push private commits and tainted lines.
+- `hooks/pre-push`: refuses private files, tainted lines and docs that fail doclint.
 - `hooks/commit-msg`: checks each message's form (`sg commits check`).
 - `simulate.py` (`sg/genetics`): drops DNA through a known pedigree and applies vendor-style
   detection (threshold, noisy ends, false segments), keeping the truth; the

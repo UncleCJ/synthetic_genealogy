@@ -59,7 +59,6 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   reused; a citation's raw text kept, its reading an inferred assertion.
 - `intervals.IntervalSet` in use (it has no caller yet); per-copy sets
   once the copy model's beliefs settle.
-- Drop the child/mother roles and the mother slot in `kits.py`.
 - FTDNA ICW lists in the shared-match graph (FTDNA keys are names).
 - A pipeline driven by the data available: steps declare needs and skip
   with the reason (partly built; unchecked for a family without a
@@ -80,16 +79,18 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   Wikidata's error answers kept out of the cache; `locus_view` warning of
   an AutoCluster run it can't read; a match report without a tree still
   listing its research entries.
+- The 7 cM decision, which no code applies (the copy model weighs short
+  segments instead): apply it or decide anew. Man pages for `baseline`,
+  `edges`, `gedcom_audit` and `showcase`, run by hand without one.
 - Orphans, to use or drop: `register_ocr/extract.py`, `find.py`; uncalled
   `mh_match_id`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
   `one_per_group`, `set_person` (and their lines in vulture's ignore list).
 - Ways of working: one output per branch, one server listing them, an
   `.envrc` per worktree ([design/branch-outputs.md](design/branch-outputs.md)).
 - vphase ([UncleCJ/vphase](https://github.com/UncleCJ/vphase)): the 15
-  tree-linked relatives who disagree with the others' painting, to
-  review; which painting is right where only the mother's kit would
-  tell; weak sides on chromosomes with few claims; GitHub Pages from its
-  docs/.
+  tree-linked relatives who disagree with the others' painting, to review;
+  which painting is right where only the mother's kit would tell; weak
+  sides on chromosomes with few claims; GitHub Pages from its docs/.
 
 ## Next: waypoint 2, a lens in place
 
@@ -114,11 +115,11 @@ Also for this waypoint:
 - The archive shelf as an optional pipeline step: new references found,
   downloaded and read within a time budget; `register_ocr/` becomes
   `sg/shelf/` first ([design/shelf-step.md](design/shelf-step.md)).
-- The pages conceptually aligned: go over what is only listed on the
-  index page (`outputs.html`: research notes, the DNA Painter exports,
-  reports, tables) against what has a proper page, and decide for each:
-  a page, a place in an existing one, or a listed file
-  ([design/distribution.md](design/distribution.md), "One home model").
+- The pages conceptually aligned: what is only listed in `outputs.html`
+  (DNA Painter exports, reports, tables) gets a page, a place in one or
+  stays listed ([design/distribution.md](design/distribution.md), "One home
+  model"). Research notes stay generic Markdown pages, given the menu and
+  links both ways with the people, matches and places they name.
 - Focus selection's rest: named selections, selections on other pages,
   descent rules, steps summed per parish pair, loose ends in Archives and
   the work list.
@@ -159,9 +160,9 @@ Also for this waypoint:
 
 ## Waypoint 3: a second family runs it unchanged
 
-- Raw kits described per person by lineage path, not as children and
-  mother, so a grandparent's kit phases; the genome page choosing donors
-  by their path from the proband.
+- Kits described per person by lineage path, without child and mother roles
+  or `kits.py`'s mother slot, so a grandparent's kit phases; the genome
+  page choosing donors by their path from the proband.
 - Sides from the copy model where it is sure but no tree link names one,
   and a confirmed identity: what the second family's held-out tests lack.
 - Frames instead of one proband in the remaining places that take the

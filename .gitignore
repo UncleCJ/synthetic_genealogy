@@ -3,9 +3,8 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 
-# PRIVATE family data: tracked only in the private changeset, where these
-# are force-added (git add -f / jj file track). Being ignored here keeps
-# them out of public commits by accident.
+# PRIVATE family data lives beside the repository (docs/privacy-workflow.md);
+# ignored here so that a stray copy or link isn't committed by accident.
 data/
 # another family's data folder (FAMILY_CONFIG), same rule as data/
 data-*/

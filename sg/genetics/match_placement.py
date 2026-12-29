@@ -679,7 +679,7 @@ def run_platform(children, mother, paint, models=None, labels=None, relatives=No
             o.loc[clash, "parent_reason"] += "; copy model reads " + o.loc[clash, "grandparent"]
         c["placed"] = per_match(c["segs"], c["meta"])
     if mother is not None:
-        # a partial export (selected matches only) cannot show what a child lacks
+        # a list of selected matches only cannot show what a child lacks
         mother["segs"] = place_mother(mother, [c for c in children if not c.get("partial")])
         mother["placed"] = per_match(mother["segs"], mother["meta"])
     return children, mother

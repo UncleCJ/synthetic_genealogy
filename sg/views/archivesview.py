@@ -10,7 +10,7 @@ from sg.views import viewkit
 
 
 # The row's fields, each with its public kind (sg/public.py, archive_row;
-# docs/decisions.md, "The public build's rule"): what a year after the
+# docs/man/site.1.md, RULES): what a year after the
 # cutoff does there.
 #   date     dates the citation: a later year drops it
 #   label    the person's name and life years: a later death reads "† after"

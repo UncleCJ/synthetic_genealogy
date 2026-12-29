@@ -1,5 +1,5 @@
-"""The public audience's rule over the data the views build (decisions.md,
-"The public build's rule"): nothing dated after `last` (the year OPEN_AFTER
+"""The public audience's rule over the data the views build (site(1),
+RULES): nothing dated after `last` (the year OPEN_AFTER
 years back) is published.
 
 - A person is **open** when born in or before `last`. Undated births get an

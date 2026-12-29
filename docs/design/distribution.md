@@ -435,7 +435,7 @@ shows, at the version that made it.
 
 **Gnome or feature?** Adding links that users see changes behaviour, so the helper
 and its first uses are a feature session. Moving a hard-coded GitHub URL onto it is
-tend work, "moving code onto the golden path" (working.md, section 5, area 6).
+tend work, "moving code onto the golden path" (working.md, section 5).
 
 Three questions. Is there already a way? No: links are written out by hand,
 unpinned except one. Waypoint: 4, a genealogist who isn't us can find out how a
