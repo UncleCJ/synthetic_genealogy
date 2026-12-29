@@ -106,7 +106,9 @@ method = "copy_model"
 [gedcom]
 file = "family_tree.ged"
 proband = "@I0001@"
-# earlier = ["older_export.ged"]   # only to repair damaged record labels (volumes.py)
+# earlier = ["older_export.ged"]   # only to repair damaged record labels
+# (volumes.py). Each one is read in full on every run, so list the one
+# export that carries the intact label, not every export you have kept.
 # People with no family link to the proband (hypothesis islands kept in
 # the same tree) are left out; true keeps them.
 # keep_unlinked = false
