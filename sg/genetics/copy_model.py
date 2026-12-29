@@ -109,6 +109,7 @@ class CopyModel:
     (bp), lineage (code), w (0..1), claim_id; optional cM."""
 
     EVIDENCE = EVIDENCE
+    CACHE = 200_000             # step matrices kept at once (_step_matrix)
     min_p = MIN_P          # placement (match_placement) reads a grandparent this sure
 
     def __init__(self, genetic_map=None, depth=3, step_cm=STEP_CM, ends=True,
@@ -159,6 +160,18 @@ class CopyModel:
             logE[inside] += self.evidence * np.log(f) / n    # the segment counts `evidence` times
         return np.exp(logE - logE.max(1, keepdims=True))
 
+    def _step_cache(self):
+        """Step matrices built from the crossover votes at a grid point,
+        kept by the votes themselves: leave-one-out (verdicts) drops one
+        claim at a time, which leaves the votes at most points as they
+        were, so the same matrix is asked for again and again. A hit is
+        the same floats, not an approximation. Emptied when it grows past
+        CACHE, which costs only the rebuilding."""
+        cache = self.__dict__.setdefault("_steps", {})
+        if len(cache) >= self.CACHE:
+            cache.clear()
+        return cache
+
     def _end_transitions(self, grid, cc, skip=None):
         """Segment ends as soft crossover votes: {grid index: S x S}.
 
@@ -192,7 +205,14 @@ class CopyModel:
                     k = keep.setdefault(t, np.ones(L))
                     for j in letters:
                         k[j - 2] *= 1 - q
-        return {t: transition(self.depth, 1 - (1 - self.r) * k) for t, k in keep.items()}
+        cache, out = self._step_cache(), {}
+        for t, k in keep.items():
+            key = k.tobytes()
+            m = cache.get(key)
+            if m is None:
+                m = cache[key] = transition(self.depth, 1 - (1 - self.r) * k)
+            out[t] = m
+        return out
 
     def _posterior(self, grid, cc, side, skip=None):
         if not len(cc):
@@ -281,14 +301,21 @@ class CopyModel:
                                  lineage=codes[best[a]], posterior=round(p, 3)))
         return pd.DataFrame(rows)
 
+    def _claims_by_side(self):
+        """{(chromosome, side): its claims}, as verdicts asks for them once
+        per claim; the same rows, in the same order."""
+        c = self.claims
+        return {k: g for k, g in c.groupby([c.chrom, c.code.str[0]], sort=False)}
+
     def verdicts(self):
         """Per claim: the posterior, without that claim, that its copy is
         under its code over the segment (leave-one-out), and the verdict."""
         rows = []
+        by_side = self._claims_by_side()
         for r in self.claims.itertuples():
             grid = self.grid[r.chrom]
             side = r.code[0]
-            cc = self.claims[(self.claims.chrom == r.chrom) & (self.claims.code.str[0] == side)]
+            cc = by_side[(r.chrom, side)]
             P = self._posterior(grid, cc, side, skip=r.claim_id)
             inside = (grid >= r.a_cm) & (grid <= r.b_cm)
             S = states(side, self.depth)
@@ -416,11 +443,15 @@ class SiblingCopyModel(CopyModel):
                     k = keep.setdefault(t, np.ones((2, L)))
                     for j in letters:
                         k[g[t], j - 3] *= 1 - q
-        out = {}
+        cache, out = self._step_cache(), {}
         for t, k in keep.items():
-            T0 = transition(self.depth - 1, 1 - (1 - self.r) * k[0])
-            T1 = transition(self.depth - 1, 1 - (1 - self.r) * k[1])
-            out[t] = np.kron(self.Th, np.kron(T0, T1))
+            key = k.tobytes()
+            m = cache.get(key)
+            if m is None:
+                T0 = transition(self.depth - 1, 1 - (1 - self.r) * k[0])
+                T1 = transition(self.depth - 1, 1 - (1 - self.r) * k[1])
+                m = cache[key] = np.kron(self.Th, np.kron(T0, T1))
+            out[t] = m
         return out
 
     def _joint_posterior(self, chrom, side, cc, skip=None):
@@ -455,9 +486,10 @@ class SiblingCopyModel(CopyModel):
 
     def verdicts(self):
         rows = []
+        by_side = self._claims_by_side()
         for r in self.claims.itertuples():
             side = r.code[0]
-            cc = self.claims[(self.claims.chrom == r.chrom) & (self.claims.code.str[0] == side)]
+            cc = by_side[(r.chrom, side)]
             if r.subject not in self.g.get((r.chrom, side), {}):
                 continue
             P = self.sibling_posterior(r.chrom, side, r.subject,

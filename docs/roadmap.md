@@ -67,21 +67,22 @@ state; evidence is assertions of one shape, phasing a belief, not a step
   `residences`) as pipeline steps; then one parish rule instead of two
   (`volumes.normalise`, `Gazetteer.parish_rule`).
 - Refactoring, behaviour unchanged: the fold JS, loader, nav CSS and the
-  HTML built in `match_view`, `locus_view` and `places_rules` into
-  `sg/views/pages/`; output descriptions in `serve.py` from the writing
-  step; the showcase check through the identity module;
-  `research/README.md` to `docs/research-log.md`.
-- A synthetic family the whole pipeline runs on (kits from `vphase synth`,
-  a tree and `family.toml` to match; `tests/test_first_run.py` has a
-  start), so `sg baseline`, now unrunnable, can prove a tend run changes no
-  output (working.md, section 5).
-- Errors seen: `ty check sg` in CI for wrong calls and missing imports;
-  Wikidata's error answers kept out of the cache; `locus_view` warning of
-  an AutoCluster run it can't read; a match report without a tree still
-  listing its research entries.
-- The 7 cM decision, which no code applies (the copy model weighs short
-  segments instead): apply it or decide anew. Man pages for `baseline`,
-  `edges`, `gedcom_audit` and `showcase`, run by hand without one.
+  HTML of `match_view`, `locus_view` and `places_rules` into
+  `sg/views/pages/`; `serve.py`'s output descriptions from the writing
+  step; the showcase check through identity; `research/README.md` to
+  `docs/research-log.md`.
+- A synthetic family in the repo for `sg baseline` to run on (`vphase
+  synth` kits, a tree, `family.toml`; `tests/test_first_run.py` starts it).
+- Errors and speed seen, from the tend runs that found them: `ty check sg`
+  in CI for wrong calls and missing imports; Wikidata's error answers kept
+  out of the cache; `locus_view` warning of an AutoCluster run it can't
+  read; a match report without a tree still listing research entries;
+  `volumes`, the longest step at two minutes, unprofiled; a table page
+  sending the browser the whole table as JSON, tens of MB.
+- The 7 cM decision, which no code applies: measured
+  (`experiments/short_segments.py`), the cut belongs at placement, not in
+  the evidence — reword or apply it. Man pages, none written: `baseline`,
+  `edges`, `gedcom_audit`, `showcase`.
 - Orphans, to use or drop: `register_ocr/extract.py`, `find.py`; uncalled
   `mh_match_id`, `mh_match_in`, `key_strength`, `from_ahnentafel`,
   `one_per_group`, `set_person` (and their lines in vulture's ignore list).
@@ -261,13 +262,12 @@ The models, in order (the binding constraint is the observation model):
 Also: the copy model's recursive deduction for every grandparent and at
 depth 4; deeper labels from confirmed deep identities; placement in two
 halves; sparse regimes (genetics.md); sharpeners (the HMM for any n ≥ 2
-siblings, an "at least half" sibling kind, relationship odds calibrated
-with population IBD); pile-up masking in placement; the X chromosome model;
-simulation on the actual pedigree to calibrate the 7 cM floor and the other
-judgement calls; confidence in the DNA Painter round trip and GEDmatch
-validation from the copy model's beliefs; `sg.vphase.labels.label()`
-replaced once the painting is no longer the reference. Recruit donors on
-each line the paternity needs.
+siblings, an "at least half" sibling kind, relationship odds calibrated with
+population IBD); pile-up masking in placement; the X chromosome model;
+simulation on the actual pedigree to calibrate the judgement calls;
+confidence in the DNA Painter round trip and GEDmatch validation from the
+copy model's beliefs; `sg.vphase.labels.label()` replaced once the painting
+is no longer the reference. Recruit donors on each line the paternity needs.
 
 ## Parked
 
