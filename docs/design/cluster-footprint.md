@@ -128,6 +128,31 @@ The union is positional, not by copy: a grandparent has two copies at
 every place, and which one a cluster sits on is `grandparent_copies`'
 question, not this one.
 
+### Which clusters are whole sides, and why
+
+Worth knowing, since the page must flag them. The ones at the ceiling in
+this family's data are large clusters full of close kin: several times the
+members of an ordinary cluster, a much higher median match size, and a
+good share of members close enough to be second cousins or nearer, where
+an ordinary cluster has none at all. Dropping their largest members
+barely moves the union, so no single hub is holding them together — the
+whole membership is close.
+
+That is clustering working as designed on a list that was not cut for it.
+A close relative shares with nearly everyone on their side, so admit
+enough of them and the in-common-with graph has no reason to split the
+side at all; each close match covers a lot of genome, and together they
+cover about everything the donors inherited from that grandparent. It is
+not endogamy: saturation is low in every run here, so there was plenty
+for clustering to find. The remedy belongs to the run, not the page — an
+upper cM cut when the clustering is made — but runs arrive as they are,
+so the page states what it sees.
+
+The flag to use is size, closeness and the union against the ceiling.
+**Not purity**: these clusters are as pure as any, almost entirely on one
+side and mostly on one grandparent, and a purity column would pass them.
+That is the case for reading the union against the ceiling instead.
+
 ## What it would show
 
 - **A cluster index**, per run: the clusters, their size, how many members
