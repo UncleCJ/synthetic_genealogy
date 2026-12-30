@@ -213,7 +213,7 @@ def _table(head: list, rows: list) -> str:
 
 
 def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
-              fp: pd.DataFrame, r: dict, name=str, short=str) -> str:
+              fp: pd.DataFrame, r: dict, name=str, short=str, top: int = 0) -> str:
     """The report, as Markdown."""
     title = f"{who.name} ({code})" if who is not None and getattr(who, "name", "") else code
     years = ""
@@ -235,6 +235,10 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
         out.append(f"\n_{len(mats) - 40} further matches, smaller._\n")
 
     out.append("\n## Where they sit\n")
+    if top:
+        out.append(f"\nThe stretches the largest {top} of these matches share, two or more to a "
+                   f"stretch. A wider cut covers more of the ancestor; a narrower one keeps the "
+                   f"closest kin, whose stretches are longer and fewer.\n")
     if not len(fp):
         out.append("_no stretch carries two matches: nothing to group yet._\n")
     for donor, g in fp.groupby("subject"):
@@ -264,7 +268,7 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
     return "".join(out)
 
 
-def build(cfg, code: str):
+def build(cfg, code: str, top: int = MAX_SET):
     """Read what the page needs and render it. Returns (markdown, counts)."""
     from sg.common import config, outputs
     from sg.readers import gedcom_io
@@ -287,12 +291,13 @@ def build(cfg, code: str):
     except (FileNotFoundError, KeyError, ValueError) as e:      # a tree is not required
         print("no tree:", e)
     s = here(segs, code)
-    fp = footprint(top_matches(s), gm)
+    fp = footprint(top_matches(s, top), gm)
     md = render_md(code, who, carried(blocks, code), matches_here(s), fp,
                    reach(s, gm, genome_cm(gm), carried_union(blocks, code), share),
-                   name=lambda d: config.display_name(cfg, d), short=lambda m: str(m).split()[0])
+                   name=lambda d: config.display_name(cfg, d), short=lambda m: str(m).split()[0],
+                   top=min(top, s.match.nunique()))
     return md, dict(matches=s.match.nunique(), segments=len(s), stretches=len(fp),
-                    donors=s.subject.nunique())
+                    donors=s.subject.nunique(), top=min(top, s.match.nunique()))
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -316,13 +321,13 @@ def run(cfg, a):
 
     from sg.common import config
     code = a.code.upper()
-    md, n = build(cfg, code)
+    md, n = build(cfg, code, a.top)
     out = Path(a.out) if a.out else config.path(cfg, f"ancestor_{code}.md")
     out.write_text(md, encoding="utf-8")
     page = out.with_suffix(".html")
     page.write_text(page_html(md, md.splitlines()[0].lstrip("# ")), encoding="utf-8")
     print(f"{code}: {n['matches']} matches, {n['segments']} segments on {n['donors']} donors, "
-          f"{n['stretches']} shared stretches -> {page}")
+          f"{n['stretches']} shared stretches over the largest {n['top']} -> {page}")
     return 0
 
 
@@ -334,6 +339,9 @@ def main():
     p.add_argument("code", choices=[c.lower() for c in CODES] + list(CODES),
                    help="the ancestor's lineage code, read from the proband")
     p.add_argument("--out", help="where to write the report (default: the data folder)")
+    p.add_argument("--top", type=int, default=MAX_SET, metavar="N",
+                   help=f"group the stretches over the largest N matches (default {MAX_SET}): "
+                        "fewer gives coarser stretches of the closest kin, more gives coverage")
     return run(config.load(), p.parse_args())
 
 

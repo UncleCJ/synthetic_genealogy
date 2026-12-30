@@ -67,6 +67,20 @@ class Footprint(unittest.TestCase):
         self.assertEqual(fp.depth.max(), 4)
 
 
+class TheCut(unittest.TestCase):
+    def rows(self):
+        """m0 the largest, each a cM smaller, none under the 7 cM floor."""
+        return [seg("anna", f"m{i}", "1", 0, (10 - i) * 1_000_000, 10 - i) for i in range(4)]
+
+    def test_it_keeps_the_largest(self):
+        s = av.top_matches(av.here(frame(self.rows()), "FF"), 2)
+        self.assertEqual(sorted(s.match.unique()), ["m0", "m1"])
+
+    def test_a_cut_wider_than_the_set_keeps_everyone(self):
+        s = av.here(frame(self.rows()), "FF")
+        self.assertEqual(av.top_matches(s, 99).match.nunique(), s.match.nunique())
+
+
 class Reach(unittest.TestCase):
     def test_the_ceiling_counts_positions_not_shares_of_dna(self):
         """A grandparent gives a quarter of the DNA but covers half the

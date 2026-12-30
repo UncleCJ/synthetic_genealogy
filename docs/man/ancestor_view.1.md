@@ -6,7 +6,7 @@ sg ancestor_view — one ancestor's page: who shares their genome, and where
 
 ## SYNOPSIS
 
-    sg ancestor_view CODE [--out FILE]
+    sg ancestor_view CODE [--top N] [--out FILE]
 
 ## DESCRIPTION
 
@@ -61,6 +61,14 @@ question.
 `CODE` — the ancestor's lineage code, read from the proband: `FF`, `FM`,
 `MF` or `MM`, in either case. Deeper codes wait on deep labels, as the
 copy model's blocks do.
+
+`--top` *N* — group the stretches over the largest N matches by cM under
+the code (default 30). The boundaries come from the closest kin: on this
+family's data the number of stretches is much the same from 20 matches
+up, and a wider cut adds members to the stretches already there rather
+than cutting new ones. So a narrow cut (5 or 10) gives fewer, longer
+stretches of the nearest relatives, and a wide one the same shape with
+more names on each.
 
 `--out` *FILE* — where to write; the HTML goes beside it with the same
 name. Default `ancestor_CODE.md` in the data folder.

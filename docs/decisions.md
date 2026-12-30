@@ -24,6 +24,18 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   beside the weight rather than as a second weight. The one-way reading of an end cluster
   moved to `grandparent_copies` with the rest of the end reasoning, so the
   `edges` view and the groups ask one question once.
+- **An ancestor's page groups the largest thirty matches** (2026-12-30).
+  Every match placed under a grandparent is thousands of people, and a
+  stretch carrying hundreds says where the donors have coverage, not who
+  shares that ancestor; so the footprint is grouped over a set, `--top`
+  (ancestor_view(1)). Thirty because the shape settles before it: from
+  about twenty matches up, a wider cut adds members to the stretches
+  already there and no new boundaries, so the boundaries are the closest
+  kin's and the rest of the list fills them in. A narrower cut is a
+  reading, not a loss. The ceiling such a page reads the union against
+  counts positions, not shares of DNA: a grandchild covers about half an
+  ancestor's positions, a child all of them, which the blocks confirm by
+  summing to two genomes per donor across the four codes.
 - **Placement** (2026-11-10). A segment's grandparent comes from the
   donor's copy model (placed when at least 0.9 sure), the painting kept
   beside it as the check; the side from the mother's list, else from which
