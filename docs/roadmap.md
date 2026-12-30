@@ -106,9 +106,8 @@ What exists: [views.md](views.md); the designs:
    first test: a shared people table loaded by every page.
 7. One rule parser (Python, its JS twin, `sg store_query select`) and
    steps and loose ends as rebuilt tables.
-8. The genome lens's ancestor focus as templates, with a link from the
-   family page; then match and locus focus, who shares one stretch -- the
-   grouping built and stated in the match report, the lens not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
+8. The genome lens's ancestor focus as templates, with a link from the family
+   page; then match and locus focus — the grouping and the match report's table built, the lens not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
 
 Also for this waypoint:
 
@@ -120,6 +119,7 @@ Also for this waypoint:
   stays listed ([design/distribution.md](design/distribution.md), "One home
   model"). Research notes stay generic Markdown pages, given the menu and
   links both ways with the people, matches and places they name.
+- Browsing by cluster, not by match: a cluster's stretches per donor, each with a depth ([design/cluster-footprint.md](design/cluster-footprint.md)).
 - Focus selection's rest: named selections, selections on other pages,
   descent rules, steps summed per parish pair, loose ends in Archives and
   the work list.

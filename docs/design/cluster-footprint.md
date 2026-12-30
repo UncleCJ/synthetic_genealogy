@@ -1,0 +1,129 @@
+# Cluster footprints
+
+A design on paper for browsing matches by cluster rather than one at a
+time: where a whole in-common-with cluster sits on each donor's copies,
+as stretches with a depth. Linked from its roadmap item (waypoint 2). The
+grouping it runs on is [stretch-groups.md](stretch-groups.md); the pages
+are [views.md](../views.md).
+
+The match report answers *where do we share with this person*. Asked once
+per match it is too much detail to see a family by, and it centres on
+someone whose place in the tree is what we are trying to find. The
+cluster is the better unit: its members are in focus together, and what
+we want of it is not a list of names but the stretches they hold in
+common, per donor.
+
+## Placement in reverse
+
+Placement asks, of each segment, which ancestor it came down from. This
+asks the other way round: given a cluster — a set of matches who share
+with each other, so probably one line — which stretches of each donor's
+genome does it occupy? That is the project's own frame for recursive
+deduction ([genetics.md](../genetics.md), "Recursive deduction"): the
+ancestor's genome is the natural unit, and each donor's segments are
+windows into it. A cluster is a putative ancestor we have no name for
+yet, and its footprint is the part of that ancestor's genome we can see.
+
+Nothing is inverted computationally: the same grouping is run with the
+match as the line instead of the donor.
+
+## The term
+
+A **cluster footprint** is where one cluster's members sit on one donor's
+copy: the stretches, each with how many members are on it. *Cluster*
+keeps its meaning, an in-common-with cluster read by `icw_io`
+([glossary](../glossary.md)); *stretch* and *stretch group* keep theirs.
+The word is provisional.
+
+## What exists
+
+| Part | Where | What it gives |
+| --- | --- | --- |
+| cluster membership | `icw_io.load` | per run: match, cluster, cM, tree |
+| the grouping | `stretch_groups` | spots, stretches, membership, abutments — with the match as the line, this is the footprint |
+| segments | `placed_segments.csv` | subject, match, chrom, start, end, cM, parent, grandparent |
+| shared matches merged | `match_graph` | one graph from several runs, support as reported / observable |
+| votes against placement | `icw_phasing` | where the shared-match side disagrees with the segment side |
+| when clustering is hopeless | `icw_io.saturation` | above about half, everyone shares with everyone |
+| what a branch points at | `deep_labels.rank` | the ancestor the placed cM leans to |
+| leave-one-out judgement | `copy_model.verdicts` | agrees / dissents / unclear per claim |
+
+So the engine is built. What is missing is the reading: group per cluster
+and donor, and a page to browse them by.
+
+## The model
+
+Per cluster, per donor, per copy where placement is sure enough:
+
+1. The members' segments on that donor, 7 cM and up, as lines.
+2. `stretch_groups.build` over them: the spots are where members' segments
+   end together, the stretches lie between, membership says who is on
+   each, and the abutments say which members part company there.
+3. The **depth** of a stretch is how many distinct members are on it. The
+   footprint is the stretches with depth above one, in cM order.
+4. Beside each stretch, what placement already says about it: the
+   grandparent or side the members' segments carry there, and how much
+   they agree.
+
+The same cluster is grouped on each donor in turn. A cluster that is one
+ancestor's line should land on one place per donor, and the places should
+be related across donors, because the siblings' copies are mosaics of the
+same grandparental genome.
+
+## Does it hold?
+
+Measured on the family's own data before anything was designed: cluster
+members do concentrate, well above a null drawn from matches of the same
+size on the same donor, and most clusters that peak on one donor peak at
+the same place on another. The figures are in the commit that adds this
+doc; they are not repeated here, since numbers from runs go stale.
+
+It is worth saying what the minority looks like, because the page has to
+show it: clusters whose members peak in different places on different
+donors are either more than one line in one cluster, or a line the donors
+carry different parts of. The footprint shows which, where a purity
+number would hide it.
+
+## What it would show
+
+- **A cluster index**, per run: the clusters, their size, how many members
+  are placed, the grandparent their segments lean to, and the depth of
+  their deepest stretch. Browsing starts here, not at a match.
+- **A cluster page**: the members (with cM per donor, tree links, what
+  each points at), and per donor the footprint — stretches with depth,
+  the copy, and the members on each — plus the abutting pairs, which are
+  the members the segments say are *not* on one ancestor there.
+- **Links out**, not duplication: a member opens the match report, a
+  stretch opens the locus view, the ancestor leans on `deep_labels.rank`.
+- **Nowhere else.** No new output file and no assertions written: a
+  footprint states what is observed, as the match report's table does.
+
+## Open questions
+
+- **Pile-ups inflate depth.** A stretch in a dense region gathers members
+  because everyone is there, not because of one ancestor. This is the
+  density knowledge [stretch-groups.md](stretch-groups.md) asks for, still
+  unbuilt, and until it exists the depth of a stretch in a flagged region
+  means little. The page must say so rather than rank by depth alone.
+- **Cluster membership is per run and per donor.** Two runs over the same
+  donor cut differently, and a cluster from one donor's list is not the
+  same object as one from another's. `match_graph` merges runs for the
+  graph; whether footprints should be computed per run or over the merged
+  graph is open, and the answer decides what "the same cluster" means.
+- **Which copy.** As in the stretch groups design: grandparent where
+  placement is sure, side where it is not; members placed on neither are
+  in no footprint and may be the interesting ones.
+- **Endogamy.** `icw_io.saturation` already says when the shared-match
+  side has nothing to find; a footprint built from a saturated run is
+  noise and should be refused rather than drawn.
+- **A footprint is not a triangulation group** — the members match the
+  donor, not each other, on that stretch. The ICW side says they share
+  somewhere, the segment side says they are here; neither says they share
+  *here*. The page has to state that, as the match report does.
+- **What to do with it.** Naming the ancestor behind a footprint is the
+  prize, and it is the step this design stops before: it would write
+  assertions, and the circularity warning in
+  [stretch-groups.md](stretch-groups.md) applies unchanged.
+
+Private throughout: a cluster names matches, who are living people, so
+anything built goes to `data/`.
