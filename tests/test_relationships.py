@@ -120,6 +120,20 @@ class Paths(unittest.TestCase):
         self.assertEqual(k[self.t.id("C")][1], "FF")                   # half cousin via G1
         self.assertEqual(k[self.t.id("B")][2], "FF FM")                # codes kept in full
 
+    def test_only_a_blood_partner_makes_a_spouse_of_relative(self):
+        # W, G1's second wife, is a relative's spouse; her parents are not,
+        # whichever of them comes first in the file
+        from sg.common import lineage
+        for first, second in ("WF", "WM"), ("WM", "WF"):
+            parents = "".join(f"0 @{x}@ INDI\n1 NAME {x} /Annan/\n1 FAMS @F6@\n" for x in (first, second))
+            family = "0 @F6@ FAM\n1 HUSB @WF@\n1 WIFE @WM@\n1 CHIL @W@\n"
+            p = Path(tempfile.mkdtemp()) / "t.ged"
+            p.write_text(TREE.replace("0 TRLR", parents + family + "0 TRLR"), encoding="utf-8")
+            t = gedcom_io.Tree(p)
+            k = lineage.kinship(t, "A")
+            self.assertEqual(k[t.id("W")][:2], ("spouse of relative", "FF"))
+            self.assertEqual([k[t.id(x)] for x in ("WF", "WM")], [("unlinked", "", "")] * 2)
+
     def test_facts(self):
         f = self.t.facts("@G1@")
         self.assertEqual((f["name"], f["birth"], f["parents"]), ("Gustav Test", "1850 Ryd", []))

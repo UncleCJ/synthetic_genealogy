@@ -198,10 +198,11 @@ def kinship(tree: Tree, proband: str | None) -> dict[str, tuple[Kinship, str, st
         if f["husb"] and f["wife"]:
             spouses.setdefault(f["husb"], set()).add(f["wife"])
             spouses.setdefault(f["wife"], set()).add(f["husb"])
+    blood = dict(out)                   # self, ancestors and relatives: only their partners count
     for i in tree.people:
         if i in out:
             continue
-        kin = [out[s] for s in spouses.get(i, ()) if s in out]
+        kin = [blood[s] for s in spouses.get(i, ()) if s in blood]
         if kin:
             out[i] = ("spouse of relative", " ".join(sorted({k[1] for k in kin if k[1]})), "")
         else:
