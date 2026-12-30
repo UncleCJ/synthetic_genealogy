@@ -26,16 +26,14 @@ import sys
 import pandas as pd
 
 from sg.common import intervals as iv
-from sg.genetics import stretch_groups as st
+from sg.genetics import footprints as foot
 from sg.views.match_view import GRCH37, md_to_html
 
-MIN_STRETCH_CM = 1.0    # shorter than this is vendor end noise, not a stretch worth a row
-MIN_SEG_CM = 7.0        # the floor placement itself uses
 MAX_MEMBERS = 6         # members named on a stretch, counted above it
 MAX_ROWS = 12           # stretches listed per donor, the longest first
-MAX_SET = 30            # matches the footprint is grouped over, the largest by cM under the code
+MAX_SET = foot.MAX_SET    # matches the footprint is grouped over, the largest by cM under the code
 CODES = ("FF", "FM", "MF", "MM")
-AUTOSOMES = tuple(str(c) for c in range(1, 23))
+AUTOSOMES = foot.AUTOSOMES
 
 
 def genome_cm(gm) -> float:
@@ -45,9 +43,7 @@ def genome_cm(gm) -> float:
 
 def here(segs: pd.DataFrame, code: str) -> pd.DataFrame:
     """The placed segments under one lineage code, on the autosomes."""
-    s = segs[segs.chrom.astype(str).isin(AUTOSOMES) & (segs.cM >= MIN_SEG_CM)
-             & (segs.grandparent.astype(str) == code)]
-    return s.assign(chrom=s.chrom.astype(str))
+    return foot.placed(segs, code)
 
 
 def _merged_cm(b: pd.DataFrame) -> float:
@@ -102,48 +98,13 @@ def matches_here(s: pd.DataFrame) -> pd.DataFrame:
 
 
 def top_matches(s: pd.DataFrame, n: int = MAX_SET) -> pd.DataFrame:
-    """The n matches with most cM under this code, with their segments.
-
-    Every match placed under a grandparent is thousands of people and a
-    stretch carrying hundreds of them, which says where the donors have
-    coverage, not who shares this ancestor. The footprint is grouped over
-    the largest, which is the set a genealogist works with.
-    """
-    if not len(s):
-        return s
-    keep = s.groupby("match").cM.sum().nlargest(n).index
-    return s[s.match.isin(keep)]
+    """The n matches with most cM under this code, with their segments."""
+    return foot.top_matches(s, n)
 
 
 def footprint(s: pd.DataFrame, gm, keep_one_way: bool = True) -> pd.DataFrame:
-    """The stretches two or more matches share, per donor.
-
-    One row per stretch: donor, chromosome, span in cM, depth (how many
-    matches), and who they are.
-
-    keep_one_way keeps a spot where every end runs the same way. Inference
-    drops those, since an all-stops cluster is usually the chip's SNPs
-    running out; here they are kept, because matches descending from one
-    ancestor stop together where that ancestor's segment ends, and dropping
-    those spots leaves one long stretch carrying everybody.
-    """
-    rows = []
-    for (donor, chrom), g in s.groupby(["subject", "chrom"]):
-        if g.match.nunique() < 2:
-            continue
-        f = pd.DataFrame(dict(chrom=str(chrom), line=g.match.to_numpy(),
-                              start_cm=gm.cm(str(chrom), g.start.to_numpy(float)),
-                              end_cm=gm.cm(str(chrom), g.end.to_numpy(float))))
-        grp = st.build(f, keep_one_way=keep_one_way)
-        for t in grp.stretches.itertuples():
-            on = sorted(set(grp.membership[grp.membership.stretch == t.stretch].line))
-            if len(on) < 2 or t.cm < MIN_STRETCH_CM:
-                continue
-            rows.append(dict(subject=donor, chrom=str(chrom), start_cm=round(t.start_cm, 1),
-                             end_cm=round(t.end_cm, 1), cM=round(t.cm, 1), depth=len(on),
-                             members=on))
-    out = pd.DataFrame(rows, columns=["subject", "chrom", "start_cm", "end_cm", "cM", "depth", "members"])
-    return out.sort_values(["subject", "cM"], ascending=[True, False])
+    """The stretches two or more matches share, per donor (footprints.py)."""
+    return foot.footprint(s, gm, keep_one_way=keep_one_way)
 
 
 def shares(codes: dict, code: str) -> dict:
@@ -212,6 +173,7 @@ def _table(head: list, rows: list) -> str:
     return "\n".join(out) + "\n"
 
 
+
 def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
               fp: pd.DataFrame, r: dict, name=str, short=str, top: int = 0) -> str:
     """The report, as Markdown."""
@@ -266,6 +228,7 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
     out.append("\nPositions only: which of this ancestor's two copies a match sits on is the "
                "copy model's question, not this page's.\n")
     return "".join(out)
+
 
 
 def build(cfg, code: str, top: int = MAX_SET):

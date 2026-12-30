@@ -30,8 +30,13 @@ segment and how many chromosomes it lies on. The largest 40 are listed and
 the rest counted.
 
 **Where they sit** — the stretches two or more matches share, per donor,
-longest first: the span in cM, how many matches are on it, and who they
-are while they are few. This is the stretch grouping (`stretch_groups`)
+longest first: **from** and **to** bracket the stretch, **cM** is the part
+of it the matches actually hold in common, how many are on it at its
+deepest, and who they are while they are few. The two differ because a
+stretch runs between spots and a spot needs ends of two different matches:
+one match's lone end is no boundary, so a stretch can reach across a gap
+where nothing was called. Membership alone would then count two matches
+that never meet; what is reported is the part they are both on. This is the stretch grouping (`stretch_groups`)
 with the match as the line instead of the donor
 ([design/cluster-footprint.md](../design/cluster-footprint.md)). It is run
 over the largest matches only (`MAX_SET`), because every match placed
