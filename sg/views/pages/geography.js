@@ -266,7 +266,7 @@ function popup(r){const p=P[r.person];const sp=new URLSearchParams({person:p.id,
  return `<b>${PN(p)}</b> <span class="meta">${esc(tx(p.kin))} ${esc(p.lineage||p.branch||'')}</span><br>${esc(tx(T.t[r.type]))} · ${esc(fmtDate(r.date))}<br>${esc(T.name[r.name])}${T.parish[r.parish]?', '+esc(T.parish[r.parish]):''} <span class="meta">(${esc(tx(T.lv[r.level]))})</span>`+
  (r.detail&&r.detail!==T.name[r.name]?`<br><span class="meta">${esc(r.detail)}</span>`:'')+
  `<br><a href="#${sp.toString().replace(/%3A/g,':')}">${tx('this person\'s path')}</a> · <a href="family.html#p=${encodeURIComponent(p.id).replace(/%3A/g,':')}">${tx('family')}</a>`+
- p.spouses.map(i=>` · <a href="#${new URLSearchParams({person:[p.id,P[i].id].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">${tx('with {who}',{who:p.spouses.length===1?tx('spouse'):esc(given(P[i]))})}</a>`).join('')+
+ p.spouses.map(i=>` · <a href="#${new URLSearchParams({person:[p.id,P[i].id].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">${tx('with {who}',{who:p.spouses.length===1?tx('spouse'):esc(givenOf(P[i].name,P[i].surname))})}</a>`).join('')+
  (T.parish[r.parish]?` · <a href="#parish=${encodeURIComponent(T.parish[r.parish])}">${tx('all in {place}',{place:esc(T.parish[r.parish])})}</a>`+
   ` · <a href="archives.html#${new URLSearchParams(Object.assign({parish:T.parish[r.parish]},T.l[r.layer]==='record'?{q:r.detail.split(' p. ')[0]}:{},{kin:'all'})).toString()}" target="archives">${tx(T.l[r.layer]==='record'?'this volume':'archives')}</a>`:'')+
  (r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">${tx('record')} ↗</a>`:'')+`<br>${peopleHere(placeKey(r)).slice(3)}`+oldMaps(placeKey(r))}

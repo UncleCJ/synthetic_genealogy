@@ -53,6 +53,18 @@ console.log(JSON.stringify(out))"""
 
 
 class TestGeography(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_spouses_in_a_popup_by_given_name(self):
+        """givenOf (name.js) on what the map page holds: a starred name, a
+        double surname, a surname alone, none, a pseudonym (synthetic)."""
+        js = "const tx=s=>s;" + viewkit.NAME_JS + "\nconsole.log(JSON.stringify(JSON.parse(process.argv[1]).map(a=>givenOf(...a))))"
+        cases = [("Anna Maria* Example", "Example", "Maria"), ("Anna Maria von Example", "von Example", "Anna Maria"),
+                 ("Stina", "", "Stina"), ("Example", "Example", "Example"), ("", "", "name unknown"),
+                 ("No. 2", "FF… line", "No. 2")]
+        p = subprocess.run(["node", "-e", js, json.dumps([c[:2] for c in cases])], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr[:500])
+        self.assertEqual(json.loads(p.stdout), [c[2] for c in cases])
+
     def test_pack(self):
         """People and points as named rows, their strings in the tabs; the
         step between two places and the loose end after it (synthetic)."""

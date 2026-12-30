@@ -8,3 +8,7 @@ const plainName=s=>s?String(s).replace(/\*/g,''):tx('name unknown');
 const callName=(s,gl)=>{const nick=/\(([^)]*\*)\)/.exec(s||'');if(nick)return nick[1].replace(/\*/g,'');
  const src=gl&&gl<String(s||'').length?String(s).slice(0,gl):String(s||''),w=src.replace(/\s*\([^)]*\)/g,'').trim().split(' '),g=gl?w:w.length>1?w.slice(0,-1):w,st=g.filter(x=>x.endsWith('*'));
  return (st.length?st:g).join(' ').replace(/\*/g,'')};
+// the same from a full name and its surname; the whole name when it is only a
+// surname, or doesn't end in the one given (a pseudonym)
+const givenOf=(s,surname)=>{const gl=(s||'').length-(surname||'').length;
+ return !s||!gl||!s.endsWith(surname||'')?plainName(s):callName(s,gl)};
