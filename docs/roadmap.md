@@ -266,7 +266,7 @@ population IBD); pile-up masking in placement; the X chromosome model;
 simulation on the actual pedigree to calibrate the judgement calls;
 confidence in the DNA Painter round trip and GEDmatch validation from the
 copy model's beliefs; `sg.vphase.labels.label()` replaced once the painting
-is no longer the reference. Recruit donors on each line the paternity needs.
+is no longer the reference. Recruit donors on each line the paternity needs. And one question under all of them: whether a tree person, a placed match and an ancestor outlined only by evidence are one kind in three states, which would make the family and genome pages lenses over people ([design/people.md](design/people.md)).
 
 ## Parked
 
