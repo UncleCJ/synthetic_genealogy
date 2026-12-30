@@ -17,7 +17,7 @@ Reads the pipeline's tables (copy labels, copy-model blocks, placed
 segments, lineage assertions); writes nothing. Private output: it names
 matches.
 
-How it works: docs/genetics.md, "Deep labels and edges".
+How it works: docs/genetics.md, "Deep labels and breakpoints".
 Sketch: the tolerance and the "explained" radius are judgement calls.
 """
 import argparse

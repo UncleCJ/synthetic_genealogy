@@ -16,7 +16,7 @@ Bands are sure (posterior >= 0.9), likely (0.7-0.9) and leaning (below 0.7);
 each claim carries the copy model's verdict and how its person was joined.
 Where a donor has a sibling model, it is read; otherwise the single model.
 
-How it works: docs/genetics.md, "Deep labels and edges".
+How it works: docs/genetics.md, "Deep labels and breakpoints".
 Sketch, unvalidated: the shading is a reading aid, not a calibration.
 """
 from __future__ import annotations
