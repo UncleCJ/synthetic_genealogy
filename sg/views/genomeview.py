@@ -49,7 +49,8 @@ import sys
 import pandas as pd
 
 from sg.common import identity, lineage
-from sg.views import viewkit
+from sg.views import page_rows, viewkit
+from sg.views.page_rows import Block, Link, Match, MatchRow, Segment, TreePerson, Verdict
 
 SURE = 0.9
 
@@ -87,7 +88,7 @@ def fit(par, root, donors):
 
 
 def ancestors(db, root, depth=3):
-    """code -> [store id, name, birth, death] for root's ancestors to depth
+    """code -> TreePerson for root's ancestors to depth
     (pedigree collapse: one person under several codes)."""
     from sg.views import familyview
     from sg.store import tree_store
@@ -101,7 +102,8 @@ def ancestors(db, root, depth=3):
         for c in codes.get(pid, []):
             if c and c not in out:
                 lf = life.get(pid, {})
-                out[c] = [pid, " ".join(tree_store.name_parts(g, s)).replace("*", "").strip(), lf.get("BIRT"), lf.get("DEAT")]
+                out[c] = TreePerson(pid, " ".join(tree_store.name_parts(g, s)).replace("*", "").strip(),
+                                    lf.get("BIRT"), lf.get("DEAT"))
     return out
 
 
@@ -125,15 +127,17 @@ def collect(blocks, verdicts, anc, names=None, matches=None, left=()):
     B = {}
     for (subj, model, level), g in blocks.groupby(["subject", "model", "level"]):
         B.setdefault(subj, {}).setdefault(model, {})[str(level)] = [
-            [str(r.chrom), r.side, round(r.start_cm, 1), round(r.end_cm, 1), int(r.start), int(r.end),
-             r.lineage, round(float(r.posterior), 3)] for r in g.itertuples()]
+            Block(str(r.chrom), r.side, round(r.start_cm, 1), round(r.end_cm, 1), int(r.start), int(r.end),
+                  r.lineage, round(float(r.posterior), 3)) for r in g.itertuples()]
     V = []
     for r in (verdicts.itertuples() if verdicts is not None else ()):
         src, match, bp = _claim(r.claim_id)
         if bp is None:
             continue
-        V.append([r.subject, r.model, getattr(r, "source_kind", None) or src, (matches or {}).get(match, match), str(r.chrom), bp, r.code, float(r.support),
-                  r.verdict, None if r.cM != r.cM else round(float(r.cM), 1), match])
+        V.append(Verdict(donor=r.subject, model=r.model, source=getattr(r, "source_kind", None) or src,
+                         match=(matches or {}).get(match, match), chrom=str(r.chrom), start=bp, code=r.code,
+                         support=float(r.support), verdict=r.verdict,
+                         cM=None if r.cM != r.cM else round(float(r.cM), 1), key=match))
     codes = {c for c in blocks.lineage.unique()} | {c[:k] for c in anc for k in range(1, len(c) + 1)}
     col = {c: [lineage.color(c), lineage.color(c, dark=True)] for c in sorted(codes)}
     return dict(left=[list(x) for x in left], mb=mb, blocks=B, names={d: (names or {}).get(d, d) for d in B}, verdicts=V, lengths=lengths, anc=anc, col=col, sure=SURE)
@@ -152,7 +156,7 @@ def _f(x, nd=1):
 
 
 def tree_links(cfg, tree, proband, keys, db=None):
-    """(platform, match_key) -> (kind, [tree ids]): "confirmed" for a hand
+    """(platform, match_key) -> Link; its kind: "confirmed" for a hand
     link ([[identity]] in assertions.toml, or tree_store.py link-match in
     the store db), else "name" for a join by name (a candidate, not an
     identity; several ids when the name is ambiguous), or "weak name" when
@@ -171,7 +175,7 @@ def tree_links(cfg, tree, proband, keys, db=None):
         name, how = h.match.iloc[0], h.how.iloc[0]
         kind = ("confirmed" if gedcom_io._norm(name) in ids else
                 "weak name" if how == "short name" and identity.common_surname(name) else "name")
-        out[(p, k)] = (kind, list(dict.fromkeys(h.pid)))
+        out[(p, k)] = Link(kind, list(dict.fromkeys(h.pid)))
     return out
 
 
@@ -185,10 +189,11 @@ def _in_tree(tree, ref):
 
 
 def tree_person(tree, i):
-    """[ref for the family page, name, birth, death] of a tree person."""
+    """A person of the tree, by their ref for the family page."""
     p = tree.people[i]
     b, d = ((p[e] or {}).get("year") for e in ("birth", "death"))
-    return [next((f for f in p["facts"] if f.startswith("MH:")), i), f"{p['given']} {p['surname']}".strip(), b, d]
+    return TreePerson(next((f for f in p["facts"] if f.startswith("MH:")), i),
+                      f"{p['given']} {p['surname']}".strip(), b, d)
 
 
 def relater(tree, donors):
@@ -236,98 +241,150 @@ def _fold_selections(segs, placed=None):
     return tuple(keep(x) if x is not None else None for x in (segs, placed))
 
 
+KEY = ["subject", "platform", "match_key"]           # a match of one donor
+
+
 def match_list(segs, placed=None, gm=None, links=None, relate=None, people=None, cm_segs=None, cm_matches=None, entries=None):
     """The match list and the segments behind it, per donor (subject), from
     placed_segments.csv and placed_matches.csv (DataFrames; placed may be
-    None). Returns P platforms; M per match [platform, key, name, surnames,
-    link (kind, tree ids) or None]; S donor -> rows [match, shared cM,
-    longest cM, segments, placement's branch, its split, bucket, range,
-    vendor's tree link, other donors, relationship, path, the painting's
-    branch, its split, entry]; G donor -> segments [match, chrom, start cM, end cM,
-    start Mb, end Mb, cM, parent, grandparent, reason, painting's
-    grandparent, its probability, if paternal, if maternal]; R the reasons; tp tree id -> tree_person; ends
-    chrom -> [cM, Mb] reached. links: (platform, key) -> (kind, [tree ids]);
-    relate(donor, tree id) -> (relationship, path); people: tree id ->
-    tree_person; cm_segs, cm_matches: copy_model_placed_segments.csv and
+    None). Returns P platforms; M the Matches; S donor -> MatchRows; G donor
+    -> Segments; R the reasons; tp tree id -> TreePerson; ends chrom ->
+    [cM, Mb] reached. links: (platform, key) -> Link; relate(donor, tree
+    id) -> (relationship, path); people: tree id -> TreePerson; cm_segs,
+    cm_matches: copy_model_placed_segments.csv and
     copy_model_placed_matches.csv (the copy model's reading of the same
     segments: the grandparent its painting has under each, both readings
     where the side is unknown, summed per match); entries: match-list
-    entries (kits.match_entries), each S row ending in its entry (the
-    fields it has) or None. A match may have an entry, segments, or both."""
+    entries (kits.match_entries), each MatchRow with its entry (the fields
+    it has) or None. A match may have an entry, segments, or both."""
     from sg.common import intervals as iv
-    gm = gm or iv.GeneticMap.flat()
-    links, people = links or {}, people or {}
-    cols = ["subject", "platform", "match_key", "match"]
+    links = {k: Link(*v) for k, v in (links or {}).items()}
     segs, placed = _fold_selections(segs, placed)
     if entries is None:
-        entries = pd.DataFrame(columns=cols)
+        entries = pd.DataFrame(columns=KEY + ["match"])
+    seen = _seen(segs, placed, entries)
+    placed_rows, surnames = _placed_rows(placed)
+    entry_rows, listed = _entry_rows(entries)
+    P, M, tp = _matches(seen, listed | surnames, links, people or {})
+    index = {(P[m.platform], m.key): i for i, m in enumerate(M)}
+    segs = segs.assign(**{c: segs[c].astype(str) for c in KEY})
+    S = _match_rows(seen, segs, placed_rows, entry_rows, links, relate, cm_matches, index)
+    G, R, ends = _segments(segs, gm or iv.GeneticMap.flat(), cm_segs, index)
+    return dict(P=P, M=M, S=S, G=G, R=R, tp=tp, ends=ends)
+
+
+def _key(r):
+    """A table row's match and donor, as KEY has them."""
+    return str(r["subject"]), str(r["platform"]), str(r["match_key"])
+
+
+def _seen(segs, placed, entries):
+    """Every donor's matches in any of the tables, once each."""
+    cols = KEY + ["match"]
     seen = pd.concat([segs[cols]] + ([placed[cols]] if placed is not None else []) + [entries[cols]])
-    seen = seen.dropna(subset=["subject", "match_key"]).astype(str).drop_duplicates(["subject", "platform", "match_key"])
-    P = sorted(seen.platform.unique())
-    surn, pl = {}, {}
+    return seen.dropna(subset=["subject", "match_key"]).astype(str).drop_duplicates(KEY)
+
+
+def _placed_rows(placed):
+    """(KEY -> its placed_matches row, (platform, key) -> ancestral surnames)."""
+    rows, surnames = {}, {}
     for r in (placed.to_dict("records") if placed is not None else ()):
-        pl.setdefault((str(r["subject"]), str(r["platform"]), str(r["match_key"])), r)
+        rows.setdefault(_key(r), r)
         if _s(r.get("Ancestral Surnames")):
-            surn.setdefault((str(r["platform"]), str(r["match_key"])), r["Ancestral Surnames"])
-    ent = {}
+            surnames.setdefault(_key(r)[1:], r["Ancestral Surnames"])
+    return rows, surnames
+
+
+def _entry_rows(entries):
+    """(KEY -> the fields its match-list entry has, (platform, key) ->
+    ancestral surnames, kept once per match and not per donor)."""
+    rows, surnames = {}, {}
     for r in entries.to_dict("records"):
-        d = {k: _jsonable(v) for k, v in r.items() if k not in cols and _jsonable(v) is not None}
-        if d.get("ancestral_surnames"):            # kept once per match (M), not per donor
-            surn.setdefault((str(r["platform"]), str(r["match_key"])), d.pop("ancestral_surnames"))
-        d.pop("ancestral_surnames", None)
+        d = {k: _jsonable(v) for k, v in r.items() if k not in KEY + ["match"] and _jsonable(v) is not None}
+        if names := d.pop("ancestral_surnames", None):
+            surnames.setdefault(_key(r)[1:], names)
         for u in ("manager_contact_url", "tree_contact_url"):    # the same link again says nothing new
             if d.get(u) in (d.get("contact_url"), d.get("manager_contact_url") if u != "manager_contact_url" else None):
                 d.pop(u, None)
-        ent[(str(r["subject"]), str(r["platform"]), str(r["match_key"]))] = d
-    idx, M, tp = {}, [], {}
-    for p, k, name in seen.drop_duplicates(["platform", "match_key"])[["platform", "match_key", "match"]].itertuples(index=False):
-        idx[(p, k)] = len(M)
-        lk = links.get((p, k))
-        for i in (lk[1] if lk else ()):
-            tp[i] = people.get(i, [i, i, None, None])
-        M.append([P.index(p), k, _s(name) or k, surn.get((p, k), ""), [lk[0], list(lk[1])] if lk else None])
+        rows[_key(r)] = d
+    return rows, surnames
+
+
+def _matches(seen, surnames, links, people):
+    """(platforms, the Matches, the TreePersons they link to)."""
+    P, M, tp = sorted(seen.platform.unique()), [], {}
+    once = seen.drop_duplicates(["platform", "match_key"])[["platform", "match_key", "match"]]
+    for p, k, name in once.itertuples(index=False):
+        link = links.get((p, k))
+        for i in (link.ids if link else ()):
+            tp[i] = people.get(i, TreePerson(i, i, None, None))
+        M.append(Match(P.index(p), k, _s(name) or k, surnames.get((p, k), ""),
+                       Link(link.kind, list(link.ids)) if link else None))
+    return P, M, tp
+
+
+# a match list's field -> the placed table's column it wins over
+ENTRY_WINS = {"shared_cM": "shared_cM", "longest_cM": "longest_cM", "bucket": "Matching Bucket",
+              "relationship_range": "Relationship Range", "linked_relationship": "Linked Relationship"}
+
+
+def _match_rows(seen, segs, placed_rows, entry_rows, links, relate, cm_matches, index):
+    """donor -> MatchRows: the entry's values first, then the placed
+    table's, the totals from the segments where neither has them."""
     who = seen.groupby(["platform", "match_key"]).subject.agg(lambda s: sorted(set(s))).to_dict()
-    sk = segs.assign(subject=segs.subject.astype(str), platform=segs.platform.astype(str), match_key=segs.match_key.astype(str))
-    n = sk.groupby(["subject", "platform", "match_key"]).size().to_dict()
-    auto = sk[sk.chrom.astype(str) != "X"].groupby(["subject", "platform", "match_key"]).cM.agg(["sum", "max"])
-    auto = {k: (round(a, 1), round(b, 1)) for k, a, b in zip(auto.index, auto["sum"], auto["max"])}
-    cmm = {} if cm_matches is None else {
-        (str(r["subject"]), str(r["platform"]), str(r["match_key"])): _branch(r) for r in cm_matches.to_dict("records")}
-    cms = {} if cm_segs is None else {
-        (str(d), str(p), str(k), str(c), int(a), int(b)): [_s(g), _f(q, 2), _s(f), _s(m)] for d, p, k, c, a, b, g, q, f, m in
-        cm_segs[["subject", "platform", "match_key", "chrom", "start", "end", "cm_grandparent", "cm_p",
-                 "cm_if_paternal", "cm_if_maternal"]].itertuples(index=False)}
+    count = segs.groupby(KEY).size().to_dict()
+    auto = segs[segs.chrom.astype(str) != "X"].groupby(KEY).cM.agg(["sum", "max"])
+    total = {k: (round(a, 1), round(b, 1)) for k, a, b in zip(auto.index, auto["sum"], auto["max"])}
+    painted = {} if cm_matches is None else {_key(r): _branch(r) for r in cm_matches.to_dict("records")}
     S = {}
-    for d, p, k, _ in seen.itertuples(index=False):
-        r, a, lk, e = pl.get((d, p, k), {}), auto.get((d, p, k), (None, None)), links.get((p, k)), ent.get((d, p, k))
-        r = {**r, **{c: e[f] for c, f in (("shared_cM", "shared_cM"), ("longest_cM", "longest_cM"),
-                                          ("Matching Bucket", "bucket"), ("Relationship Range", "relationship_range"),
-                                          ("Linked Relationship", "linked_relationship")) if e and f in e}}
+    for d, p, k in seen[KEY].itertuples(index=False):
+        key, link, entry = (d, p, k), links.get((p, k)), entry_rows.get((d, p, k))
+        r = placed_rows.get(key, {}) | {c: entry[f] for f, c in ENTRY_WINS.items() if entry and f in entry}
         shared, longest = _f(r.get("shared_cM")), _f(r.get("longest_cM"))
+        summed, widest = total.get(key, (None, None))
         place, split = _branch(r) if any(g in r for g in GPS) else (_s(r.get("placement")), "")
-        rel, path = relate(d, lk[1][0]) if lk and relate and len(lk[1]) == 1 else ("", "")
-        S.setdefault(d, []).append([idx[(p, k)], shared if shared is not None else a[0],
-                                    longest if longest is not None else a[1], n.get((d, p, k), 0),
-                                    place, split, _s(r.get("Matching Bucket")),
-                                    _s(r.get("Relationship Range")), _s(r.get("Linked Relationship")),
-                                    [x for x in who[(p, k)] if x != d], rel, path, *cmm.get((d, p, k), ("", "")), e])
-    R, ri, G, ends = [""], {"": 0}, {}, {}
-    for chrom, g in sk.groupby(sk.chrom.astype(str)):
+        rel, path = relate(d, link.ids[0]) if link and relate and len(link.ids) == 1 else ("", "")
+        by_painting, painting_split = painted.get(key, ("", ""))
+        S.setdefault(d, []).append(MatchRow(
+            match=index[(p, k)], shared=shared if shared is not None else summed,
+            longest=longest if longest is not None else widest, segments=count.get(key, 0),
+            place=place, split=split, bucket=_s(r.get("Matching Bucket")),
+            range=_s(r.get("Relationship Range")), vendor_link=_s(r.get("Linked Relationship")),
+            others=[x for x in who[(p, k)] if x != d], relationship=rel, path=path,
+            painted=by_painting, painted_split=painting_split, entry=entry))
+    return S
+
+
+def _readings(cm_segs):
+    """(donor, platform, key, chrom, start, end) -> the painting's reading
+    of the segment, as Segment's last fields."""
+    if cm_segs is None:
+        return {}
+    cols = KEY + ["chrom", "start", "end", "cm_grandparent", "cm_p", "cm_if_paternal", "cm_if_maternal"]
+    return {(str(d), str(p), str(k), str(c), int(a), int(b)):
+            dict(painted=_s(g), painted_p=_f(q, 2), if_paternal=_s(f), if_maternal=_s(m))
+            for d, p, k, c, a, b, g, q, f, m in cm_segs[cols].itertuples(index=False)}
+
+
+def _segments(segs, gm, cm_segs, index):
+    """(donor -> Segments, the reasons, chrom -> [cM, Mb] reached)."""
+    readings = _readings(cm_segs)
+    reasons, G, ends = {"": 0}, {}, {}
+    for chrom, g in segs.groupby(segs.chrom.astype(str)):
         try:
             a, b = gm.cm(chrom, g.start.values), gm.cm(chrom, g.end.values)
         except KeyError:                                   # no map for it (X): flat
             a, b = g.start.values / 1e6, g.end.values / 1e6
         ends[chrom] = [round(float(b.max()), 1), round(float(g.end.max()) / 1e6)]
         for r, x, y in zip(g.itertuples(index=False), a, b):
-            why = _s(r.parent_reason)
-            if why not in ri:
-                ri[why] = len(R)
-                R.append(why)
-            G.setdefault(r.subject, []).append([idx[(r.platform, r.match_key)], chrom, round(float(x), 2), round(float(y), 2),
-                                                round(r.start / 1e6, 2), round(r.end / 1e6, 2), round(float(r.cM), 1),
-                                                _s(r.parent), _s(r.grandparent), ri[why],
-                                                *cms.get((r.subject, r.platform, r.match_key, chrom, int(r.start), int(r.end)), ["", None, "", ""])])
-    return dict(P=P, M=M, S=S, G=G, R=R, tp=tp, ends=ends)
+            reading = readings.get((r.subject, r.platform, r.match_key, chrom, int(r.start), int(r.end)), {})
+            G.setdefault(r.subject, []).append(Segment(
+                match=index[(r.platform, r.match_key)], chrom=chrom,
+                start_cm=round(float(x), 2), end_cm=round(float(y), 2),
+                start_mb=round(r.start / 1e6, 2), end_mb=round(r.end / 1e6, 2), cM=round(float(r.cM), 1),
+                parent=_s(r.parent), grandparent=_s(r.grandparent),
+                reason=reasons.setdefault(_s(r.parent_reason), len(reasons)), **reading))
+    return G, list(reasons), ends
 
 
 GPS = ("FF", "FM", "MF", "MM")
@@ -364,7 +421,7 @@ def write(path, data):
     path.write_text(viewkit.embed(HTML.replace("__NAV__", viewkit.nav("genome.html")), data), encoding="utf-8")
 
 
-HTML = viewkit.template("genome")
+HTML = viewkit.template("genome").replace("__ROWS__", page_rows.script(page_rows.GENOME))
 
 
 def _main(argv):
@@ -410,7 +467,7 @@ def _main(argv):
         keys = pd.concat([x[["platform", "match_key", "match"]] for x in (segs, placed, entries) if x is not None])
         links = tree_links(cfg, tree, proband, keys.dropna().astype(str).drop_duplicates(["platform", "match_key"]), db)
         relate = relater(tree, mh)
-        people = {i: tree_person(tree, i) for _, ids in links.values() for i in ids}
+        people = {i: tree_person(tree, i) for link in links.values() for i in link.ids}
     except (KeyError, FileNotFoundError) as e:
         print("no tree links:", e)
     cm_segs, cm_matches = (outputs.read(D, f, dtype={"chrom": str}) if outputs.has(D, f) else None
@@ -419,12 +476,11 @@ def _main(argv):
     ml["EF"] = [list(x) for x in kits.ENTRY]
     # a verdict keyed by a folded selection's name key goes to the full export's match
     from sg.common import identity
-    known, by_name = {m[1] for m in ml["M"]}, {}
+    known, by_name = {m.key for m in ml["M"]}, {}
     for m in ml["M"]:
-        by_name.setdefault(identity.name_key(m[2]), m[1])
-    for v in data["verdicts"]:
-        if v[10] not in known and str(v[10]).startswith("name:"):
-            v[10] = by_name.get(v[10][5:], v[10])
+        by_name.setdefault(identity.name_key(m.name), m.key)
+    data["verdicts"] = [v._replace(key=by_name.get(v.key[5:], v.key))
+                        if v.key not in known and v.key.startswith("name:") else v for v in data["verdicts"]]
     for ch, (cm, mb) in ml.pop("ends").items():
         data["lengths"][ch] = max(data["lengths"].get(ch, 0), cm)
         data["mb"][ch] = max(data["mb"].get(ch, 0), mb)
@@ -436,9 +492,9 @@ def _main(argv):
     write(path, data)
     n = sum(map(len, ml["S"].values()))
     print(f"{len(subj)} donors ({len(data['blocks'])} painted), {n} match rows "
-          f"({sum(1 for v in links.values() if v[0] == 'confirmed')} confirmed and "
-          f"{sum(1 for v in links.values() if v[0] == 'name')} name-joined, "
-          f"{sum(1 for v in links.values() if v[0] == 'weak name')} weakly), "
+          f"({sum(1 for v in links.values() if v.kind == 'confirmed')} confirmed and "
+          f"{sum(1 for v in links.values() if v.kind == 'name')} name-joined, "
+          f"{sum(1 for v in links.values() if v.kind == 'weak name')} weakly), "
           f"{sum(map(len, ml['G'].values()))} segments, {len(data['verdicts'])} verdicts -> {path}")
 
 

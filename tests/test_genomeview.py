@@ -1,4 +1,5 @@
 """The genome lens on synthetic copy-model tables."""
+import json
 import shutil
 import subprocess
 import unittest
@@ -6,6 +7,7 @@ import unittest
 import pandas as pd
 
 from sg.views import genomeview as gv
+from sg.views import page_rows
 from test_familyview import store
 from test_gedcom_io import JOIN_TREE
 
@@ -28,15 +30,15 @@ class GenomeLens(unittest.TestCase):
 
     def test_collect(self):
         anc = gv.ancestors(store(), "me")
-        self.assertEqual(anc["F"][0], "f")
-        self.assertEqual(anc["FF"][0], "ff")
-        self.assertEqual(anc["F"][2], 1950)
+        self.assertEqual(anc["F"].id, "f")
+        self.assertEqual(anc["FF"].id, "ff")
+        self.assertEqual(anc["F"].birth, 1950)
         d = gv.collect(BLOCKS, VERDICTS, anc, {"a": "Donor A"})
         self.assertEqual(sorted(d["blocks"]["a"]["siblings"]), ["2", "3"])
         self.assertEqual(len(d["blocks"]["a"]["siblings"]["2"]), 3)
         self.assertEqual(d["lengths"], {"1": 100.0, "2": 80.0})
         self.assertEqual(d["names"], {"a": "Donor A"})
-        self.assertEqual([v[3] for v in d["verdicts"]], ["x: y", "z"])
+        self.assertEqual([v.match for v in d["verdicts"]], ["x: y", "z"])
         self.assertIn("FFM", d["col"])
         self.assertIsNone(gv.collect(BLOCKS, None, anc)["verdicts"] or None)
 
@@ -73,21 +75,21 @@ class GenomeLens(unittest.TestCase):
                            people={"@I1@": ["MH:I1", "Anna Ek", 1950, None]},
                            cm_segs=cm_segs, cm_matches=cm_matches)
         self.assertEqual(ml["P"], ["FTDNA", "MyHeritage"])
-        self.assertEqual([m[2] for m in ml["M"]], ["Anna Ek", "Bo Berg"])
-        a = {ml["M"][r[0]][2]: r for r in ml["S"]["a"]}
-        self.assertEqual(a["Anna Ek"][1:5], [25.5, 19.0, 2, "FF"])       # the vendor's total, not the sum
+        self.assertEqual([m.name for m in ml["M"]], ["Anna Ek", "Bo Berg"])
+        a = {ml["M"][r.match].name: r for r in ml["S"]["a"]}
+        self.assertEqual(a["Anna Ek"][1:5], (25.5, 19.0, 2, "FF"))       # the vendor's total, not the sum
         # b matches them too; the painting splits them between FF and FM: the father's parents, F
-        self.assertEqual(a["Anna Ek"][9:14], [["b"], "1C", "FF", "F", "FF 55 · FM 45"])
-        self.assertEqual(a["Bo Berg"][1:4], [2.0, 2.0, 1])                # no placed row: from the segments
-        self.assertEqual(ml["S"]["b"][0][10:], ["", "", "", "", None])
+        self.assertEqual(a["Anna Ek"][9:14], (["b"], "1C", "FF", "F", "FF 55 · FM 45"))
+        self.assertEqual(a["Bo Berg"][1:4], (2.0, 2.0, 1))                # no placed row: from the segments
+        self.assertEqual(ml["S"]["b"][0][10:], ("", "", "", "", None))
         self.assertEqual(ml["tp"], {"@I1@": ["MH:I1", "Anna Ek", 1950, None]})
         self.assertEqual(len(ml["G"]["a"]), 3)
         g = ml["G"]["a"][0]
-        self.assertEqual(g[1:4], ["1", 1.0, 20.0])                        # flat map: 1 cM per Mb
-        self.assertEqual(ml["R"][ml["G"]["a"][1][9]], "below 10 cM")
-        self.assertEqual(g[10:], ["FM", 0.97, "", ""])
-        self.assertEqual(ml["G"]["a"][1][10:], ["", None, "FF", ""])       # no side: both readings
-        self.assertEqual(ml["G"]["a"][2][10:], ["", None, "", ""])         # the model has not read it
+        self.assertEqual(g[1:4], ("1", 1.0, 20.0))                        # flat map: 1 cM per Mb
+        self.assertEqual(ml["R"][ml["G"]["a"][1].reason], "below 10 cM")
+        self.assertEqual(g[10:], ("FM", 0.97, "", ""))
+        self.assertEqual(ml["G"]["a"][1][10:], ("", None, "FF", ""))       # no side: both readings
+        self.assertEqual(ml["G"]["a"][2][10:], ("", None, "", ""))         # the model has not read it
         self.assertEqual(ml["ends"]["1"], [20.0, 20])
 
     def test_match_list_entries(self):
@@ -100,15 +102,15 @@ class GenomeLens(unittest.TestCase):
                                 ["a", "FTDNA", "k2", "Bo Berg", 12.0, None, None, pd.Timestamp("2024-02-03")]],
                                columns="subject platform match_key match shared_cM bucket ancestral_surnames match_date".split())
         ml = gv.match_list(segs, entries=entries)
-        rows = {ml["M"][r[0]][2]: r for r in ml["S"]["a"]}
-        self.assertEqual(rows["Anna Ek"][1], 30.0)                             # the list's total
-        self.assertEqual(rows["Anna Ek"][6], "Paternal")
-        self.assertEqual(ml["M"][rows["Anna Ek"][0]][3], "ek, berg")           # surnames once, per match
-        self.assertEqual(rows["Anna Ek"][14], {"shared_cM": 30.0, "bucket": "Paternal"})
-        self.assertEqual(rows["Bo Berg"][1:4], [12.0, None, 0])               # a list entry, no segments
-        self.assertEqual(rows["Bo Berg"][14]["match_date"], "2024-02-03")
-        self.assertEqual(rows["Cai Dal"][1:4], [8.0, 8.0, 1])                 # segments, no entry
-        self.assertIsNone(rows["Cai Dal"][14])
+        rows = {ml["M"][r.match].name: r for r in ml["S"]["a"]}
+        self.assertEqual(rows["Anna Ek"].shared, 30.0)                             # the list's total
+        self.assertEqual(rows["Anna Ek"].bucket, "Paternal")
+        self.assertEqual(ml["M"][rows["Anna Ek"].match].surnames, "ek, berg")           # surnames once, per match
+        self.assertEqual(rows["Anna Ek"].entry, {"shared_cM": 30.0, "bucket": "Paternal"})
+        self.assertEqual(rows["Bo Berg"][1:4], (12.0, None, 0))               # a list entry, no segments
+        self.assertEqual(rows["Bo Berg"].entry["match_date"], "2024-02-03")
+        self.assertEqual(rows["Cai Dal"][1:4], (8.0, 8.0, 1))                 # segments, no entry
+        self.assertIsNone(rows["Cai Dal"].entry)
 
     def test_match_list_with_entries_only(self):
         segs = pd.DataFrame(columns="platform subject match_key match chrom start end cM parent parent_reason grandparent".split())
@@ -116,6 +118,14 @@ class GenomeLens(unittest.TestCase):
         ml = gv.match_list(segs, entries=entries)
         self.assertEqual(len(ml["S"]["a"]), 1)
         self.assertEqual(ml["G"], {})
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_page_script_reads_rows_by_their_names(self):
+        row = page_rows.TreePerson("i", "Anna Ek", 1850, None)
+        prog = (page_rows.script(page_rows.GENOME) + f"const r=asRow('TreePerson',{json.dumps(row)});"
+                "console.log(JSON.stringify([r,asRows('Match',undefined)]))")
+        out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [row._asdict(), []])
 
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_page_script_parses(self):

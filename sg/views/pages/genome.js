@@ -1,14 +1,16 @@
+__ROWS__
 const D=DATA;const DARK=matchMedia('(prefers-color-scheme:dark)').matches;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const col=c=>(D.col[c]||['#8f8a80','#8f8a80'])[DARK?1:0];
 const pct=x=>(100*x).toFixed(x<0.1?1:0)+'%';
 const num=x=>x==null?'':Number(x).toLocaleString(LANG);
 // a life as ✻ born and † died, as on the family page
-const yrs=a=>a?[a[2]&&'✻ '+a[2],a[3]&&'† '+a[3]].filter(Boolean).join(' '):'';
-const who=c=>{const a=D.anc[c];return a?(esc(a[1])||`<i>${tx('unnamed')}</i>`):`<i>${tx('no one in the tree')}</i>`};
+const yrs=a=>a?[a.birth&&'✻ '+a.birth,a.death&&'† '+a.death].filter(Boolean).join(' '):'';
+const ANC=Object.fromEntries(Object.entries(D.anc).map(([c,a])=>[c,asRow('TreePerson',a)]));
+const who=c=>{const a=ANC[c];return a?(esc(a.name)||`<i>${tx('unnamed')}</i>`):`<i>${tx('no one in the tree')}</i>`};
 const chipc=c=>c?`<span class="chip" style="background:${col(c.slice(0,2))}"></span><span class="code">${esc(c)}</span>`:'';
 const fold=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const PL=D.P||[],MT=D.M||[],TP=D.tp||{},RS=D.R||[],SIDE={F:'paternal',M:'maternal'};
+const PL=D.P||[],MT=asRows('Match',D.M).map(m=>({...m,link:m.link&&asRow('Link',m.link)})),TP=Object.fromEntries(Object.entries(D.tp||{}).map(([i,p])=>[i,asRow('TreePerson',p)])),RS=D.R||[],SIDE={F:'paternal',M:'maternal'};
 const VER={dissents:'dissent',unclear:'unclear',agrees:'agree'},VR={dissents:0,unclear:1,agrees:2};
 const KIND={confirmed:'confirmed','name join':'name join','name join, weak':'name join, weak','name join, ambiguous':'name join, ambiguous','vendor tree only':'vendor tree only'},KR={confirmed:0,'name join':1,'name join, weak':2,'name join, ambiguous':3,'vendor tree only':4};
 const SRC={documented:'a relative documented by hand (assertions.toml, [[anchors]]): the path is researched, the segment read against a parent\'s or the siblings\' matches',
@@ -137,28 +139,28 @@ POP.onclick=e=>{const t=e.target;if(!popAt)return;const {T,k}=popAt,f=curF();
 document.addEventListener('mousedown',e=>{if(popAt&&!POP.contains(e.target)&&!e.target.classList.contains('fb'))closePop()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 // ---- the copy model's verdicts, tied to the donor's segments (the one of its match that holds its start)
-const memo={};
-function verdicts(s){const key=s.d+'|'+s.m;if(memo[key])return memo[key];const G=(D.G||{})[s.d]||[],S=(D.S||{})[s.d]||[];
- const byKey={};for(const x of S)(byKey[MT[x[0]][1]]??=[]).push(x[0]);const at={};G.forEach((g,i)=>(at[g[0]+'|'+g[1]]??=[]).push(i));
+const memo={},VD=asRows('Verdict',D.verdicts),segsOf=d=>memo['g|'+d]??=asRows('Segment',(D.G||{})[d]),rowsOf=d=>memo['s|'+d]??=asRows('MatchRow',(D.S||{})[d]);
+function verdicts(s){const key=s.d+'|'+s.m;if(memo[key])return memo[key];const G=segsOf(s.d),S=rowsOf(s.d);
+ const byKey={};for(const x of S)(byKey[MT[x.match].key]??=[]).push(x.match);const at={};G.forEach((g,i)=>(at[g.match+'|'+g.chrom]??=[]).push(i));
  const seg=new Map(),mv=new Map();
- for(const v of D.verdicts)if(v[0]===s.d&&v[1]===s.m){const o={src:v[2],code:v[6],sup:v[7],ver:v[8]},mis=byKey[v[10]]||[],mb=v[5]/1e6;let hit=null;
-  for(const mi of mis){for(const i of at[mi+'|'+v[4]]||[]){const g=G[i];if(mb>=g[4]-0.01&&mb<=g[5]+0.01){hit=i;break}}if(hit!=null)break}
-  if(hit!=null)seg.set(hit,[...(seg.get(hit)||[]),o].sort((a,b)=>VR[a.ver]-VR[b.ver]));const mi=hit!=null?G[hit][0]:mis[0];if(mi==null)continue;
+ for(const v of VD)if(v.donor===s.d&&v.model===s.m){const o={src:v.source,code:v.code,sup:v.support,ver:v.verdict},mis=byKey[v.key]||[],mb=v.start/1e6;let hit=null;
+  for(const mi of mis){for(const i of at[mi+'|'+v.chrom]||[]){const g=G[i];if(mb>=g.start_mb-0.01&&mb<=g.end_mb+0.01){hit=i;break}}if(hit!=null)break}
+  if(hit!=null)seg.set(hit,[...(seg.get(hit)||[]),o].sort((a,b)=>VR[a.ver]-VR[b.ver]));const mi=hit!=null?G[hit].match:mis[0];if(mi==null)continue;
   const c=mv.get(mi)||{agrees:0,unclear:0,dissents:0};c[o.ver]++;mv.set(mi,c)}
  for(const c of mv.values())c.worst=c.dissents?'dissents':c.unclear?'unclear':'agrees';return memo[key]={seg,mv}}
 // ---- the match list
 function matchRows(s){const key='m|'+s.d+'|'+s.m;if(memo[key])return memo[key];const vs=verdicts(s);
- return memo[key]=((D.S||{})[s.d]||[]).map(x=>{const m=MT[x[0]],lk=m[4];
-  const r={mi:x[0],plat:PL[m[0]],name:m[2],surn:m[3],link:lk,shared:x[1],longest:x[2],nseg:x[3],place:x[4],split:typeof x[5]==='string'?x[5]:'',bucket:x[6],range:x[7],vrel:x[8],also:x[9].map(dn),rel:x[10],path:x[11],cm:x[12]||'',csplit:typeof x[13]==='string'?x[13]:'',e:x[14]||null,ver:vs.mv.get(x[0])||null};
+ return memo[key]=rowsOf(s.d).map(x=>{const m=MT[x.match],lk=m.link;
+  const r={mi:x.match,plat:PL[m.platform],name:m.name,surn:m.surnames,link:lk,shared:x.shared,longest:x.longest,nseg:x.segments,place:x.place,split:x.split,bucket:x.bucket,range:x.range,vrel:x.vendor_link,also:x.others.map(dn),rel:x.relationship,path:x.path,cm:x.painted,csplit:x.painted_split,e:x.entry,ver:vs.mv.get(x.match)||null};
   r.from=r.e?(r.nseg?'list and segments':'list only'):'segments only';
   r.surns=[r.e&&r.e.shared_surnames,r.surn].filter(Boolean).join(' · ');
   r.clash=!!(r.path&&r.cm&&(r.cm==='F+M'||(!r.cm.startsWith(r.path.slice(0,2))&&!r.path.startsWith(r.cm))));
-  r.kind=lk?(lk[0]==='confirmed'?'confirmed':lk[1].length>1?'name join, ambiguous':lk[0]==='weak name'?'name join, weak':'name join'):r.vrel?'vendor tree only':'';return r})}
-const person=i=>{const p=TP[i]||[i,i];return `<a href="family.html#p=${encodeURIComponent(p[0])}" title="${tx('The family page on them')}">${esc(p[1])}</a> <span class="meta">${esc(yrs(p))}</span>`};
+  r.kind=lk?(lk.kind==='confirmed'?'confirmed':lk.ids.length>1?'name join, ambiguous':lk.kind==='weak name'?'name join, weak':'name join'):r.vrel?'vendor tree only':'';return r})}
+const person=i=>{const p=TP[i]||{id:i,name:i};return `<a href="family.html#p=${encodeURIComponent(p.id)}" title="${tx('The family page on them')}">${esc(p.name)}</a> <span class="meta">${esc(yrs(p))}</span>`};
 function treeHtml(r){if(!r.kind)return '';const k=`<span class="k ${r.kind==='confirmed'?'confirmed':r.kind==='vendor tree only'?'vendor':r.kind==='name join, weak'?'weak':''}" title="${esc(tx(KIND[r.kind]))}"></span>`;
  if(r.kind==='vendor tree only')return k+`<span class="meta">${tx('{vendor} tree:',{vendor:esc(r.plat.split(' ')[0])})}</span> ${esc(r.vrel)}`;
- const ps=r.link[1];return k+(ps.length>1?`<span class="meta">${tx('{n} candidates:',{n:ps.length})}</span> `+ps.slice(0,3).map(person).join(', '):person(ps[0])+(r.rel?` · ${esc(r.rel)}`:''))}
-const treeTxt=r=>r.kind?[r.kind,...(r.link?r.link[1].map(i=>(TP[i]||[0,i])[1]):[]),r.rel,r.vrel].join(' '):'';
+ const ps=r.link.ids;return k+(ps.length>1?`<span class="meta">${tx('{n} candidates:',{n:ps.length})}</span> `+ps.slice(0,3).map(person).join(', '):person(ps[0])+(r.rel?` · ${esc(r.rel)}`:''))}
+const treeTxt=r=>r.kind?[r.kind,...(r.link?r.link.ids.map(i=>(TP[i]||{name:i}).name):[]),r.rel,r.vrel].join(' '):'';
 const verHtml=r=>r.ver?[['agrees','✓'],['unclear','?'],['dissents','✗']].filter(([k])=>r.ver[k]).map(([k,g])=>`<span class="${k==='dissents'?'bad':''}" title="${r.ver[k]} ${tx(VER[k])}">${r.ver[k]}${g}</span>`).join(' '):'';
 const MT_=mkTable('matches','m',[
  {k:'name',t:'Match',v:r=>r.name,help:TH.match},
@@ -192,7 +194,7 @@ function mkTable(id,key,cols,sort0,page){return {id,key,cols,sort0,page,limit:pa
 const GROUPS={match:'The match',dna:'Shared DNA',person:'The person',contact:'Contact',tree:'Their tree'};
 function fval(f,v){if(typeof v==='boolean')return tx(v?'yes':'no');if(/_url$/.test(f))return `<a href="${esc(v)}" target="_blank" rel="noopener">${tx('open')} ↗</a>`;
  if(f==='email')return `<a href="mailto:${esc(v)}">${esc(v)}</a>`;return esc(typeof v==='number'?num(v):v)}
-function card(r,mi){const m=MT[mi];if(!r)return `<div class="card"><h3>${esc(m[2])}</h3><p class="meta">${tx('Not a match of {name}.',{name:esc(dn(state().d))})}</p></div>`;
+function card(r,mi){const m=MT[mi];if(!r)return `<div class="card"><h3>${esc(m.name)}</h3><p class="meta">${tx('Not a match of {name}.',{name:esc(dn(state().d))})}</p></div>`;
  const e=r.e,h=[`<h3>${esc(r.name)} <span class="meta">${esc(r.plat)}</span></h3>`];
  h.push(`<p class="meta">${e?`${tx('Match list:')} ${esc(e.sources)}${e.list_date?' ('+esc(e.list_date)+')':''}.`:tx('No match-list entry: known from segments only.')} ${r.nseg?txn(r.nseg,'{n} segment exported.','{n} segments exported.'):tx('No segments exported: nothing to draw.')}</p>`);
  if(e){let g='';const dl=[];for(const [f,lab,grp,help] of D.EF||[]){if(e[f]==null||e[f]==='')continue;if(grp!==g){dl.push(`<div class="g">${tx(GROUPS[grp]||grp)}</div>`);g=grp}
@@ -218,12 +220,12 @@ SEGS.attr=r=>` data-m="${r.mi}"`;SEGS.row=(mi,e)=>MT_.row(mi,e);SEGS.hover=MT_.h
 // ---- painting helpers
 function render(){const tip=document.getElementById('tip');tip.style.display='none';
  if(!DONORS.length){document.querySelector('main').innerHTML=`<section><h2>${tx('Nothing to show')}</h2><p>${esc(tx(D.none||'No segment lists and no painting.'))}</p></section>`;return}
- const s=state();navFocus({code:s.c});const P=D.blocks[s.d],bl=P&&s.m?P[s.m][s.l]:null,L=+s.l,prior=1/2**(L-1),why=(D.donors||{})[s.d];
+ const s=state();navFocus({code:s.c});const P=D.blocks[s.d],bl=P&&s.m&&P[s.m][s.l]?asRows('Block',P[s.m][s.l]):null,L=+s.l,prior=1/2**(L-1),why=(D.donors||{})[s.d];
  seg('donors',DONORS.map(d=>[d,dn(d)]),s.d,'d',true,'The donor in focus');
  seg('levels',P?[['2','grandparents',!P[s.m]['2']],['3','great-grandparents',!P[s.m]['3']]]:[],s.l,'l',false,'How far back the codes go');
  // single donor always applies; the siblings model only with phased full siblings, and is then the default
  seg('models',P?['single','siblings'].map(m=>[m,m==='siblings'?'siblings model':'single donor',!s.ms.includes(m)]):[],s.m,'m',false,'Which copy model painted the blocks: this donor alone, or the siblings modelled together through their shared phasing (needs raw kits for full siblings; preferred when there)');
- const F=document.getElementById('focus');F.innerHTML=P&&s.c?`<span class="chip" style="background:${col(s.c)}"></span><span class="code">${s.c}</span> ${who(s.c)} <span class="meta">${esc(yrs(D.anc[s.c]))}</span><a title="${tx('Show every ancestor')}">✕</a>`:'';
+ const F=document.getElementById('focus');F.innerHTML=P&&s.c?`<span class="chip" style="background:${col(s.c)}"></span><span class="code">${s.c}</span> ${who(s.c)} <span class="meta">${esc(yrs(ANC[s.c]))}</span><a title="${tx('Show every ancestor')}">✕</a>`:'';
  if(P&&s.c)F.querySelector('a').onclick=()=>setH({c:null},true);
  // the match list
  MT_.rows=matchRows(s);compute(MT_,s);
@@ -239,8 +241,8 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
  if(s.sel.length){const byMi=new Map(R.map(r=>[r.mi,r]));document.getElementById('matches').insertAdjacentHTML('beforeend',`<div class="cards">${s.sel.slice(0,4).map(mi=>card(byMi.get(mi),mi)).join('')}</div>`+(s.sel.length>4?`<p class="meta">${tx('and {n} more selected',{n:s.sel.length-4})}</p>`:''))}
  const ms=document.querySelector('#matches [data-sel]');if(ms)ms.onclick=e=>{e.stopPropagation();setH({s:null})};
  // the segments of the matches shown (or selected)
- const sel=new Set(s.sel.length?s.sel:MT_.view.slice(0,MT_.limit).map(r=>r.mi)),G=(D.G||{})[s.d]||[],vs=verdicts(s);
- SEGS.rows=[];G.forEach((g,i)=>{if(sel.has(g[0]))SEGS.rows.push({i,mi:g[0],name:MT[g[0]][2],chrom:g[1],a:g[2],b:g[3],s:g[4],e:g[5],cM:g[6],par:g[7],gp:g[8],why:RS[g[9]]||'',cm:g[10]||'',cmp:g[11],iff:g[12]||'',ifm:g[13]||'',vl:vs.seg.get(i)||[],v:(vs.seg.get(i)||[])[0]})});
+ const sel=new Set(s.sel.length?s.sel:MT_.view.slice(0,MT_.limit).map(r=>r.mi)),G=segsOf(s.d),vs=verdicts(s);
+ SEGS.rows=[];G.forEach((g,i)=>{if(sel.has(g.match))SEGS.rows.push({i,mi:g.match,name:MT[g.match].name,chrom:g.chrom,a:g.start_cm,b:g.end_cm,s:g.start_mb,e:g.end_mb,cM:g.cM,par:g.parent,gp:g.grandparent,why:RS[g.reason]||'',cm:g.painted,cmp:g.painted_p,iff:g.if_paternal,ifm:g.if_maternal,vl:vs.seg.get(i)||[],v:(vs.seg.get(i)||[])[0]})});
  compute(SEGS,s);
  const whose=s.sel.length?txn(s.sel.length,'the {n} selected match','the {n} selected matches'):tx(sel.size===1?'the {n} match listed above':'the {n} matches listed above',{n:num(sel.size)});
  drawTable(SEGS,`<h2>${tx('Segments')} <span class="meta">${tx('of {what}:',{what:whose})} ${SEGS.view.length<SEGS.rows.length?tx('{k} of {n}',{k:num(SEGS.view.length),n:num(SEGS.rows.length)}):num(SEGS.view.length)}; ${tx('the filters here narrow the drawing too')}</span></h2>`);
@@ -265,27 +267,27 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
  document.getElementById('chroms').innerHTML=`<h2>${tx('Chromosomes')} <span class="meta">${tx(P?'paternal copy and its segments, then the maternal, then segments with no side (dashed); width by {cM}; the segments listed below':'paternal side and its segments, then the maternal, then segments with no side (dashed); width by {cM}; the segments listed below',{cM:`<span class="help" title="${esc(TH.cm)}">cM</span>`})}${SEGS.view.length>DRAW.length?' '+tx('(the first {n})',{n:num(DRAW.length)}):''}</span> <span class="seg" style="margin-left:6px"><button data-fold="all" title="${tx('Stack every chromosome\'s segments, one row per overlap')}">${tx('Unfold all')}</button><button data-fold="" title="${tx('Each side\'s segments on one thin line')}">${tx('Fold all')}</button></span></h2>`+
   (P?'':`<p class="meta">No painting for ${esc(dn(s.d))}: ${esc(why||'the copy model has no blocks for them')}. The copies are drawn bare.</p>`)+chroms.map(ch=>{
   const w=100*D.lengths[ch]/mx,len=D.lengths[ch];
-  const track=sd=>`<div class="tr" style="width:${w}%">`+(bl||[]).map((b,i)=>b[0]===ch&&b[1]===sd?`<i data-i="${i}" style="left:${100*b[2]/len}%;width:${Math.max(0.3,100*(b[3]-b[2])/len)}%;background:${col(b[6])};opacity:${op(b[7],b[6])}"></i>`:'').join('')+'</div>'+lane(ch,sd,len,w);
+  const track=sd=>`<div class="tr" style="width:${w}%">`+(bl||[]).map((b,i)=>b.chrom===ch&&b.side===sd?`<i data-i="${i}" style="left:${100*b.start_cm/len}%;width:${Math.max(0.3,100*(b.end_cm-b.start_cm)/len)}%;background:${col(b.code)};opacity:${op(b.posterior,b.code)}"></i>`:'').join('')+'</div>'+lane(ch,sd,len,w);
   return `<div class="cr"><span><button class="fold" data-fold-ch="${ch}" title="${tx(unf.has(ch)?'Fold: one line per side':'Unfold: stack the segments, one row per overlap')}">${unf.has(ch)?'▾':'▸'}</button>${ch}</span><div>${track('F')}${track('M')}${lane(ch,'?',len,w)}</div></div>`}).join('')+
   `<p class="legend"><span>A segment takes its grandparent's colour where placement has one, its parent's where it has only the side; with no side, the colour of its match's tree path (in the no-side lane: the tree says so, not placement); grey: neither. Red outline: an assertion the model dissents from.</span>${P?'<span>A block fades from its prior (unsure) to sure.</span>':''}<span>Click a segment to select its match.</span></p>`;
  // the painting's key: counts per code
  const C=document.getElementById('counts');
  if(!P){C.innerHTML=`<h2>${tx('Painting')}</h2><p class="meta">None for ${esc(dn(s.d))}: ${esc(why||'no copy-model blocks')}.</p>`}
- else{const V=D.verdicts.filter(v=>v[0]===s.d&&v[1]===s.m).map(v=>({code:v[6],ver:v[8]}));
-  const tot={F:0,M:0},by={};for(const b of bl){const w=b[3]-b[2];tot[b[1]]+=w;const o=by[b[6]]??={cm:0,sure:0};o.cm+=w;if(b[7]>=D.sure)o.sure+=w}
+ else{const V=VD.filter(v=>v.donor===s.d&&v.model===s.m).map(v=>({code:v.code,ver:v.verdict}));
+  const tot={F:0,M:0},by={};for(const b of bl){const w=b.end_cm-b.start_cm;tot[b.side]+=w;const o=by[b.code]??={cm:0,sure:0};o.cm+=w;if(b.posterior>=D.sure)o.sure+=w}
   const codes=Object.keys(D.col).filter(c=>c.length===L).sort();
   C.innerHTML=`<h2>${tx(L===2?'Painting: {whose} share of each copy by grandparent':'Painting: {whose} share of each copy by great-grandparent',{whose:esc(ofName(dn(s.d)))})} (${tx(s.m==='siblings'?'siblings model':'single donor')})</h2><table><tr>${th('code','Code')}${th('anc','Ancestor')}${th('bar','Share of the copy')}${th('share','Share',1)}${th('sure','Sure',1)}${th('agree','Assertions agree',1)}${th('conf','dissent',1)}</tr>`+
-  codes.map(c=>{const o=by[c]||{cm:0,sure:0},t=tot[c[0]]||1,a=D.anc[c],vs=V.filter(v=>v.code.startsWith(c)),ag=vs.filter(v=>v.ver==='agrees').length,cf=vs.filter(v=>v.ver==='dissents').length;
-   return `<tr${s.c&&c.startsWith(s.c)?' class="on"':''}><td><span class="chip" style="background:${col(c)}"></span><a class="code" href="${link('c',c)}" title="${tx('Hold out this ancestor')}">${c}</a></td><td>${a?`<a href="family.html#p=${encodeURIComponent(a[0])}">${who(c)}</a> <span class="meta">${esc(yrs(a))}</span>`:who(c)}</td>`+
+  codes.map(c=>{const o=by[c]||{cm:0,sure:0},t=tot[c[0]]||1,a=ANC[c],vs=V.filter(v=>v.code.startsWith(c)),ag=vs.filter(v=>v.ver==='agrees').length,cf=vs.filter(v=>v.ver==='dissents').length;
+   return `<tr${s.c&&c.startsWith(s.c)?' class="on"':''}><td><span class="chip" style="background:${col(c)}"></span><a class="code" href="${link('c',c)}" title="${tx('Hold out this ancestor')}">${c}</a></td><td>${a?`<a href="family.html#p=${encodeURIComponent(a.id)}">${who(c)}</a> <span class="meta">${esc(yrs(a))}</span>`:who(c)}</td>`+
     `<td><div class="share" title="Expected ${pct(prior)}"><i style="width:${100*o.cm/t}%;background:${col(c)}"></i><b style="left:${100*prior}%"></b></div></td>`+
     `<td class="n">${pct(o.cm/t)}</td><td class="n">${pct(o.sure/t)}</td><td class="n">${ag}</td><td class="n${cf?' bad':''}">${cf}</td></tr>`}).join('')+'</table>'+
   `<p class="legend"><span>Bar: the code's share of its copy; tick: the expected ${pct(prior)}.</span></p>`}
  const ch=document.getElementById('chroms');
  ch.onmousemove=e=>{const t=e.target;let h='';
-  if(t.dataset.i!=null&&bl){const b=bl[+t.dataset.i],a=D.anc[b[6]];
-   h=`<b><span class="code">${b[6]}</span> ${who(b[6])}</b> <span class="meta">${esc(yrs(a))}</span><br>chr ${b[0]}, ${b[2]}–${b[3]} cM (${(b[4]/1e6).toFixed(1)}–${(b[5]/1e6).toFixed(1)} Mb)<br>posterior ${b[7].toFixed(2)} (prior ${prior.toFixed(2)})`+(a?'<br><span class="meta">click: the family page on them</span>':'')}
+  if(t.dataset.i!=null&&bl){const b=bl[+t.dataset.i],a=ANC[b.code];
+   h=`<b><span class="code">${b.code}</span> ${who(b.code)}</b> <span class="meta">${esc(yrs(a))}</span><br>chr ${b.chrom}, ${b.start_cm}–${b.end_cm} cM (${(b.start/1e6).toFixed(1)}–${(b.end/1e6).toFixed(1)} Mb)<br>posterior ${b.posterior.toFixed(2)} (prior ${prior.toFixed(2)})`+(a?'<br><span class="meta">click: the family page on them</span>':'')}
   else if(t.dataset.g!=null){const g=SG.get(+t.dataset.g),m=MT[g.mi];
-   h=`<b>${esc(m[2])}</b> <span class="meta">${esc(PL[m[0]])}</span><br>chr ${esc(g.chrom)}, ${g.s.toFixed(1)}–${g.e.toFixed(1)} Mb, ${g.cM} cM<br>`+(g.par?`${SIDE[g.par]}${g.gp?', <span class="code">'+esc(g.gp)+'</span> '+who(g.gp):''}`:`no side: ${esc(g.why||'unknown')}`)+
+   h=`<b>${esc(m.name)}</b> <span class="meta">${esc(PL[m.platform])}</span><br>chr ${esc(g.chrom)}, ${g.s.toFixed(1)}–${g.e.toFixed(1)} Mb, ${g.cM} cM<br>`+(g.par?`${SIDE[g.par]}${g.gp?', <span class="code">'+esc(g.gp)+'</span> '+who(g.gp):''}`:`no side: ${esc(g.why||'unknown')}`)+
     (g.cm?`<br>painting: <span class="code">${esc(g.cm)}</span> ${who(g.cm)} (${g.cmp})`:g.iff||g.ifm?`<br>painting: ${esc(g.iff||'?')} if paternal, ${esc(g.ifm||'?')} if maternal`:'')+
     (g.v?`<br>asserted <span class="code">${esc(g.v.code)}</span>: <span class="${g.v.ver==='dissents'?'bad':''}">${g.v.ver}</span>, support without it ${g.v.sup.toFixed(2)}`:'')+'<br><span class="meta">click: select this match</span>'}
   tip.style.display=h?'block':'none';if(h){tip.innerHTML=h;tip.style.left=Math.min(e.clientX+12,innerWidth-350)+'px';tip.style.top=(e.clientY+14)+'px'}};
@@ -293,7 +295,7 @@ function render(){const tip=document.getElementById('tip');tip.style.display='no
  ch.onclick=e=>{const t=e.target;
   if(t.dataset.fold!=null)return setH({u:t.dataset.fold||null});
   if(t.dataset.foldCh!=null){const c=t.dataset.foldCh,o=new Set(unf);o.has(c)?o.delete(c):o.add(c);return setH({u:o.size===chroms.length?'all':[...o].join(',')||null})}
-  if(t.dataset.g!=null)return MT_.row(+t.dataset.m,e);const i=t.dataset.i;if(i==null||!bl)return;const a=D.anc[bl[+i][6]];if(a)location.href='family.html#p='+encodeURIComponent(a[0])};
+  if(t.dataset.g!=null)return MT_.row(+t.dataset.m,e);const i=t.dataset.i;if(i==null||!bl)return;const a=ANC[bl[+i].code];if(a)location.href='family.html#p='+encodeURIComponent(a.id)};
  // the open filter box stays as it is (the cursor in it): only its value counts follow the other filters
  if(popAt&&POP.querySelector('.opts'))drawOpts();
 }

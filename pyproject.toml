@@ -40,7 +40,8 @@ htr = ["torch", "transformers<5", "pillow"]
 # the tests use counts as unused; vulture cannot tell unittest classes apart.
 [tool.vulture]
 paths = ["."]
-exclude = [".venv/", "sg/vphase/", "tests/"]
+# page_rows.py: fields the pages' scripts read, which vulture does not see
+exclude = [".venv/", "sg/vphase/", "tests/", "sg/views/page_rows.py"]
 ignore_names = [
     # called by a framework, not by us
     "do_POST", "log_message", "with_segments", "row_factory", "MAX_IMAGE_PIXELS",
