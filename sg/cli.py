@@ -38,6 +38,7 @@ TOOLS = {
     "research_log": "sg.research_log",
     "match_view": "sg.views.match_view",
     "locus_view": "sg.views.locus_view",
+    "ancestor_view": "sg.views.ancestor_view",
     "edges": "sg.views.edges",
     "revelations": "sg.genetics.revelations",
     "traits": "sg.genetics.traits",

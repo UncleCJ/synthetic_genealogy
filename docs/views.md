@@ -161,6 +161,16 @@ copies painted by grandparent, the focus matches' segments, other matches
 on the same stretch, shared matches, linked tree persons and the research
 entry.
 
+### Ancestor page
+
+`ancestor_view.py` (ancestor_view(1)), a lineage code in focus: what the
+donors carry of that ancestor by the copy model's blocks, the matches
+placed under the code, the stretches two or more of the largest of them
+share on each donor (`stretch_groups` with the match as the line), and how
+much of the ancestor the donors can show at all. A report, not yet a lens
+focus ([design/genome-lens.md](design/genome-lens.md),
+[design/people.md](design/people.md)).
+
 ### Locus view
 
 `locus_view.py` (locus_view(1)): everyone in the family who shares DNA at

@@ -107,7 +107,7 @@ What exists: [views.md](views.md); the designs:
 7. One rule parser (Python, its JS twin, `sg store_query select`) and
    steps and loose ends as rebuilt tables.
 8. The genome lens's ancestor focus as templates, with a link from the family
-   page; then match and locus focus — the grouping and the match report's table built, the lens not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
+   page; then match and locus focus — the ancestor's own report, the grouping and the match report's table built, the lens not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md), [design/people.md](design/people.md)).
 
 Also for this waypoint:
 

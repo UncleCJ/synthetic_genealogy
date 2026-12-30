@@ -116,17 +116,28 @@ is wider than the best single donor's — and it saturates: the third donor
 adds something, the fourth adds almost nothing to the extent, whatever it
 adds to confidence.
 
-There is a ceiling, and it belongs on the page. A donor carries about a
-quarter of any one grandparent's genome, and different quarters, so k
-donors can jointly show at most 1 − 0.75^k of that grandparent: a quarter
-for one donor, and not much over two thirds for four. A cluster whose
-union approaches that ceiling is not one ancestor's line at all — it is
-the whole side, and the handful in this family's data that do it are
-large clusters on one grandparent, which is what a side looks like when
-clustering gathers it in one block. So the index should carry the union
-*against the ceiling for its donor count*, not the raw cM: a line shows a
-small fraction of what its donors could show, a side shows nearly all of
-it, and the two should not be read the same way.
+There is a ceiling, and it belongs on the page. **Count positions, not
+shares of DNA** — the mistake this design made at first, caught when the
+ancestor page was built on the copy model's own blocks. A grandparent
+gives a grandchild about a quarter of their DNA, but covers about half
+their *positions*, because at each of those places the other copy comes
+from the other side; the blocks bear it out, a donor's four grandparent
+codes summing to about two genomes. So a grandchild can show about half of
+one grandparent, a child all of a parent, a great-grandchild a quarter,
+and k donors between them one minus the product of what each cannot show
+— for three grandchildren, seven eighths rather than the four sevenths an
+earlier reading of this section claimed.
+
+A cluster whose union approaches that ceiling is not one ancestor's line
+at all — it is the whole side, and the handful in this family's data that
+come nearest are large clusters on one grandparent, which is what a side
+looks like when clustering gathers it in one block. The correction moves
+those clusters from the ceiling to about two thirds of it, and leaves the
+reading intact: they still stand an order of magnitude above the ordinary
+cluster, and the same three are the ones a half-the-ceiling flag catches.
+So the index should carry the union *against the ceiling for its donors*,
+not the raw cM: a line shows a small fraction of what its donors could
+show, a side most of it, and the two should not be read the same way.
 
 The union is positional, not by copy: a grandparent has two copies at
 every place, and which one a cluster sits on is `grandparent_copies`'

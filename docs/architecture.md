@@ -315,9 +315,9 @@ Pages made of lenses on one focus; what each page shows is in
 - `match_view.py`: the match report, a chromosome browser and research
   report in one file (match_view(1)).
 - `locus_view.py`: everyone sharing DNA at one locus (locus_view(1)).
+- `ancestor_view.py`: one ancestor's page -- what the donors carry, who is placed there, the stretches those matches share (ancestor_view(1)).
 - `homeview.py`: the home page (`index.html`): search, and the views.
-- `places_rules.py`: the place-recognition rules as a page
-  (`places_rules.html`); `sg places_rules trace` for troubleshooting.
+- `places_rules.py`: the place-recognition rules as a page (`places_rules.html`); `sg places_rules trace` troubleshoots.
 - `review.py`: review queues and the judgements kept on them (serve(1),
   `/review/`).
 - `viewkit.py`: what every page shares: nav row, data embedding,

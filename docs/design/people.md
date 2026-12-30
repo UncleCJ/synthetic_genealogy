@@ -90,8 +90,22 @@ unknown (a cluster's outline, a match nobody has placed). Then:
   are addressed by key per platform. One kind needs one address, which is
   a store change, not a view change.
 
-The smallest thing that would decide it: give one ancestor a page that
-lists the matches placed to them and the stretches those matches cover,
-and see whether it reads as a better genome page or as a worse family
-page. That is a page over the existing data — no merge, no store change —
-and it is the honest test of whether people are the right unit.
+The smallest thing that would decide it was to give one ancestor a page
+listing the matches placed to them and the stretches those matches cover,
+and see whether it read as a better genome page or a worse family page.
+That page is built (ancestor_view(1)), over the existing data, with no
+merge and no store change.
+
+What it showed, for whoever picks this up: an ancestor holds a page
+together. The sections a donor's page cannot have — what the donors carry
+*of them*, who is placed under their code, where those matches sit on
+*their* genome — are the ones that make it worth reading, and each is a
+fact the existing data already held but no page stated. Two things the
+building taught, both about the unit rather than the layout. An ancestor's
+page needs a cut: every match placed under a grandparent is thousands of
+people, so the page must say which few it is grouping, where a donor's
+page can simply list what there is. And distance from the ancestor is part
+of the model, not a detail: the mother shows all of her own father, her
+children about half of him, and a page that treats its donors alike gets
+the arithmetic wrong. A merged kind would have to carry that distance,
+which is what the lineage code already is.
