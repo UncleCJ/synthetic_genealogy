@@ -1,6 +1,10 @@
 # Stretch groups
 
-A design on paper for saying who shares what, where: the matches and
+The model below is built as `stretch_groups.py` (spots, stretches,
+membership weights, abutments; `tests/test_stretch_groups.py` checks it
+against the simulator's truth). What is not built is everything after it:
+the density knowledge, the verdict scoring, the follow-up runs and the
+pages. A design for saying who shares what, where: the matches and
 donors on one stretch of one copy, as a group with weights rather than a
 partition. Linked from its roadmap item (waypoint 2). What the pages show
 today is in [views.md](../views.md); the machinery it reuses is in
@@ -65,12 +69,27 @@ per chromosome:
    than the ancestral segment's.
 2. **Stretches** between consecutive spots.
 3. **Membership with a weight.** A match belongs to a stretch by how its
-   segment meets it: both ends at the stretch's spots is the strong case
-   (the same ancestral segment, broken in the same two places); one end
-   at a spot and the other inside is next; covering the stretch and
-   running past both spots is weak — it says the match is there, not that
-   it belongs to this group. Length and the donor's pile-up flag damp the
-   weight; a segment in a flagged bin earns little.
+   segment meets it, in two cases: an end of the segment is one of the
+   ends a bounding spot is made of (*at a spot* — it was broken where the
+   stretch was), or neither end is (*loose* — it runs past the spots, or
+   stops between them where nothing was called). Loose says the match is
+   there, not that it belongs to this group. The share of the stretch
+   covered damps the weight, and the donor's pile-up flag should too once
+   the density knowledge below exists.
+
+   This was four cases when the design was written — both ends at spots,
+   one end, neither end but inside, running past both — and the simulator
+   would not separate them. Within *loose*, stopping between the spots and
+   running past them come out alike; *both ends at spots* against *one
+   end* is barely ever seen, because consecutive spots are rarely one
+   segment's two ends. So the count of ends at spots is kept beside the
+   kind as a fact a view may show, and the weight rests on two cases.
+   Two further cautions for whoever builds the view. The *at a spot*
+   advantage holds pooled over simulator runs and reverses on about one
+   run in five, on few pairs; it is thin, not established. And a segment
+   running past a spot *vetoes* that spot (step 1), so it rarely survives
+   to be a loose member of the stretches either side — the weak case the
+   design worried about mostly removes the stretch boundary instead.
 4. **Soft.** A match sits in several stretches with different weights.
    There is no partition, no cluster number, no cut-off to tune first.
 5. **Apart as well as together.** Two matches that abut — one ending

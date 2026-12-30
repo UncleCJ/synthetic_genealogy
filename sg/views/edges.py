@@ -30,16 +30,13 @@ from sg.common import config
 from sg.common import identity
 from sg.common import intervals as iv
 from sg.common import outputs
+from sg.genetics import grandparent_copies as gc
 
 TOL_CM = 0.75          # ends this close (cM) form one cluster
 NEAR_CM = 1.5          # a crossover or model change this close explains a cluster
 MIN_CM = 10.0          # segments shorter than this are left out (false ones end at random)
 MIN_POST = 0.6         # model changes between codes less sure than this are not shown
 BACKGROUND_CM = 10.0   # an end cluster is compared with the ends within this distance
-# A crossover on a shared copy makes segments both end and start there; a
-# cluster of ends running one way only (all starts or all ends) is a
-# coverage edge: chip SNPs run out (centromere gap, chromosome tip).
-ONE_WAY = 0.15         # the smaller direction under this share of a cluster -> one-way
 
 
 def _range(spec):
@@ -153,7 +150,7 @@ class Edges:
                       - len(c))
             enrich = (len(c) / width) / max(around / (2 * BACKGROUND_CM), 1 / (2 * BACKGROUND_CM))
             ns, ne = side_of_end.get("s", 0), side_of_end.get("e", 0)
-            one_way = min(ns, ne) < ONE_WAY * (ns + ne)
+            one_way = bool(gc.one_way(ns, ne))
             res.append(dict(kind="E", bp=bp, lo=min(r.at for r in c), hi=max(r.at for r in c),
                             n_matches=len(matches), donors=len({r.subject for r in c}), enrich=enrich,
                             one_way=one_way,

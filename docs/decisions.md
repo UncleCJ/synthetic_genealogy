@@ -12,6 +12,18 @@ A reversed decision gets a new entry, and the old one "superseded by …".
   documented relatives and tree links, weighted votes judged leave-one-out;
   DNA Painter paintings are a held-out check unless `[phasing] anchors`
   lists them. Why: a check must not also be an input.
+- **A stretch group carries abutment as well as membership** (2026-12-30).
+  Who shares a stretch is a weight per member, with no partition and no
+  cut-off; who abuts at its spots is kept beside it, because a weight has
+  a magnitude and no sign and would lose "these two are on different
+  ancestors here". Why: abutment is the signal `edges` is built on and
+  `EDGE_FLIP` already puts odds on, and on the simulator it is right far
+  more often than membership is. Membership itself has two cases, an end
+  at a spot or not: the design's four were not separable against the
+  simulator's truth, and the count of ends at spots is kept as a fact
+  beside the weight rather than as a second weight. The one-way reading of an end cluster
+  moved to `grandparent_copies` with the rest of the end reasoning, so the
+  `edges` view and the groups ask one question once.
 - **Placement** (2026-11-10). A segment's grandparent comes from the
   donor's copy model (placed when at least 0.9 sure), the painting kept
   beside it as the check; the side from the mother's list, else from which

@@ -107,8 +107,8 @@ What exists: [views.md](views.md); the designs:
 7. One rule parser (Python, its JS twin, `sg store_query select`) and
    steps and loose ends as rebuilt tables.
 8. The genome lens's ancestor focus as templates, with a link from the
-   family page; then match and locus focus, whose content is who shares
-   one stretch ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
+   family page; then match and locus focus, who shares one stretch -- the
+   grouping built, the view not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
 
 Also for this waypoint:
 

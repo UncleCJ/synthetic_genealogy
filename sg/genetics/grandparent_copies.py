@@ -7,7 +7,7 @@ P (from G's father) and M (from G's mother); G's other descendants' segment
 ends and relatives through her mother separate them.
 
   edges()     G's crossovers, from where independent lines' segments end;
-  stretches() the copy between edges, with a parity that flips at each;
+  posterior() the copy between edges, as a chain whose state flips there;
   name()      which parity is M, from claims through G's mother only;
   shares()    for each group of held-out relatives, how much of their
               segment length lands on P, on M, or on unnamed stretches.
@@ -45,17 +45,18 @@ def edges(segs, sib_xo=None, bounds=None, min_lines=2, tol=TOL_CM, near=NEAR_CM,
     own extent). spans: segments of anyone on G's copy (chrom, start_cm,
     end_cm); one running more than 2 * tol past a spot on both sides shows
     the copy is unbroken there, which vetoes an edge. Returns chrom, cm,
-    lines (count), ends."""
+    lines (count), ends, and how those ends run: starts, stops (see
+    one_way)."""
     out = []
     for c, g in segs.groupby("chrom"):
         lo, hi = (bounds or {}).get(c, (g.start_cm.min(), g.end_cm.max()))
         pts = []
         for line, h in g.groupby("line"):
             # one point per line per spot: siblings sharing one end are one end
-            e = np.sort(np.r_[h.start_cm.to_numpy(), h.end_cm.to_numpy()])
-            e = e[(e > lo + TIP_CM) & (e < hi - TIP_CM)]
-            keep = [x for i, x in enumerate(e) if i == 0 or x - e[i - 1] > tol]
-            pts += [(x, line) for x in keep]
+            e = sorted([(x, "s") for x in h.start_cm] + [(x, "e") for x in h.end_cm])
+            e = [p for p in e if lo + TIP_CM < p[0] < hi - TIP_CM]
+            keep = [p for i, p in enumerate(e) if i == 0 or p[0] - e[i - 1][0] > tol]
+            pts += [(x, line, way) for x, way in keep]
         pts.sort()
         xo = (np.sort(sib_xo[sib_xo.chrom == c].cm.to_numpy())
               if sib_xo is not None and len(sib_xo) else np.array([]))
@@ -68,10 +69,24 @@ def edges(segs, sib_xo=None, bounds=None, min_lines=2, tol=TOL_CM, near=NEAR_CM,
                 spanned = sp is not None and ((sp.start_cm < at - 2 * tol) & (sp.end_cm > at + 2 * tol)).any()
                 if (len(lines) >= min_lines and not spanned
                         and not (len(xo) and np.min(np.abs(xo - at)) <= near)):
-                    out.append(dict(chrom=c, cm=at, lines=len(lines), ends=len(cur)))
+                    out.append(dict(chrom=c, cm=at, lines=len(lines), ends=len(cur),
+                                    starts=sum(q[2] == "s" for q in cur),
+                                    stops=sum(q[2] == "e" for q in cur)))
                 cur = []
             cur.append(p)
-    return pd.DataFrame(out, columns=["chrom", "cm", "lines", "ends"])
+    return pd.DataFrame(out, columns=["chrom", "cm", "lines", "ends", "starts", "stops"])
+
+
+# A crossover on a shared copy makes segments both stop and start there; a
+# cluster of ends running one way only is a coverage edge, where the chip's
+# SNPs run out (centromere gap, chromosome tip), not a crossover.
+ONE_WAY = 0.15       # the smaller direction under this share of a cluster -> one-way
+
+
+def one_way(starts, stops, frac=ONE_WAY):
+    """Does this end cluster run one way only? Arrays in, array out."""
+    starts, stops = np.asarray(starts, float), np.asarray(stops, float)
+    return np.minimum(starts, stops) < frac * (starts + stops)
 
 
 STEP_CM = 0.5

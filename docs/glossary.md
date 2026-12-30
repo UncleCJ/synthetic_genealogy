@@ -98,6 +98,17 @@ Every term in full, with the code that holds it and when it was settled.
   a stretch that came down one path between crossovers.
 - **End and breakpoint:** an end is where an observed segment starts or
   stops; a breakpoint is the inferred position of a crossover.
+- **Spot:** a place where ends of different lines cluster within
+  tolerance, read as one break; a segment running past it vetoes it, and a
+  cluster running one way only (all starts, or all stops) is where the
+  chip's SNPs run out, not a crossover (`grandparent_copies.edges`).
+- **Stretch group:** the matches and donors whose segments cover one
+  stretch of one copy, each with a weight, and the pairs that abut at its
+  spots, which say the two are *not* on one ancestor's segment there
+  (`stretch_groups.py`, [design](design/stretch-groups.md)). Not a
+  **cluster**, which in this project is always an in-common-with cluster,
+  and not a triangulation group: we see each match against a donor, not
+  the matches against each other.
 - **Inheritance vector:** for n siblings, which grandparental copy each
   carries relative to sibling 1, giving 4^(n−1) states (16 for three). A
   Lander–Green HMM decodes it along each chromosome with Viterbi.
