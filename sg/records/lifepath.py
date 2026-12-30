@@ -233,14 +233,18 @@ def labels(pid, paths, roles, life):
     a spouse never, children only when the mover is 55 or more),
     near (a relative in that parish, none on the farm), together (a relative
     taking the same step within a year), following (a relative who went
-    there before and was still there, the year they came). life: {person:
+    there before and was still there, the year they came). Within a kind the
+    closest relation comes first, then the elder, then by id. life: {person:
     (born, died)}."""
     path = paths.get(pid) or []
     born, _ = life.get(pid, (None, None))
     rel = roles.get(pid, {})
     stays = {r: stays_of(paths.get(r) or [], life.get(r, (None, None))[1]) for r in rel if paths.get(r)}
     rsteps = {r: steps(paths[r]) for r in stays}
-    order = lambda r: CLOSE.index(rel[r])
+
+    def order(r):
+        b = life.get(r, (None, None))[0]
+        return CLOSE.index(rel[r]), b is None, b or 0, r
     out = []
     seen = [path[0]] if path else []
     for a, b, km_, approx in steps(path):

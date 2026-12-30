@@ -93,6 +93,20 @@ class TestStepLabels(unittest.TestCase):
 
 
 class TestSettledPath(unittest.TestCase):
+    def test_labels_of_equal_standing_elder_first(self):
+        """Six brothers and sisters in the parish: the two eldest are named,
+        whatever order the set gives them; no birth year goes last."""
+        born = {"S1": None, "S2": 1815, "S3": 1811, "S4": 1813, "S5": 1811, "S6": 1817}
+        roles = lp.kin_roles({"f": ("F", "M")}, {"f": ["X", *born]})
+        paths = {s: [pt("residence", 1830, f"B-by/{s}", 58.0 + i / 10, 14.0, parish="B-by")] for i, s in enumerate(born)}
+        paths["X"] = [pt("birth", 1820, "A-by/Gården", 57.0, 14.0), pt("residence", 1831, "B-by/Torpet", 59.0, 14.0, parish="B-by")]
+        life = {"X": (1820, None), **{s: (b, 1890) for s, b in born.items()}}
+        near = lambda: [r for *_, lab in lp.labels("X", paths, roles, life) for _, r, _ in lab]
+        self.assertEqual(near(), ["S3", "S5"])
+        for s in ("S2", "S3", "S4", "S5"):
+            del paths[s]
+        self.assertEqual(near(), ["S6", "S1"])
+
     def test_citation_stands_back_for_dated_point(self):
         # three household citations sharing one volume's span (1876-1880),
         # two of them told more precisely by residence entries
