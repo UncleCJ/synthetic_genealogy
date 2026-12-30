@@ -153,6 +153,24 @@ The flag to use is size, closeness and the union against the ceiling.
 side and mostly on one grandparent, and a purity column would pass them.
 That is the case for reading the union against the ceiling instead.
 
+Cutting the close matches out does not undo it. Tried both ways — leaving
+them out of the cluster as it stands, and re-clustering the
+in-common-with graph without them, with the same clustering run on the
+whole graph as a control, which reproduces the block and so is fair to
+compare against. Either way the side shrinks rather than splits: the
+widest community falls to about two thirds of its ceiling with close
+matches gone and a third with ordinary ones gone too, while the number of
+communities barely moves. The close kin were carrying the coverage, not
+holding the block together, which agrees with no single member mattering
+much when dropped.
+
+That is an argument for this design rather than against it. When the
+shared-match side cannot split a block, the segment side still can:
+members of one block sitting on different stretches are on different
+lines, and that is what a footprint shows and a cluster list cannot. The
+page should therefore offer the footprint *within* a flagged side, not
+refuse to draw it.
+
 ## What it would show
 
 - **A cluster index**, per run: the clusters, their size, how many members
