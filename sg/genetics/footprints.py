@@ -2,12 +2,13 @@
 clusters by it (docs/design/cluster-footprint.md).
 
     placed()      the placed segments worth grouping, optionally one code's;
-    footprint()   the stretches two or more of them share, per donor.
+    footprint()   the stretches two or more of them share, per donor;
+    index()       one row per cluster: size, placed, lean, deepest stretch.
 
 Placement asks which ancestor a segment came down from. This asks the other
-way round: given a set of matches -- those placed under one lineage code, and
-an in-common-with cluster when the index is built on this -- which stretches
-of each donor's genome do they occupy, and how many of them are on each. Nothing is inverted
+way round: given a set of matches -- an in-common-with cluster, or those
+placed under one lineage code -- which stretches of each donor's genome do
+they occupy, and how many of them are on each. Nothing is inverted
 computationally: `stretch_groups` is run with the match as the line instead
 of the donor.
 
@@ -17,8 +18,8 @@ shared-match side says they share somewhere, the segment side says they are
 here, and neither says they share *here*. Reading a stretch as a group of
 people on one line would be inventing the conclusion the evidence is for.
 
-Supporting code: no output file and no assertions. The page is
-ancestor_view(1).
+Supporting code: no output file and no assertions. The pages are
+ancestor_view(1) and views.md.
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ from sg.genetics import stretch_groups as st
 
 MIN_STRETCH_CM = 1.0    # shorter than this is vendor end noise, not a stretch worth a row
 MIN_SEG_CM = 7.0        # the floor placement itself uses
+MIN_MEMBERS = 2         # a cluster needs two placed members before there is a stretch to share
 MAX_SET = 30            # matches a footprint is grouped over, the largest by cM
 AUTOSOMES = tuple(str(c) for c in range(1, 23))
 
@@ -113,3 +115,112 @@ def footprint(s: pd.DataFrame, gm, keep_one_way: bool = True) -> pd.DataFrame:
     out = pd.DataFrame(rows, columns=["subject", "chrom", "start_cm", "end_cm", "cM", "depth",
                                       "members"])
     return out.sort_values(["subject", "cM"], ascending=[True, False])
+
+
+def membership(nodes: pd.DataFrame) -> pd.DataFrame:
+    """The clustered matches, one row each: subject, platform, cluster,
+    match_key, match.
+
+    A cluster is per run and per donor: Genetic Affairs cuts the graph
+    afresh each time, so "cluster 7" of one donor's run is not the cluster 7
+    of another's, and the two are never pooled here. Matches the run left
+    unclustered carry no cluster and are dropped.
+    """
+    cols = ["subject", "platform", "cluster", "match_key", "match"]
+    if nodes is None or not len(nodes) or "cluster" not in nodes:
+        return pd.DataFrame(columns=cols)
+    n = nodes.assign(cluster=nodes.cluster.astype(str).str.strip())
+    return n[n.cluster.ne("") & n.cluster.ne("nan")][cols].drop_duplicates()
+
+
+def unsaturated(nodes: pd.DataFrame, edges: pd.DataFrame, dense: float = 0.4):
+    """(the nodes of the runs worth clustering, the runs refused as too dense).
+
+    Above about half -- `icw_io.saturation`, and the same threshold the ICW
+    report reads at -- an average match shares with much of the list, the
+    clusters come out one block, and a footprint built from them is noise.
+    Refused rather than drawn: an endogamous line is not a failure to show
+    as a faint one.
+    """
+    from sg.readers import icw_io
+    if nodes is None or not len(nodes):
+        return pd.DataFrame(columns=["subject", "platform", "cluster", "match_key", "match"]), []
+    keep, refused = [], []
+    for (subject, platform), n in nodes.groupby(["subject", "platform"]):
+        e = edges[(edges.subject == subject) & (edges.platform == platform)] \
+            if edges is not None and len(edges) else pd.DataFrame(columns=["source", "a_key", "b_key"])
+        share = icw_io.saturation(n, e)
+        if share is not None and share >= dense:
+            refused.append((subject, platform, share))
+        else:
+            keep.append(n)
+    return (pd.concat(keep, ignore_index=True) if keep else nodes.iloc[:0]), refused
+
+
+def _lean(s: pd.DataFrame) -> tuple[str, float]:
+    """(the lineage code these segments carry most of, its share of their cM).
+
+    What the cluster's placed DNA leans to, not a placement of the cluster:
+    a cluster is a putative ancestor we have no name for, and the lean is
+    the nearest thing the segments say about which one.
+    """
+    if not len(s) or "grandparent" not in s:
+        return "", 0.0
+    by = s.assign(code=s.grandparent.astype(str).str.strip())
+    by = by[by.code.ne("") & by.code.ne("nan")].groupby("code").cM.sum()
+    if not len(by) or by.sum() <= 0:
+        return "", 0.0
+    return str(by.idxmax()), float(by.max() / by.sum())
+
+
+def index(nodes: pd.DataFrame, segs: pd.DataFrame, gm, code: str | None = None,
+          top: int = MAX_SET, min_members: int = MIN_MEMBERS) -> pd.DataFrame:
+    """One row per cluster: where to start browsing.
+
+    Columns: subject, platform, cluster, members (the run's size), placed
+    (how many of them have a segment here), cM (their placed cM here),
+    donors, lean (the code the members' placed DNA leans to, read over all of
+    it), share (how much of their placed cM is here), deepest and depth (the
+    longest stretch two or more of them share, and how many are on it).
+
+    With `code`, the row is about that lineage code: the stretches are the
+    ones its members share there and nowhere else, which answers which copy
+    the grouping runs on -- the caller's business, not `stretch_groups`'.
+    `share` then separates a cluster of this ancestor's line from one merely
+    passing through, which is what the column is for; without a code every
+    member's cM is here, so it is 1.
+
+    Clusters with fewer than `min_members` placed members are left out: no
+    stretch can be shared, so there is nothing to browse. A saturated run
+    should be refused before it gets here (`icw_io.saturation`) -- above
+    about half, everyone shares with everyone and the clusters say nothing.
+    """
+    cols = ["subject", "platform", "cluster", "members", "placed", "cM", "donors",
+            "lean", "share", "deepest", "depth"]
+    mem = membership(nodes)
+    everything = placed(segs)
+    if not len(mem) or not len(everything) or "match_key" not in everything:
+        return pd.DataFrame(columns=cols)
+    everything = everything[everything.match_key.isin(set(mem.match_key))]
+    rows = []
+    for (subject, platform, cluster), m in mem.groupby(["subject", "platform", "cluster"]):
+        theirs = everything[everything.match_key.isin(set(m.match_key))]
+        if "platform" in theirs:    # a key is only the same match on the same vendor's list
+            theirs = theirs[theirs.platform.astype(str) == str(platform)]
+        # The lean is read over everything the members have placed, wherever it
+        # sits: how much of their DNA is this ancestor's is the question, and
+        # asking it of the segments already filtered to the code would answer
+        # itself. The rest of the row is this ancestor's segments alone.
+        lean, _ = _lean(theirs)
+        mine = theirs[theirs.grandparent.astype(str) == str(code)] if code is not None else theirs
+        if mine.match_key.nunique() < min_members:
+            continue
+        share = float(mine.cM.sum() / theirs.cM.sum()) if theirs.cM.sum() else 0.0
+        fp = footprint(top_matches(mine if code is not None else placed(mine, lean), top), gm)
+        rows.append(dict(subject=subject, platform=platform, cluster=cluster, members=len(m),
+                         placed=int(mine.match_key.nunique()), cM=round(float(mine.cM.sum()), 1),
+                         donors=int(mine.subject.nunique()), lean=lean, share=round(share, 2),
+                         deepest=float(fp.cM.max()) if len(fp) else 0.0,
+                         depth=int(fp.depth.max()) if len(fp) else 0))
+    out = pd.DataFrame(rows, columns=cols)
+    return out.sort_values(["cM", "placed"], ascending=False) if len(out) else out

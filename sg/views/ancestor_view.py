@@ -31,6 +31,7 @@ from sg.views.match_view import GRCH37, md_to_html
 
 MAX_MEMBERS = 6         # members named on a stretch, counted above it
 MAX_ROWS = 12           # stretches listed per donor, the longest first
+MAX_CLUSTERS = 15       # clusters listed, the most placed cM here first
 MAX_SET = foot.MAX_SET    # matches the footprint is grouped over, the largest by cM under the code
 CODES = ("FF", "FM", "MF", "MM")
 AUTOSOMES = foot.AUTOSOMES
@@ -173,9 +174,43 @@ def _table(head: list, rows: list) -> str:
     return "\n".join(out) + "\n"
 
 
+def _clusters(cl, name) -> str:
+    """The cluster index, cut to this ancestor: a table and what it is not."""
+    if cl is None:
+        return ("_no shared-match runs are configured, so there are no clusters to read "
+                "([[icw]] in family.toml)._\n")
+    index, refused = cl
+    out = []
+    if len(index):
+        out.append(
+            "The in-common-with clusters with two or more members placed under this code, by the "
+            "cM they have here. A cluster is one run's cut of one donor's match list, so the same "
+            "people may appear under another donor's numbering. **Share** is how much of the "
+            "members' placed cM this code holds: a cluster leaning elsewhere is passing through, "
+            "not a line of this ancestor's. **Deepest** is the longest stretch two or more of "
+            "them share here, and **depth** how many are on it.\n\n")
+        out.append(_table(["donor's run", "cluster", "members", "placed here", "cM", "share",
+                           "deepest", "depth"],
+                          [[f"{name(x.subject)}, {x.platform}", x.cluster, x.members, x.placed,
+                            f"{x.cM:.0f}", f"{x.share:.0%}", f"{x.deepest:.1f}", x.depth]
+                           for x in index.head(MAX_CLUSTERS).itertuples()]))
+        if len(index) > MAX_CLUSTERS:
+            out.append(f"\n_{len(index) - MAX_CLUSTERS} further clusters, smaller._\n")
+        out.append("\nA stretch's members match the donor there, not each other: the clusters say "
+                   "they share somewhere, the segments say they are here, and neither says they "
+                   "share *here*. The cluster is a putative ancestor with no name yet, and which "
+                   "ancestor it is stays a question for the evidence.\n")
+    else:
+        out.append("_no cluster has two members placed under this code._\n")
+    for subject, platform, share in refused:
+        out.append(f"\n_{name(subject)}'s {platform} run is left out: an average match there "
+                   f"shares with {share:.0%} of the others, so its clusters come out one block "
+                   f"and a footprint built from them would be noise._\n")
+    return "".join(out)
+
 
 def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
-              fp: pd.DataFrame, r: dict, name=str, short=str, top: int = 0) -> str:
+              fp: pd.DataFrame, r: dict, name=str, short=str, top: int = 0, cl=None) -> str:
     """The report, as Markdown."""
     title = f"{who.name} ({code})" if who is not None and getattr(who, "name", "") else code
     years = ""
@@ -211,6 +246,9 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
         if len(g) > MAX_ROWS:
             out.append(f"\n_{len(g) - MAX_ROWS} shorter stretches not listed._\n")
 
+    out.append("\n## The clusters that land here\n")
+    out.append(_clusters(cl, name))
+
     out.append("\n## How much of them we see\n")
     if r["donors"]:
         out.append(
@@ -229,6 +267,25 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
                "copy model's question, not this page's.\n")
     return "".join(out)
 
+
+def clusters(cfg, segs: pd.DataFrame, gm, code: str, top: int = MAX_SET):
+    """(the cluster index cut to this ancestor, the runs refused as saturated),
+    or None where the family has no shared-match runs configured.
+
+    The index is `footprints.index` with the code as the filter, so a cluster
+    is read on this ancestor's copy alone: the stretches are the ones its
+    members share here, not wherever else they sit.
+    """
+    from sg.readers import icw_io
+    try:
+        nodes, edges = icw_io.load(cfg)
+    except (FileNotFoundError, KeyError, ValueError) as e:      # runs are not required
+        print("no shared-match runs:", e)
+        return None
+    if not len(nodes):
+        return None
+    keep, refused = foot.unsaturated(nodes, edges)
+    return foot.index(keep, segs, gm, code=code, top=top), refused
 
 
 def build(cfg, code: str, top: int = MAX_SET):
@@ -255,12 +312,14 @@ def build(cfg, code: str, top: int = MAX_SET):
         print("no tree:", e)
     s = here(segs, code)
     fp = footprint(top_matches(s, top), gm)
+    cl = clusters(cfg, segs, gm, code, top)
     md = render_md(code, who, carried(blocks, code), matches_here(s), fp,
                    reach(s, gm, genome_cm(gm), carried_union(blocks, code), share),
                    name=lambda d: config.display_name(cfg, d), short=lambda m: str(m).split()[0],
-                   top=min(top, s.match.nunique()))
+                   top=min(top, s.match.nunique()), cl=cl)
     return md, dict(matches=s.match.nunique(), segments=len(s), stretches=len(fp),
-                    donors=s.subject.nunique(), top=min(top, s.match.nunique()))
+                    donors=s.subject.nunique(), top=min(top, s.match.nunique()),
+                    clusters=0 if cl is None else len(cl[0]))
 
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">

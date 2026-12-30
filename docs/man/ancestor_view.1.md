@@ -52,6 +52,23 @@ carrying everybody. On this family's data such spots recur across donors
 no more often than two-way ones, so they do not look like an artefact of
 the chip.
 
+**The clusters that land here** — the in-common-with clusters with two or
+more members placed under the code, by the cM they hold here: the run they
+come from, the cluster's size, how many of its members are placed here,
+the share of those members' placed cM this code holds, and the deepest
+stretch two or more of them share. A cluster is one run's cut of one
+donor's match list, so the same people appear under another donor's
+numbering as a different cluster, and the two are never pooled. A run
+where an average match shares with 40% or more of the others is left out
+with a line saying so: its clusters come out one block
+(`icw_io.saturation`), and a footprint built from them would be noise.
+
+The share is what makes the row readable. A cluster leaning elsewhere is
+passing through this ancestor's segments, not a line of theirs. What a
+stretch's members are is the matches holding that part of the donor —
+they match the donor there, not each other, and neither side says they
+share *there*.
+
 **How much of them we see** — the union of those matches' segments by
 position, what the copy model paints as the ancestor's, and what the
 donors could show at all. A grandchild carries about half an ancestor's
@@ -80,7 +97,8 @@ name. Default `ancestor_CODE.md` in the data folder.
 
 ## FILES
 
-Reads `placed_segments.csv`, `copy_model_blocks.csv` and the store (for
+Reads `placed_segments.csv`, `copy_model_blocks.csv`, the `[[icw]]` runs
+in `family.toml` (for the clusters) and the store (for
 the ancestor's name and each donor's own code). Writes
 `ancestor_CODE.md` and `ancestor_CODE.html` in the data folder.
 

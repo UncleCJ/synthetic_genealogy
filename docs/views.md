@@ -167,7 +167,8 @@ entry.
 donors carry of that ancestor by the copy model's blocks, the matches
 placed under the code, the stretches two or more of the largest of them
 share on each donor (`stretch_groups` with the match as the line), and how
-much of the ancestor the donors can show at all. A report, not yet a lens
+much of the ancestor the donors can show at all, and the in-common-with
+clusters that land under the code. A report, not yet a lens
 focus ([design/genome-lens.md](design/genome-lens.md),
 [design/people.md](design/people.md)).
 

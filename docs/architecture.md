@@ -135,34 +135,34 @@ the code is meant to be read, and trusted only where a check says so.
 - `phasing_labels.py`: the project's run of `sg/vphase`: kits, map,
   shared-segment evidence and anchors in, phasing tables out.
 - `match_placement.py`: places children's and the mother's match segments:
-  the side (mother's list, containment, phased siblings, relatives at a
-  known path, matches the tree places), then the grandparent from the copy
-  model or the painting (`[placement] method`; [rules](genetics.md#placement)).
-- `revelations.py`: the placement over every export; the tables and report.
-- `sibling_consistency.py`: segments siblings share sit on one copy (short
-  blocks corrected).
-- `icw_phasing.py`: shared-match votes against the placement; couples by side.
-- `match_graph.py`: one merged shared-match graph from several runs, with
-  support as reported / observable.
+  the side (mother's list, containment, phased siblings, relatives at a known
+  path, matches the tree places), then the grandparent from the copy model or
+  the painting (`[placement] method`; [rules](genetics.md#placement)).
+- `revelations.py`: the placement over every export; tables and report.
+- `sibling_consistency.py`: segments siblings share sit on one copy.
+- `icw_phasing.py`: shared-match votes against the placement, couples by side.
+- `match_graph.py`: one merged shared-match graph from several runs, support
+  as reported / observable.
 - `copy_model.py`: per donor (or phased sibling set), a belief along each
   copy about which ancestor it came from, to great-grandparent depth, from
   lineage assertions; leave-one-out verdicts; placement through it (`place`),
-  against the painting in `copy_model_placement.md` ([genetics.md](genetics.md#the-copy-model)).
+  against `copy_model_placement.md` ([genetics.md](genetics.md#the-copy-model)).
 - `deep_labels.py`: the copy model's great-grandparent labels read back from
-  its stored tables, by band, with the assertions naming each; `--chrom` one
-  chromosome, `--png` a deep painting, `--confirm` joins to confirm by hand.
+  its stored tables, by band, the assertions naming each; `--chrom` one chromosome,
+  `--png` a deep painting, `--confirm` joins to confirm by hand.
 - `grandparent_copies.py`: recursive deduction for one grandparent: her two
   copies split along the siblings' copy from her, the copy and sister tests
   (`--real <code> [--use-p] [--joint]`), `--others` (whom to ask next), and
   the end reasoning `stretch_groups` reuses: spots, their one-way reading and
-  `EDGE_FLIP` ([genetics.md](genetics.md#recursive-deduction)). Checked on
-  the simulator; real data too thin so far.
-- `stretch_groups.py`: who shares one stretch of one copy: spots, the
-  stretches between them, membership with a weight, and the abutting pairs
-  that say two lines are apart ([design](design/stretch-groups.md)). No view yet.
-- `traits.py`: trait painting: at the SNPs in `traits.tsv`, the allele on
-  each grandparent's copy, from the raw kits and the phasing's grandparent
-  segments (traits(1)). Depends on `sg/vphase`, kept outside it.
+  `EDGE_FLIP` ([genetics.md](genetics.md#recursive-deduction)). Simulator only.
+- `stretch_groups.py`: who shares one stretch of one copy: spots, the stretches
+  between them, membership with a weight, the abutting pairs that say two lines
+  are apart ([design](design/stretch-groups.md)).
+- `footprints.py`: that grouping with the match as the line: the stretches a set
+  of matches share per donor, and `index`, a row per cluster, saturated runs refused ([design](design/cluster-footprint.md)).
+- `traits.py`: trait painting: at the SNPs in `traits.tsv`, the allele on each
+  grandparent's copy, from the raw kits and the phasing's grandparent segments
+  (traits(1)). Depends on `sg/vphase`, kept outside it.
 - `prospects.py`: close matches the tree doesn't explain yet.
 - `relationship_check.py`: expected versus observed cM for confirmed
   relatives, and the band a name join is weighed against (`path_steps`,
