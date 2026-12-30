@@ -164,12 +164,25 @@ communities barely moves. The close kin were carrying the coverage, not
 holding the block together, which agrees with no single member mattering
 much when dropped.
 
-That is an argument for this design rather than against it. When the
-shared-match side cannot split a block, the segment side still can:
-members of one block sitting on different stretches are on different
-lines, and that is what a footprint shows and a cluster list cannot. The
-page should therefore offer the footprint *within* a flagged side, not
-refuse to draw it.
+It is tempting to answer that the segment side can split what the
+shared-match side cannot — members of one block on different stretches
+being different lines — and that was claimed here before it was tested.
+Tested, it does not hold. Joining members who share a stretch makes a
+graph so dense that community finding splits it whatever is there, and
+the split it finds is no better than one found in the same graph with its
+weights shuffled. Joining only members who *end at a spot* together,
+which is the strong membership the grouping already distinguishes, gives
+a sparse graph and a clean-looking split, and that one is no better than
+its null either.
+
+What survives is weaker and worth stating exactly: built from each donor
+separately, the splits agree above chance every time, and never
+disagree — but they agree only slightly. So there is structure inside a
+side-block, and it is too weak to cut the block into lines with. The page
+should show a stretch's membership as what it is, the members sharing
+that stretch, and must not promote it to a group of people on one line.
+Doing that would be inventing the very conclusion a genealogist is
+supposed to reach with evidence.
 
 ## What it would show
 
