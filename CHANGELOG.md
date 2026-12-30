@@ -5,6 +5,32 @@ the commits' `Changelog:` trailers (`sg commits changelog`) and appended at
 each Wednesday close. Never amended: the detail, the numbers and the why are
 in `git log`; what comes next is in [docs/roadmap.md](docs/roadmap.md).
 
+## 2026-W53
+
+- `sg start` asks for Swedish or English, asks about each person once, and suggests whose a file is
+- `sg start` reads AutoCluster zips and raw DNA kits; with three siblings' kits the phasing runs
+- `sg start` opens the pages first, shows its progress, says which pages lack files, and has a menu once a family is built
+- `sg pipeline --clean` deletes what the steps made
+- The views are in Swedish or English, with a switch in the menu
+- `sg deaths` lists who may have died, with the sources to search and a record of every look
+- Death searches handle married names, missing surnames, exact birth dates and shared graves
+- Two sources that take the birth date can settle a hit neither could alone
+- The report to email is written at each build, linked from the first page, and says why steps were skipped
+- A downloaded copy knows which commit it was built from
+- More parishes are recognised, and their events reach the map; the work list tells towns from parishes
+- The places step shows its progress, and a stopped build keeps what it has looked up
+- The Archives page opens on the most cited volumes, also when no farm is known
+- The work list's age checks and the Archives page name people instead of GEDCOM ids
+- MyHeritage match lists with a quote inside a field are read
+- The list of close matches outside the tree works for families set up by `sg start`
+- A segment export filtered on one match counts as shared matches, and the step says when a line is too endogamous to cluster
+- The match list joins shorter vendor names to the tree, and says which joins are weak
+- `deep_labels --rank` names the ancestor a match points at
+- Primers explain the phasing HMM and the copy model end to end
+- vphase phases faster, with the same results
+- `sg match_view` writes its reports again, listing the research entries that name the match
+- The copy model's verdicts take half the time
+
 ## 2026-W52
 
 - `sg start` asks, in Swedish or English, what it needs to know about a family's files, builds the pages and opens them
