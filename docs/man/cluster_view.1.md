@@ -2,24 +2,47 @@
 
 ## NAME
 
-sg cluster_view — one cluster's page: who is in it, and where they sit
+sg cluster_view — the clusters: the index, and one cluster's page
 
 ## SYNOPSIS
 
+    sg cluster_view [--out FILE]
     sg cluster_view SUBJECT CLUSTER [--platform NAME] [--out FILE]
 
 ## DESCRIPTION
 
-Writes one self-contained HTML file, and the Markdown beside it, for one
-in-common-with cluster. The members share with each other, so they are
-probably one line; a cluster is therefore a putative ancestor with no name
-yet, and the page says where that ancestor's DNA sits on the donors
-([design/cluster-footprint.md](../design/cluster-footprint.md)). Which
-ancestor it is stays a question for the evidence: nothing is asserted.
+Writes one self-contained HTML file, and the Markdown beside it. With no
+arguments it writes the index over every run; with a donor and a cluster,
+that cluster's page. The members of a cluster share with each other, so
+they are probably one line; a cluster is therefore a putative ancestor
+with no name yet, and these pages say where that ancestor's DNA sits on
+the donors ([design/cluster-footprint.md](../design/cluster-footprint.md)).
+Which ancestor it is stays a question for the evidence: nothing is
+asserted.
 
-Browsing starts at the index on an ancestor's page (ancestor_view(1)),
-which says which clusters land under a lineage code and how hard each
-leans; this page is where one of them is read.
+## THE INDEX
+
+Every run's clusters with two or more members placed, by run, largest
+first: the cluster's size, how many members are placed, their placed cM,
+the donors they are placed against, the lineage code holding most of that
+cM with its share, and the longest stretch two or more of them hold in
+common on one donor's copy with its depth. Each number opens that
+cluster's own page, once that page has been written.
+
+A share well under half means the cluster is passing through rather than
+descending from one ancestor, or the run was cut too wide. A depth of none
+means no two members overlap anywhere, so the cluster rests on shared
+matches alone. A dash for the code means none of their DNA is sorted to a
+grandparent yet, only to a side.
+
+Runs where an average match shares with 40% or more of the others are left
+out with a line saying so: their clusters come out one block
+(`icw_io.saturation`) and a footprint built from them would be noise.
+
+An ancestor's page carries the same index cut to one lineage code
+(ancestor_view(1)), which is the other way in.
+
+## ONE CLUSTER
 
 Four sections.
 
@@ -56,19 +79,19 @@ they share *there*: a footprint is not a triangulation group.
 
 ## OPTIONS
 
-`SUBJECT` — the donor whose run the cluster comes from, as `family.toml`
+`SUBJECT` and `CLUSTER` — left out, the index is written instead.
+`SUBJECT` is the donor whose run the cluster comes from, as `family.toml`
 names them. Membership is that run's cut of that donor's match list:
 Genetic Affairs cuts afresh each time, so cluster 1 of one donor is not
 cluster 1 of another, and the two are never pooled.
-
-`CLUSTER` — the cluster's number in that run.
 
 `--platform` *NAME* — the vendor's list the run was made from (default
 `MyHeritage`). A match key is only the same person on the same vendor's
 list.
 
 `--out` *FILE* — where to write; the HTML goes beside it with the same
-name. Default `cluster_SUBJECT_PLATFORM_CLUSTER.md` in the data folder.
+name. Default `clusters.md` for the index, and
+`cluster_SUBJECT_PLATFORM_CLUSTER.md` for one cluster, in the data folder.
 
 ## FILES
 
@@ -87,9 +110,9 @@ written to `data/`. It makes no network requests and writes nothing back.
 
 A run where an average match shares with much of the list has nothing for
 clustering to find — in an endogamous line everyone shares with everyone
-and the diagram comes out one block (`icw_io.saturation`). The index on an
-ancestor's page refuses such runs; this page does not check, since it is
-asked for one cluster by name.
+and the diagram comes out one block (`icw_io.saturation`). Both indexes
+refuse such runs; one cluster's page does not check, since it is asked for
+that cluster by name.
 
 ## SEE ALSO
 

@@ -168,9 +168,9 @@ donors carry of that ancestor by the copy model's blocks, the matches
 placed under the code, the stretches two or more of the largest of them
 share on each donor (`stretch_groups` with the match as the line), and how
 much of the ancestor the donors can show at all, and the in-common-with
-clusters that land under the code. `cluster_view.py` (cluster_view(1))
-reads one of those clusters: its members, their footprint per copy, and
-the pairs that part company there. A report, not yet a lens
+clusters that land under the code. `cluster_view.py` (cluster_view(1)) draws
+the index over every run, and reads one cluster: its members, their
+footprint per copy, and the pairs that part company there. A report, not yet a lens
 focus ([design/genome-lens.md](design/genome-lens.md),
 [design/people.md](design/people.md)).
 

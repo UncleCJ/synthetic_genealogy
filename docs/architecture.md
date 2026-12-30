@@ -316,7 +316,7 @@ Pages made of lenses on one focus; what each page shows is in
   report in one file (match_view(1)).
 - `locus_view.py`: everyone sharing DNA at one locus (locus_view(1)).
 - `ancestor_view.py`: one ancestor's page -- what the donors carry, who is placed there, the stretches those matches share, the clusters that land there (ancestor_view(1)).
-- `cluster_view.py`: one cluster's page -- its members, their footprint per copy, and the pairs that part company (cluster_view(1)).
+- `cluster_view.py`: the cluster index, and one cluster's page -- its members, their footprint per copy, the pairs that part company (cluster_view(1)).
 - `homeview.py`: the home page (`index.html`): search, and the views.
 - `places_rules.py`: the place-recognition rules as a page (`places_rules.html`); `sg places_rules trace` troubleshoots.
 - `review.py`: review queues and the judgements kept on them (serve(1), `/review/`).

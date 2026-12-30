@@ -116,6 +116,13 @@ class Index(unittest.TestCase):
         ix = foot.index(nodes([("m1", "1"), ("m2", "1"), ("m3", "1")]), rows, MAP, code="FF")
         self.assertAlmostEqual(ix.iloc[0].share, 60 / 90, places=2)
 
+    def test_with_no_code_the_share_is_the_lean_s_own(self):
+        rows = self.rows()
+        rows.loc[rows.match == "m3", "grandparent"] = "MM"
+        ix = foot.index(nodes([("m1", "1"), ("m2", "1"), ("m3", "1")]), rows, MAP)
+        self.assertEqual(ix.iloc[0].lean, "FF")
+        self.assertAlmostEqual(ix.iloc[0].share, 60 / 90, places=2)
+
     def test_clusters_of_two_runs_stay_apart(self):
         ix = foot.index(pd.concat([nodes([("m1", "1"), ("m2", "1")]),
                                    nodes([("m1", "1"), ("m2", "1")], subject="bo")]),

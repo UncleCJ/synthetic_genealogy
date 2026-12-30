@@ -204,8 +204,8 @@ supposed to reach with evidence.
 - **A cluster index**, per run: the clusters, their size, how many members
   are placed, the grandparent their segments lean to, and the depth of
   their deepest stretch. Browsing starts here, not at a match. *Built*, as
-  `footprints.index`; it appears cut to one ancestor on that ancestor's
-  page (ancestor_view(1)), and has no page of its own yet. Read with a
+  `footprints.index`, drawn by cluster_view(1) with no arguments and cut
+  to one ancestor on that ancestor's page (ancestor_view(1)). Read with a
   lineage code it groups on that code's segments alone, which is how the
   "which copy" question below is answered for this use: the ancestor's
   copy, named by the code. Saturated runs are refused there, as asked

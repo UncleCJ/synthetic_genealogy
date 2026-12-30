@@ -1,11 +1,14 @@
-"""One cluster's page: who is in it, and where they sit (cluster_view(1)).
+"""The clusters: the index, and one cluster's page (cluster_view(1)).
 
 A cluster is a putative ancestor we have no name for yet. Its members share
 with each other, so they are probably one line; what we want of them is not
 a list of names but the stretches of each donor's genome they occupy
 ([design/cluster-footprint.md](../../docs/design/cluster-footprint.md)).
 
-Four sections: the members with what their own segments point at, the
+With no arguments the index: every run's clusters with two or more members
+placed, what each leans to and how deep its deepest stretch is, which is
+where browsing starts. With a donor and a cluster, that cluster's page, in
+four sections: the members with what their own segments point at, the
 footprint per donor and copy, the pairs that part company there, and what
 the cluster as a whole leans to.
 
@@ -36,7 +39,8 @@ MAX_ROWS = 12           # stretches listed per donor and copy, the longest first
 MAX_PARTINGS = 12       # abutting pairs listed, the likeliest break first
 MAX_MEMBERS = 6         # members named on a stretch, counted above it
 
-__all__ = ["PAGE", "page_html", "build", "members", "render_md", "report_link", "locus_link"]
+__all__ = ["PAGE", "page_html", "build", "build_index", "members", "render_md",
+           "render_index", "report_link", "locus_link", "page_name"]
 
 
 def report_link(match: str) -> str:
@@ -192,6 +196,67 @@ def render_md(subject: str, platform: str, cluster: str, mem: pd.DataFrame, s: p
     return "".join(out)
 
 
+def page_name(subject: str, platform: str, cluster: str) -> str:
+    """The file one cluster's page is written to, and linked by."""
+    return "cluster_" + re.sub(r"\W+", "_", f"{subject}_{platform}_{cluster}".lower())
+
+
+def render_index(ix: pd.DataFrame, refused: list, name=str) -> str:
+    """The index, as Markdown: every cluster worth opening, by run."""
+    runs = ix.groupby(["subject", "platform"]).ngroups if len(ix) else 0
+    out = ["# Clusters\n",
+           f"{len(ix)} clusters over {runs} runs, each with two or more members placed. "
+           "Browsing starts here rather than at a match: a cluster's members share with each "
+           "other, so they are probably one line, and the question is which part of which "
+           "donor they sit on.\n"]
+    if not len(ix):
+        out.append("\n_no run has a cluster with two placed members yet._\n")
+    for (subject, platform), g in ix.groupby(["subject", "platform"]):
+        out.append(f"\n## {name(subject)}, {platform}\n")
+        out.append(md_table(["cluster", "members", "placed", "cM", "donors", "leans to",
+                             "share", "deepest", "depth"],
+                            [[f"[{x.cluster}]({page_name(subject, platform, x.cluster)}.html)",
+                              x.members, x.placed, f"{x.cM:.0f}", x.donors, x.lean or "—",
+                              f"{x.share:.0%}", f"{x.deepest:.1f}", x.depth]
+                             for x in g.itertuples()]))
+    out.append("\n**Leans to** is the lineage code holding most of the members' placed cM, and "
+               "**share** how much. A cluster of one line should lean hard; one spread over "
+               "several codes is passing through, or the run cut too wide. **Deepest** is the "
+               "longest stretch two or more members hold in common on one donor's copy, and "
+               "**depth** how many are on it. A depth of none means no two of them overlap "
+               "anywhere: they are a cluster on shared matches alone. A dash under **leans "
+               "to** means none of their DNA is sorted to a grandparent yet, only to a "
+               "side.\n")
+    out.append("\nMembership is each run's own cut of one donor's match list. Genetic Affairs "
+               "cuts afresh every time, so cluster 1 of one run is not cluster 1 of another, "
+               "and the same people appear under several numberings. They are never pooled "
+               "here: pooling them would need a rule for when two runs' clusters are the same "
+               "object, which is an open question.\n")
+    out.append("\nA cluster's own page opens from its number, once `sg cluster_view SUBJECT "
+               "CLUSTER` has written it; the link is dead until then.\n")
+    for subject, platform, share in refused:
+        out.append(f"\n_{name(subject)}'s {platform} run is left out: an average match there "
+                   f"shares with {share:.0%} of the others, so its clusters come out one block "
+                   f"and a footprint built from them would be noise._\n")
+    return "".join(out)
+
+
+def build_index(cfg):
+    """The index over every run: (markdown, counts)."""
+    from sg.common import config, outputs
+    from sg.readers import icw_io
+    D = cfg["data_dir"]
+    gm = iv.GeneticMap.load(cfg, quiet=True)
+    segs = outputs.read(D, "placed_segments.csv", dtype={"chrom": str})
+    nodes, edges = icw_io.load(cfg)
+    keep, refused = foot.unsaturated(nodes, edges)
+    ix = foot.index(keep, segs, gm)
+    md = render_index(ix, refused, name=lambda d: config.display_name(cfg, d))
+    return md, dict(clusters=len(ix), runs=ix.groupby(["subject", "platform"]).ngroups
+                    if len(ix) else 0, refused=len(refused),
+                    shared=int((ix.depth >= 2).sum()) if len(ix) else 0)
+
+
 def build(cfg, subject: str, cluster: str, platform: str = "MyHeritage"):
     """Read what the page needs and render it. Returns (markdown, counts)."""
     from sg.common import config, outputs
@@ -228,16 +293,26 @@ def build(cfg, subject: str, cluster: str, platform: str = "MyHeritage"):
                     partings=sum(len(p) for p in parts.values()))
 
 
-def run(cfg, a):
+def _write(cfg, a, md: str, stem: str):
     from pathlib import Path
 
     from sg.common import config
-    md, n = build(cfg, a.subject, a.cluster, a.platform)
-    slug = re.sub(r"\W+", "_", f"{a.subject}_{a.platform}_{a.cluster}".lower())
-    out = Path(a.out) if a.out else config.path(cfg, f"cluster_{slug}.md")
+    out = Path(a.out) if a.out else config.path(cfg, f"{stem}.md")
     out.write_text(md, encoding="utf-8")
     page = out.with_suffix(".html")
     page.write_text(page_html(md, md.splitlines()[0].lstrip("# ")), encoding="utf-8")
+    return page
+
+
+def run(cfg, a):
+    if not a.cluster:                   # no cluster named: the index over every run
+        md, n = build_index(cfg)
+        page = _write(cfg, a, md, "clusters")
+        print(f"{n['clusters']} clusters on {n['runs']} runs, {n['shared']} with a shared "
+              f"stretch, {n['refused']} runs refused as saturated -> {page}")
+        return 0
+    md, n = build(cfg, a.subject, a.cluster, a.platform)
+    page = _write(cfg, a, md, page_name(a.subject, a.platform, a.cluster))
     print(f"cluster {a.cluster}: {n['members']} members, {n['placed']} placed, "
           f"{n['stretches']} stretches on {n['copies']} copies, {n['partings']} partings "
           f"-> {page}")
@@ -248,9 +323,11 @@ def main():
     import argparse
 
     from sg.common import config
-    p = argparse.ArgumentParser(description="One cluster's page: who is in it, and where they sit.")
-    p.add_argument("subject", help="the donor whose run the cluster comes from")
-    p.add_argument("cluster", help="the cluster's number in that run")
+    p = argparse.ArgumentParser(
+        description="The clusters: the index with no arguments, one cluster's page with them.")
+    p.add_argument("subject", nargs="?", help="the donor whose run the cluster comes from")
+    p.add_argument("cluster", nargs="?", help="the cluster's number in that run; "
+                                              "left out, the index over every run is written")
     p.add_argument("--platform", default="MyHeritage", help="the vendor's list (default MyHeritage)")
     p.add_argument("--out", help="where to write the report (default: the data folder)")
     return run(config.load(), p.parse_args())

@@ -219,8 +219,9 @@ def index(nodes: pd.DataFrame, segs: pd.DataFrame, gm, code: str | None = None,
     ones its members share there and nowhere else, which answers which copy
     the grouping runs on -- the caller's business, not `stretch_groups`'.
     `share` then separates a cluster of this ancestor's line from one merely
-    passing through, which is what the column is for; without a code every
-    member's cM is here, so it is 1.
+    passing through, which is what the column is for; with no code it is the
+    lean's own share, so the column answers the same question of whichever
+    code the row is about.
 
     Clusters with fewer than `min_members` placed members are left out: no
     stretch can be shared, so there is nothing to browse. A saturated run
@@ -243,11 +244,15 @@ def index(nodes: pd.DataFrame, segs: pd.DataFrame, gm, code: str | None = None,
         # sits: how much of their DNA is this ancestor's is the question, and
         # asking it of the segments already filtered to the code would answer
         # itself. The rest of the row is this ancestor's segments alone.
-        lean, _ = _lean(theirs)
+        lean, lean_share = _lean(theirs)
         mine = theirs[theirs.grandparent.astype(str) == str(code)] if code is not None else theirs
         if mine.match_key.nunique() < min_members:
             continue
-        share = float(mine.cM.sum() / theirs.cM.sum()) if theirs.cM.sum() else 0.0
+        # Always the share of the code the row is about: the one asked for,
+        # or the lean where none was. Measured over everything the members
+        # have placed either way.
+        share = (float(mine.cM.sum() / theirs.cM.sum()) if theirs.cM.sum() else 0.0) \
+            if code is not None else lean_share
         fp = footprint(top_matches(mine if code is not None else placed(mine, lean), top), gm)
         rows.append(dict(subject=subject, platform=platform, cluster=cluster, members=len(m),
                          placed=int(mine.match_key.nunique()), cM=round(float(mine.cM.sum()), 1),

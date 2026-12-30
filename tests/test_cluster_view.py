@@ -80,6 +80,34 @@ class Links(unittest.TestCase):
         self.assertIn('<a href="report_anna.html">Anna</a>', html)
 
 
+class Index(unittest.TestCase):
+    def index(self, **kw):
+        s = segs([seg("anna", "m1", 0, 30_000_000), seg("anna", "m2", 10_000_000, 40_000_000)])
+        return foot.index(THREE, s, MAP, **kw)
+
+    def page(self, refused=()):
+        return cv.render_index(self.index(), list(refused))
+
+    def test_each_run_is_its_own_section(self):
+        ix = pd.concat([self.index(), self.index().assign(subject="bo")])
+        md = cv.render_index(ix, [])
+        self.assertIn("## anna, MyHeritage", md)
+        self.assertIn("## bo, MyHeritage", md)
+
+    def test_a_cluster_links_to_its_own_page(self):
+        self.assertIn("[1](cluster_anna_myheritage_1.html)", self.page())
+
+    def test_the_link_matches_the_file_the_tool_writes(self):
+        self.assertEqual(cv.page_name("anna", "MyHeritage", "1"), "cluster_anna_myheritage_1")
+
+    def test_a_refused_run_is_said_not_silently_dropped(self):
+        self.assertIn("shares with 61% of the others", self.page([("bo", "MyHeritage", 0.61)]))
+
+    def test_nothing_to_browse_is_said(self):
+        md = cv.render_index(foot.index(THREE, segs([]), MAP), [])
+        self.assertIn("no run has a cluster with two placed members", md)
+
+
 class Page(unittest.TestCase):
     def rows(self):
         return segs([seg("anna", "m1", 0, 30_000_000), seg("anna", "m2", 10_000_000, 40_000_000),

@@ -119,7 +119,7 @@ Also for this waypoint:
   stays listed ([design/distribution.md](design/distribution.md), "One home
   model"). Research notes stay generic Markdown pages, given the menu and
   links both ways with the people, matches and places they name.
-- Browsing by cluster, not by match: built -- the index on the ancestor's page, the cluster page as cluster_view(1); what is left is a page for the index itself ([design/cluster-footprint.md](design/cluster-footprint.md)).
+- Browsing by cluster, not by match: built as cluster_view(1), the index and the cluster page, with the index also cut to one ancestor on their own page; what is left is naming the ancestor behind a footprint ([design/cluster-footprint.md](design/cluster-footprint.md)).
 - Focus selection's rest: named selections, selections on other pages,
   descent rules, steps summed per parish pair, loose ends in Archives and
   the work list.
