@@ -31,9 +31,11 @@ match as the line instead of the donor.
 
 A **cluster footprint** is where one cluster's members sit on one donor's
 copy: the stretches, each with how many members are on it. *Cluster*
-keeps its meaning, an in-common-with cluster read by `icw_io`
-([glossary](../glossary.md)); *stretch* and *stretch group* keep theirs.
-The word is provisional.
+keeps its meaning, an in-common-with cluster read by `icw_io`; *stretch*
+and *stretch group* keep theirs. Settled 2026-12-30, with **cluster
+index** for the table of them, and in the [glossary](../glossary.md) in
+full: the words were provisional while the reading was, and both now have
+code behind them.
 
 ## What exists
 

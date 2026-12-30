@@ -109,6 +109,24 @@ Every term in full, with the code that holds it and when it was settled.
   **cluster**, which in this project is always an in-common-with cluster,
   and not a triangulation group: we see each match against a donor, not
   the matches against each other.
+- **Cluster footprint** (2026-12-30): where one cluster's members sit on
+  one donor's copy: the stretches two or more of them hold in common, each
+  with its **depth**, how many are on its deepest place. Run on one copy at
+  a time, named by a lineage code, since abutment across two copies is no
+  evidence at all (`footprints.py`,
+  [design](design/cluster-footprint.md)). It is the **stretch group**'s own
+  grouping with the match as the line, and not a triangulation group for
+  the same reason: the members match the donor there, not each other. It
+  names no ancestor — the cluster is a putative ancestor we have no name
+  for, and the footprint is the part of them we can see.
+- **Cluster index** (2026-12-30): one row per cluster of one run — its
+  size, how many members are placed, the lineage code holding most of
+  their placed cM with its **share**, and its deepest stretch — which is
+  where browsing by cluster starts (`footprints.index`, cluster_view(1));
+  cut to one code, it is what an ancestor's page carries. A cluster
+  belongs to its run: Genetic Affairs cuts each donor's list afresh, so
+  the same people appear under several numberings and two runs' clusters
+  are never pooled.
 - **Inheritance vector:** for n siblings, which grandparental copy each
   carries relative to sibling 1, giving 4^(n−1) states (16 for three). A
   Lander–Green HMM decodes it along each chromosome with Viterbi.
