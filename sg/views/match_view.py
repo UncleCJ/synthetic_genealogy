@@ -59,6 +59,10 @@ def md_to_html(text):
         s = html.escape(s)
         s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
         s = re.sub(r"`(.+?)`", r"<code>\1</code>", s)
+        # [text](href): a link to a page another tool writes, beside this one.
+        # Only a plain relative file name, so nothing a name could carry gets
+        # out of the attribute and no page reaches off the data folder.
+        s = re.sub(r"\[([^\]]+)\]\((?!\w+:)([^)\s]+)\)", r'<a href="\2">\1</a>', s)
         return s
 
     def flush_table():

@@ -166,7 +166,7 @@ def _members(on: list, short) -> str:
     return ", ".join(named) if len(named) <= MAX_MEMBERS else f"{len(named)} matches"
 
 
-def _table(head: list, rows: list) -> str:
+def md_table(head: list, rows: list) -> str:
     if not rows:
         return "_nothing here._\n"
     out = ["| " + " | ".join(head) + " |", "|" + "|".join(["---"] * len(head)) + "|"]
@@ -189,7 +189,7 @@ def _clusters(cl, name) -> str:
             "members' placed cM this code holds: a cluster leaning elsewhere is passing through, "
             "not a line of this ancestor's. **Deepest** is the longest stretch two or more of "
             "them share here, and **depth** how many are on it.\n\n")
-        out.append(_table(["donor's run", "cluster", "members", "placed here", "cM", "share",
+        out.append(md_table(["donor's run", "cluster", "members", "placed here", "cM", "share",
                            "deepest", "depth"],
                           [[f"{name(x.subject)}, {x.platform}", x.cluster, x.members, x.placed,
                             f"{x.cM:.0f}", f"{x.share:.0%}", f"{x.deepest:.1f}", x.depth]
@@ -221,11 +221,11 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
            "placed under the code, and where those matches sit.\n"]
 
     out.append("\n## What the donors carry\n")
-    out.append(_table(["donor", "cM painted"],
+    out.append(md_table(["donor", "cM painted"],
                       [[name(x.subject), f"{x.cM:.0f}"] for x in carry.itertuples()]))
 
     out.append("\n## The matches placed here\n")
-    out.append(_table(["match", "donors", "cM", "longest", "chromosomes"],
+    out.append(md_table(["match", "donors", "cM", "longest", "chromosomes"],
                       [[short(x.match), x.donors, x.cM, x.longest, x.chroms]
                        for x in mats.head(40).itertuples()]))
     if len(mats) > 40:
@@ -240,7 +240,7 @@ def render_md(code: str, who, carry: pd.DataFrame, mats: pd.DataFrame,
         out.append("_no stretch carries two matches: nothing to group yet._\n")
     for donor, g in fp.groupby("subject"):
         out.append(f"\n**{name(donor)}**\n")
-        out.append(_table(["chromosome", "from", "to", "cM", "matches", "who"],
+        out.append(md_table(["chromosome", "from", "to", "cM", "matches", "who"],
                           [[x.chrom, x.start_cm, x.end_cm, x.cM, x.depth, _members(x.members, short)]
                            for x in g.head(MAX_ROWS).itertuples()]))
         if len(g) > MAX_ROWS:

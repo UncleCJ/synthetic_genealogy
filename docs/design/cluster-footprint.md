@@ -210,10 +210,13 @@ supposed to reach with evidence.
   "which copy" question below is answered for this use: the ancestor's
   copy, named by the code. Saturated runs are refused there, as asked
   below.
-- **A cluster page** (unbuilt, and the next step): the members (with cM per donor, tree links, what
+- **A cluster page**: the members (with cM per donor, tree links, what
   each points at), and per donor the footprint — stretches with depth,
   the copy, and the members on each — plus the abutting pairs, which are
-  the members the segments say are *not* on one ancestor there.
+  the members the segments say are *not* on one ancestor there. *Built*,
+  as cluster_view(1), which runs the grouping once per lineage code the
+  members are placed on: one copy at a time, since abutment across two
+  copies is no evidence at all.
 - **Links out**, not duplication: a member opens the match report, a
   stretch opens the locus view, the ancestor leans on `deep_labels.rank`.
 - **Nowhere else.** No new output file and no assertions written: a

@@ -3,6 +3,7 @@ clusters by it (docs/design/cluster-footprint.md).
 
     placed()      the placed segments worth grouping, optionally one code's;
     footprint()   the stretches two or more of them share, per donor;
+    partings()    the pairs that abut there, which say the opposite;
     index()       one row per cluster: size, placed, lean, deepest stretch.
 
 Placement asks which ancestor a segment came down from. This asks the other
@@ -82,6 +83,44 @@ def _shared(spans: list[tuple[float, float, str]], lo: float, hi: float):
     return (cm, deepest, sorted(on)) if deepest >= 2 else None
 
 
+def _grouped(s: pd.DataFrame, gm, keep_one_way: bool):
+    """(donor, chromosome, the matches' spans in cM, the grouping) for each
+    donor and chromosome where two or more matches sit. One pass, because
+    the stretches and the pairs that part company come from the same build.
+
+    The caller has filtered to one copy -- the segments of one lineage code,
+    or of one side -- since abutment across two copies is no evidence at all.
+    """
+    for (donor, chrom), g in s.groupby(["subject", "chrom"]):
+        if g.match.nunique() < 2:
+            continue
+        f = pd.DataFrame(dict(chrom=str(chrom), line=g.match.to_numpy(),
+                              start_cm=gm.cm(str(chrom), g.start.to_numpy(float)),
+                              end_cm=gm.cm(str(chrom), g.end.to_numpy(float))))
+        spans = list(zip(f.start_cm.astype(float), f.end_cm.astype(float), f.line))
+        yield donor, str(chrom), spans, st.build(f, keep_one_way=keep_one_way)
+
+
+def partings(s: pd.DataFrame, gm, keep_one_way: bool = True) -> pd.DataFrame:
+    """The pairs that meet at a spot without overlapping, per donor: one
+    match stops where the other starts.
+
+    The sign a depth cannot carry. Two matches on one stretch may share an
+    ancestor there; two that abut do not -- the copy came down from
+    different ancestors on the two sides of that spot. `p_break` is the
+    simulator's odds that the spot is a true break, by how many matches end
+    at it (`stretch_groups.abutments`): the method, not yet the values.
+    """
+    rows = []
+    for donor, chrom, _, grp in _grouped(s, gm, keep_one_way):
+        for a in grp.abutments.itertuples():
+            rows.append(dict(subject=donor, chrom=chrom, cm=round(a.cm, 1), stops=a.stops,
+                             starts=a.starts, lines=a.lines, p_break=round(a.p_break, 2)))
+    out = pd.DataFrame(rows, columns=["subject", "chrom", "cm", "stops", "starts", "lines",
+                                      "p_break"])
+    return out.sort_values(["p_break", "lines"], ascending=False) if len(out) else out
+
+
 def footprint(s: pd.DataFrame, gm, keep_one_way: bool = True) -> pd.DataFrame:
     """The stretches two or more matches share, per donor.
 
@@ -95,14 +134,7 @@ def footprint(s: pd.DataFrame, gm, keep_one_way: bool = True) -> pd.DataFrame:
     those spots leaves one long stretch carrying everybody.
     """
     rows = []
-    for (donor, chrom), g in s.groupby(["subject", "chrom"]):
-        if g.match.nunique() < 2:
-            continue
-        f = pd.DataFrame(dict(chrom=str(chrom), line=g.match.to_numpy(),
-                              start_cm=gm.cm(str(chrom), g.start.to_numpy(float)),
-                              end_cm=gm.cm(str(chrom), g.end.to_numpy(float))))
-        spans = list(zip(f.start_cm.astype(float), f.end_cm.astype(float), f.line))
-        grp = st.build(f, keep_one_way=keep_one_way)
+    for donor, chrom, spans, grp in _grouped(s, gm, keep_one_way):
         for t in grp.stretches.itertuples():
             lines = set(grp.membership[grp.membership.stretch == t.stretch].line)
             held = _shared([x for x in spans if x[2] in lines], t.start_cm, t.end_cm)
