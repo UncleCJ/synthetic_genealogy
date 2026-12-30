@@ -47,9 +47,9 @@ person or a program, is an assertion with its method beside it.
 DNA travels along paths, so the code addresses paths: a lineage code (`F`,
 `M`; `MFF` is the mother's father's father) or an Ahnentafel number
 (father 2n, mother 2n+1). Under pedigree collapse one person holds several,
-each carrying its own share. Collaterals: the ancestral couple plus a
-downward path. With several donors, each has its own view of one shared
-graph.
+each carrying its own share. A collateral, a person off the direct line, is
+addressed by the ancestral couple plus a downward path. With several donors,
+each has its own view of one shared graph.
 
 ### 5. Intervals
 
@@ -80,8 +80,7 @@ One line each; the full entry in [glossary.md](glossary.md).
 
 - **Proband:** a family's default frame, where lineage codes and Ahnentafel numbers start.
 - **Frame:** a root person from which codes are read; each donor has one.
-- **Donor:** a person whose DNA data we hold; **matches** are who it is compared with.
-- **Kit:** one person's test at one vendor.
+- **Donor:** a person whose DNA data we hold, in one **kit** per vendor's test; **matches** are who it is compared with.
 - **Custodian:** who holds a donor's data and consent, often not the donor.
 - **Accession:** a received file, with its date, source and scope.
 - **Segment list, match list:** a vendor export, named by its content.
@@ -91,6 +90,7 @@ One line each; the full entry in [glossary.md](glossary.md).
 - **Verdict:** an assertion judged leave-one-out: agrees, dissents or unclear.
 - **Confirmed identity:** a match joined to a tree person by hand.
 - **Parent slots:** two per person, filled or not; evidence can outline an unnamed ancestor.
+- **Kinship class:** blood (**ancestor**, the direct line; **relative**) or not (**spouse of relative**, **connected**, **unlinked**).
 - **Life path:** a person's dated points in year order.
 - **Volume, reference code, span, coverage:** an archive volume, its archive, its years, its congregations.
 - **Focus, lens, page, overlay:** what views show and how ([views.md](views.md)).

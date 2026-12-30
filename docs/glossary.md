@@ -190,6 +190,47 @@ Every term in full, with the code that holds it and when it was settled.
   unrecorded: DNA can settle it), step (only through a parent's union, no
   shared DNA). `gedcom_io` (`sibship`, and an unrecorded partner standing
   in once per union for kinship) and the family page apply the same rule.
+- **Kinship class** (2026-12-30): how a tree person stands to the root of
+  a frame, today the proband (`lineage.kinship`). Everyone has exactly
+  one, the first that fits: *self*, **ancestor**, **relative**, **spouse
+  of relative**, **connected**, **unlinked**. It is read from the tree's
+  links as they stand, so it is no better than they are (relation
+  evidence). The code has five classes so far: it returns `unlinked` for
+  connected too. A class, not a number: the *kinship coefficient* is
+  computed over tree paths (`gedcom_io.kinship`, Malécot) or estimated
+  from genotypes (`vphase.check.kinship`, KING-robust phi).
+- **Branch** (of a person): the part of the proband's pedigree their
+  kinship runs through, at grandparent level or shallower. An ancestor's is
+  the start of their own codes; a relative's is the deepest ancestor all
+  their paths pass (the **`via` node**), so a first cousin through a
+  grandparent couple is F, not FF or FM; siblings and descendants, with no
+  such ancestor, get `sib`. A spouse of a relative takes the branch of
+  whoever they are the partner of. Not a git branch (**branch output**).
+- **Blood relation:** a path through biological parent links only, to a
+  shared ancestor or straight up or down; adoptive and foster links do not
+  count. Ancestors and relatives are blood; the other classes are
+  **non-blood**. Non-blood says the tree holds no such path, not that
+  there is none.
+- **Ancestor:** a tree person reached from the root by parent links alone,
+  so one with a lineage code of their own, or several under pedigree
+  collapse. Always the direct line, never "someone long ago". One the tree
+  does not hold but evidence outlines is always called an *unnamed*
+  ancestor (**parent slots**), and has no class.
+- **Relative:** a blood relation who is not an ancestor: a **descendant**
+  of the root, or a **collateral**, who shares an ancestor with the root
+  without being above or below them (sibling, aunt, cousin). The codes
+  beside a relative are those of the shared ancestors, not their own.
+- **Spouse of relative:** a non-blood partner, in a recorded union, of the
+  root, an ancestor or a relative; marriage is not required. A partner who
+  is also blood keeps the blood class. A spouse has no lineage code, so no
+  DNA of the root's is placed on them; their children with a relative
+  carry their DNA all the same.
+- **Connected:** joined to the root by family links, but neither blood nor
+  a relative's spouse: a spouse's parents, a half-sibling's other family,
+  an adopted child.
+- **Unlinked:** no family link to the root at all, by blood, marriage or
+  adoption: an island in the tree file, left out at import
+  (`gedcom_io.linked`).
 - **Pile-up flag:** the top 5% of 1 Mb bins by match coverage per donor. A
   cM/Mb below about 0.35 flags segments spanning a centromere.
 - **Triage by information value:** ask about the matches whose answer most
@@ -306,6 +347,10 @@ Every term in full, with the code that holds it and when it was settled.
 
 ## Retired terms
 
+- **unlinked** (someone joined to us only by marriage or adoption) →
+  **connected** (2026-12-30); unlinked now means no family link at all.
+  Code still says `unlinked` for both (`lineage.kinship`), renamed when
+  next touched.
 - **golden path** (2026-11 to 2026-12-15) as the roadmap's direction and
   ordered waypoints → **direction and waypoints**; golden path now has
   Spotify's sense.

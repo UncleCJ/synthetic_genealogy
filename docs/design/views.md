@@ -167,11 +167,9 @@ Open from before:
   related, not which ancestral line they belong to; the two may need
   splitting. An adopted relative carries a branch at all, though no
   DNA comes that way (the store keeps the pedigree type).
-  "Unlinked" means two things: in `gedcom_io` a person with no family
-  link to the proband (dropped at import), in `lineage.kinship` one
-  linked but neither a blood relative nor a relative's spouse (a
-  half-sibling's mother's family, a spouse's parents). One of them
-  needs another name. Branch, Relationship and Surname count people;
+  `lineage.kinship` says `unlinked` for two of the
+  [glossary](../glossary.md)'s kinship classes, connected and unlinked;
+  the facet should tell them apart. Branch, Relationship and Surname count people;
   Event type, Parish, Layer and Person count events ("n events"), as
   they split one person's events (the split is listed by hand). The
   time histogram and the colour legend still count points, and an
