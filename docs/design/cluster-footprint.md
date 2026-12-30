@@ -58,7 +58,12 @@ Per cluster, per donor, per copy where placement is sure enough:
 1. The members' segments on that donor, 7 cM and up, as lines.
 2. `stretch_groups.build` over them: the spots are where members' segments
    end together, the stretches lie between, membership says who is on
-   each, and the abutments say which members part company there.
+   each, and the abutments say which members part company there. Which
+   reading of the grouping is a choice to make and record, as the match
+   report had to: inference's reading, where a lone end is no boundary and
+   a spanning segment vetoes a spot, or the reader's, where every end
+   bounds a stretch so that a member holding part of one can be seen at
+   all ([stretch-groups.md](stretch-groups.md)).
 3. The **depth** of a stretch is how many distinct members are on it. The
    footprint is the stretches with depth above one, in cM order.
 4. Beside each stretch, what placement already says about it: the
@@ -106,11 +111,10 @@ cluster whose places fall under different ancestors.
 
 Measured as well, since the page will show a union and a reader will take
 it for the ancestor: a cluster's footprint pooled over its donors is a
-small part of a grandparent's genome, a few per cent for a typical
-cluster. Pooling helps, modestly — the union is about a fifth wider than
-the best single donor's — and it saturates: the third donor adds
-something, the fourth adds almost nothing to the extent, whatever it adds
-to confidence.
+small part of a grandparent's genome. Pooling helps, modestly — the union
+is wider than the best single donor's — and it saturates: the third donor
+adds something, the fourth adds almost nothing to the extent, whatever it
+adds to confidence.
 
 There is a ceiling, and it belongs on the page. A donor carries about a
 quarter of any one grandparent's genome, and different quarters, so k
@@ -121,7 +125,7 @@ the whole side, and the handful in this family's data that do it are
 large clusters on one grandparent, which is what a side looks like when
 clustering gathers it in one block. So the index should carry the union
 *against the ceiling for its donor count*, not the raw cM: a line shows a
-few per cent of what its donors could show, a side shows nearly all of
+small fraction of what its donors could show, a side shows nearly all of
 it, and the two should not be read the same way.
 
 The union is positional, not by copy: a grandparent has two copies at
@@ -158,9 +162,9 @@ them out of the cluster as it stands, and re-clustering the
 in-common-with graph without them, with the same clustering run on the
 whole graph as a control, which reproduces the block and so is fair to
 compare against. Either way the side shrinks rather than splits: the
-widest community falls to about two thirds of its ceiling with close
-matches gone and a third with ordinary ones gone too, while the number of
-communities barely moves. The close kin were carrying the coverage, not
+widest community falls well short of its ceiling once the close matches
+are gone, and further still without the ordinary ones, while the number
+of communities barely moves. The close kin were carrying the coverage, not
 holding the block together, which agrees with no single member mattering
 much when dropped.
 
@@ -224,8 +228,8 @@ supposed to reach with evidence.
   does not reach: one ancestor's partly reconstructed genome, the idea
   genetics.md already names (Borland-style reconstruction). The footprints
   of one cluster on several donors are windows into it; they usually agree
-  where they overlap, they widen the window by a fifth or so, and they
-  stop widening it after the third donor. Drawing that union as an
+  where they overlap, they widen the window a little, and they stop
+  widening it after the third donor. Drawing that union as an
   ancestor's genome means separating the grandparent's two copies first,
   which is `grandparent_copies`' work, so the next design is that one
   joined to this, not this one extended.
