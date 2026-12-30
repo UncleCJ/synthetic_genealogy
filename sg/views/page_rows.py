@@ -118,7 +118,26 @@ class OtherTree(NamedTuple):
     dna_match: str
 
 
-FAMILY = (Person, Family, LifeEvent, Reference, Move, Remark, Household, Added, OtherTree)
+class LifeStep(NamedTuple):
+    """A move on a life path (geoview.life_steps, life_steps.json)."""
+    year: int
+    date: str
+    origin: str                    # the places' names
+    place: str
+    km: float
+    approx: int                    # 1: an end is only a parish point
+    labels: list[StepLabel]
+
+
+class StepLabel(NamedTuple):
+    """Where the family was at a step (lifepath.labels)."""
+    kind: str
+    relative: str                  # whom, by store id, or ""
+    year: int | None
+    relation: str                  # "uncle", "sister"
+
+
+FAMILY = (Person, Family, LifeEvent, Reference, Move, Remark, Household, Added, OtherTree, LifeStep, StepLabel)
 
 # -- the genome page -----------------------------------------------------------
 

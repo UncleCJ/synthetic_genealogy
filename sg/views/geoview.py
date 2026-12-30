@@ -67,7 +67,7 @@ from collections import Counter
 from sg.common import identity
 from sg.common import lineage, webcache
 from sg.views import page_rows, viewkit
-from sg.views.page_rows import LooseEnd, MapPerson, Point, Step
+from sg.views.page_rows import LifeStep, LooseEnd, MapPerson, Point, Step, StepLabel
 from sg.views.viewkit import DATE_JS, NAME_JS, embed, nav
 from sg.common.intervals import YEAR, years as _span
 from sg.records import gazetteer
@@ -426,10 +426,8 @@ def _next_volume(ra, end, person):
 
 
 def life_steps(people, points, families, children):
-    """{person: [[year, date, from, to, km, approximate, [[kind, relative,
-    year, relation]]]]}: every life path's steps with their labels
-    (lifepath.labels; relation as a word: "uncle", "sister"), for the
-    Family view."""
+    """{person: [LifeStep]}: every life path's steps with their labels
+    (lifepath.labels), for the Family view."""
     from sg.records import lifepath
     by = {}
     for pt in points:
@@ -445,8 +443,8 @@ def life_steps(people, points, families, children):
         return lifepath.ROLES[rel][0 if sx == "M" else 1 if sx == "F" else 2] if rel else ""
     out = {}
     for pid in sorted(paths):
-        rows = [[lifepath.year(b), b.get("date", ""), a.get("name", ""), b.get("name", ""), km, int(ap),
-                 [[k, r, y, word(pid, r)] for k, r, y in lab]]
+        rows = [LifeStep(lifepath.year(b), b.get("date", ""), a.get("name", ""), b.get("name", ""), km, int(ap),
+                         [StepLabel(k, r, y, word(pid, r)) for k, r, y in lab])
                 for a, b, km, ap, lab in lifepath.labels(pid, paths, roles, life)]
         if rows:
             out[pid] = rows

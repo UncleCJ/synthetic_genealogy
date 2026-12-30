@@ -218,21 +218,21 @@ function sections(f){const me=P[f],ex=[];
  // the family was (lifepath.labels): back home, to a parent, to a relative's
  // farm, with or after a relative; the person's own as events, the
  // parents' moves, and when siblings and children first moved out
- const HS0=x=>asRows('Household',(D.house||{})[x]),ST=D.steps||{},pr=kin(f,'him','her','them'),mv=ST[f]||[];
- const lab=(L,mover,y)=>{const g={},old=P[mover]?.b&&y-P[mover].b>=55,nm1=([r,,w])=>r===f?pr:`${tx(w)} ${given(r)}`,who=xs=>xs.map(nm1).join(', ');
-  for(const [k,r,yy,w] of L)(g[k]=g[k]||[]).push([r,yy,w]);
-  return Object.entries(g).map(([k,xs])=>k==='born'?tx('back where born'):k==='back'?tx('back (there in {y})',{y:xs[0][1]}):k==='parents'?tx('to {who}',{who:who(xs)}):
-   k==='ageing'?tx('back to {who}',{who:xs.map(x=>nm1(x)+(P[x[0]]?.b?`, ${y-P[x[0]].b}`:'')).join(', ')}):
-   k==='kin'?(old&&xs.every(x=>/^(son|daughter|child)$/.test(x[2]))?tx('in with {who}',{who:who(xs)}):tx('where {who} lived',{who:who(xs)})):
-   k==='near'?tx('near {who}',{who:who(xs)}):k==='together'?tx('with {who}',{who:who(xs)}):k==='following'?tx('after {who}',{who:xs.map(x=>tx('{who} (there {y})',{who:nm1(x),y:x[1]})).join(', ')}):k).join(' · ')};
+ const HS0=x=>asRows('Household',(D.house||{})[x]),stepsOf=x=>asRows('LifeStep',(D.steps||{})[x]).map(s=>({...s,labels:asRows('StepLabel',s.labels)})),pr=kin(f,'him','her','them'),mv=stepsOf(f);
+ const lab=(L,mover,y)=>{const g={},old=P[mover]?.b&&y-P[mover].b>=55,nm1=x=>x.relative===f?pr:`${tx(x.relation)} ${given(x.relative)}`,who=xs=>xs.map(nm1).join(', ');
+  for(const x of L)(g[x.kind]=g[x.kind]||[]).push(x);
+  return Object.entries(g).map(([k,xs])=>k==='born'?tx('back where born'):k==='back'?tx('back (there in {y})',{y:xs[0].year}):k==='parents'?tx('to {who}',{who:who(xs)}):
+   k==='ageing'?tx('back to {who}',{who:xs.map(x=>nm1(x)+(P[x.relative]?.b?`, ${y-P[x.relative].b}`:'')).join(', ')}):
+   k==='kin'?(old&&xs.every(x=>/^(son|daughter|child)$/.test(x.relation))?tx('in with {who}',{who:who(xs)}):tx('where {who} lived',{who:who(xs)})):
+   k==='near'?tx('near {who}',{who:who(xs)}):k==='together'?tx('with {who}',{who:who(xs)}):k==='following'?tx('after {who}',{who:xs.map(x=>tx('{who} (there {y})',{who:nm1(x),y:x.year})).join(', ')}):k).join(' · ')};
  const kmT=km=>km>=1?`${Math.round(km)} km`:'';
- for(const [y,d,fr,to,km,ap,L] of mv)if(dw(String(y)))ex.push(['moved',String(y),to,'',null,'',false,[lab(L,f,y),kmT(km)].filter(Boolean).join(' · ')]);
+ for(const {year:y,place:to,km,labels:L} of mv)if(dw(String(y)))ex.push(['moved',String(y),to,'',null,'',false,[lab(L,f,y),kmT(km)].filter(Boolean).join(' · ')]);
  const pm={};
- for(const x of par(f))if(x)for(const [y,d,fr,to,km,ap,L] of ST[x]||[]){if(!dw(String(y)))continue;const k=y+'|'+to;
+ for(const x of par(f))if(x)for(const {year:y,place:to,labels:L} of stepsOf(x)){if(!dw(String(y)))continue;const k=y+'|'+to;
   if(pm[k]){pm[k][0]='parents moved';pm[k][3]='';pm[k][4]=null;continue}
-  const with_=mv.some(m=>Math.abs(m[0]-y)<=1&&m[3]===to);
+  const with_=mv.some(m=>Math.abs(m.year-y)<=1&&m.place===to);
   ex.push(pm[k]=[kin(x,'father moved','mother moved','parent moved'),String(y),to,given(x),x,'',true,[lab(L,x,y),with_?tx('{who} too',{who:pr}):''].filter(Boolean).join(' · ')])}
- const firstOut=(id,t)=>{const s0=(ST[id]||[]).find(s=>!(P[id]?.b&&s[0]-P[id].b<15)&&!s[6].some(l=>['parents','ageing','born'].includes(l[0])||l[0]==='together'&&/^(father|mother|parent)$/.test(l[3])));if(s0&&dw(String(s0[0])))ex.push([t,String(s0[0]),s0[3],given(id),id,'',true,[P[id]?.b?tx('at {a}',{a:s0[0]-P[id].b}):'',lab(s0[6],id,s0[0])].filter(Boolean).join(' · ')])};
+ const firstOut=(id,t)=>{const s0=stepsOf(id).find(s=>!(P[id]?.b&&s.year-P[id].b<15)&&!s.labels.some(l=>['parents','ageing','born'].includes(l.kind)||l.kind==='together'&&/^(father|mother|parent)$/.test(l.relation)));if(s0&&dw(String(s0.year)))ex.push([t,String(s0.year),s0.place,given(id),id,'',true,[P[id]?.b?tx('at {a}',{a:s0.year-P[id].b}):'',lab(s0.labels,id,s0.year)].filter(Boolean).join(' · ')])};
  for(const s of sibs)firstOut(s,kin(s,'brother moved out','sister moved out','sibling moved out'));
  for(const c of kidsOf(f))firstOut(c,kin(c,'son moved out','daughter moved out','child moved out'));
  // the tree's own: siblings' marriages, a parent's new marriage, grandparents'

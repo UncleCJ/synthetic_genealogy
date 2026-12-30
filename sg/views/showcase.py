@@ -26,8 +26,8 @@ from collections import Counter
 from pathlib import Path
 
 from sg.views import viewkit
-from sg.views.page_rows import (Family, Household, LifeEvent, LooseEnd, MapPerson, Move, Person, Point,
-                                Reference, Remark, Step)
+from sg.views.page_rows import (Family, Household, LifeEvent, LifeStep, LooseEnd, MapPerson, Move, Person, Point,
+                                Reference, Remark, Step, StepLabel)
 from sg.common.lineage import ahnentafel  # 'FMMF' -> 22: father 2n, mother 2n + 1
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -223,8 +223,9 @@ def shelf_extras(d, new, kept):
     moves = {k: [Move(*m)._replace(text="") for m in v] for k, v in by("moves").items()}
     remarks = {k: [Remark(*r)._replace(text="") for r in v] for k, v in by("remarks").items()}
     house = {k: [h._replace(elders=[[role, ""] for role, _ in h.elders]) for h in (Household(*h) for h in v)] for k, v in by("house").items()}
-    steps = {k: [s[:6] + [[[kd, nid[r], y, w] for kd, r, y, w in s[6] if r in nid]] for s in v]
-             for k, v in by("steps").items()}
+    steps = {k: [s._replace(labels=[lab._replace(relative=nid[lab.relative])
+                                    for lab in (StepLabel(*x) for x in s.labels) if lab.relative in nid])
+                 for s in (LifeStep(*s) for s in v)] for k, v in by("steps").items()}
     rel = {k: {nid[p]: [e[0], ""] for p, e in v.items() if p in nid} for k, v in by("rel").items()}
     rel = {k: v for k, v in rel.items() if v}
     return dict(moves=moves, remarks=remarks, house=house, steps=steps, rel=rel, ot={}, wt={}, added={})
