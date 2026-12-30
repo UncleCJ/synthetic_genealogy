@@ -1,10 +1,10 @@
 """
-The rows the family and genome pages carry, a name for every field. A row
+The rows the family, genome and geography pages carry, a name for every field. A row
 is a JSON array in the page (small, and the arrays are the format), a
 NamedTuple here, and an object in the page's script: `script` hands the
 same names to asRow and asRows there, so a field is added in one place.
 
-Readers of a page's data (public.py, showcase.py) take a row back with
+Readers of a page's data (public.py, showcase.py, worklistview.py) take a row back with
 `Person(*row)` and write it with `_replace`.
 
 Imports no page writer.
@@ -209,6 +209,66 @@ class Segment(NamedTuple):
 
 
 GENOME = (TreePerson, Block, Verdict, Link, Match, MatchRow, Segment)
+
+# -- the geography page --------------------------------------------------------
+
+
+class MapPerson(NamedTuple):
+    id: str
+    name: str
+    surname: str
+    kin: str
+    branch: str
+    lineage: str                   # codes, blank between them
+    born: int | None
+    died: int | None
+    spouses: list[int]             # their places in the page's people
+    unknown: str = ""              # name parts the tree lacks: g given, s surname
+
+
+class Point(NamedTuple):
+    """An event or a record of one person at one place. An int with a table
+    is the string's place in that one of the page's tabs."""
+    person: int                    # their place in the page's people
+    type: int                      # tabs.t
+    layer: int                     # tabs.l
+    y0: int | None
+    y1: int | None
+    precision: int                 # tabs.d, the date's
+    lat: float
+    lon: float
+    level: int                     # tabs.lv, the place's precision
+    name: int                      # tabs.name
+    parish: int                    # tabs.parish
+    place: int                     # tabs.place
+    date: str
+    detail: str
+    url: str
+    stay: int                      # 1: residence entries gathered (stays.py), else 2
+    entries: int                   # how many
+
+
+class Step(NamedTuple):
+    start: int                     # places in the page's rows
+    end: int
+    km: float
+    approx: int                    # 1: an end is only a parish point
+
+
+class LooseEnd(NamedTuple):
+    """Where a path stops with no death recorded (lifepath.loose_end)."""
+    point: int                     # the last one, its place in the page's rows
+    year: int                      # last seen
+    age: int | None
+    left: str                      # "emigrated", "moved out" or ""
+    volume: str                    # the household volume to open, "code (years)" or ""
+    viewer: str
+    status: str                    # open: a later volume exists; none; ?: no inventory cached
+    lead: str                      # lifepath.lead: cited, household or ""
+    note: str                      # the lead's page and who: "p. 55, mother Name"
+
+
+GEOGRAPHY = (MapPerson, Point, Step, LooseEnd)
 
 
 def script(kinds: tuple[Any, ...]) -> str:

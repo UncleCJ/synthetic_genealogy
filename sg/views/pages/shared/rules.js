@@ -1,7 +1,8 @@
 // Selection rules (roadmap, "Focus selection"): which people a page selects
 // (sel=) or marks (mark=). Kind people only so far; written against the
-// geography page's data (people P, event rows R, lookup tables T), needs fold
-// (FOLD_JS). A rule is clauses joined by commas, all of which must hold:
+// geography page's data (people P, event rows R, lookup tables T, the steps and
+// loose ends; fields named as in page_rows.py), needs fold (FOLD_JS). A rule is
+// clauses joined by commas, all of which must hold:
 //   born@Hagelstorp     an event of the kind at a place (any level: farm,
 //                       village, parish, county; "Källeryd/Hagelstorp" too);
 //                       a|b for either
@@ -23,19 +24,18 @@
 //   cited         the person is cited in a later household volume already;
 //                 household: their household is (lifepath.lead)
 // Person clauses work for steps and ends too (step:km>30,line@FM).
-function makeRules(P,R,T,ix,ST=[],EN=[]){
- const RP=ix.RP,RT=ix.RT,RY0=ix.RY0,RY1=ix.RY1,RPAR=ix.RPAR,RPL=ix.RPL,RNAME=ix.RNAME;
+function makeRules(P,R,T,ST=[],EN=[]){
  const EV={born:['birth','baptism','birth record'],died:['death','burial','death record'],
   married:['marriage','marriage record'],
   lived:['residence','household examination','census','moving','moving in','moving out','record'],at:null};
  const PEOPLE=['line','kin','surname','name'];
  // clauses of their own for steps and loose ends (person clauses apply too)
  const OWN={step:['km','year','approx','from','to'],end:['year','age','at','open','none','left','cited','household']};
- const byP=P.map(()=>[]);R.forEach(r=>byP[r[RP]].push(r));
+ const byP=P.map(()=>[]);R.forEach(r=>byP[r.person].push(r));
  const f=s=>fold(String(s||'').trim());
  // a row is at place v: its place key, a key under it, its parish, or a part of its name
- const at=(r,v)=>{const pl=f(T.place[r[RPL]]),par=f(T.parish[r[RPAR]]);
-  return pl===v||pl===f('parish:')+v||pl.startsWith(v+'/')||par===v||String(T.name[r[RNAME]]||'').split(',').some(x=>f(x)===v)};
+ const at=(r,v)=>{const pl=f(T.place[r.place]),par=f(T.parish[r.parish]);
+  return pl===v||pl===f('parish:')+v||pl.startsWith(v+'/')||par===v||String(T.name[r.name]||'').split(',').some(x=>f(x)===v)};
  function parse(s){
   s=String(s||'').trim();const m=/^(person|step|end):/.exec(s);const kind=m?m[1]:'person';if(m)s=s.slice(m[0].length);
   const clauses=[];
@@ -58,33 +58,32 @@ function makeRules(P,R,T,ix,ST=[],EN=[]){
    clauses.push(cl)}
   return {kind,clauses,error:''}}
  function one(cl,i){const p=P[i];
-  if(cl.key==='line')return String(p[5]||'').split(' ').some(c=>c&&cl.vals.some(v=>c.startsWith(v)));
-  if(cl.key==='kin')return cl.vals.includes(String(p[3]).toLowerCase());
-  if(cl.key==='surname')return cl.vals.includes(f(p[2]));
-  if(cl.key==='name')return cl.vals.some(v=>f(p[1]).includes(v));
+  if(cl.key==='line')return String(p.lineage||'').split(' ').some(c=>c&&cl.vals.some(v=>c.startsWith(v)));
+  if(cl.key==='kin')return cl.vals.includes(String(p.kin).toLowerCase());
+  if(cl.key==='surname')return cl.vals.includes(f(p.surname));
+  if(cl.key==='name')return cl.vals.some(v=>f(p.name).includes(v));
   const ts=EV[cl.key];
-  return byP[i].some(r=>(!ts||ts.includes(T.t[r[RT]]))&&(!cl.vals||cl.vals.some(v=>at(r,v)))&&
-   (cl.y0==null&&cl.y1==null||(()=>{const a=r[RY0]??r[RY1],b=r[RY1]??r[RY0];return a!=null&&(cl.y0==null||b>=cl.y0)&&(cl.y1==null||a<=cl.y1)})()))}
+  return byP[i].some(r=>(!ts||ts.includes(T.t[r.type]))&&(!cl.vals||cl.vals.some(v=>at(r,v)))&&
+   (cl.y0==null&&cl.y1==null||(()=>{const a=r.y0??r.y1,b=r.y1??r.y0;return a!=null&&(cl.y0==null||b>=cl.y0)&&(cl.y1==null||a<=cl.y1)})()))}
  const yr=(cl,y)=>y!=null&&(cl.y0==null||y>=cl.y0)&&(cl.y1==null||y<=cl.y1);
  const cmp=(cl,x)=>x!=null&&(cl.op==='>'?x>cl.n:x<cl.n);
- // a step [from row, to row, km, approx]: its own clauses, else its person's
- function oneStep(cl,s){const a=R[s[0]],b=R[s[1]];
-  if(cl.key==='km')return cmp(cl,s[2]);if(cl.key==='approx')return !!s[3];
-  if(cl.key==='year')return yr(cl,b[RY0]??b[RY1]);
+ // a step: its own clauses, else its person's
+ function oneStep(cl,s){const a=R[s.start],b=R[s.end];
+  if(cl.key==='km')return cmp(cl,s.km);if(cl.key==='approx')return !!s.approx;
+  if(cl.key==='year')return yr(cl,b.y0??b.y1);
   if(cl.key==='from')return cl.vals.some(v=>at(a,v));if(cl.key==='to')return cl.vals.some(v=>at(b,v));
-  return one(cl,a[RP])}
- // a loose end [row, year, age, left, next volume, viewer, status, lead, page]
- function oneEnd(cl,e){const r=R[e[0]];
-  if(cl.key==='year')return yr(cl,e[1]);if(cl.key==='age')return cmp(cl,e[2]);
+  return one(cl,a.person)}
+ function oneEnd(cl,e){const r=R[e.point];
+  if(cl.key==='year')return yr(cl,e.year);if(cl.key==='age')return cmp(cl,e.age);
   if(cl.key==='at')return cl.vals.some(v=>at(r,v));
-  if(cl.key==='open')return e[6]==='open';if(cl.key==='none')return e[6]==='none';if(cl.key==='left')return !!e[3];
-  if(cl.key==='cited'||cl.key==='household')return e[7]===cl.key;
-  return one(cl,r[RP])}
+  if(cl.key==='open')return e.status==='open';if(cl.key==='none')return e.status==='none';if(cl.key==='left')return !!e.left;
+  if(cl.key==='cited'||cl.key==='household')return e.lead===cl.key;
+  return one(cl,r.person)}
  // person index (or step, or loose end) -> holds (an empty rule holds for everyone)
  const test=(rule,i)=>rule.clauses.every(cl=>(rule.kind==='step'?oneStep(cl,ST[i]):rule.kind==='end'?oneEnd(cl,EN[i]):one(cl,i))!==cl.neg);
  // the indexes a rule picks (people, steps or ends by its kind), or null for no rule (or a broken one)
  const pick=rule=>{if(!rule||rule.error||!rule.clauses.length&&rule.kind==='person')return null;
   const all=rule.kind==='step'?ST:rule.kind==='end'?EN:P;return new Set(all.map((_,i)=>i).filter(i=>test(rule,i)))};
  // the people behind a step or loose end
- const owner=(kind,i)=>kind==='step'?R[ST[i][0]][RP]:kind==='end'?R[EN[i][0]][RP]:i;
+ const owner=(kind,i)=>kind==='step'?R[ST[i].start].person:kind==='end'?R[EN[i].point].person:i;
  return {parse,test,pick,owner}}

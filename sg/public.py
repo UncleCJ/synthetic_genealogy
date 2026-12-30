@@ -27,7 +27,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
 from sg.views import archivesview
-from sg.views.page_rows import Family, LifeEvent, Person
+from sg.views.page_rows import Family, LifeEvent, MapPerson, Person, Point, Step
 
 GAP = 15            # a parent is at least this much older than a child
 YEAR = re.compile(r"(?<!\w)(1[0-9]{3}|20[0-9]{2})(?!\w)")
@@ -196,9 +196,9 @@ def verify(data: Any, last: int, where: str = "") -> list[str]:
     return [f"{where}: mentions {', '.join(map(str, bad[:8]))}" + (" ..." if len(bad) > 8 else "")] if bad else []
 
 
-# geography.html (geoview.pack): a row is a point of a person's life
-G_PERSON, G_DIED, G_SPOUSES = 0, 7, 8
-G_TABS = {1: "t", 2: "l", 5: "d", 8: "lv", 9: "name", 10: "parish", 11: "place"}   # row column -> string table
+# geography.html (geoview.pack): a Point's field -> the string table it points into
+POINT_TABS = {"type": "t", "layer": "l", "precision": "d", "level": "lv", "name": "name", "parish": "parish",
+              "place": "place"}
 
 
 def geography(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, Any]:
@@ -207,15 +207,18 @@ def geography(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, 
     stays in them), steps between kept points; the work list's loose ends
     left out."""
     tabs = data["tabs"]
-    keep_p = [i for i, p in enumerate(data["people"]) if p[G_PERSON] in open_]
-    pnew = {old: new for new, old in enumerate(keep_p)}
+    old = [MapPerson(*p) for p in data["people"]]
+    keep_p = [i for i, p in enumerate(old) if p.id in open_]
+    pnew = {i: n for n, i in enumerate(keep_p)}
 
-    def resolved(r: list) -> list:
-        return [tabs[t][r[c]] if isinstance(r[c], int) and r[c] < len(tabs[t]) else r[c]
-                for c, t in G_TABS.items()]
-    kept_rows = [(i, r) for i, r in enumerate(data["rows"])
-                 if r[0] in pnew and not late([r[3], r[4], *r[12:15]], last) and not late(resolved(r), last)]
-    rnew = {old: new for new, (old, _) in enumerate(kept_rows)}
+    def resolved(r: Point) -> list[Any]:
+        at = {f: getattr(r, f) for f in POINT_TABS}
+        return [tabs[POINT_TABS[f]][i] if isinstance(i, int) and i < len(tabs[POINT_TABS[f]]) else i
+                for f, i in at.items()]
+    kept_rows = [(i, r) for i, r in enumerate(Point(*r) for r in data["rows"])
+                 if r.person in pnew and not late([r.y0, r.y1, r.date, r.detail, r.url], last)
+                 and not late(resolved(r), last)]
+    rnew = {i: n for n, (i, _) in enumerate(kept_rows)}
     new_tabs: dict[str, list[str]] = {k: [] for k in tabs}
     index: dict[str, dict[int, int]] = {k: {} for k in tabs}
 
@@ -226,20 +229,13 @@ def geography(data: Mapping[str, Any], open_: set[str], last: int) -> dict[str, 
         return index[t][i]
     rows = []
     for _, r in kept_rows:
-        r = list(r)
-        r[0] = pnew[r[0]]
-        for c, t in G_TABS.items():
-            r[c] = code(t, r[c])
-        rows.append(r)
-    people = []
-    for i in keep_p:
-        p = list(data["people"][i])
-        if isinstance(p[G_DIED], int) and p[G_DIED] > last:
-            p[G_DIED] = None
-        p[G_SPOUSES] = [pnew[s] for s in p[G_SPOUSES] if s in pnew]
-        people.append(p)
-    steps = [[rnew[a], rnew[b], *rest] for a, b, *rest in data.get("steps", []) if a in rnew and b in rnew]
-    codes = {(p[5] or "").split(" ")[0] for p in people}
+        recoded: dict[str, Any] = {f: code(t, getattr(r, f)) for f, t in POINT_TABS.items()}
+        rows.append(r._replace(person=pnew[r.person], **recoded))
+    people = [p._replace(died=None if isinstance(p.died, int) and p.died > last else p.died,
+                         spouses=[pnew[s] for s in p.spouses if s in pnew]) for p in (old[i] for i in keep_p)]
+    steps = [s._replace(start=rnew[s.start], end=rnew[s.end]) for s in (Step(*s) for s in data.get("steps", []))
+             if s.start in rnew and s.end in rnew]
+    codes = {(p.lineage or "").split(" ")[0] for p in people}
     return dict(tabs=new_tabs, people=people, rows=rows, steps=steps, ends=[],
                 col={c: v for c, v in (data.get("col") or {}).items() if c in codes})
 

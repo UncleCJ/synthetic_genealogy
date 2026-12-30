@@ -103,11 +103,11 @@ class Views(unittest.TestCase):
         rows = [row(0, 0, 1880, 0), row(0, 1, 1930, 1), row(1, 0, 1920, 1), row(0, 1, 1900, 0)]
         g = public.geography(dict(tabs=tabs, people=people, rows=rows, steps=[[0, 3, 5.0, 0], [0, 1, 2.0, 0]],
                                   ends=[[1, 1930]], col={"FF": ["#1", "#2"]}), {"I4"}, LAST)
-        self.assertEqual([p[0] for p in g["people"]], ["I4"])
-        self.assertEqual((g["people"][0][7], g["people"][0][8]), (None, []))
+        self.assertEqual([p.id for p in g["people"]], ["I4"])
+        self.assertEqual((g["people"][0].died, g["people"][0].spouses), (None, []))
         self.assertEqual(len(g["rows"]), 2)
         self.assertEqual(g["tabs"]["name"], ["Gyllenfors"])          # the dropped rows' strings are gone
-        self.assertEqual(g["steps"], [[0, 1, 5.0, 0]])
+        self.assertEqual(g["steps"], [(0, 1, 5.0, 0)])
         self.assertEqual(g["ends"], [])
         self.assertEqual(public.verify(g, LAST), [])
 

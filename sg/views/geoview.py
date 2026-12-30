@@ -66,7 +66,8 @@ from collections import Counter
 
 from sg.common import identity
 from sg.common import lineage, webcache
-from sg.views import viewkit
+from sg.views import page_rows, viewkit
+from sg.views.page_rows import LooseEnd, MapPerson, Point, Step
 from sg.views.viewkit import DATE_JS, NAME_JS, embed, nav
 from sg.common.intervals import YEAR, years as _span
 from sg.records import gazetteer
@@ -357,7 +358,7 @@ def _role_word(role, sex):
 
 
 def pack(people, points, ra=None):
-    """Strings into lookup tables, points as arrays: a smaller page. Raw
+    """Strings into lookup tables, points as page_rows: a smaller page. Raw
     residence entries (agg 0) stay out: their stays carry them."""
     points = [pt for pt in points if pt.get("agg", 2) != 0]
     tabs = {k: [] for k in ("t", "l", "d", "parish", "lv", "name", "place")}
@@ -371,13 +372,14 @@ def pack(people, points, ra=None):
         return idx[k][v]
     pids = sorted(people)
     pidx = {p: i for i, p in enumerate(pids)}
-    rows = [[pidx[pt["p"]], code("t", pt["t"]), code("l", pt["l"]), pt["y0"], pt["y1"], code("d", pt["d"]),
-             pt["lat"], pt["lon"], code("lv", pt["lv"]), code("name", pt["name"]), code("parish", pt["parish"]),
-             code("place", pt["place"]), pt["date"], pt["det"], pt.get("url", ""),
-             pt.get("agg", 2), pt.get("n", 1)] for pt in points]
-    plist = [[people[p]["id"], people[p]["name"], people[p]["surname"], people[p]["kin"], people[p]["branch"],
-              people[p].get("lineage", ""), people[p].get("born"), people[p].get("died"),
-              [pidx[s] for s in people[p]["spouses"] if s in pidx], people[p].get("unk", "")] for p in pids]
+    rows = [Point(person=pidx[pt["p"]], type=code("t", pt["t"]), layer=code("l", pt["l"]), y0=pt["y0"], y1=pt["y1"],
+                  precision=code("d", pt["d"]), lat=pt["lat"], lon=pt["lon"], level=code("lv", pt["lv"]),
+                  name=code("name", pt["name"]), parish=code("parish", pt["parish"]), place=code("place", pt["place"]),
+                  date=pt["date"], detail=pt["det"], url=pt.get("url", ""), stay=pt.get("agg", 2),
+                  entries=pt.get("n", 1)) for pt in points]
+    plist = [MapPerson(p["id"], p["name"], p["surname"], p["kin"], p["branch"], p.get("lineage", ""),
+                       p.get("born"), p.get("died"), [pidx[s] for s in p["spouses"] if s in pidx], p.get("unk", ""))
+             for p in (people[i] for i in pids)]
     codes = {c for p in people.values() for c in (p.get("lineage") or "").split()[:1]}
     col = {c: [lineage.color(c), lineage.color(c, dark=True)] for c in sorted(codes)}
     steps, ends = trails(people, points, ra)
@@ -385,14 +387,9 @@ def pack(people, points, ra=None):
 
 
 def trails(people, points, ra=None):
-    """Steps and loose ends (lifepath.py) as rows of the packed points:
-    steps [from row, to row, km, approximate 0/1]; ends [row, year last
-    seen, age or null, "emigrated" / "moved out" / "", next household
-    volume ("code (years)") or "", its viewer, status: "open" (a later
-    household volume exists), "none" (the inventory has none), "?" (no
-    inventory cached), lead (lifepath.lead: "cited", "household" or ""),
-    its page and who ("p. 55, mother Name"); with a lead the volume is the one
-    cited]. ra: a Riksarkivet reader, read offline only."""
+    """The Steps and LooseEnds (lifepath.py) between the packed points. An
+    end's volume is the parish's next household volume, or with a lead the
+    one cited. ra: a Riksarkivet reader, read offline only."""
     from sg.records import lifepath
     at = {id(pt): i for i, pt in enumerate(points)}
     by = {}
@@ -402,26 +399,30 @@ def trails(people, points, ra=None):
     for pid in sorted(by):
         path = lifepath.path(by[pid])
         for a, b, km, approx in lifepath.steps(path):
-            steps.append([at[id(a)], at[id(b)], km, int(approx)])
+            steps.append(Step(at[id(a)], at[id(b)], km, int(approx)))
         end = lifepath.loose_end(path, people[pid].get("born"), people[pid].get("died"))
         if not end:
             continue
-        vol, url, status, lead, note = "", "", "?", "", ""
-        parish = end["point"].get("parish")
-        if ra and parish and not end["left"]:
-            invs = [ra.inventory(a, offline=True) for a in ra.archive_codes(parish, offline=True)]
-            if any(i is not None for i in invs):
-                nxt = [v for i in invs if i for v in lifepath.next_volumes(i, end["year"])]
-                status = "open" if nxt else "none"
-                if nxt:
-                    vol, url = f"{nxt[0][0]} ({nxt[0][1]})", nxt[0][2]
-                lead, hit = lifepath.lead(nxt, people[pid].get("cited"), people[pid].get("house"))
-                if hit:
-                    (code, years, viewer), pg, who = hit
-                    vol, url = f"{code} ({years})", viewer
-                    note = f"p. {pg}" + (f", {who}" if who else "")
-        ends.append([at[id(end["point"])], end["year"], end["age"], end["left"], vol, url, status, lead, note])
+        found = _next_volume(ra, end, people[pid]) if ra and end["point"].get("parish") and not end["left"] else {}
+        ends.append(LooseEnd(point=at[id(end["point"])], year=end["year"], age=end["age"], left=end["left"],
+                             **(dict(volume="", viewer="", status="?", lead="", note="") | found)))
     return steps, ends
+
+
+def _next_volume(ra, end, person):
+    """What the inventory says of the household volumes after a loose end, as
+    LooseEnd's fields from volume on; {} when none of it is cached."""
+    from sg.records import lifepath
+    invs = [ra.inventory(a, offline=True) for a in ra.archive_codes(end["point"]["parish"], offline=True)]
+    if all(i is None for i in invs):
+        return {}
+    later = [v for i in invs if i for v in lifepath.next_volumes(i, end["year"])]
+    if not later:
+        return dict(status="none")
+    lead, hit = lifepath.lead(later, person.get("cited"), person.get("house"))
+    (code, years, viewer), page, who = hit or (later[0], "", "")
+    return dict(volume=f"{code} ({years})", viewer=viewer, status="open", lead=lead,
+                note=f"p. {page}" + (f", {who}" if who else "") if hit else "")
 
 
 def life_steps(people, points, families, children):
@@ -476,7 +477,7 @@ def write(path, data):
                     encoding="utf-8")
 
 
-HTML = viewkit.template("geography")
+HTML = viewkit.template("geography").replace("__ROWS__", page_rows.script(page_rows.GEOGRAPHY))
 HTML = HTML.replace("__LINEAGE_DARK__", lineage.css_vars(dark=True)).replace("__LINEAGE__", lineage.css_vars())
 
 
@@ -494,8 +495,8 @@ def _main(argv):
     layers = Counter(p["l"] for p in points)
     print(f"geography: {len(points)} points ({', '.join(f'{k} {v}' for k, v in layers.items())}) "
           f"for {len(people)} people -> {out}")
-    st = Counter(e[6] for e in data["ends"])
-    lead = Counter(e[7] for e in data["ends"])
+    st = Counter(e.status for e in data["ends"])
+    lead = Counter(e.lead for e in data["ends"])
     print(f"  {len(data['steps'])} steps, {len(data['ends'])} loose ends "
           f"({st['open']} with a later household volume, {st['none']} without, {st['?']} not known; "
           f"leads: {lead['cited']} cited there themselves, {lead['household']} their household)")

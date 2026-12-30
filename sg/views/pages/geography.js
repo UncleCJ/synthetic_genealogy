@@ -1,24 +1,23 @@
-const D=DATA;const T=D.tabs,P=D.people,R=D.rows;
-// row fields
-const RP=0,RT=1,RL=2,RY0=3,RY1=4,RD=5,RLAT=6,RLON=7,RLV=8,RNAME=9,RPAR=10,RPL=11,RDATE=12,RDET=13,RURL=14,RAGG=15,RN=16;
+__ROWS__
+const D=DATA;const T=D.tabs,P=asRows('MapPerson',D.people),R=asRows('Point',D.rows);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const BR={F:'var(--F)',M:'var(--M)',FF:'var(--FF)',FM:'var(--FM)',MF:'var(--MF)',MM:'var(--MM)'};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v.replace(/^var\(|\)$/g,'')).trim()||v;
 const PAL=['#2f6db5','#c0522b','#2f8f5b','#8a4fb0','#b08a1e','#1f8a96','#a8326b','#5d6b2f','#7a5c3e','#3e6f7a','#999'];
 // facets: key, label, value of a row; in the order shown, the short lists first, people last (the longest)
 const FACETS=[
- ['branch','Family branch',r=>P[r[RP]][4]||'none'],
- ['kin','Relationship',r=>P[r[RP]][3]],
- ['type','Event type',r=>T.t[r[RT]]],
- ['parish','Parish',r=>T.parish[r[RPAR]]||'(outside parishes)'],
- ['layer','Layer',r=>T.l[r[RL]]],
- ['surname','Surname',r=>P[r[RP]][2]||'(none)'],
- ['person','Person',r=>P[r[RP]][0]],
+ ['branch','Family branch',r=>P[r.person].branch||'none'],
+ ['kin','Relationship',r=>P[r.person].kin],
+ ['type','Event type',r=>T.t[r.type]],
+ ['parish','Parish',r=>T.parish[r.parish]||'(outside parishes)'],
+ ['layer','Layer',r=>T.l[r.layer]],
+ ['surname','Surname',r=>P[r.person].surname||'(none)'],
+ ['person','Person',r=>P[r.person].id],
 ];
-const PBY=Object.fromEntries(P.map(p=>[p[0],p]));
+const PBY=Object.fromEntries(P.map(p=>[p.id,p]));
 // a person row's name as drawn (NAME_JS)
-const PN=p=>pname(p[1],p[9]||'');
-const LABEL={person:v=>{const p=PBY[v];return p?plainName(p[1]):v}};
+const PN=p=>pname(p.name,p.unknown||'');
+const LABEL={person:v=>{const p=PBY[v];return p?plainName(p.name):v}};
 // a facet's value as shown: a name, or one of the page's own words
 const OWN=new Set(['branch','kin','type','layer']);
 const valueText=(k,v)=>LABEL[k]?LABEL[k](v):OWN.has(k)||v[0]==='('?tx(v):v;
@@ -29,8 +28,8 @@ const ALPHA=new Set(['parish','surname']);
 const BYPERSON=new Set(['branch','kin','surname']);
 // one family branch at a time (radio buttons); the others take several
 const SINGLE=new Set(['branch']);
-const SORTKEY={person:v=>{const p=PBY[v];return p?(p[2]+' '+plainName(p[1])):v}};
-const EXTRA={person:v=>{const p=PBY[v];if(!p||!(p[6]||p[7]))return '';const [b,d]=[p[6],p[7]];
+const SORTKEY={person:v=>{const p=PBY[v];return p?(p.surname+' '+plainName(p.name)):v}};
+const EXTRA={person:v=>{const p=PBY[v];if(!p||!(p.born||p.died))return '';const [b,d]=[p.born,p.died];
  return `<span class="yrs">${[b&&'✻ '+b,d&&'† '+d].filter(Boolean).join(' ')}</span>`}};
 const coll=new Intl.Collator('sv');
 // with no filter in the address, the view opens on the ancestors; kin=all lifts it
@@ -41,8 +40,8 @@ function readHash(){S={};const h=new URLSearchParams(location.hash.slice(1));
  if(![...MULTI,'place','q','from','to','sel'].some(k=>k in S))Object.assign(S,structuredClone(DEFAULT))}
 function writeHash(){const h=new URLSearchParams();for(const [k,v] of Object.entries(S)){if(k==='colorKey')continue;if(Array.isArray(v)?v.length:v!==undefined&&v!=='')h.set(k,Array.isArray(v)?v.join(','):v);else if(k in DEFAULT&&Array.isArray(v))h.set(k,'all')}
  history.replaceState(null,'','#'+tidy(h));const one=a=>a&&a.length===1?a[0]:'';
- navFocus({person:one(S.person),parish:one(S.parish),sel:S.sel,mark:S.mark,code:(fp=>fp&&fp[3]==='ancestor'?String(fp[5]||'').split(' ')[0]:'')(one(S.person)&&P.find(p=>p[0]===one(S.person)))})}
-function yearOK(r){const a=+S.from||null,b=+S.to||null;if(!a&&!b)return true;const y0=r[RY0]??r[RY1],y1=r[RY1]??r[RY0];if(y0==null)return false;
+ navFocus({person:one(S.person),parish:one(S.parish),sel:S.sel,mark:S.mark,code:(fp=>fp&&fp.kin==='ancestor'?String(fp.lineage||'').split(' ')[0]:'')(one(S.person)&&P.find(p=>p.id===one(S.person)))})}
+function yearOK(r){const a=+S.from||null,b=+S.to||null;if(!a&&!b)return true;const y0=r.y0??r.y1,y1=r.y1??r.y0;if(y0==null)return false;
  return (!a||y1>=a)&&(!b||y0<=b)}
 let MAPB=null;
 // the address readable: commas, colons, slashes, @, | and ! as typed
@@ -50,24 +49,24 @@ const tidy=h=>h.toString().replace(/%2C/g,',').replace(/%3A/g,':').replace(/%2F/
 // dates as written, shortened: ~ about, < before, > after, a–b between; days as 1850-03-12
 __DATEJS__
 // selection rules (shared/rules.js): sel= narrows to people, mark= highlights them
-const ST=D.steps||[],EN=D.ends||[];
+const ST=asRows('Step',D.steps),EN=asRows('LooseEnd',D.ends);
 // a person's steps in path order (they come so from geoview.trails), by person index
-const STEPS_OF={};ST.forEach((s,j)=>(STEPS_OF[R[s[0]][RP]]=STEPS_OF[R[s[0]][RP]]||[]).push(j));
-const PIX=Object.fromEntries(P.map((p,i)=>[p[0],i]));
-const RU=makeRules(P,R,T,{RP,RT,RY0,RY1,RPAR,RPL,RNAME},ST,EN);let SELR=null,MARKR=null,SEL=null,MARK=null,SELX=null,MARKX=null;
+const STEPS_OF={};ST.forEach((s,j)=>(STEPS_OF[R[s.start].person]=STEPS_OF[R[s.start].person]||[]).push(j));
+const PIX=Object.fromEntries(P.map((p,i)=>[p.id,i]));
+const RU=makeRules(P,R,T,ST,EN);let SELR=null,MARKR=null,SEL=null,MARK=null,SELX=null,MARKX=null;
 // SEL, MARK: people; SELX, MARKX: the steps or loose ends a step:/end: rule picks
 function rules(){SELR=S.sel?RU.parse(S.sel):null;MARKR=S.mark?RU.parse(S.mark):null;
  const own=(r,x)=>x&&r.kind!=='person'?new Set([...x].map(i=>RU.owner(r.kind,i))):x;
  SELX=RU.pick(SELR);MARKX=RU.pick(MARKR);SEL=own(SELR,SELX);MARK=own(MARKR,MARKX);
  if(SELR&&SELR.kind==='person')SELX=null;if(MARKR&&MARKR.kind==='person')MARKX=null}
-const marked=r=>!MARK||MARK.has(r[RP]);
+const marked=r=>!MARK||MARK.has(r.person);
 function base(r,skip){
- if(SEL&&!SEL.has(r[RP]))return false;
+ if(SEL&&!SEL.has(r.person))return false;
  for(const [k,,fn] of FACETS){if(k===skip)continue;const sel=S[k];if(sel&&sel.length&&!sel.includes(fn(r)))return false}
- if(S.place&&S.place.length&&!S.place.includes(T.place[r[RPL]]))return false;
+ if(S.place&&S.place.length&&!S.place.includes(T.place[r.place]))return false;
  if(skip!=='year'&&!yearOK(r))return false;
- if(S.q){const q=S.q.toLowerCase();const p=P[r[RP]];if(!(plainName(p[1])+' '+T.name[r[RNAME]]+' '+r[RDET]+' '+T.parish[r[RPAR]]+' '+p[0]).toLowerCase().includes(q))return false}
- if(skip!=='bbox'&&S.bbox==='1'&&MAPB&&!MAPB.contains([r[RLAT],r[RLON]]))return false;
+ if(S.q){const q=S.q.toLowerCase();const p=P[r.person];if(!(plainName(p.name)+' '+T.name[r.name]+' '+r.detail+' '+T.parish[r.parish]+' '+p.id).toLowerCase().includes(q))return false}
+ if(skip!=='bbox'&&S.bbox==='1'&&MAPB&&!MAPB.contains([r.lat,r.lon]))return false;
  return true}
 // facets UI
 const OPEN=new Set(['kin','branch','person']);
@@ -80,15 +79,15 @@ function ruleBox(){const msg=(r,set,x)=>r?(r.error?`<span class="err">${esc(r.er
   <div class="meta">born, died, married, lived, at <b>@place</b> or <b>:1800-1850</b>; line@FMF, kin@ancestor, surname@…, name@…; commas join, ! negates, a|b either. <b>step:</b> km&gt;30, year:, from@, to@, approx; <b>end:</b> (no death recorded) year:, age&lt;40, at@, open, none, left. E.g. ${EXAMPLES.map(x=>`<a href="#sel=${esc(encodeURIComponent(x))}">${esc(x)}</a>`).join(' · ')}</div></details>`}
 function facetsUI(){const side=document.getElementById('side');let h=ruleBox();
  // time
- const dec={};let n=0;R.forEach(r=>{if(!base(r,'year'))return;const y=r[RY0]??r[RY1];if(y==null)return;const d=Math.floor(y/10)*10;dec[d]=(dec[d]||0)+1});
+ const dec={};let n=0;R.forEach(r=>{if(!base(r,'year'))return;const y=r.y0??r.y1;if(y==null)return;const d=Math.floor(y/10)*10;dec[d]=(dec[d]||0)+1});
  const dk=Object.keys(dec).map(Number);const ds=[];if(dk.length)for(let d=Math.min(...dk);d<=Math.max(...dk);d+=10)ds.push(d);
  const mx=Math.max(1,...Object.values(dec));
  h+=`<details open><summary>${tx('Time')}<span class="act" data-clear="year">${S.from||S.to?tx('clear'):''}</span></summary>
- <div class="hist" title="${tx('Click a decade, or drag across several')}">${ds.map(d=>`<div data-dec="${d}" class="${S.from||S.to?(yearOK([0,0,0,d,d+9])?'in':''):'in'}" style="height:${100*(dec[d]||0)/mx}%" title="${tx('{y}s',{y:d})}: ${dec[d]||0}"></div>`).join('')}</div>
+ <div class="hist" title="${tx('Click a decade, or drag across several')}">${ds.map(d=>`<div data-dec="${d}" class="${S.from||S.to?(yearOK({y0:d,y1:d+9})?'in':''):'in'}" style="height:${100*(dec[d]||0)/mx}%" title="${tx('{y}s',{y:d})}: ${dec[d]||0}"></div>`).join('')}</div>
  <div class="meta" style="display:flex;justify-content:space-between"><span>${ds[0]||''}</span><span>${ds.length?ds[ds.length-1]+9:''}</span></div>
  <div class="yr"><input id="from" placeholder="${tx('from')}" value="${esc(S.from||'')}"> – <input id="to" placeholder="${tx('to')}" value="${esc(S.to||'')}"></div></details>`;
  for(const [k,label,fn] of FACETS){let c={};const pp=BYPERSON.has(k);
-  R.forEach(r=>{if(base(r,k)){const v=fn(r);if(pp)(c[v]=c[v]||new Set()).add(r[RP]);else c[v]=(c[v]||0)+1}});
+  R.forEach(r=>{if(base(r,k)){const v=fn(r);if(pp)(c[v]=c[v]||new Set()).add(r.person);else c[v]=(c[v]||0)+1}});
   if(pp)c=Object.fromEntries(Object.entries(c).map(([v,x])=>[v,x.size]));
   const cnt=v=>pp?c[v]:txn(c[v],'{n} event','{n} events');
   const sel=S[k]||[];sel.forEach(v=>{if(!(v in c))c[v]=0});
@@ -111,17 +110,17 @@ function fitLast(){const side=document.getElementById('side');const ls=side.quer
  if(!fl||fl.closest('details')!==side.lastElementChild)return;
  const top=fl.getBoundingClientRect().top-side.getBoundingClientRect().top+side.scrollTop;fl.style.maxHeight=Math.max(240,side.clientHeight-top-12)+'px'}
 document.getElementById('side').addEventListener('toggle',fitLast,true);
-const spousesOf=v=>{const p=PBY[v];return p?p[8].map(i=>P[i]):[]};
+const spousesOf=v=>{const p=PBY[v];return p?p.spouses.map(i=>P[i]):[]};
 // a spouse joins the chosen people, the people filters widen to take them, paths on
 // one spouse: "+ spouse"; several: one link each, by given name, to pick one
-function spouseActs(v,sel){const sp=spousesOf(v).filter(s=>!sel.includes(s[0]));const swap=spousesOf(v).some(s=>sel.includes(s[0]));
- return sp.map(s=>`<span class="act" data-spouse="${esc(v)}" data-sid="${esc(s[0])}" title="${tx(swap?'Show {name} and draw both paths':'Add {name} and draw both paths',{name:esc(plainName(s[1]))})}">${swap?'→':'+'} ${sp.length===1&&spousesOf(v).length===1?tx('spouse'):esc(callName(s[1]))}</span>`).join('')}
+function spouseActs(v,sel){const sp=spousesOf(v).filter(s=>!sel.includes(s.id));const swap=spousesOf(v).some(s=>sel.includes(s.id));
+ return sp.map(s=>`<span class="act" data-spouse="${esc(v)}" data-sid="${esc(s.id)}" title="${tx(swap?'Show {name} and draw both paths':'Add {name} and draw both paths',{name:esc(plainName(s.name))})}">${swap?'→':'+'} ${sp.length===1&&spousesOf(v).length===1?tx('spouse'):esc(callName(s.name))}</span>`).join('')}
 function addSpouse(v,sid){S.person=S.person||[];
- if(sid){const others=spousesOf(v).map(s=>s[0]).filter(x=>x!==sid);S.person=S.person.filter(x=>!others.includes(x))}   // one spouse at a time
- for(const s of spousesOf(v).filter(s=>!sid||s[0]===sid)){if(!S.person.includes(s[0]))S.person.push(s[0]);
-  if(S.kin&&S.kin.length&&!S.kin.includes(s[3]))S.kin.push(s[3]);
-  if(S.surname&&S.surname.length&&!S.surname.includes(s[2]||'(none)'))S.surname.push(s[2]||'(none)');
-  if(S.branch&&S.branch.length&&!S.branch.includes(s[4]||'none'))S.branch=[]}
+ if(sid){const others=spousesOf(v).map(s=>s.id).filter(x=>x!==sid);S.person=S.person.filter(x=>!others.includes(x))}   // one spouse at a time
+ for(const s of spousesOf(v).filter(s=>!sid||s.id===sid)){if(!S.person.includes(s.id))S.person.push(s.id);
+  if(S.kin&&S.kin.length&&!S.kin.includes(s.kin))S.kin.push(s.kin);
+  if(S.surname&&S.surname.length&&!S.surname.includes(s.surname||'(none)'))S.surname.push(s.surname||'(none)');
+  if(S.branch&&S.branch.length&&!S.branch.includes(s.branch||'none'))S.branch=[]}
  S.lines='1';update(true)}
 document.getElementById('side').addEventListener('click',e=>{
  const sp=e.target.closest('[data-spouse]');if(sp){e.preventDefault();addSpouse(sp.dataset.spouse,sp.dataset.sid);return}
@@ -148,11 +147,11 @@ function colorKey(){if(S.color)return S.color;const n=(S.person||[]).length;
  return n&&n<=6?'person':'branch'}
 // by branch, an ancestor takes their own lineage shade (the family page's), others their branch's
 const DARK=matchMedia('(prefers-color-scheme:dark)').matches;
-const shade=p=>{const c=p[3]==='ancestor'?(p[5]||'').split(' ')[0]:'',x=(D.col||{})[c];return x?x[DARK?1:0]:css(BR[p[4]]||'var(--none)')};
-function rowColor(r){const ck=S.colorKey;if(ck==='person'){const i=(S.person||[]).indexOf(P[r[RP]][0]);return i<0?'#999':PAL[i%PAL.length]}
- if(ck==='branch')return shade(P[r[RP]]);
- if(ck==='time'){const y=r[RY0]??r[RY1];if(y==null)return '#999';const t=Math.max(0,Math.min(1,(y-1700)/300));return `hsl(${220-200*t},65%,45%)`}
- const v=ck==='type'?T.t[r[RT]]:T.l[r[RL]];return colorOf(v)}
+const shade=p=>{const c=p.kin==='ancestor'?(p.lineage||'').split(' ')[0]:'',x=(D.col||{})[c];return x?x[DARK?1:0]:css(BR[p.branch]||'var(--none)')};
+function rowColor(r){const ck=S.colorKey;if(ck==='person'){const i=(S.person||[]).indexOf(P[r.person].id);return i<0?'#999':PAL[i%PAL.length]}
+ if(ck==='branch')return shade(P[r.person]);
+ if(ck==='time'){const y=r.y0??r.y1;if(y==null)return '#999';const t=Math.max(0,Math.min(1,(y-1700)/300));return `hsl(${220-200*t},65%,45%)`}
+ const v=ck==='type'?T.t[r.type]:T.l[r.layer];return colorOf(v)}
 // map
 const map=L.map('map',{preferCanvas:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);
 // dated map layers under the events (maplayers.py; served by serve.py under maps/, optional):
@@ -194,14 +193,14 @@ document.addEventListener('click',ev=>{const a=ev.target.closest&&ev.target.clos
  const l=LAYERS[a.dataset.oldlayer];if(l)map.hasLayer(l)?map.removeLayer(l):map.addLayer(l)});
 // a cluster shows the colour mix of its points as a ring, the count inside
 // a place's own name: its first part ("Hagelstorp, Källeryd, Småland, ..." -> Hagelstorp)
-const short=r=>String(T.name[r[RNAME]]||'').split(',')[0].trim();
+const short=r=>String(T.name[r.name]||'').split(',')[0].trim();
 // what a cluster's points have in common, shown beside it: one place, else
 // the place with the most events and how many more places
-function common(ms){const c={};ms.forEach(m=>{const s=short(m._r)||T.parish[m._r[RPAR]];if(s)c[s]=(c[s]||0)+1});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
+function common(ms){const c={};ms.forEach(m=>{const s=short(m._r)||T.parish[m._r.parish];if(s)c[s]=(c[s]||0)+1});const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]);
  if(ks.length<=1)return ks[0]||'';
  // many places on one parish point: farms with no point of their own
- const par=new Set(ms.map(m=>T.parish[m._r[RPAR]]));
- if(ks.length>3&&par.size===1&&ms.filter(m=>T.lv[m._r[RLV]]==='parish').length>=.9*ms.length)return `${[...par][0]} · parish centre: ${ms.length} events in ${ks.length} places`;
+ const par=new Set(ms.map(m=>T.parish[m._r.parish]));
+ if(ks.length>3&&par.size===1&&ms.filter(m=>T.lv[m._r.level]==='parish').length>=.9*ms.length)return `${[...par][0]} · parish centre: ${ms.length} events in ${ks.length} places`;
  return `${ks[0]} +${ks.length-1}`}
 function pie(cl){const ms=cl.getAllChildMarkers(),c={};ms.forEach(m=>{const f=m.options.fillColor;c[f]=(c[f]||0)+1});
  let a=0;const st=Object.entries(c).sort((x,y)=>y[1]-x[1]).map(([f,k])=>{const s=`${f} ${a}turn ${a+k/ms.length}turn`;a+=k/ms.length;return s});
@@ -213,12 +212,12 @@ const cluster=L.markerClusterGroup({chunkedLoading:true,maxClusterRadius:38,zoom
 cluster.on('clusterclick',e=>{const cl=e.layer,b=cl.getBounds();
  if(b.getNorthEast().distanceTo(b.getSouthWest())>30&&map.getZoom()<map.getMaxZoom()){cl.zoomToBounds({padding:[30,30]});return}
  L.popup({maxWidth:420,maxHeight:320}).setLatLng(cl.getLatLng()).setContent(here(cl.getAllChildMarkers().map(m=>m._r))).openOn(map)});
-function here(rs){rs=[...rs].sort((a,b)=>((a[RY0]??a[RY1]??9999)-(b[RY0]??b[RY1]??9999)));
- const pls=[...new Set(rs.map(r=>T.place[r[RPL]]).filter(Boolean))];const h=new URLSearchParams(location.hash.slice(1));
+function here(rs){rs=[...rs].sort((a,b)=>((a.y0??a.y1??9999)-(b.y0??b.y1??9999)));
+ const pls=[...new Set(rs.map(r=>T.place[r.place]).filter(Boolean))];const h=new URLSearchParams(location.hash.slice(1));
  if(pls.length)h.set('place',pls.join(','));
- return `<b>${esc(common(rs.map(r=>({_r:r})))||T.name[rs[0][RNAME]])}</b> <span class="meta">${txn(rs.length,'{n} event','{n} events')} · ${nPeople(new Set(rs.map(r=>r[RP])).size)}</span>`+
+ return `<b>${esc(common(rs.map(r=>({_r:r})))||T.name[rs[0].name])}</b> <span class="meta">${txn(rs.length,'{n} event','{n} events')} · ${nPeople(new Set(rs.map(r=>r.person)).size)}</span>`+
   (pls.length?` · <a href="#${tidy(h)}">${tx('only this place')}</a>`:'')+(pls.length===1?peopleHere(placeKey(rs[0])):'')+
-  '<br>'+rs.slice(0,40).map(r=>`<span class="sw" style="background:${rowColor(r)}"></span>${esc(fmtDate(r[RDATE]))} · ${esc(tx(T.t[r[RT]]))} · ${PN(P[r[RP]])}${r[RDET]&&r[RDET]!==T.name[r[RNAME]]?` <span class="meta">${esc(r[RDET])}</span>`:''}`).join('<br>')+
+  '<br>'+rs.slice(0,40).map(r=>`<span class="sw" style="background:${rowColor(r)}"></span>${esc(fmtDate(r.date))} · ${esc(tx(T.t[r.type]))} · ${PN(P[r.person])}${r.detail&&r.detail!==T.name[r.name]?` <span class="meta">${esc(r.detail)}</span>`:''}`).join('<br>')+
   (rs.length>40?`<br><span class="meta">… ${tx('{n} more in the table',{n:rs.length-40})}</span>`:'')}
 // single points name their place once the map is close
 map.on('zoomend',()=>document.getElementById('map').classList.toggle('close',map.getZoom()>=11));
@@ -250,8 +249,8 @@ panes();
 const Lgd=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','ctl lgd');d.id='lgd';L.DomEvent.disableClickPropagation(d);return d}});
 new Lgd({position:'bottomleft'}).addTo(map);
 function legend(){const ck=S.colorKey,el=document.getElementById('lgd');const c={};let rows=[];
- const val={branch:r=>P[r[RP]][4]||'none',person:r=>P[r[RP]][0],type:r=>T.t[r[RT]],layer:r=>T.l[r[RL]]}[ck];
- if(ck==='time'){const ys=FILT.map(r=>r[RY0]??r[RY1]).filter(y=>y!=null);
+ const val={branch:r=>P[r.person].branch||'none',person:r=>P[r.person].id,type:r=>T.t[r.type],layer:r=>T.l[r.layer]}[ck];
+ if(ck==='time'){const ys=FILT.map(r=>r.y0??r.y1).filter(y=>y!=null);
   el.innerHTML=`<div><b>${tx('Period')}</b></div><div><span>≤1700</span><span class="grad"></span><span>2000</span></div>`+(ys.length?`<div class="meta">${tx('points here:')} ${Math.min(...ys)}–${Math.max(...ys)}</div>`:'');return}
  FILT.forEach(r=>{const v=val(r);c[v]=(c[v]||0)+1});
  const keys=ck==='person'?(S.person||[]).filter(v=>c[v]):ck==='branch'?['F','M','FF','FM','MF','MM','none'].filter(v=>c[v]):Object.keys(c).sort((a,b)=>c[b]-c[a]);
@@ -261,36 +260,36 @@ function legend(){const ck=S.colorKey,el=document.getElementById('lgd');const c=
   (rest?`<div><span class="sw" style="background:${PAL[PAL.length-1]}"></span>${tx('other')}<span class="n">${rest}</span></div>`:'')}
 const LKM={farm:.3,village:1,parent:2,parish:6,town:5,region:60,country:300};
 // links that select the people with an event at a place (rules.js)
-const placeKey=r=>{const k=T.place[r[RPL]]||'';return k.startsWith('parish:')?k.slice(7):k||T.parish[r[RPAR]]||''};
+const placeKey=r=>{const k=T.place[r.place]||'';return k.startsWith('parish:')?k.slice(7):k||T.parish[r.parish]||''};
 const peopleHere=k=>k?` · ${tx('people')} <a href="#sel=${esc(encodeURIComponent('born@'+k))}">${tx('born')}</a> / <a href="#sel=${esc(encodeURIComponent('lived@'+k))}">${tx('living')}</a> / <a href="#sel=${esc(encodeURIComponent('at@'+k))}">${tx('with any event')}</a> ${tx('here')}`:'';
-function popup(r){const p=P[r[RP]];const sp=new URLSearchParams({person:p[0],lines:'1'});
- return `<b>${PN(p)}</b> <span class="meta">${esc(tx(p[3]))} ${esc(p[5]||p[4]||'')}</span><br>${esc(tx(T.t[r[RT]]))} · ${esc(fmtDate(r[RDATE]))}<br>${esc(T.name[r[RNAME]])}${T.parish[r[RPAR]]?', '+esc(T.parish[r[RPAR]]):''} <span class="meta">(${esc(tx(T.lv[r[RLV]]))})</span>`+
- (r[RDET]&&r[RDET]!==T.name[r[RNAME]]?`<br><span class="meta">${esc(r[RDET])}</span>`:'')+
- `<br><a href="#${sp.toString().replace(/%3A/g,':')}">${tx('this person\'s path')}</a> · <a href="family.html#p=${encodeURIComponent(p[0]).replace(/%3A/g,':')}">${tx('family')}</a>`+
- p[8].map(i=>` · <a href="#${new URLSearchParams({person:[p[0],P[i][0]].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">${tx('with {who}',{who:p[8].length===1?tx('spouse'):esc(given(P[i]))})}</a>`).join('')+
- (T.parish[r[RPAR]]?` · <a href="#parish=${encodeURIComponent(T.parish[r[RPAR]])}">${tx('all in {place}',{place:esc(T.parish[r[RPAR]])})}</a>`+
-  ` · <a href="archives.html#${new URLSearchParams(Object.assign({parish:T.parish[r[RPAR]]},T.l[r[RL]]==='record'?{q:r[RDET].split(' p. ')[0]}:{},{kin:'all'})).toString()}" target="archives">${tx(T.l[r[RL]]==='record'?'this volume':'archives')}</a>`:'')+
- (r[RURL]?` · <a href="${esc(r[RURL])}" target="_blank" rel="noopener">${tx('record')} ↗</a>`:'')+`<br>${peopleHere(placeKey(r)).slice(3)}`+oldMaps(placeKey(r))}
+function popup(r){const p=P[r.person];const sp=new URLSearchParams({person:p.id,lines:'1'});
+ return `<b>${PN(p)}</b> <span class="meta">${esc(tx(p.kin))} ${esc(p.lineage||p.branch||'')}</span><br>${esc(tx(T.t[r.type]))} · ${esc(fmtDate(r.date))}<br>${esc(T.name[r.name])}${T.parish[r.parish]?', '+esc(T.parish[r.parish]):''} <span class="meta">(${esc(tx(T.lv[r.level]))})</span>`+
+ (r.detail&&r.detail!==T.name[r.name]?`<br><span class="meta">${esc(r.detail)}</span>`:'')+
+ `<br><a href="#${sp.toString().replace(/%3A/g,':')}">${tx('this person\'s path')}</a> · <a href="family.html#p=${encodeURIComponent(p.id).replace(/%3A/g,':')}">${tx('family')}</a>`+
+ p.spouses.map(i=>` · <a href="#${new URLSearchParams({person:[p.id,P[i].id].join(','),lines:'1'}).toString().replace(/%3A/g,':').replace(/%2C/g,',')}">${tx('with {who}',{who:p.spouses.length===1?tx('spouse'):esc(given(P[i]))})}</a>`).join('')+
+ (T.parish[r.parish]?` · <a href="#parish=${encodeURIComponent(T.parish[r.parish])}">${tx('all in {place}',{place:esc(T.parish[r.parish])})}</a>`+
+  ` · <a href="archives.html#${new URLSearchParams(Object.assign({parish:T.parish[r.parish]},T.l[r.layer]==='record'?{q:r.detail.split(' p. ')[0]}:{},{kin:'all'})).toString()}" target="archives">${tx(T.l[r.layer]==='record'?'this volume':'archives')}</a>`:'')+
+ (r.url?` · <a href="${esc(r.url)}" target="_blank" rel="noopener">${tx('record')} ↗</a>`:'')+`<br>${peopleHere(placeKey(r)).slice(3)}`+oldMaps(placeKey(r))}
 let FILT=[],ALL=[];const FADED='#c9c5bd';
 function drawMap(fit){cluster.clearLayers();paths.clearLayers();
- const ms=ALL.map(r=>{const on=marked(r);const m=L.circleMarker([r[RLAT],r[RLON]],{radius:on&&MARK?7:6,weight:1,color:'#fff',fillColor:on?rowColor(r):FADED,fillOpacity:on?.9:.5});m.bindPopup(()=>popup(r),{maxWidth:440});m._r=r;if(ALL.length<=4000)m.bindTooltip(short(r),{permanent:true,direction:'right',offset:[5,0],className:'plab'});return m});
+ const ms=ALL.map(r=>{const on=marked(r);const m=L.circleMarker([r.lat,r.lon],{radius:on&&MARK?7:6,weight:1,color:'#fff',fillColor:on?rowColor(r):FADED,fillOpacity:on?.9:.5});m.bindPopup(()=>popup(r),{maxWidth:440});m._r=r;if(ALL.length<=4000)m.bindTooltip(short(r),{permanent:true,direction:'right',offset:[5,0],className:'plab'});return m});
  cluster.addLayers(ms);
  const sel=S.person||[];
  if(S.lines==='1'&&sel.length&&sel.length<=2){sel.forEach((pid,k)=>{const i=PIX[pid];const st=STEPS_OF[i]||[];if(!st.length)return;
    // the life path (lifepath.py): where it starts, then each step's destination
-   const use=[R[ST[st[0]][0]],...st.map(j=>R[ST[j][1]])];const c=PAL[k%PAL.length];
-   L.polyline(use.map(r=>[r[RLAT],r[RLON]]),{color:c,weight:3,opacity:.85}).addTo(paths);
-   use.forEach(r=>L.circle([r[RLAT],r[RLON]],{radius:(LKM[T.lv[r[RLV]]]||5)*1000,color:c,weight:0,fillOpacity:.06,interactive:false}).addTo(paths));
+   const use=[R[ST[st[0]].start],...st.map(j=>R[ST[j].end])];const c=PAL[k%PAL.length];
+   L.polyline(use.map(r=>[r.lat,r.lon]),{color:c,weight:3,opacity:.85}).addTo(paths);
+   use.forEach(r=>L.circle([r.lat,r.lon],{radius:(LKM[T.lv[r.level]]||5)*1000,color:c,weight:0,fillOpacity:.06,interactive:false}).addTo(paths));
    // the stops numbered in order; a stop lists the person's events at that point until the next step
-   const mine=R.filter(r=>r[RP]===i);
-   use.forEach((s,n)=>{const y0=s[RY0]??s[RY1],nx=use[n+1],y1=nx?(nx[RY0]??nx[RY1]):Infinity;
-    const here=mine.filter(r=>r[RLAT]===s[RLAT]&&r[RLON]===s[RLON]&&((r[RY0]??r[RY1])==null||(r[RY0]??r[RY1])>=y0&&(r[RY0]??r[RY1])<=y1))
-     .sort((a,b)=>(a[RY0]??a[RY1]??9999)-(b[RY0]??b[RY1]??9999));
-    L.marker([s[RLAT],s[RLON]],{zIndexOffset:1000+n,icon:L.divIcon({className:'',iconSize:[20,20],
+   const mine=R.filter(r=>r.person===i);
+   use.forEach((s,n)=>{const y0=s.y0??s.y1,nx=use[n+1],y1=nx?(nx.y0??nx.y1):Infinity;
+    const here=mine.filter(r=>r.lat===s.lat&&r.lon===s.lon&&((r.y0??r.y1)==null||(r.y0??r.y1)>=y0&&(r.y0??r.y1)<=y1))
+     .sort((a,b)=>(a.y0??a.y1??9999)-(b.y0??b.y1??9999));
+    L.marker([s.lat,s.lon],{zIndexOffset:1000+n,icon:L.divIcon({className:'',iconSize:[20,20],
       html:`<div class="seq" style="background:${c};width:20px;height:20px">${n+1}</div>`})})
-     .bindPopup(`<b>${PN(P[i])}</b> · ${tx('stop {n}',{n:n+1})}${n?` · ${ST[st[n-1]][2]} km${ST[st[n-1]][3]?' '+tx('(about)'):''}`:''}<br>`+(here.length?here:[s]).map(r=>`${esc(fmtDate(r[RDATE]))} · ${esc(tx(T.t[r[RT]]))}: ${esc(T.name[r[RNAME]])}`).join('<br>')).addTo(paths)})})}
+     .bindPopup(`<b>${PN(P[i])}</b> · ${tx('stop {n}',{n:n+1})}${n?` · ${ST[st[n-1]].km} km${ST[st[n-1]].approx?' '+tx('(about)'):''}`:''}<br>`+(here.length?here:[s]).map(r=>`${esc(fmtDate(r.date))} · ${esc(tx(T.t[r.type]))}: ${esc(T.name[r.name])}`).join('<br>')).addTo(paths)})})}
  trailsDraw();
- if(fit&&ALL.length){const b=L.latLngBounds(ALL.map(r=>[r[RLAT],r[RLON]]));map.fitBounds(b.pad(.1),{maxZoom:12})}}
+ if(fit&&ALL.length){const b=L.latLngBounds(ALL.map(r=>[r.lat,r.lon]));map.fitBounds(b.pad(.1),{maxZoom:12})}}
 // steps as lines from the earlier place to a dot at the later (dashed when an
 // end is only a parish point); loose ends as open rings, ranked by how
 // answerable: purple the person is cited in a later household volume already
@@ -299,33 +298,33 @@ function drawMap(fit){cluster.clearLayers();paths.clearLayers();
 // inventory, blue left (emigrated, moved out), amber not known. Only those of
 // people the filters keep.
 const ENDC={cited:'#8a3fb8',household:'#1f7a48',open:'#6fb88f',none:'#8a857c','?':'#b08a1e',left:'#2f6db5'};
-function trailsDraw(){const inView=new Set(ALL.map(r=>r[RP]));let n=0;
+function trailsDraw(){const inView=new Set(ALL.map(r=>r.person));let n=0;
  for(const X of [SELX,MARKX]){if(!X)continue;const kind=X===SELX?SELR.kind:MARKR.kind;
   for(const i of X){if(n>4000)break;
-   if(kind==='step'){const s=ST[i],a=R[s[0]],b=R[s[1]];if(!inView.has(a[RP]))continue;n++;const c=rowColor(b);
-    const pop=()=>`<b>${PN(P[a[RP]])}</b> · ${s[2]} km${s[3]?' '+tx('(about: a parish point)'):''}<br>${esc(fmtDate(a[RDATE]))} ${esc(tx(T.t[a[RT]]))}: ${esc(T.name[a[RNAME]])}<br>→ ${esc(fmtDate(b[RDATE]))} ${esc(tx(T.t[b[RT]]))}: ${esc(T.name[b[RNAME]])}`;
-    L.polyline([[a[RLAT],a[RLON]],[b[RLAT],b[RLON]]],{color:c,weight:2.5,opacity:.8,dashArray:s[3]?'5 5':null}).bindPopup(pop).addTo(paths);
-    L.circleMarker([b[RLAT],b[RLON]],{radius:3.5,weight:0,fillColor:c,fillOpacity:1}).bindPopup(pop).addTo(paths)}
-   else if(kind==='end'){const e=EN[i],r=R[e[0]];if(!inView.has(r[RP]))continue;n++;const st=e[3]?'left':e[7]||e[6];
-    L.circleMarker([r[RLAT],r[RLON]],{radius:10,weight:e[7]?4:2,color:ENDC[st],fill:false}).bindPopup(()=>endPopup(e)).addTo(paths)}}}}
-function endPopup(e){const r=R[e[0]],p=P[r[RP]];const par=T.parish[r[RPAR]];
- return `<b>${PN(p)}</b> <span class="meta">${tx('last seen')}</span><br>${esc(String(e[1]))}${e[2]!=null?', '+tx('aged about {a}',{a:e[2]}):''} · ${esc(tx(T.t[r[RT]]))}: ${esc(T.name[r[RNAME]])}`+
-  (e[3]?`<br>${esc(e[3])}`:'')+
-  (e[6]==='open'?`<br>${tx(e[7]==='cited'?'cited in a later household volume, not on the path':e[7]==='household'?'household cited in':'next household volume')}: ${e[5]?`<a href="${esc(e[5])}" target="_blank" rel="noopener">${esc(e[4])} ↗</a>`:esc(e[4])}${e[8]?` ${esc(e[8])}`:''}`:e[6]==='none'?'<br>'+tx('no later household volume in the inventory'):e[3]?'':'<br>'+tx('the parish archive is not in the inventory cache'))+
-  `<br><a href="#${tidy(new URLSearchParams({person:p[0],lines:'1'}))}">${tx('this person\'s path')}</a> · <a href="family.html#p=${encodeURIComponent(p[0]).replace(/%3A/g,':')}">${tx('family')}</a>`+
+   if(kind==='step'){const s=ST[i],a=R[s.start],b=R[s.end];if(!inView.has(a.person))continue;n++;const c=rowColor(b);
+    const pop=()=>`<b>${PN(P[a.person])}</b> · ${s.km} km${s.approx?' '+tx('(about: a parish point)'):''}<br>${esc(fmtDate(a.date))} ${esc(tx(T.t[a.type]))}: ${esc(T.name[a.name])}<br>→ ${esc(fmtDate(b.date))} ${esc(tx(T.t[b.type]))}: ${esc(T.name[b.name])}`;
+    L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:c,weight:2.5,opacity:.8,dashArray:s.approx?'5 5':null}).bindPopup(pop).addTo(paths);
+    L.circleMarker([b.lat,b.lon],{radius:3.5,weight:0,fillColor:c,fillOpacity:1}).bindPopup(pop).addTo(paths)}
+   else if(kind==='end'){const e=EN[i],r=R[e.point];if(!inView.has(r.person))continue;n++;const st=e.left?'left':e.lead||e.status;
+    L.circleMarker([r.lat,r.lon],{radius:10,weight:e.lead?4:2,color:ENDC[st],fill:false}).bindPopup(()=>endPopup(e)).addTo(paths)}}}}
+function endPopup(e){const r=R[e.point],p=P[r.person];const par=T.parish[r.parish];
+ return `<b>${PN(p)}</b> <span class="meta">${tx('last seen')}</span><br>${esc(String(e.year))}${e.age!=null?', '+tx('aged about {a}',{a:e.age}):''} · ${esc(tx(T.t[r.type]))}: ${esc(T.name[r.name])}`+
+  (e.left?`<br>${esc(e.left)}`:'')+
+  (e.status==='open'?`<br>${tx(e.lead==='cited'?'cited in a later household volume, not on the path':e.lead==='household'?'household cited in':'next household volume')}: ${e.viewer?`<a href="${esc(e.viewer)}" target="_blank" rel="noopener">${esc(e.volume)} ↗</a>`:esc(e.volume)}${e.note?` ${esc(e.note)}`:''}`:e.status==='none'?'<br>'+tx('no later household volume in the inventory'):e.left?'':'<br>'+tx('the parish archive is not in the inventory cache'))+
+  `<br><a href="#${tidy(new URLSearchParams({person:p.id,lines:'1'}))}">${tx('this person\'s path')}</a> · <a href="family.html#p=${encodeURIComponent(p.id).replace(/%3A/g,':')}">${tx('family')}</a>`+
   (par?` · <a href="archives.html#${new URLSearchParams({parish:par,kin:'all'})}" target="archives">${tx('archives')}</a>`:'')}
 // table
 // the table's order lives in the address (sort=person, sort=-person), kept like the map view
 function drawTable(){const SORT=(v=>v[0]==='-'?{k:v.slice(1),d:-1}:{k:v,d:1})(S.sort||'year');const cols=[['year','Years'],['person','Person'],['type','Event'],['place','Place'],['parish','Parish'],['level','Precision'],['det','Detail']];
- const val={year:r=>r[RY0]??r[RY1],person:r=>plainName(P[r[RP]][1]),type:r=>T.t[r[RT]],place:r=>T.name[r[RNAME]],parish:r=>T.parish[r[RPAR]],level:r=>T.lv[r[RLV]],det:r=>r[RDET]};
+ const val={year:r=>r.y0??r.y1,person:r=>plainName(P[r.person].name),type:r=>T.t[r.type],place:r=>T.name[r.name],parish:r=>T.parish[r.parish],level:r=>T.lv[r.level],det:r=>r.detail};
  // a missing value (no year, no place) stays last in either direction
  const no=v=>v==null||v==='';
  const rows=[...FILT].sort((a,b)=>{const x=val[SORT.k](a),y=val[SORT.k](b);return no(x)||no(y)?no(x)-no(y):(x>y?1:x<y?-1:0)*SORT.d}).slice(0,600);
  document.getElementById('tbl').innerHTML=`<tr>${cols.map(([k,l])=>`<th data-s="${k}">${tx(l)}${SORT.k===k?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
-  rows.map((r,i)=>`<tr data-i="${R.indexOf(r)}"${marked(r)?'':' class="dim"'}><td>${esc(fmtDate(r[RDATE]))}</td><td><span class="sw" style="background:${rowColor(r)}"></span>${PN(P[r[RP]])}</td><td>${esc(tx(T.t[r[RT]]))}</td><td>${esc(T.name[r[RNAME]])}</td><td>${esc(T.parish[r[RPAR]])}</td><td>${esc(tx(T.lv[r[RLV]]))}</td><td class="wrap meta">${esc(r[RDET])}</td></tr>`).join('')+
+  rows.map((r,i)=>`<tr data-i="${R.indexOf(r)}"${marked(r)?'':' class="dim"'}><td>${esc(fmtDate(r.date))}</td><td><span class="sw" style="background:${rowColor(r)}"></span>${PN(P[r.person])}</td><td>${esc(tx(T.t[r.type]))}</td><td>${esc(T.name[r.name])}</td><td>${esc(T.parish[r.parish])}</td><td>${esc(tx(T.lv[r.level]))}</td><td class="wrap meta">${esc(r.detail)}</td></tr>`).join('')+
   (FILT.length>600?`<tr><td colspan="7" class="meta">${tx('Showing 600 of {n}; filter or sort to see others.',{n:FILT.length})}</td></tr>`:'')}
 document.getElementById('tbl').addEventListener('click',e=>{const th=e.target.closest('th');if(th){const k=th.dataset.s;S.sort=(S.sort||'year')===k?'-'+k:k;if(S.sort==='year')delete S.sort;writeHash();drawTable();return}
- const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=R[+tr.dataset.i];map.setView([r[RLAT],r[RLON]],Math.max(map.getZoom(),12));
+ const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=R[+tr.dataset.i];map.setView([r.lat,r.lon],Math.max(map.getZoom(),12));
  let mk=null;cluster.eachLayer(m=>{if(m._r===r)mk=m});if(mk)cluster.zoomToShowLayer(mk,()=>mk.openPopup())});
 // chips: active filters
 function chips(){const out=[];for(const [k,label] of FACETS)(S[k]||[]).forEach(v=>out.push([k,v,`${tx(label)}: ${valueText(k,v)}`]));
@@ -336,8 +335,8 @@ document.getElementById('chips').addEventListener('click',e=>{const c=e.target.c
 // glue
 function update(fit,pan){rules();S.colorKey=colorKey();const ck=S.colorKey;
  ALL=R.filter(r=>base(r,'bbox'));FILT=S.bbox==='1'?ALL.filter(r=>base(r)):ALL;
- if(ck==='type'||ck==='layer'){const c={};FILT.forEach(r=>{const v=ck==='type'?T.t[r[RT]]:T.l[r[RL]];c[v]=(c[v]||0)+1});S.colorKeys=Object.keys(c).sort((a,b)=>c[b]-c[a])}
- const persons=new Set(FILT.map(r=>r[RP])).size;const nmark=MARK?new Set(FILT.filter(marked).map(r=>r[RP])).size:0;
+ if(ck==='type'||ck==='layer'){const c={};FILT.forEach(r=>{const v=ck==='type'?T.t[r.type]:T.l[r.layer];c[v]=(c[v]||0)+1});S.colorKeys=Object.keys(c).sort((a,b)=>c[b]-c[a])}
+ const persons=new Set(FILT.map(r=>r.person)).size;const nmark=MARK?new Set(FILT.filter(marked).map(r=>r.person)).size:0;
  document.getElementById('count').textContent=(S.bbox==='1'?txn(ALL.length,'{k} of {n} point in the map view','{k} of {n} points in the map view',{k:FILT.length}):txn(FILT.length,'{n} point','{n} points'))+` · ${nPeople(persons)}`+(MARK?', '+tx('{n} marked',{n:nmark}):'');
  document.getElementById('lines').classList.toggle('on',S.lines==='1');
  const nsel=(S.person||[]).length;document.getElementById('lines').disabled=!nsel||nsel>2;document.getElementById('bbox').classList.toggle('on',S.bbox==='1');

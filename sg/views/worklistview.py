@@ -19,6 +19,7 @@ with the volumes to open. Written by the geography step. Private (holds
 names).
 """
 from sg.views import viewkit
+from sg.views.page_rows import LooseEnd, MapPerson, Point
 
 # what a loose end asks for, in the order a genealogist would take them
 KINDS = [("conflict", "errata: the export says neither what the fix calls was nor now; check which is right"),
@@ -46,15 +47,15 @@ def tasks(data):
     """Loose ends of geoview.pack's data as task rows: [person id, name,
     kin, lineage, born, kind, last seen year, age, event, place, parish,
     volume, viewer, page and who]."""
-    tabs, rows, people = data["tabs"], data["rows"], data["people"]
+    tabs = data["tabs"]
     out = []
-    for e in data["ends"]:
-        r = rows[e[0]]
-        p = people[r[0]]
-        kind = ("left" if e[3] else "cited" if e[7] == "cited" else "page" if e[7] == "household"
-                else "search" if e[6] == "open" else "none" if e[6] == "none" else "unknown")
-        out.append([p[0], p[1], p[3], p[5] or "", p[6], kind, e[1], e[2], e[3] or tabs["t"][r[1]],
-                    tabs["name"][r[9]], tabs["parish"][r[10]], e[4], e[5], e[8]])
+    for e in (LooseEnd(*e) for e in data["ends"]):
+        r = Point(*data["rows"][e.point])
+        p = MapPerson(*data["people"][r.person])
+        kind = ("left" if e.left else "cited" if e.lead == "cited" else "page" if e.lead == "household"
+                else "search" if e.status == "open" else "none" if e.status == "none" else "unknown")
+        out.append([p.id, p.name, p.kin, p.lineage or "", p.born, kind, e.year, e.age, e.left or tabs["t"][r.type],
+                    tabs["name"][r.name], tabs["parish"][r.parish], e.volume, e.viewer, e.note])
     return out
 
 
@@ -259,7 +260,7 @@ def gap_tasks(path, people):
 def anchors(data):
     """{lineage code: name} of the proband and every ancestor, for the
     headings of the page's by-generation order."""
-    return {p[5] or "": p[1] for p in data["people"] if p[3] in ("self", "ancestor")}
+    return {p.lineage or "": p.name for p in (MapPerson(*p) for p in data["people"]) if p.kin in ("self", "ancestor")}
 
 
 def write(path, data, work=()):

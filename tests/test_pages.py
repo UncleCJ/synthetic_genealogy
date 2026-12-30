@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import unittest
 
-from sg.views import viewkit
+from sg.views import page_rows, viewkit
 
 
 class TestPages(unittest.TestCase):
@@ -25,19 +25,17 @@ class TestPages(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "node not installed")
     def test_selection_rules(self):
         """rules.js on three synthetic people (no real names)."""
-        js = viewkit.FOLD_JS + "\n" + viewkit.RULES_JS + r"""
+        js = page_rows.script(page_rows.GEOGRAPHY) + viewkit.FOLD_JS + "\n" + viewkit.RULES_JS + r"""
 const T={t:['birth','death','household examination'],place:['A-by/Gården','parish:A-by','parish:B-by',''],
  parish:['A-by','B-by',''],name:['Gården, A-by, Landskap','A-by','B-by, Landskap','']};
-// id, name, surname, kin, branch, lineage, born, died, spouses, unk
-const P=[['p0','Anna Svensdotter','Svensdotter','ancestor','F','FM',1820,null,[],''],
+// the rows as the page has them, their fields in page_rows' order
+const P=asRows('MapPerson',[['p0','Anna Svensdotter','Svensdotter','ancestor','F','FM',1820,null,[],''],
  ['p1','Per Svensson','Svensson','relative','F','FMF',1830,null,[],''],
- ['p2','Lisa Persdotter','Persdotter','spouse of relative','','',1850,1900,[],'']];
-// person, type, layer, y0, y1, precision, lat, lon, level, name, parish, place
-const R=[[0,0,0,1820,1820,0,0,0,0,0,0,0],[1,0,0,1830,1830,0,0,0,0,1,0,1],[1,2,0,1850,1855,0,0,0,0,0,0,0],
- [2,0,0,1850,1850,0,0,0,0,2,1,2],[2,1,0,1900,1900,0,0,0,0,2,1,2]];
-// a step [from row, to row, km, approx]; a loose end [row, year, age, left, volume, viewer, status, lead, page]
-const ST=[[1,2,220,0]],EN=[[2,1855,25,'','SE/X/A I/3 (1856–1860)','v','open','household','p. 5, Anna']];
-const RU=makeRules(P,R,T,{RP:0,RT:1,RY0:3,RY1:4,RNAME:9,RPAR:10,RPL:11},ST,EN);
+ ['p2','Lisa Persdotter','Persdotter','spouse of relative','','',1850,1900,[],'']]);
+const R=asRows('Point',[[0,0,0,1820,1820,0,0,0,0,0,0,0],[1,0,0,1830,1830,0,0,0,0,1,0,1],[1,2,0,1850,1855,0,0,0,0,0,0,0],
+ [2,0,0,1850,1850,0,0,0,0,2,1,2],[2,1,0,1900,1900,0,0,0,0,2,1,2]]);
+const ST=asRows('Step',[[1,2,220,0]]),EN=asRows('LooseEnd',[[2,1855,25,'','SE/X/A I/3 (1856–1860)','v','open','household','p. 5, Anna']]);
+const RU=makeRules(P,R,T,ST,EN);
 const out={};for(const q of process.argv.slice(1)){const r=RU.parse(q);out[q]=r.error?'error':[...(RU.pick(r)||[])].sort()}
 console.log(JSON.stringify(out))"""
         cases = {"born@Gården": [0], "born@A-by": [0, 1], "born@a-by/gården": [0], "person:born@Landskap": [0, 2],
@@ -54,6 +52,30 @@ console.log(JSON.stringify(out))"""
         self.assertEqual(json.loads(p.stdout), cases)
 
 
+class TestGeography(unittest.TestCase):
+    def test_pack(self):
+        """People and points as named rows, their strings in the tabs; the
+        step between two places and the loose end after it (synthetic)."""
+        from sg.views import geoview
+        who = dict(surname="Example", kin="ancestor", branch="F", lineage="F", died=None)
+        people = {"I1": dict(who, id="I1", name="Per Example", born=1800, spouses=["I2", "I9"]),
+                  "I2": dict(who, id="I2", name="Anna Example", born=1805, spouses=["I1"], unk="s")}
+        at = lambda t, y, farm, lat: dict(p="I1", t=t, l="tree", y0=y, y1=y, d="year", date=str(y), name=farm, det="",
+                                          parish="A-by", place=f"A-by/{farm}", lv="farm", lat=lat, lon=14.0)
+        d = geoview.pack(people, [at("birth", 1800, "Gården", 57.0), at("residence", 1840, "Torpet", 57.1)])
+        per, anna = d["people"]
+        self.assertEqual((per.name, per.spouses, per.unknown), ("Per Example", [1], ""))      # I9 is not on the map
+        self.assertEqual((anna.id, anna.unknown), ("I2", "s"))
+        home = d["rows"][1]
+        self.assertEqual((home.person, home.y0, home.lat, home.stay, home.entries), (0, 1840, 57.1, 2, 1))
+        self.assertEqual([d["tabs"]["t"][home.type], d["tabs"]["name"][home.name], d["tabs"]["place"][home.place]],
+                         ["residence", "Torpet", "A-by/Torpet"])
+        step, = d["steps"]
+        self.assertEqual((step.start, step.end, round(step.km), step.approx), (0, 1, 11, 0))
+        end, = d["ends"]
+        self.assertEqual((end.point, end.year, end.age, end.left, end.status), (1, 1840, 40, "", "?"))
+
+
 class TestWorklist(unittest.TestCase):
     def test_tasks(self):
         """Loose ends become tasks by what to do (synthetic data)."""
@@ -61,7 +83,8 @@ class TestWorklist(unittest.TestCase):
         data = dict(tabs=dict(t=["birth", "residence"], name=["Gården, A-by"], parish=["A-by"]),
                     people=[["MH:I1", "Per*", "", "ancestor", "F", "FM", 1800, None, [], ""],
                             ["MH:I2", "Anna", "", "relative", "M", "MF", 1810, None, [], ""]],
-                    rows=[[0, 0, 0, 1800, 1800, 0, 0, 0, 0, 0, 0, 0], [1, 1, 0, 1840, 1845, 0, 0, 0, 0, 0, 0, 0]],
+                    rows=[[0, 0, 0, 1800, 1800, 0, 0, 0, 0, 0, 0, 0, "1800", "", "", 2, 1],
+                          [1, 1, 0, 1840, 1845, 0, 0, 0, 0, 0, 0, 0, "1840–1845", "", "", 1, 1]],
                     ends=[[0, 1800, 0, "", "SE/X/A I/1 (1800–1810)", "v", "open", "household", "p. 3, father Nils"],
                           [1, 1845, 35, "emigrated", "", "", "?", "", ""]])
         t = worklistview.tasks(data)
@@ -102,8 +125,8 @@ class TestWorklist(unittest.TestCase):
         self.assertEqual(t["q-x"][5:9], ["research", "2026-01-02", None, "question (open)"])
         self.assertEqual((t["f-y"][0], t["f-y"][6]), ("b", "2026-02-03"))
         self.assertEqual(t["n-z"][0], "")
-        self.assertEqual(worklistview.anchors(dict(people=[["a", "Per*", "", "ancestor", "M", "MF"],
-                                                           ["b", "Anna", "", "relative", "F", "MFF MFM"]])),
+        self.assertEqual(worklistview.anchors(dict(people=[["a", "Per*", "", "ancestor", "M", "MF", 1800, None, []],
+                                                           ["b", "Anna", "", "relative", "F", "MFF MFM", 1830, None, []]])),
                          {"MF": "Per*"})
 
     def test_a_town_is_not_a_parish_we_failed_to_find(self):

@@ -26,7 +26,8 @@ from collections import Counter
 from pathlib import Path
 
 from sg.views import viewkit
-from sg.views.page_rows import Family, Household, LifeEvent, Move, Person, Reference, Remark
+from sg.views.page_rows import (Family, Household, LifeEvent, LooseEnd, MapPerson, Move, Person, Point,
+                                Reference, Remark, Step)
 from sg.common.lineage import ahnentafel  # 'FMMF' -> 22: father 2n, mother 2n + 1
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -62,7 +63,8 @@ def kept_people(geo):
     """MyHeritage id -> (pseudonym id, label) for everyone kept, read from
     the geography page's people."""
     _, d, _ = viewkit.embedded(geo.read_text(encoding="utf-8"))
-    return {p[0]: pseudonym(p[5], p[6], p[7]) for p in d["people"] if keep_person(p[3], p[5], p[6])}
+    return {p.id: pseudonym(p.lineage, p.born, p.died) for p in (MapPerson(*p) for p in d["people"])
+            if keep_person(p.kin, p.lineage, p.born)}
 
 
 def archives_page(src, dst, kept):
@@ -80,24 +82,21 @@ def archives_page(src, dst, kept):
 
 def geography_page(src, dst, kept):
     head, d, tail = viewkit.embedded(src.read_text(encoding="utf-8"))
-    old = d["people"]
-    keep = [i for i, p in enumerate(old) if p[0] in kept]
+    old = [MapPerson(*p) for p in d["people"]]
+    keep = [i for i, p in enumerate(old) if p.id in kept]
     new_ix = {i: n for n, i in enumerate(keep)}
     people = []
-    for i in keep:
-        mh, _, _, kin, branch, lineage, born, died, spouses = old[i][:9]   # the name's unknown-parts flag goes with the name
-        pid, label = kept[mh]
-        lin = _first(lineage)
-        people.append([pid, label.split(" (")[0], f"{lin[:3]}… line", kin, branch, lin, born, died,   # the page adds the years
-                       [new_ix[s] for s in spouses if s in new_ix]])
+    for p in (old[i] for i in keep):
+        pid, label = kept[p.id]
+        lin = _first(p.lineage)
+        p = p._replace(id=pid, name=label.split(" (")[0], surname=f"{lin[:3]}… line", lineage=lin,   # the page adds the years
+                       spouses=[new_ix[s] for s in p.spouses if s in new_ix])
+        people.append(p[:MapPerson._fields.index("unknown")])      # the name's flag goes with the name
     rows, row_ix = [], {}
-    for i, r in enumerate(d["rows"]):
-        if r[0] in new_ix:
-            r = list(r)
-            r[0] = new_ix[r[0]]
-            r[14] = ""                    # MyHeritage link
+    for i, r in enumerate(Point(*r) for r in d["rows"]):
+        if r.person in new_ix:
             row_ix[i] = len(rows)
-            rows.append(r)
+            rows.append(r._replace(person=new_ix[r.person], url=""))      # MyHeritage link
     d.update(people=people, rows=rows, **trails(d, row_ix))
     dst.write_text(head + viewkit.pack_data(d) + tail, encoding="utf-8")
 
@@ -105,8 +104,10 @@ def geography_page(src, dst, kept):
 def trails(d, row_ix):
     """Steps and loose ends between the kept rows, renumbered; a loose
     end's lead keeps its page, not who is on it ("p. 55, mother Name")."""
-    steps = [[row_ix[a], row_ix[b], *rest] for a, b, *rest in d.get("steps", []) if a in row_ix and b in row_ix]
-    ends = [[row_ix[e[0]], *e[1:8], e[8].split(",")[0]] for e in d.get("ends", []) if e[0] in row_ix]
+    steps = [s._replace(start=row_ix[s.start], end=row_ix[s.end]) for s in (Step(*s) for s in d.get("steps", []))
+             if s.start in row_ix and s.end in row_ix]
+    ends = [e._replace(point=row_ix[e.point], note=e.note.split(",")[0])
+            for e in (LooseEnd(*e) for e in d.get("ends", [])) if e.point in row_ix]
     return dict(steps=steps, ends=ends)
 
 
@@ -340,9 +341,10 @@ def _main(argv):
     # a couple to show on the pair map: the husband (even number) and wife
     # with the most points between them
     d = viewkit.embedded((dst / "geography.html").read_text(encoding="utf-8"))[1]
-    n = Counter(r[0] for r in d["rows"])
-    pairs = [(n[i] + sum(n[s] for s in p[8]), p[0], [d["people"][s][0] for s in p[8]])
-             for i, p in enumerate(d["people"]) if p[8] and int(p[0][1:]) % 2 == 0]
+    n = Counter(Point(*r).person for r in d["rows"])
+    people = [MapPerson(*p) for p in d["people"]]
+    pairs = [(n[i] + sum(n[s] for s in p.spouses), p.id, [people[s].id for s in p.spouses])
+             for i, p in enumerate(people) if p.spouses and int(p.id[1:]) % 2 == 0]
     best = max(pairs)
     (dst / ".pair").write_text(",".join([best[1]] + best[2]))
     painting(cfg, ROOT / "docs" / "img", dst)
