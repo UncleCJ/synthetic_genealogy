@@ -28,8 +28,9 @@ Ahnentafel list with record references.
 
 A "Where we share" table opens the report: one row per stretch of one
 copy, cut where the donors' segments with that match end (`stretch_groups`
-over those ends), with the donors on it, the copy, and the other matches
-there. A donor on fewer rows shares less of it; "through" marks a donor
+over those ends), with the donors on it in the family's order, the copy, and
+the other matches sitting on it (half the stretch, or half their own
+segment), named while few and counted when many. A donor on fewer rows shares less of it; "through" marks a donor
 whose segment runs past one of the row's own edges, so another donor's
 share was cut there and this one's was not. It states where shares meet
 and claims nothing about a common ancestor. `--md` writes it too.

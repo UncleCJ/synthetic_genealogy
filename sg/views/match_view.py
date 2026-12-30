@@ -47,7 +47,7 @@ GRCH37 = [249250621, 243199373, 198022430, 191154276, 180915260, 171115067, 1591
           81195210, 78077248, 59128983, 63025520, 48129895, 51304566]
 MIN_CM, MIN_OVERLAP, MAX_NEIGHBOURS = 7.0, 0.5, 12
 MAX_SET = 20      # matches kept in the neighbour set (largest totals), the segment table and the browser
-MAX_OTHERS = 4    # other matches named per stretch in "where we share"; the rest are counted
+MAX_OTHERS = 4    # other matches on a stretch: named up to this many, counted above it
 MIN_STRETCH_CM = 1.0   # a stretch shorter than this is vendor end noise, not a share worth a row
 
 
@@ -129,7 +129,7 @@ def _bp_of(ends, cm):
     return int(ends[i, 1])
 
 
-def where_we_share(fseg, others, gm, short, max_others=MAX_OTHERS):
+def where_we_share(fseg, others, gm, short, order=(), max_others=MAX_OTHERS):
     """Per focus match and chromosome, the stretches its donors share with
     it: who is on each, which copy it lies on, and which other matches are
     there too. One row per stretch.
@@ -140,7 +140,17 @@ def where_we_share(fseg, others, gm, short, max_others=MAX_OTHERS):
     of it" is rows, not a comparison the reader has to make: a donor on
     fewer rows shares less of it. "through" marks a donor whose segment
     runs past one of the spots bounding the row: another donor's share was
-    cut there and this one's was not.
+    cut there and this one's was not. Donors keep the family's own order
+    (`order`), the same down every row, so the column can be scanned.
+
+    The others column counts the matches that sit on the stretch, by the
+    page's own rule for that (`MIN_OVERLAP` of the shorter of stretch and
+    segment, as the browser's neighbours use): one merely crossing a short
+    stretch is not on it, and counting those made the column a restatement
+    of length. They are named while they can be named -- on real data a
+    stretch can carry hundreds, where four names picked by cM say nothing
+    the count does not. Which of them matter is the shared-match table's
+    question, further down the page.
 
     Every donor end cuts a stretch here (`min_lines=1`, no span veto, and
     one-way clusters kept), which is not how the inference reads the same
@@ -169,20 +179,22 @@ def where_we_share(fseg, others, gm, short, max_others=MAX_OTHERS):
             if not len(mem) or t.cm < MIN_STRETCH_CM:
                 continue
             lo, hi = _bp_of(ends, t.start_cm), _bp_of(ends, t.end_cm)
+            rank = {d: i for i, d in enumerate(order)}
             who = []
-            for m in mem.sort_values("overlap_cm", ascending=False).itertuples():
+            for m in sorted(mem.itertuples(), key=lambda m: (rank.get(m.line, len(rank)), str(m.line))):
                 who.append(short(m.line) + (" (through)" if _runs_past(s, m.line, t) else ""))
             here = g[(g.start < hi) & (g.end > lo)]
             copy = sorted({(r.grandparent if isinstance(r.grandparent, str) and r.grandparent
                             else r.parent if isinstance(r.parent, str) else "") for r in here.itertuples()})
-            near = (o[(o.start < hi) & (o.end > lo)].sort_values("cM", ascending=False)
-                    .drop_duplicates("nk"))
-            names = list(near.match)[:max_others]
+            ov = (o.end.clip(upper=hi) - o.start.clip(lower=lo)).clip(lower=0)
+            short_side = np.minimum(o.end - o.start, hi - lo)
+            near = (o[ov / short_side.where(short_side > 0, 1) >= MIN_OVERLAP]
+                    .sort_values("cM", ascending=False).drop_duplicates("nk"))
+            named = ", ".join(near.match) if len(near) <= max_others else f"{len(near)}"
             rows.append(dict(match=match, chr=chrom,
                              Mb=f"{lo / 1e6:.1f}–{hi / 1e6:.1f}", cM=round(t.cm, 1),
                              donors=", ".join(who), copy=", ".join(x for x in copy if x),
-                             others=", ".join(names) + (f" +{len(near) - len(names)}"
-                                                        if len(near) > len(names) else "")))
+                             others=named))
     out = pd.DataFrame(rows, columns=["match", "chr", "Mb", "cM", "donors", "copy", "others"])
     return out.sort_values(["match", "chr", "Mb"],
                            key=lambda s: s.map(lambda v: (len(str(v)), str(v)))) if len(out) else out
@@ -243,7 +255,8 @@ def build(cfg, focus, title):
     # tree links
     links = [x for x in cfg.get("identity", []) if icw_io.name_key(x["match"]) in fkeys]
     gm = iv.GeneticMap.load(cfg, quiet=True)
-    share = where_we_share(fseg, others, gm, lambda s: _short(cfg, s))
+    share = where_we_share(fseg, others, gm, lambda s: _short(cfg, s),
+                           children + [cfg.get("mother")])      # the browser's donor order
     data = dict(
         title=title, chroms=GRCH37, donors=children, names=names,
         paint=[dict(t=r.subject, c=str(r.chrom), p=r.parent, s=int(r.start), e=int(r.end), g=r.lineage)
@@ -583,7 +596,8 @@ def render_md(cfg, title, totals, rels, ind, mset=None, n_set=0, summary="", wri
         md += ["", "## Where we share", "",
                "One row per stretch, cut where the donors' segments with this match end; a donor on fewer "
                "rows shares less of it, and \"through\" marks a donor whose segment runs past one of the "
-               "row's own edges. Coincidence, not a claim about a common ancestor.", "", _md_table(share)]
+               "row's own edges. Others: the matches sitting on that stretch, named while few and counted "
+               "when many. Coincidence, not a claim about a common ancestor.", "", _md_table(share)]
     for r in rels:
         x = r["ident"]
         md += ["", f"## Relation: {x['match']}", ""]
@@ -875,8 +889,9 @@ def run(cfg, a):
             .replace("__SHARE__", "<h2>Where we share</h2><p class='sub'>One row per stretch of one copy, "
                      "cut where the donors' segments with this match end. A donor on fewer rows shares less "
                      "of it; \"through\" marks a donor whose segment runs past one of the row's own edges, "
-                     "so another donor's share was cut there and this one's was not. Coincidence, not a claim "
-                     "about a common ancestor.</p>" + table(share))
+                     "so another donor's share was cut there and this one's was not. Others: the matches "
+                     "sitting on that stretch (half of it, or half their own segment), named while few and "
+                     "counted when many. Coincidence, not a claim about a common ancestor.</p>" + table(share))
             .replace("__LINKS__", links_html + rel_html).replace("__AHNENTAFEL__", ahn_html).replace("__SEGTABLE__", table(seg))
             .replace("__GRAPH__", table(graph.sort_values("support", ascending=False) if len(graph) and "support" in graph and graph.support.astype(str).str.len().gt(0).all() else graph))
             .replace("__NOTES__", md_to_html(body) if body else "<p class='sub'>no entry given</p>")
