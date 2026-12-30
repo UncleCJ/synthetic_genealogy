@@ -102,6 +102,32 @@ should put them side by side under the grandparent they share, as two
 windows into one ancestor's genome, and keep the warning for the rare
 cluster whose places fall under different ancestors.
 
+## How wide a window is it?
+
+Measured as well, since the page will show a union and a reader will take
+it for the ancestor: a cluster's footprint pooled over its donors is a
+small part of a grandparent's genome, a few per cent for a typical
+cluster. Pooling helps, modestly — the union is about a fifth wider than
+the best single donor's — and it saturates: the third donor adds
+something, the fourth adds almost nothing to the extent, whatever it adds
+to confidence.
+
+There is a ceiling, and it belongs on the page. A donor carries about a
+quarter of any one grandparent's genome, and different quarters, so k
+donors can jointly show at most 1 − 0.75^k of that grandparent: a quarter
+for one donor, and not much over two thirds for four. A cluster whose
+union approaches that ceiling is not one ancestor's line at all — it is
+the whole side, and the handful in this family's data that do it are
+large clusters on one grandparent, which is what a side looks like when
+clustering gathers it in one block. So the index should carry the union
+*against the ceiling for its donor count*, not the raw cM: a line shows a
+few per cent of what its donors could show, a side shows nearly all of
+it, and the two should not be read the same way.
+
+The union is positional, not by copy: a grandparent has two copies at
+every place, and which one a cluster sits on is `grandparent_copies`'
+question, not this one.
+
 ## What it would show
 
 - **A cluster index**, per run: the clusters, their size, how many members
@@ -141,10 +167,12 @@ cluster whose places fall under different ancestors.
 - **The union across donors** is the thing this points at and this design
   does not reach: one ancestor's partly reconstructed genome, the idea
   genetics.md already names (Borland-style reconstruction). The footprints
-  of one cluster on several donors are windows into it, and the
-  measurement says they usually agree where they overlap. Whether to draw
-  that union, and under which grandparent, is the next design, not this
-  one.
+  of one cluster on several donors are windows into it; they usually agree
+  where they overlap, they widen the window by a fifth or so, and they
+  stop widening it after the third donor. Drawing that union as an
+  ancestor's genome means separating the grandparent's two copies first,
+  which is `grandparent_copies`' work, so the next design is that one
+  joined to this, not this one extended.
 - **What to do with it.** Naming the ancestor behind a footprint is the
   prize, and it is the step this design stops before: it would write
   assertions, and the circularity warning in
