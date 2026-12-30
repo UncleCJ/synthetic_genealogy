@@ -123,10 +123,21 @@ class TestFirstRun(unittest.TestCase):
                            cwd=pipeline.config.ROOT)
         self.assertEqual(p.returncode, 0, p.stderr)
         written = next(ln for ln in p.stdout.splitlines() if ln.startswith("-> "))
-        return Path(written.removeprefix("-> ")).read_text(encoding="utf-8")
+        md = Path(written.removeprefix("-> "))
+        self.last_html = md.with_suffix(".html")
+        return md.read_text(encoding="utf-8")
 
     def test_a_match_report(self):
         self.assertIn("Close Unknown", self.report("--focus", "Close Unknown"))
+
+    def test_a_match_report_says_where_we_share(self):
+        """The stretches the donors share with the match, in the report and
+        on the page beside it."""
+        md = self.report("--focus", "Close Unknown")
+        self.assertIn("## Where we share", md)
+        page = self.last_html.read_text(encoding="utf-8")
+        self.assertIn("<h2>Where we share</h2>", page)
+        self.assertNotIn("__SHARE__", page)
 
     def test_a_match_report_and_the_research_log(self):
         log = self.folders["both"] / "notes" / "research"

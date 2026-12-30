@@ -20,6 +20,60 @@ class Markdown(unittest.TestCase):
 
 
 
+class WhereWeShare(unittest.TestCase):
+    """The sentence the design is built around: two donors share a stretch
+    with one match, a third has only part of it."""
+
+    @staticmethod
+    def _segs(rows):
+        import pandas as pd
+        return pd.DataFrame([dict(subject=t, match=m, chrom="1", start=int(a * 1e6),
+                                  end=int(b * 1e6), cM=(b - a), parent="F", grandparent=g,
+                                  nk=m.lower())
+                             for t, m, a, b, g in rows])
+
+    def _share(self, focus, others=()):
+        from sg.common import intervals as iv
+        return match_view.where_we_share(self._segs(focus), self._segs(others),
+                                         iv.GeneticMap.flat(), lambda s: s)
+
+    def test_a_donor_with_part_of_the_stretch_is_its_own_row(self):
+        """Erik and Joachim share 10-60 Mb; Charlotta stops at 40, where
+        her own segment ends -- so the share splits in two there."""
+        w = self._share([("erik", "X", 10, 60, "FM"), ("joachim", "X", 10, 60, "FM"),
+                         ("charlotta", "X", 10, 40, "FM")])
+        self.assertEqual(len(w), 2)
+        first, second = w.iloc[0], w.iloc[1]
+        self.assertIn("charlotta", first.donors)
+        self.assertNotIn("charlotta", second.donors)
+        self.assertEqual(first["copy"], "FM")
+
+    def test_one_donor_alone_is_one_row_of_the_whole_span(self):
+        w = self._share([("erik", "X", 10, 60, "FM")])
+        self.assertEqual(len(w), 1)
+        self.assertEqual(w.iloc[0].Mb, "10.0–60.0")
+        self.assertEqual(w.iloc[0].donors, "erik")
+
+    def test_a_donor_running_past_the_spots_is_marked_through(self):
+        """Erik's segment covers both stretches without ending at the spot
+        between them: he is there, not broken there."""
+        w = self._share([("erik", "X", 10, 60, "FM"), ("joachim", "X", 10, 35, "FM"),
+                         ("charlotta", "X", 35, 60, "FM")])
+        through = [r for r in w.itertuples() if "erik (through)" in r.donors]
+        self.assertEqual(len(through), 2)
+
+    def test_other_matches_on_the_stretch_are_named_and_counted(self):
+        w = self._share([("erik", "X", 10, 60, "FM")],
+                        [("erik", "Y", 20, 50, "FM"), ("erik", "Z", 90, 99, "FM")])
+        self.assertIn("Y", w.iloc[0].others)
+        self.assertNotIn("Z", w.iloc[0].others)
+
+    def test_each_match_gets_its_own_rows(self):
+        w = self._share([("erik", "X", 10, 60, "FM"), ("erik", "W", 70, 90, "FF")])
+        self.assertEqual(sorted(w.match), ["W", "X"])
+        self.assertEqual(sorted(w["copy"]), ["FF", "FM"])
+
+
 class References(unittest.TestCase):
     def test_hide_and_volume_codes(self):
         import tempfile

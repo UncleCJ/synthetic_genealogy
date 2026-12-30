@@ -34,6 +34,8 @@ import numpy as np
 import pandas as pd
 
 from sg.common import config
+from sg.common import intervals as iv
+from sg.genetics import stretch_groups as st
 from sg.readers import icw_io
 from sg.common import lineage
 from sg.genetics import match_placement as mp
@@ -45,6 +47,8 @@ GRCH37 = [249250621, 243199373, 198022430, 191154276, 180915260, 171115067, 1591
           81195210, 78077248, 59128983, 63025520, 48129895, 51304566]
 MIN_CM, MIN_OVERLAP, MAX_NEIGHBOURS = 7.0, 0.5, 12
 MAX_SET = 20      # matches kept in the neighbour set (largest totals), the segment table and the browser
+MAX_OTHERS = 4    # other matches named per stretch in "where we share"; the rest are counted
+MIN_STRETCH_CM = 1.0   # a stretch shorter than this is vendor end noise, not a share worth a row
 
 
 def md_to_html(text):
@@ -103,6 +107,87 @@ def read_entry(path):
     return tomllib.loads(head), body
 
 
+def _runs_past(s, line, t, tol=st.gc.TOL_CM):
+    """Does this donor's segment continue past a spot bounding the stretch?
+    Only a spot counts: where the stretch ends because the copy's coverage
+    does, a segment ending there has not run past anything. This is the
+    geometry, read straight -- the membership weight says how strongly a
+    line belongs to a stretch, which is a different question."""
+    g = s[(s.line == line) & (s.start_cm < t.end_cm - tol) & (s.end_cm > t.start_cm + tol)]
+    past = False
+    for r in g.itertuples():
+        past = past or (t.left == t.left and r.start_cm < t.left - tol)
+        past = past or (t.right == t.right and r.end_cm > t.right + tol)
+    return past
+
+
+def _bp_of(ends, cm):
+    """The bp of the segment end nearest `cm`. Every spot is made of ends,
+    so this is their own position rather than a map inversion; a stretch
+    bounded by the copy's own end takes the outermost one."""
+    i = int(np.argmin(np.abs(ends[:, 0] - cm)))
+    return int(ends[i, 1])
+
+
+def where_we_share(fseg, others, gm, short, max_others=MAX_OTHERS):
+    """Per focus match and chromosome, the stretches its donors share with
+    it: who is on each, which copy it lies on, and which other matches are
+    there too. One row per stretch.
+
+    The stretches come from `stretch_groups` over the donors' own segment
+    ends (step 1 of the design's model: for a single match the spots are
+    its own ends). So "you and Joachim share here; Charlotta has only part
+    of it" is rows, not a comparison the reader has to make: a donor on
+    fewer rows shares less of it. "through" marks a donor whose segment
+    runs past one of the spots bounding the row: another donor's share was
+    cut there and this one's was not.
+
+    Every donor end cuts a stretch here (`min_lines=1`, no span veto, and
+    one-way clusters kept), which is not how the inference reads the same
+    ends. Those guards ask "is this a true break?" and answer no for a lone
+    end, or where another segment runs past it. This table asks only where
+    each donor's share begins and stops, which is observed; with the guards
+    on, the one-line end that is exactly "Charlotta has part of it" would
+    never become a boundary and the table could not state its own
+    sentence. Whether a boundary is a real crossover is the lens's
+    question, and `spots(...).p_break` is where that answer lives."""
+    rows = []
+    if not len(others):      # no other matches at all: the column stays empty
+        others = pd.DataFrame(columns=["chrom", "start", "end", "cM", "match", "nk"])
+    for (match, chrom), g in fseg.groupby(["match", "chrom"]):
+        start, end = g.start.to_numpy(float), g.end.to_numpy(float)
+        s = g.assign(line=g.subject, start_cm=gm.cm(chrom, start), end_cm=gm.cm(chrom, end))
+        s = s[["chrom", "line", "start_cm", "end_cm"]].copy()
+        bounds = {chrom: (float(s.start_cm.min()), float(s.end_cm.max()))}
+        spots = st.spots(s, bounds=bounds, min_lines=1, keep_one_way=True)
+        stretches = st.stretches(spots, bounds)
+        members = st.membership(s, stretches)
+        ends = np.array(sorted(set(zip(np.r_[s.start_cm, s.end_cm], np.r_[start, end]))))
+        o = others[others.chrom == chrom]
+        for t in stretches.itertuples():
+            mem = members[members.stretch == t.stretch]
+            if not len(mem) or t.cm < MIN_STRETCH_CM:
+                continue
+            lo, hi = _bp_of(ends, t.start_cm), _bp_of(ends, t.end_cm)
+            who = []
+            for m in mem.sort_values("overlap_cm", ascending=False).itertuples():
+                who.append(short(m.line) + (" (through)" if _runs_past(s, m.line, t) else ""))
+            here = g[(g.start < hi) & (g.end > lo)]
+            copy = sorted({(r.grandparent if isinstance(r.grandparent, str) and r.grandparent
+                            else r.parent if isinstance(r.parent, str) else "") for r in here.itertuples()})
+            near = (o[(o.start < hi) & (o.end > lo)].sort_values("cM", ascending=False)
+                    .drop_duplicates("nk"))
+            names = list(near.match)[:max_others]
+            rows.append(dict(match=match, chr=chrom,
+                             Mb=f"{lo / 1e6:.1f}–{hi / 1e6:.1f}", cM=round(t.cm, 1),
+                             donors=", ".join(who), copy=", ".join(x for x in copy if x),
+                             others=", ".join(names) + (f" +{len(near) - len(names)}"
+                                                        if len(near) > len(names) else "")))
+    out = pd.DataFrame(rows, columns=["match", "chr", "Mb", "cM", "donors", "copy", "others"])
+    return out.sort_values(["match", "chr", "Mb"],
+                           key=lambda s: s.map(lambda v: (len(str(v)), str(v)))) if len(out) else out
+
+
 def build(cfg, focus, title):
     D = cfg["data_dir"]
     children = cfg["children"]
@@ -157,13 +242,15 @@ def build(cfg, focus, title):
         graph_rows.append(dict(focus="", match=f"(no shared-match graph: {ex})", placement="", support="", runs=""))
     # tree links
     links = [x for x in cfg.get("identity", []) if icw_io.name_key(x["match"]) in fkeys]
+    gm = iv.GeneticMap.load(cfg, quiet=True)
+    share = where_we_share(fseg, others, gm, lambda s: _short(cfg, s))
     data = dict(
         title=title, chroms=GRCH37, donors=children, names=names,
         paint=[dict(t=r.subject, c=str(r.chrom), p=r.parent, s=int(r.start), e=int(r.end), g=r.lineage)
                for r in paint.itertuples() if r.subject in children],
         focus=focus_rows, neigh=neigh.to_dict("records") if len(neigh) else [],
         grandparents={k: v for k, v in cfg.get("grandparents", {}).items()})
-    return data, totals, pd.DataFrame(graph_rows), links, fseg
+    return data, totals, pd.DataFrame(graph_rows), links, fseg, share
 
 
 # -- who the donors are, for readers who don't know the family's short names --
@@ -485,13 +572,18 @@ def summary_html(summary, written):
             f"{pd.Timestamp.today().date()} and may have moved since.</p>")
 
 
-def render_md(cfg, title, totals, rels, ind, mset=None, n_set=0, summary="", written=None):
+def render_md(cfg, title, totals, rels, ind, mset=None, n_set=0, summary="", written=None, share=None):
     """The report as compact Markdown: what a session reads to write the summary."""
     md = [f"# {title}", "", headline(cfg), ""]
     if summary:
         md += ["## Summary", "", summary, "", f"_summary written {written or '?'}_", ""]
     md += [f"_facts generated {pd.Timestamp.today().date()}_", "",
           "## Totals per donor (cM)", "", short_cols(cfg, totals).reset_index().to_markdown(index=False) if len(totals) else "none"]
+    if share is not None and len(share):
+        md += ["", "## Where we share", "",
+               "One row per stretch, cut where the donors' segments with this match end; a donor on fewer "
+               "rows shares less of it, and \"through\" marks a donor whose segment runs past one of the "
+               "row's own edges. Coincidence, not a claim about a common ancestor.", "", _md_table(share)]
     for r in rels:
         x = r["ident"]
         md += ["", f"## Relation: {x['match']}", ""]
@@ -602,6 +694,7 @@ code{font-size:12px}
 __SUMMARY__
 <h2>Totals per donor (cM)</h2>__TOTALS__
 __LINKS__
+__SHARE__
 <h2>Chromosome browser</h2>
 <div class="legend" id="legend"></div>
 <div><label><input type="checkbox" id="showN" checked> other matches on the same stretch</label>
@@ -738,7 +831,7 @@ def run(cfg, a):
         names = set(outputs.read(D, "placed_segments.csv", usecols=["match"]).match.dropna())
         focus += sorted(n for n in names if re.search(a.like, n, re.I) and n not in focus)
     title = a.title or meta.get("title") or (f"Matches like {a.like.replace(chr(92) + 'b', '')}" if a.like and not a.focus else ", ".join(focus))
-    data, totals, graph, links, fseg = build(cfg, focus, title)
+    data, totals, graph, links, fseg, share = build(cfg, focus, title)
     rels, ind = [], None
     try:
         rels = relations(cfg, focus, totals, fseg)
@@ -779,6 +872,11 @@ def run(cfg, a):
                      "<p class='sub'>Each once, whichever donor shares it: a set to compare with the focus "
                      "matches' own lists.</p>" + table(mset))
             .replace("__TOTALS__", table(short_cols(cfg, totals).reset_index()))
+            .replace("__SHARE__", "<h2>Where we share</h2><p class='sub'>One row per stretch of one copy, "
+                     "cut where the donors' segments with this match end. A donor on fewer rows shares less "
+                     "of it; \"through\" marks a donor whose segment runs past one of the row's own edges, "
+                     "so another donor's share was cut there and this one's was not. Coincidence, not a claim "
+                     "about a common ancestor.</p>" + table(share))
             .replace("__LINKS__", links_html + rel_html).replace("__AHNENTAFEL__", ahn_html).replace("__SEGTABLE__", table(seg))
             .replace("__GRAPH__", table(graph.sort_values("support", ascending=False) if len(graph) and "support" in graph and graph.support.astype(str).str.len().gt(0).all() else graph))
             .replace("__NOTES__", md_to_html(body) if body else "<p class='sub'>no entry given</p>")
@@ -787,7 +885,8 @@ def run(cfg, a):
     out = Path(a.out) if a.out else D / f"report_{slug}.html"
     out.write_text(page, encoding="utf-8")
     if a.md:
-        out.with_suffix(".md").write_text(render_md(cfg, title, totals, rels, ind, mset, n_set, summary, written), encoding="utf-8")
+        out.with_suffix(".md").write_text(
+            render_md(cfg, title, totals, rels, ind, mset, n_set, summary, written, share), encoding="utf-8")
         print(f"-> {out.with_suffix('.md')}")
     print(f"{len(data['focus'])} focus segments, {len(data['neigh'])} neighbours -> {out}")
 

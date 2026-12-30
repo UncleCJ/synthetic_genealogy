@@ -227,7 +227,12 @@ write assertions.
 
 The statement first, inference later:
 
-- **In `match_view`**, a "where we share" table per focus match: one row
+- **In `match_view`**, built: a "where we share" table per focus match.
+  It reads the spots with every donor end counting (`min_lines=1`, no span
+  veto), because it states where shares begin and stop rather than whether
+  a break is real — with the inference's guards on, a lone end is never a
+  boundary and "she has part of that stretch" cannot be said at all. As
+  designed: one row
   per chromosome, the donors sharing there with each one's stretch and
   cM, the copy, whether one donor's stretch contains another's, and the
   other matches on it. This is the original sentence, and it needs step 1

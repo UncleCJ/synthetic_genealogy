@@ -108,7 +108,7 @@ What exists: [views.md](views.md); the designs:
    steps and loose ends as rebuilt tables.
 8. The genome lens's ancestor focus as templates, with a link from the
    family page; then match and locus focus, who shares one stretch -- the
-   grouping built, the view not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
+   grouping built and stated in the match report, the lens not ([design/genome-lens.md](design/genome-lens.md), [design/stretch-groups.md](design/stretch-groups.md)).
 
 Also for this waypoint:
 

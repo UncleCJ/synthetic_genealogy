@@ -155,9 +155,11 @@ Where our tree finds nobody, the vendor's own tree link is shown.
 ### Match report
 
 `match_view.py` (match_view(1)): a match-centred chromosome browser and
-research report in one self-contained file: each donor's copies painted
-by grandparent, the focus matches' segments, other matches on the same
-stretch, shared matches, linked tree persons and the research entry.
+research report in one self-contained file: where the donors share with
+each focus match, stretch by stretch (`stretch_groups`), each donor's
+copies painted by grandparent, the focus matches' segments, other matches
+on the same stretch, shared matches, linked tree persons and the research
+entry.
 
 ### Locus view
 
