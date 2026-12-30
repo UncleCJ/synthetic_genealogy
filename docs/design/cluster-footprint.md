@@ -72,17 +72,35 @@ same grandparental genome.
 
 ## Does it hold?
 
-Measured on the family's own data before anything was designed: cluster
-members do concentrate, well above a null drawn from matches of the same
-size on the same donor, and most clusters that peak on one donor peak at
-the same place on another. The figures are in the commit that adds this
-doc; they are not repeated here, since numbers from runs go stale.
+Measured on the family's own data before anything was designed, then
+measured again when the first reading looked too pessimistic. Cluster
+members concentrate well above a null drawn from matches of the same size
+on the same donor, and a cluster found on two donors is nearly always in
+the same place on both. The figures are in the commits; they are not
+repeated here, since numbers from runs go stale.
 
-It is worth saying what the minority looks like, because the page has to
-show it: clusters whose members peak in different places on different
-donors are either more than one line in one cluster, or a line the donors
-carry different parts of. The footprint shows which, where a purity
-number would hide it.
+**A single best place is the wrong summary, which is why this design does
+not use one.** The first measurement asked where each cluster peaks on
+each donor and compared the two points. Most of the apparent disagreement
+was the comparison's fault: the peak is an argmax over many near-equal
+positions, and at the other donor's point the cluster usually still has
+most of its depth. Scoring by what survives at the other place rather than
+by the argmax raises agreement sharply. The footprint — the stretches with
+their depths — is the object; the peak was only a cheap proxy for it.
+
+What is left after that correction is mostly not a fault either. Where two
+donors really do hold a cluster in different places, placement usually
+says the same grandparent at both: one line, and the donors carry
+different pieces of it, which is what siblings do and exactly the case the
+ancestor's genome is reconstructed from. Clusters whose two places sit
+under different grandparents, or different sides, are rare. Pile-ups do
+not explain the difference: the places where donors differ are no more
+crowded than the places where they agree.
+
+So the page should not treat two donors' different places as a warning. It
+should put them side by side under the grandparent they share, as two
+windows into one ancestor's genome, and keep the warning for the rare
+cluster whose places fall under different ancestors.
 
 ## What it would show
 
@@ -120,6 +138,13 @@ number would hide it.
   donor, not each other, on that stretch. The ICW side says they share
   somewhere, the segment side says they are here; neither says they share
   *here*. The page has to state that, as the match report does.
+- **The union across donors** is the thing this points at and this design
+  does not reach: one ancestor's partly reconstructed genome, the idea
+  genetics.md already names (Borland-style reconstruction). The footprints
+  of one cluster on several donors are windows into it, and the
+  measurement says they usually agree where they overlap. Whether to draw
+  that union, and under which grandparent, is the next design, not this
+  one.
 - **What to do with it.** Naming the ancestor behind a footprint is the
   prize, and it is the step this design stops before: it would write
   assertions, and the circularity warning in
