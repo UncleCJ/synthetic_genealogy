@@ -41,32 +41,32 @@ class FamilyLens(unittest.TestCase):
     def test_death_erratum(self):
         fix = [dict(key="person:sib", field="death", was="", now="ABT OCT 2026", source="CJ")]
         d = fv.collect(store(), "me", fixes=fix)
-        p = {r[0]: r for r in d["people"]}
-        self.assertEqual((p["sib"][4], p["sib"][11]), (2026, "ABT OCT 2026"))
-        self.assertEqual(d["life"]["sib"][-1][:2], ["DEAT", "ABT OCT 2026"])
+        p = {r.id: r for r in d["people"]}
+        self.assertEqual((p["sib"].death, p["sib"].death_date), (2026, "ABT OCT 2026"))
+        self.assertEqual(d["life"]["sib"][-1][:2], ("DEAT", "ABT OCT 2026"))
         # the store now says something else: the erratum does not apply
         fix[0]["was"] = "1990"
-        self.assertIsNone({r[0]: r for r in fv.collect(store(), "me", fixes=fix)["people"]}["sib"][4])
+        self.assertIsNone({r.id: r for r in fv.collect(store(), "me", fixes=fix)["people"]}["sib"].death)
 
     def test_unknown_names(self):
         # the tree's markers for an unknown name read as absent; a doubt is a name
         db = store()
         db.executescript("insert into person values ('u1','okänd','','F'),('u2','','Svensson','M'),"
                          "('u3','Anders','NN','M'),('u4','Peter?','','M');")
-        p = {r[0]: r for r in fv.collect(db, "me")["people"]}
-        self.assertEqual([p[x][1] for x in ("u1", "u2", "u3", "u4")], ["", "Svensson", "Anders", "Peter?"])
-        self.assertEqual([p[x][13] for x in ("u1", "u2", "u3", "u4", "me")], ["gs", "g", "s", "s", ""])
-        self.assertEqual([p[x][14] for x in ("u2", "u3", "me")], [0, 6, 1])   # given name length
+        p = {r.id: r for r in fv.collect(db, "me")["people"]}
+        self.assertEqual([p[x].name for x in ("u1", "u2", "u3", "u4")], ["", "Svensson", "Anders", "Peter?"])
+        self.assertEqual([p[x].unknown for x in ("u1", "u2", "u3", "u4", "me")], ["gs", "g", "s", "s", ""])
+        self.assertEqual([p[x].given_len for x in ("u2", "u3", "me")], [0, 6, 1])
 
     def test_collect(self):
         d = fv.collect(store(), "me")
-        p = {r[0]: r for r in d["people"]}
-        self.assertEqual(p["f"][5], ["F"])
-        self.assertEqual((p["f"][3], p["f"][4]), (1950, 2010))
-        self.assertEqual(p["f"][7], 2)          # citations
-        self.assertEqual(p["ff"][8], 2)         # matches a, b counted once each
-        self.assertEqual(p["sib"][5], [])       # not an ancestor
-        self.assertIn(["F1", "f", "m", ["me", "sib"], None, "", None], d["fams"])
+        p = {r.id: r for r in d["people"]}
+        self.assertEqual(p["f"].codes, ["F"])
+        self.assertEqual((p["f"].birth, p["f"].death), (1950, 2010))
+        self.assertEqual(p["f"].citations, 2)
+        self.assertEqual(p["ff"].matches, 2)    # matches a, b counted once each
+        self.assertEqual(p["sib"].codes, [])       # not an ancestor
+        self.assertIn(("F1", "f", "m", ["me", "sib"], None, "", None), d["fams"])
 
 
 if __name__ == "__main__":
@@ -96,10 +96,10 @@ class ReferenceOrder(unittest.TestCase):
         fix = [dict(key="person:p", field="death", was="2 JAN 1850", now="1 JAN 1850", source="F:1", date="2026-01-02")]
         note = [dict(key="person:p", text="a lead", date="2026-01-03"), dict(key="volume:x", text="not a person")]
         a = fv.added(db, note, fix)["p"]
-        self.assertEqual([r[0] for r in a], ["fix", "src", "note"])
-        self.assertEqual(a[1][1:], ["2026-01-02", "death, burial — Exempel kyrkoarkiv, F:1; nr 3; bild C0000001_00012",
-                                    "the entry quoted", "C0000001_00012"])
-        self.assertEqual(fv.added(store(), note, fix)["p"][-1][3], "a lead")   # a store without edits
+        self.assertEqual([r.kind for r in a], ["fix", "src", "note"])
+        self.assertEqual(a[1][1:], ("2026-01-02", "death, burial — Exempel kyrkoarkiv, F:1; nr 3; bild C0000001_00012",
+                                    "the entry quoted", "C0000001_00012"))
+        self.assertEqual(fv.added(store(), note, fix)["p"][-1].text, "a lead")   # a store without edits
 
     def test_name_fold_variants(self):
         for a, b in self.VARIANTS:
@@ -140,8 +140,8 @@ class ReferenceOrder(unittest.TestCase):
                 dict(mh_id="x", tier="plac-only")]
         refs, trees = fv.references(rows)
         self.assertEqual(trees, {"x": ["SITEA", "Geni"]})
-        self.assertEqual(refs["x"][0][2:5], ["P A I/3", "1850-1855", "12"])
-        self.assertEqual(refs["x"][0][7:], ["P", 1, [], [], ""])
+        self.assertEqual(refs["x"][0][2:5], ("P A I/3", "1850-1855", "12"))
+        self.assertEqual(refs["x"][0][7:], ("P", 1, [], [], ""))
 
     def test_references_same_page_merged(self):
         base = dict(mh_id="x", tier="mh-record", years="1850-1855", parish="P", series="A I",
@@ -152,9 +152,9 @@ class ReferenceOrder(unittest.TestCase):
         refs, _ = fv.references(rows)
         self.assertEqual(len(refs["x"]), 1)
         r = refs["x"][0]
-        self.assertEqual(r[8], 3)
-        self.assertEqual(r[9], [["birth", "1850"]])
-        self.assertEqual(r[10], ["https://sok.riksarkivet.se/bildvisning/C1_00020"])
+        self.assertEqual(r.count, 3)
+        self.assertEqual(r.more, [["birth", "1850"]])
+        self.assertEqual(r.urls, ["https://sok.riksarkivet.se/bildvisning/C1_00020"])
 
     def test_references_copy_folded_into_lead(self):
         base = dict(mh_id="x", years="1850-1855", parish="P", series="A I", vol="3", volume="P A I/3",
@@ -162,14 +162,14 @@ class ReferenceOrder(unittest.TestCase):
         rows = [dict(base, tier="mh-record", page="13", same_as="ra-full P A I/3 p. 12 bild 9 (person)"),
                 dict(base, tier="ra-full", page="12")]
         refs, _ = fv.references(rows)
-        self.assertEqual([(r[4], r[6], r[8]) for r in refs["x"]], [("12", "ra-full", 2)])
+        self.assertEqual([(r.page, r.tier, r.count) for r in refs["x"]], [("12", "ra-full", 2)])
 
     def test_check_hint(self):
         rows = [dict(mh_id="x", tier="mh-record", years="1850-1855", parish="P", series="A I", vol="3",
                      volume="P A I/3", page="12", event="person")]
         checks = {("x", "P A I/3", "12"): ("page not labelled, guessed 8-10: row found", "9", "H. Anna", "")}
         refs, _ = fv.references(rows, None, checks)
-        self.assertEqual(refs["x"][0][11], "page not labelled; on image 9: read on the page: 'H. Anna'")
+        self.assertEqual(refs["x"][0].hint, "page not labelled; on image 9: read on the page: 'H. Anna'")
         self.assertEqual(fv.check_hint(("counted by sides? p. 64, guessed 70-78: row found", "74", "A.", "")),
                          "counted by sides? p. 64; on image 74: read on the page: 'A.'")
         self.assertTrue(fv.check_hint(("counted by sides? p. 12, looked at 9-10: row found", "10", "L", ""))

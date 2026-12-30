@@ -27,13 +27,10 @@ from collections.abc import Iterable, Iterator, Mapping
 from typing import Any
 
 from sg.views import archivesview
+from sg.views.page_rows import Family, LifeEvent, Person
 
 GAP = 15            # a parent is at least this much older than a child
 YEAR = re.compile(r"(?<!\w)(1[0-9]{3}|20[0-9]{2})(?!\w)")
-
-# the family page's person row (familyview.collect)
-ID, NAME, SEX, B, D, CODES = range(6)
-DNA, LINKED, BR, DR = 8, 9, 10, 11
 
 
 def years(x: Any) -> Iterator[int]:
@@ -58,20 +55,20 @@ def late(x: Any, last: int) -> bool:
     return any(y > last for y in years(x))
 
 
-def birth_bounds(people: Iterable[list], fams: Iterable[list]) -> dict[str, int]:
+def birth_bounds(people: Iterable[Person], fams: Iterable[Family]) -> dict[str, int]:
     """{person: latest year the person can have been born}, where known."""
     ub: dict[str, int] = {}
     for r in people:
-        for v in (r[B], r[D]):
+        for v in (r.birth, r.death):
             if isinstance(v, int):
-                ub[r[ID]] = min(ub.get(r[ID], v), v)
+                ub[r.id] = min(ub.get(r.id, v), v)
     kids: dict[str, list[str]] = {}
-    for _fid, h, w, cs, m, _mr, _dv in fams:
-        for p in (h, w):
+    for f in fams:
+        for p in (f.husband, f.wife):
             if p:
-                kids.setdefault(p, []).extend(cs)
-                if isinstance(m, int):
-                    ub[p] = min(ub.get(p, m - GAP), m - GAP)
+                kids.setdefault(p, []).extend(f.children)
+                if isinstance(f.married, int):
+                    ub[p] = min(ub.get(p, f.married - GAP), f.married - GAP)
     changed = True
     while changed:                       # a child's bound bounds the parents, generation by generation
         changed = False
@@ -99,17 +96,18 @@ def _sibling_label(sex: str) -> str:
 
 def plan(data: Mapping[str, Any], last: int) -> tuple[set[str], dict[str, str]]:
     """(open ids, {placeholder's tree id: build id})."""
-    people = {r[ID]: r for r in data["people"]}
-    ub = birth_bounds(data["people"], data["fams"])
+    people = {r.id: r for r in (Person(*r) for r in data["people"])}
+    fams = [Family(*f) for f in data["fams"]]
+    ub = birth_bounds(people.values(), fams)
     open_ = {p for p, y in ub.items() if y <= last and p in people}
-    parents: dict[str, tuple[str, str]] = {}
-    for _fid, h, w, cs, *_ in data["fams"]:
-        for c in cs:
-            parents.setdefault(c, (h, w))
+    parents: dict[str, tuple[str | None, str | None]] = {}
+    for f in fams:
+        for c in f.children:
+            parents.setdefault(c, (f.husband, f.wife))
     keep: list[str] = []
-    for _fid, h, w, cs, *_ in data["fams"]:          # siblings of an open person
-        if any(c in open_ for c in cs):
-            keep += [c for c in cs if c not in open_]
+    for f in fams:                                   # siblings of an open person
+        if any(c in open_ for c in f.children):
+            keep += [c for c in f.children if c not in open_]
     root = data["root"]
     todo = [root] if root in people else []
     while todo:                                      # the chain up to the open ancestors
@@ -123,8 +121,8 @@ def plan(data: Mapping[str, Any], last: int) -> tuple[set[str], dict[str, str]]:
     return open_, ids
 
 
-def _code(r: list) -> str:
-    return r[CODES][0] if r[CODES] else ""
+def _code(r: Person) -> str:
+    return r.codes[0] if r.codes else ""
 
 
 def family(data: Mapping[str, Any], last: int) -> dict[str, Any]:
@@ -135,43 +133,41 @@ def family(data: Mapping[str, Any], last: int) -> dict[str, Any]:
     root = data["root"]
 
     people = []
-    for r in data["people"]:
-        p = r[ID]
-        if p in open_:
-            r = list(r)
-            r[DNA] = r[LINKED] = 0
-            if isinstance(r[D], int) and r[D] > last or late(r[DR], last):
-                r[D], r[DR] = None, f"AFT {last}"
-            if late(r[BR], last):
-                r[BR] = ""
+    for r in (Person(*r) for r in data["people"]):
+        if r.id in open_:
+            r = r._replace(matches=0, kits=0)
+            if isinstance(r.death, int) and r.death > last or late(r.death_date, last):
+                r = r._replace(death=None, death_date=f"AFT {last}")
+            if late(r.birth_date, last):
+                r = r._replace(birth_date="")
             people.append(r)
-        elif p in ids:
+        elif r.id in ids:
             code = _code(r)
-            on_chain = p == root or bool(code)
-            label = _label(code, r[SEX]) if on_chain else _sibling_label(r[SEX])
-            people.append([ids[p], label, r[SEX], None, None, list(r[CODES]), 0, 0, 0, 0,
-                           "", "", 0, "", len(label)])
+            on_chain = r.id == root or bool(code)
+            label = _label(code, r.sex) if on_chain else _sibling_label(r.sex)
+            people.append(Person(ids[r.id], label, r.sex, None, None, list(r.codes), 0, 0, 0, 0, "", "",
+                                 given_len=len(label)))
 
     def per_open(key: str) -> dict[str, Any]:
         return {p: [x for x in v if not late(x, last)]
                 for p, v in (data.get(key) or {}).items() if p in open_}
 
-    life = {p: [e for e in v if e[1] and not late(e, last)]       # undated events go too
+    life = {p: [e for e in v if LifeEvent(*e).date and not late(e, last)]       # undated events go too
             for p, v in (data.get("life") or {}).items() if p in open_}
     rel = {p: {q: v for q, v in qs.items() if q in open_ and not late(v, last)}
            for p, qs in (data.get("rel") or {}).items() if p in open_}
     fams = []
-    for fid, h, w, cs, m, mr, dv in data["fams"]:
-        h2, w2 = (rid.get(h) if h else None), (rid.get(w) if w else None)
-        c2 = [rid[c] for c in cs if c in kept]
-        if not (h2 or w2) or not (c2 or (h2 and w2)):
+    for f in (Family(*f) for f in data["fams"]):
+        f = f._replace(husband=rid.get(f.husband) if f.husband else None, wife=rid.get(f.wife) if f.wife else None,
+                       children=[rid[c] for c in f.children if c in kept])
+        if not (f.husband or f.wife) or not (f.children or (f.husband and f.wife)):
             continue
-        if isinstance(m, int) and m > last or late(mr, last):
-            m, mr = None, ""
-        if isinstance(dv, int) and dv > last:
-            dv = None
-        fams.append([fid, h2, w2, c2, m, mr, dv])
-    codes = {c for r in people for c in r[CODES]}
+        if isinstance(f.married, int) and f.married > last or late(f.married_date, last):
+            f = f._replace(married=None, married_date="")
+        if isinstance(f.divorced, int) and f.divorced > last:
+            f = f._replace(divorced=None)
+        fams.append(f)
+    codes = {c for r in people for c in r.codes}
     return dict(root=rid.get(root, root), people=people, life=life,
                 refs=per_open("refs"), trees={}, ot={}, wt={},
                 col={c: v for c, v in (data.get("col") or {}).items() if c in codes},
@@ -184,12 +180,12 @@ def home(data: Mapping[str, Any], fam: Mapping[str, Any], public_views: set[str]
     """The home page's data for a public build: search over the people the
     public family page names (its placeholders are not searchable, the root
     excepted), views marked present only when built."""
-    named = {r[ID]: r for r in fam["people"]}
+    named = {r.id: r for r in (Person(*r) for r in fam["people"])}
     people = [r[:3] + [None if isinstance(r[3], int) and r[3] > last else r[3]] + r[4:]
               for r in data["people"] if r[0] in named]
     root = fam["root"]
     if root not in {r[0] for r in people} and root in named:
-        people.insert(0, [root, named[root][NAME], None, None, ""])
+        people.insert(0, [root, named[root].name, None, None, ""])
     views = [[f, t, a, ok and f in public_views] for f, t, a, ok in data.get("views", [])]
     return dict(data, people=people, root=root, views=views)
 

@@ -48,8 +48,8 @@ class Public(unittest.TestCase):
     def setUp(self):
         self.d = tree()
         self.f = public.family(self.d, LAST)
-        self.by = {r[0]: r for r in self.f["people"]}
-        self.names = {r[1] for r in self.f["people"]}
+        self.by = {r.id: r for r in self.f["people"]}
+        self.names = {r.name for r in self.f["people"]}
 
     def test_open_and_estimated(self):
         open_, _ = public.plan(self.d, LAST)
@@ -73,9 +73,9 @@ class Public(unittest.TestCase):
 
     def test_dates_and_fields(self):
         erik = self.by["I4"]
-        self.assertIsNone(erik[4])
-        self.assertEqual(erik[11], "AFT 1916")
-        self.assertEqual((erik[8], erik[9]), (0, 0))
+        self.assertIsNone(erik.death)
+        self.assertEqual(erik.death_date, "AFT 1916")
+        self.assertEqual((erik.matches, erik.kits), (0, 0))
         self.assertEqual([e[0] for e in self.f["life"]["I4"]], ["BIRT"])
         self.assertEqual(self.f["refs"]["I4"], [["v", "1890-1900"]])
         self.assertEqual((self.f["trees"], self.f["ot"], self.f["wt"], self.f["added"]), ({}, {}, {}, {}))
@@ -83,7 +83,7 @@ class Public(unittest.TestCase):
 
     def test_families(self):
         fams = {f[0]: f for f in self.f["fams"]}
-        self.assertEqual(fams["F2"][1:4], ["x1", "x2", ["x0"]])
+        self.assertEqual(fams["F2"][1:4], ("x1", "x2", ["x0"]))
         self.assertNotIn("F4", fams)
         self.assertIsNone(fams["F2"][4])
 

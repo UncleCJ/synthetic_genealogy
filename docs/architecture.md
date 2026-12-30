@@ -305,7 +305,7 @@ Pages made of lenses on one focus; what each page shows is in
 [views.md](views.md).
 
 - `familyview.py`: the family page (`family.html`), from the store and
-  errata.toml.
+  errata.toml; its rows and the genome page's are named in `page_rows.py`.
 - `geoview.py`: the map of events and records (`geography.html`).
 - `archivesview.py`: the archives page (`archives.html`), from
   `volumes.py`'s rows.

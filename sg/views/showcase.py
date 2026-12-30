@@ -26,6 +26,7 @@ from collections import Counter
 from pathlib import Path
 
 from sg.views import viewkit
+from sg.views.page_rows import Family, Household, LifeEvent, Move, Person, Reference, Remark
 from sg.common.lineage import ahnentafel  # 'FMMF' -> 22: father 2n, mother 2n + 1
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -113,6 +114,52 @@ VALUES = {"OCCU", "TITL", "EDUC"}     # event values kept: occupations, titles; 
 GIVEN_JS = "const given=id=>{const p=P[id];if(!p)return '';"
 
 
+def _pseudonyms(P, fams):
+    """({store id: (new id, name)}, the ids kept with their data):
+    ancestors by number, and the children and spouses of kept ones after
+    them (family_page)."""
+    new, kept = {}, set()
+    for p in P.values():
+        if p.codes:
+            n = ahnentafel(p.codes[0]) if p.codes[0] else 1
+            new[p.id] = (f"A{n}", f"No. {n}")
+            if keep_person("ancestor", p.codes[0], p.birth):
+                kept.add(p.id)
+
+    def old(q, parent):
+        year = lambda y: y if isinstance(y, int) else None
+        if born := year(q.birth):
+            return born < 1900
+        return q.death < 1900 if year(q.death) is not None else (year(parent.birth) or 9999) < 1840
+    for f in fams:
+        anc = [x for x in (f.husband, f.wife) if x in kept]
+        if not anc:
+            continue
+        a = anc[0]                              # the father's number when both are ancestors
+        k = 0
+        for c in f.children:
+            if c in P and c not in new and old(P[c], P[a]):
+                k += 1
+                new[c] = (f"{new[a][0]}c{k}", f"{'Son' if P[c].sex == 'M' else 'Daughter'} {k} of {new[a][1]}")
+                kept.add(c)
+    for a in [x for x in kept if P[x].codes]:
+        k = 0
+        for f in fams:
+            s = f.wife if f.husband == a else f.husband if f.wife == a else None
+            if s in P and s not in new and old(P[s], P[a]):
+                k += 1
+                new[s] = (f"{new[a][0]}s{k}", f"{'Husband' if P[s].sex == 'M' else 'Wife'} {k} of {new[a][1]}")
+                kept.add(s)
+    return new, kept
+
+
+def _public_reference(r):
+    """A Reference with only Riksarkivet's link and no name read on the page."""
+    unquoted = lambda x: QUOTED.sub("'…'", x)
+    return r._replace(url=r.url if "riksarkivet.se" in r.url else "", tier=unquoted(r.tier),
+                      parish=unquoted(r.parish), hint=unquoted(r.hint))
+
+
 def family_page(src, dst):
     """The family page with every ancestor named by Ahnentafel number. The
     kept ancestors (keep_person) keep their years, events, references and
@@ -125,61 +172,37 @@ def family_page(src, dst):
         raise SystemExit("family.html changed: given() not found")
     # pseudonyms are whole names, not given name + surname
     head = head.replace(GIVEN_JS, "const given=id=>P[id]?P[id].nm:'';const _given=id=>{const p=P[id];if(!p)return '';", 1)
-    P = {p[0]: p for p in d["people"]}
-    new, kept = {}, set()                       # store id -> (new id, name)
-    for p in d["people"]:
-        if p[5]:
-            n = ahnentafel(p[5][0]) if p[5][0] else 1
-            new[p[0]] = (f"A{n}", f"No. {n}")
-            if keep_person("ancestor", p[5][0], p[3]):
-                kept.add(p[0])
-    born = lambda q: q[3] if isinstance(q[3], int) else None
-    def old(q, parent):
-        b, dd = born(q), q[4]
-        return b < 1900 if b else (dd < 1900 if isinstance(dd, int) else (born(parent) or 9999) < 1840)
-    for fid, h, w, kids, *_ in d["fams"]:
-        anc = [x for x in (h, w) if x in kept]
-        if not anc:
-            continue
-        a = anc[0]                              # the father's number when both are ancestors
-        k = 0
-        for c in kids:
-            if c in P and c not in new and old(P[c], P[a]):
-                k += 1
-                new[c] = (f"{new[a][0]}c{k}", f"{'Son' if P[c][2] == 'M' else 'Daughter'} {k} of {new[a][1]}")
-                kept.add(c)
-    for a in [x for x in kept if P[x][5]]:
-        k = 0
-        for fid, h, w, *_ in d["fams"]:
-            s = w if h == a else h if w == a else None
-            if s in P and s not in new and old(P[s], P[a]):
-                k += 1
-                new[s] = (f"{new[a][0]}s{k}", f"{'Husband' if P[s][2] == 'M' else 'Wife'} {k} of {new[a][1]}")
-                kept.add(s)
+    P = {p.id: p for p in (Person(*p) for p in d["people"])}
+    fams = [Family(*f) for f in d["fams"]]
+    new, kept = _pseudonyms(P, fams)
     people = []
-    for p in d["people"]:
-        if p[0] not in new:
+    for p in P.values():
+        if p.id not in new:
             continue
-        nid, name = new[p[0]]
-        people.append([nid, name, p[2], *(p[3:10] if p[0] in kept else [None, None, p[5], 0, 0, 0, 0]),
-                       *(p[10:12] if p[0] in kept else ["", ""])])
-    life = {new[o][0]: [[e[0], e[1], e[2], e[3] if e[0] in VALUES and not e[3].startswith("erratum") else "", *e[4:]]
-                        for e in L] for o, L in d["life"].items() if o in kept}
-    refs = {new[o][0]: [r[:5] + [r[5] if "riksarkivet.se" in r[5] else ""]
-                        + [QUOTED.sub("'…'", x) if isinstance(x, str) else x for x in r[6:]] for r in rs]
-            for o, rs in d["refs"].items() if o in kept}
+        nid, name = new[p.id]
+        if p.id in kept:
+            p = p._replace(id=nid, name=name)
+        else:                                   # a bare slot
+            p = Person(nid, name, p.sex, None, None, p.codes, 0, 0, 0, 0, "", "")
+        people.append(p[:Person._fields.index("dead")])      # the name's flags go with the name
+    life = {new[o][0]: [e._replace(value=e.value if e.tag in VALUES and not e.value.startswith("erratum") else "")
+                        for e in (LifeEvent(*e) for e in L)] for o, L in d["life"].items() if o in kept}
+    refs = {new[o][0]: [_public_reference(Reference(*r)) for r in rs] for o, rs in d["refs"].items() if o in kept}
     trees = {new[o][0]: n for o, n in d["trees"].items() if o in kept}
-    fams = []
-    for fid, h, w, kids, m, mr, dv in d["fams"]:
+    shown = []
+    for f in fams:
+        h, w = f.husband, f.wife
         if (h and h not in new) or (w and w not in new):
             continue
-        ks = [new[c][0] for c in kids if c in new]
+        ks = [new[c][0] for c in f.children if c in new]
         if not (h or w) or not (ks or (h in kept and w in kept)):
             continue
-        dated = (h in kept or not h) and (w in kept or not w)
-        fams.append([f"F{len(fams) + 1}", new[h][0] if h else None, new[w][0] if w else None, ks,
-                     m if dated else None, mr if dated else "", dv if dated else None])
-    d.update(root="A1", people=people, life=life, refs=refs, trees=trees, fams=fams, **shelf_extras(d, new, kept))
+        f = f._replace(id=f"F{len(shown) + 1}", husband=new[h][0] if h else None, wife=new[w][0] if w else None,
+                       children=ks)
+        if not ((h in kept or not h) and (w in kept or not w)):
+            f = f._replace(married=None, married_date="", divorced=None)
+        shown.append(f)
+    d.update(root="A1", people=people, life=life, refs=refs, trees=trees, fams=shown, **shelf_extras(d, new, kept))
     dst.write_text(head + viewkit.pack_data(d) + tail, encoding="utf-8")
     return {new[x][0] for x in kept}
 
@@ -196,9 +219,9 @@ def shelf_extras(d, new, kept):
     WikiTree profiles and the errata's added sources go."""
     nid = {o: new[o][0] for o in kept}
     by = lambda key: {nid[o]: v for o, v in (d.get(key) or {}).items() if o in nid}
-    moves = {k: [m[:3] + [""] + m[4:] for m in v] for k, v in by("moves").items()}
-    remarks = {k: [r[:2] + [""] + r[3:] for r in v] for k, v in by("remarks").items()}
-    house = {k: [h[:4] + [[[e[0], ""] for e in h[4]]] + h[5:] for h in v] for k, v in by("house").items()}
+    moves = {k: [Move(*m)._replace(text="") for m in v] for k, v in by("moves").items()}
+    remarks = {k: [Remark(*r)._replace(text="") for r in v] for k, v in by("remarks").items()}
+    house = {k: [h._replace(elders=[[role, ""] for role, _ in h.elders]) for h in (Household(*h) for h in v)] for k, v in by("house").items()}
     steps = {k: [s[:6] + [[[kd, nid[r], y, w] for kd, r, y, w in s[6] if r in nid]] for s in v]
              for k, v in by("steps").items()}
     rel = {k: {nid[p]: [e[0], ""] for p, e in v.items() if p in nid} for k, v in by("rel").items()}
