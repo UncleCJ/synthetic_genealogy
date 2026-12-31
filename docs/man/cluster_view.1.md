@@ -87,7 +87,10 @@ cluster 1 of another, and the two are never pooled.
 
 `--platform` *NAME* — the vendor's list the run was made from (default
 `MyHeritage`). A match key is only the same person on the same vendor's
-list.
+list. Case is ignored in both this and `SUBJECT`, so a name copied off
+the index, which writes them folded down, finds its run. A donor and
+vendor that name no run are reported with the runs that do exist, since
+a misspelt vendor would otherwise read as a missing cluster.
 
 `--out` *FILE* — where to write; the HTML goes beside it with the same
 name. Default `clusters.md` for the index, and

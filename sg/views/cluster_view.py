@@ -73,6 +73,30 @@ def members(nodes: pd.DataFrame, subject: str, platform: str, cluster: str) -> p
     return out.sort_values("cM", ascending=False) if "cM" in out else out
 
 
+def runs_of(nodes: pd.DataFrame) -> list[tuple[str, str]]:
+    """The (donor, vendor) runs that hold clusters, as the data spells them."""
+    m = foot.membership(nodes)
+    if not len(m):
+        return []
+    pairs = m[["subject", "platform"]].astype(str).drop_duplicates()
+    return sorted((s, p) for s, p in pairs.itertuples(index=False))
+
+
+def resolve_run(nodes: pd.DataFrame, subject: str, platform: str) -> tuple[str, str]:
+    """One run's own spelling of a donor and vendor, found whatever the case.
+
+    The index writes both folded down, while the data keeps the vendor's own
+    (MyHeritage, FTDNA), so a name copied off a link would miss and read as
+    an absent cluster rather than a misspelt flag. What was asked for comes
+    back when no run fits, so the caller reports it in the asker's words.
+    """
+    want = (str(subject).casefold(), str(platform).casefold())
+    for s, p in runs_of(nodes):
+        if (s.casefold(), p.casefold()) == want:
+            return s, p
+    return str(subject), str(platform)
+
+
 def placed_of(segs: pd.DataFrame, mem: pd.DataFrame, platform: str) -> pd.DataFrame:
     """The members' placed segments, on the autosomes and above the floor."""
     s = foot.placed(segs)
@@ -265,9 +289,12 @@ def build(cfg, subject: str, cluster: str, platform: str = "MyHeritage"):
     gm = iv.GeneticMap.load(cfg, quiet=True)
     segs = outputs.read(D, "placed_segments.csv", dtype={"chrom": str})
     nodes, _ = icw_io.load(cfg)
+    subject, platform = resolve_run(nodes, subject, platform)
     mem = members(nodes, subject, platform, cluster)
     if not len(mem):
-        raise SystemExit(f"no cluster {cluster} in {subject}'s {platform} run")
+        runs = ", ".join(f"{s} {p}" for s, p in runs_of(nodes))
+        raise SystemExit(f"no cluster {cluster} in {subject}'s {platform} run"
+                         + (f"; the runs are: {runs}" if runs else ""))
     s = placed_of(segs, mem, platform)
     rank = None
     try:

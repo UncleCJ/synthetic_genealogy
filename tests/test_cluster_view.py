@@ -43,6 +43,25 @@ class Members(unittest.TestCase):
         self.assertEqual(list(m.cM), [90.0, 60.0])      # largest first
 
 
+class Runs(unittest.TestCase):
+    def test_the_runs_are_listed_as_the_data_spells_them(self):
+        self.assertEqual(cv.runs_of(THREE), [("anna", "MyHeritage")])
+
+    def test_a_name_off_a_link_finds_the_run(self):
+        """The index writes both folded down; the data keeps MyHeritage."""
+        self.assertEqual(cv.resolve_run(THREE, "ANNA", "myheritage"), ("anna", "MyHeritage"))
+
+    def test_the_spelling_that_fits_is_left_alone(self):
+        self.assertEqual(cv.resolve_run(THREE, "anna", "MyHeritage"), ("anna", "MyHeritage"))
+
+    def test_a_run_that_is_not_there_comes_back_as_asked(self):
+        """So the caller says it in the words that were typed."""
+        self.assertEqual(cv.resolve_run(THREE, "bo", "Ancestry"), ("bo", "Ancestry"))
+
+    def test_unclustered_matches_are_no_run(self):
+        self.assertEqual(cv.runs_of(nodes([("m1", "", 90.0)])), [])
+
+
 class Copies(unittest.TestCase):
     def test_the_codes_are_listed_by_cm(self):
         s = segs([seg("anna", "m1", cM=10.0, gp="MM"), seg("anna", "m2", cM=40.0, gp="FF")])
